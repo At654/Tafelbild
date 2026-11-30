@@ -207,6 +207,10 @@ body.showde .chat .dd,body.showde .glied .dd{text-align:left}
 .phone .hint[style*="space-between"]{direction:ltr}
 .phone[dir=rtl] input[type=text]{text-align:right}
 .seg button .dd{font-size:.8em}
+.mine{margin-top:10px;padding:12px 14px;border:2px solid var(--line);border-radius:6px;background:var(--panel,transparent);font-weight:600}.mine .mv,.verd .mv{font-weight:500;margin-top:4px}
+.verd{margin-top:12px;padding:12px 14px;border-radius:6px;border-left:6px solid var(--muted);font-weight:600}.verd .vh{font-size:1.15em;font-weight:800}.verd .vr,.verd .vx{margin-top:8px}.verd .vx{color:var(--bad)}
+.verd.ok{background:var(--ok-soft);border-left-color:var(--ok);color:var(--ok)}.verd.bad{background:var(--bad-soft);border-left-color:var(--bad);color:var(--bad)}.verd.part{background:var(--bad-soft);border-left-color:var(--heat,#F2B33D);color:var(--fg)}
+.verd .vr{color:var(--fg)}
 </style>
 </head>
 <body>
@@ -1829,6 +1833,67 @@ function board(){
 /* =====================================================================
    Handy (Azubi)
    ===================================================================== */
+/* ===== Eigene Antwort + Richtig/Falsch auf dem Handy (nach dem Abschicken) ===== */
+const MI_UI={
+ de:{dein:"Deine Antwort:",ok:"Richtig!",part:"Teilweise richtig",bad:"Nicht ganz.",wahr:"Richtig wäre:",zeit:"Zeit abgelaufen – keine Antwort",von:"{a} von {b}",keine:"nichts",mark:"{n} markiert",zuv:"Zu viel markiert: {n}"},
+ ar:{dein:"إجابتك:",ok:"صحيح!",part:"صحيح جزئيًا",bad:"ليس تمامًا.",wahr:"الصحيح:",zeit:"انتهى الوقت – لا توجد إجابة",von:"{a} من {b}",keine:"لا شيء",mark:"تم تحديد {n}",zuv:"تحديدات زائدة: {n}"},
+ vi:{dein:"Câu trả lời của bạn:",ok:"Đúng!",part:"Đúng một phần",bad:"Chưa đúng.",wahr:"Đáp án đúng:",zeit:"Hết giờ – không có câu trả lời",von:"{a}/{b}",keine:"không có gì",mark:"Đã chọn {n}",zuv:"Chọn thừa: {n}"},
+ tr:{dein:"Cevabın:",ok:"Doğru!",part:"Kısmen doğru",bad:"Tam değil.",wahr:"Doğrusu:",zeit:"Süre doldu – cevap yok",von:"{a} / {b}",keine:"hiçbir şey",mark:"{n} işaretlendi",zuv:"Fazla işaretlenen: {n}"},
+ es:{dein:"Tu respuesta:",ok:"¡Correcto!",part:"Parcialmente correcto",bad:"No del todo.",wahr:"Lo correcto:",zeit:"Tiempo agotado – sin respuesta",von:"{a} de {b}",keine:"nada",mark:"{n} marcadas",zuv:"Marcadas de más: {n}"},
+ pt:{dein:"A tua resposta:",ok:"Certo!",part:"Parcialmente certo",bad:"Ainda não.",wahr:"O certo seria:",zeit:"Tempo esgotado – sem resposta",von:"{a} de {b}",keine:"nada",mark:"{n} marcadas",zuv:"Marcadas a mais: {n}"},
+ ru:{dein:"Твой ответ:",ok:"Верно!",part:"Частично верно",bad:"Не совсем.",wahr:"Правильно:",zeit:"Время вышло – ответа нет",von:"{a} из {b}",keine:"ничего",mark:"Отмечено: {n}",zuv:"Лишних отметок: {n}"},
+ ti:{dein:"መልስኻ:",ok:"ቅኑዕ!",part:"ከፊሉ ቅኑዕ",bad:"ኣይቅኑዕን።",wahr:"ቅኑዕ መልሲ:",zeit:"ግዜ ወዲኡ – መልሲ የለን",von:"{a} ካብ {b}",keine:"ዋላ ሓንቲ",mark:"{n} ምልክት ተገይሩ",zuv:"ዝያዳ ምልክት: {n}"}
+};
+function mU(k,v){let s=(MI_UI[typeof LANG!=="undefined"?LANG:"de"]||MI_UI.de)[k];if(s==null)s=MI_UI.de[k];if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+function mEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function mT(s){const e=mEsc(s);return typeof mkHtml==="function"?mkHtml(e):e;}
+function mN(x,d){return typeof fmt==="function"?fmt(x,d):String(x);}
+function mWords(r){return (typeof r.ok==="object"&&r.ok)?r.ok:[];}
+function mCount(a,b,sel){/* a = Auswahl, b = Soll (beides Arrays von Schlüsseln) */const A=new Set(a.map(String)),B=new Set(b.map(String));let tp=0,fp=0;A.forEach(x=>{if(B.has(x))tp++;else fp++;});return {tp,fp,fn:B.size-tp,tot:B.size};}
+function mState(c){if(c.fp===0&&c.fn===0)return "ok";if(c.tp===0)return "bad";return "part";}
+function mRes(r,v){
+ const t=r.typ||CFG.typ,o={mine:null,right:null,st:null,part:null,extra:null};
+ if(v==null||!r)return o;
+ const unit=r.unit?" "+r.unit:"";
+ try{switch(t){
+  case "karten":{if(typeof v!=="number")break;if(v<0){o.mine=mU("zeit");}else o.mine=mT(r.opts[v]);
+   if(r.ok!=null){const ok=[].concat(r.ok);o.st=ok.includes(v)?"ok":"bad";o.right=ok.map(i=>mT(r.opts[i])).join(" · ");}break;}
+  case "skala":{if(typeof v!=="number")break;const f=(x)=>{const q=(r.ticks||[]).find(y=>y[0]===x);return (r.prefix||"")+((q&&r.tickLabel)?q[1]:mN(x,1)+unit);};
+   o.mine=mT(f(v));if(r.ok&&r.ok.length===2){o.st=(v>=r.ok[0]&&v<=r.ok[1])?"ok":"bad";o.right=mT(r.okText||(f(r.ok[0])+" – "+f(r.ok[1])));}break;}
+  case "kurve":{if(typeof v!=="number")break;o.mine=mT(mN(v,0)+unit);
+   if(r.ok!=null){const tol=r.tol!=null?r.tol:Math.max(r.step||5,0.06*Math.abs(r.ok));o.st=Math.abs(v-r.ok)<=tol+1e-9?"ok":"bad";o.right=mT(r.okText||(mN(r.ok,0)+unit));}break;}
+  case "kalender":{if(typeof v!=="number")break;o.mine=mT(v+". "+(r.monatName||""));
+   if(r.ok!=null){o.st=v===r.ok?"ok":"bad";o.right=mT(r.ok+". "+(r.monatName||""));}break;}
+  case "zahl":{if(v==="zu"){o.mine=mU("zeit");if(r.ok!=null)o.st="bad";}else if(typeof v==="number"){const f=(x)=>(typeof fz==="function"?fz(r,x):mN(x,2))+unit;o.mine=mT(f(v));
+   if(r.ok!=null){const tol=r.tol!=null?r.tol:0.005;const vv=r.abs?Math.abs(v):v;o.st=Math.abs(vv-r.ok)<=tol+1e-9?"ok":"bad";o.right=mT(f(r.ok));}}
+   if(r.ok!=null&&o.right==null)o.right=mT((typeof fz==="function"?fz(r,r.ok):mN(r.ok,2))+unit);break;}
+  case "duell":{if(!v||typeof v.v!=="number")break;o.mine=mT(mN(v.v,2)+unit);
+   if(Array.isArray(r.ok)&&r.ok[v.t]!=null){const ok=r.ok[v.t];o.st=Math.abs(v.v-ok)<0.01*Math.max(1,Math.abs(ok))?"ok":"bad";o.right=mT(mN(ok,2)+unit);}break;}
+  case "rang":{if(!Array.isArray(v))break;o.mine=v.map((i,p)=>mT((p+1)+". "+r.items[i])).join("<br>");
+   if(Array.isArray(r.ok)){let a=0;r.ok.forEach((i,p)=>{if(v[p]===i)a++;});o.part=mU("von",{a:a,b:r.ok.length});o.st=a===r.ok.length?"ok":(a===0?"bad":"part");o.right=r.ok.map((i,p)=>mT((p+1)+". "+r.items[i])).join("<br>");}break;}
+  case "kette":{if(!Array.isArray(v))break;const ar=(x)=>x==="up"?"↑":"↓";o.mine=r.glieder.map((g,i)=>mT(g)+" "+ar(v[i])).join("<br>");
+   if(Array.isArray(r.ok)){let a=0;r.ok.forEach((x,i)=>{if(v[i]===x)a++;});o.part=mU("von",{a:a,b:r.ok.length});o.st=a===r.ok.length?"ok":(a===0?"bad":"part");o.right=r.glieder.map((g,i)=>mT(g)+" "+ar(r.ok[i])).join("<br>");}break;}
+  case "verdacht":{if(!Array.isArray(v))break;o.mine=v.length?v.map(i=>r.items[i]?mT(r.items[i].t):"").join("<br>"):mU("keine");
+   const okI=[];r.items.forEach((it,i)=>{if(it.ok)okI.push(i);});const c=mCount(v,okI);o.st=mState(c);o.part=mU("von",{a:c.tp,b:c.tot});if(c.fp)o.extra=mU("zuv",{n:c.fp});o.right=okI.map(i=>mT(r.items[i].t)).join("<br>");break;}
+  case "sortier":{if(!Array.isArray(v))break;o.mine=r.items.map((it,i)=>mT(it.t)+" → "+(v[i]!=null?mT(r.kats[v[i]]):"–")).join("<br>");
+   let a=0;r.items.forEach((it,i)=>{if(v[i]===it.ok)a++;});o.part=mU("von",{a:a,b:r.items.length});o.st=a===r.items.length?"ok":(a===0?"bad":"part");
+   o.right=r.items.map(it=>mT(it.t)+" → "+mT(r.kats[it.ok])).join("<br>");break;}
+  case "abgleich":{if(!Array.isArray(v))break;o.mine=mU("mark",{n:v.length});if(Array.isArray(r.ok)){const c=mCount(v,r.ok);o.st=mState(c);o.part=mU("von",{a:c.tp,b:c.tot});if(c.fp)o.extra=mU("zuv",{n:c.fp});}break;}
+  case "suchbild":{if(!Array.isArray(v))break;const hot=r.hot||[];
+   const flaw=/Mängel|falsch|vertreibt|fehlt|nichts aussagt|irreführend|gefährlich|nicht stimmen|Fehler/i.test(String(r.text||""));
+   const tgt=hot.filter(x=>flaw?!!x.fehler:!x.fehler);const lab=(id)=>{const x=hot.find(y=>y.id===id);return x?mT(x.label):"";};
+   o.mine=v.length?v.map(lab).filter(Boolean).join("<br>"):mU("keine");const c=mCount(v,tgt.map(x=>x.id));o.st=mState(c);o.part=mU("von",{a:c.tp,b:c.tot});if(c.fp)o.extra=mU("zuv",{n:c.fp});o.right=tgt.map(x=>mT(x.label)).join("<br>");break;}
+  case "wolke":{if(!Array.isArray(v))break;const nrm=(typeof norm==="function")?norm:(w=>String(w).toLowerCase());
+   const okw=mWords(r).flatMap(w=>[w].concat((typeof TR!=="undefined"&&TR[w])||[])).map(nrm).filter(Boolean);
+   if(okw.length&&v.some(w=>{const n=nrm(w);return n&&okw.some(o2=>n.includes(o2)||o2.includes(n));}))o.st="ok";break;}
+ }}catch(e){o.mine=o.right=o.st=o.part=o.extra=null;}
+ return o;}
+function mineEl(r,v){const o=mRes(r,v);if(!o.mine||(r.typ||CFG.typ)==="wolke")return null;const e=document.createElement("div");e.className="mine";e.id="mine";e.innerHTML="<b>"+mU("dein")+"</b><div class=\"mv\">"+o.mine+"</div>";return e;}
+function verdEl(r,v){const o=mRes(r,v);if(!o.st)return null;const e=document.createElement("div");e.id="verd";e.className="verd "+o.st;
+ let s="<div class=\"vh\">"+(o.st==="ok"?"✓ "+mU("ok"):o.st==="part"?"◐ "+mU("part"):"✗ "+mU("bad"))+(o.part&&o.st!=="ok"?" ("+o.part+")":"")+"</div>";
+ if(o.extra&&o.st!=="ok")s+="<div class=\"vx\">"+o.extra+"</div>";
+ if(o.st!=="ok"&&o.right)s+="<div class=\"vr\"><b>"+mU("wahr")+"</b><div class=\"mv\">"+o.right+"</div></div>";
+ e.innerHTML=s;return e;}
 function phone(code){
   const root=$("app");const cidKey="lf4live:cid";let cid=store(cidKey,undefined,true);if(!cid){cid="c"+rnd(9);store(cidKey,cid,true);}
   const st={rid:null,cur:-1,rev:false};const sent=store("lf4live:sent:"+CFG.id,undefined,true)||{};PSENT=sent;PST=st;
@@ -1860,11 +1925,12 @@ function phone(code){
     const r=RT(st.cur);
     main.append(h("div",{class:"stat"},U("runde",{a:st.cur+1,b:CFG.runden.length})));
     if(r.titel)main.append(h("h2",{class:"frage",style:"font-size:28px"},r.titel));
-    if(sent[key()]!=null&&!T[typ(r)].noLock){main.append(h("p",{class:"karte"},r.text),h("div",{class:"ok-msg"},U("ang")));drawRev();return;}
+    if(sent[key()]!=null&&!T[typ(r)].noLock){main.append(h("p",{class:"karte"},r.text),h("div",{class:"ok-msg"},U("ang")),mineEl(r,sent[key()]));drawRev();return;}
     const ctx={sent:false,team:teamOf(cid)};
     main.append(T[typ(r)].phone(r,ctx,(v)=>{sent[key()]=v;store("lf4live:sent:"+CFG.id,sent,true);net.pub(code+"/a",{cid,rid:st.rid,r:st.cur,v});
-      if(!T[typ(r)].noLock){main.innerHTML="";main.append(h("div",{class:"stat"},U("runde",{a:st.cur+1,b:CFG.runden.length})),h("p",{class:"karte"},r.text),h("div",{class:"ok-msg"},U("ang")));drawRev();}}));drawRev();}
-  function drawRev(){const old=$("prev");if(old)old.remove();if(!LANGSET||!main)return;const r=CFG.runden[st.cur]&&RT(st.cur);if(st.rev&&r&&r.erkl)main.append(h("div",{class:"erkl",id:"prev",html:"<b>"+U("aufl")+"</b> "+r.erkl}));}
+      if(!T[typ(r)].noLock){main.innerHTML="";main.append(h("div",{class:"stat"},U("runde",{a:st.cur+1,b:CFG.runden.length})),h("p",{class:"karte"},r.text),h("div",{class:"ok-msg"},U("ang")),mineEl(r,sent[key()]));drawRev();}}));drawRev();}
+  function drawRev(){drawRev0();const ov=$("verd");if(ov)ov.remove();if(!st.rev||!main)return;if(typeof LANGSET!=="undefined"&&!LANGSET)return;const r0=CFG.runden[st.cur];if(!r0)return;const rr=(typeof RT==="function")?RT(st.cur):r0;const ve=verdEl(rr,sent[key()]);if(ve){const pv=$("prev");if(pv)main.insertBefore(ve,pv);else main.append(ve);}}
+  function drawRev0(){const old=$("prev");if(old)old.remove();if(!LANGSET||!main)return;const r=CFG.runden[st.cur]&&RT(st.cur);if(st.rev&&r&&r.erkl)main.append(h("div",{class:"erkl",id:"prev",html:"<b>"+U("aufl")+"</b> "+r.erkl}));}
   build();
 }
 
