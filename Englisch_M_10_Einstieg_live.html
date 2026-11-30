@@ -54,6 +54,9 @@ input[type=text],textarea,select{width:100%;padding:14px;border:2px solid var(--
 @media (max-width:700px){.podium{flex-direction:column;align-items:stretch}.code{font-size:44px}}
 
 .top select{width:auto;padding:7px 10px;font-size:16px}
+.mine{margin-top:10px;padding:12px 14px;border:2px solid var(--line);border-radius:6px;font-weight:600}.mine .mv{font-weight:500;margin-top:4px}
+.verd{margin-top:12px;padding:12px 14px;border-radius:6px;border-left:6px solid var(--muted);font-weight:800;font-size:1.1em}
+.verd.ok{background:var(--ok-soft);border-left-color:var(--ok);color:var(--ok)}.verd.bad{background:var(--bad-soft);border-left-color:var(--bad);color:var(--bad)}.verd.part{background:var(--bad-soft);border-left-color:var(--heat,#F2B33D);color:var(--fg)}
 </style></head><body><div id="app"></div>
 <script>
 
@@ -1378,6 +1381,12 @@ const PK_MAX=4; /* Punktekonto-Punkte pro Einstieg */
 /* ---------- Punkte ---------- */
 function isScored(r){return r.t==="mc"||r.t==="gap"||r.t==="order"||r.t==="pair";}
 function baseOf(r){return isScored(r)?(r.pro?15:10):3;}
+function engMine(r,v){if(v==null)return "";if(r.t==="mc"||r.t==="poll")return r.opts[v]!=null?r.opts[v]:"";if(r.t==="pair"&&Array.isArray(v))return r.pairs.map((p,i)=>p[0]+" = "+(v[i]||"–")).join("  ·  ");return String(v);}
+function engMineEl(r,v){const t=engMine(r,v);if(!t)return null;return h("div",{class:"mine"},h("b",null,"Deine Antwort:"),h("div",{class:"mv"},t));}
+function engVerdEl(r,v){if(v==null||!isScored(r))return null;let st,tx;
+  if(r.t==="pair"){const a=pairHits(r,v),n=r.pairs.length;st=a===n?"ok":(a===0?"bad":"part");tx=st==="ok"?"✓ Richtig!":(st==="bad"?"✗ Leider falsch.":"◐ Teilweise richtig ("+a+" von "+n+")");}
+  else{st=isRight(r,v)?"ok":"bad";tx=st==="ok"?"✓ Richtig!":"✗ Leider falsch.";}
+  return h("div",{class:"verd "+st},h("div",{class:"vh"},tx));}
 function isRight(r,v){
   if(v==null)return false;
   if(r.t==="mc")return v===r.a;
@@ -1534,10 +1543,11 @@ function phone(code){
     if(st.ph==="rev"){const pts=st.res&&st.res[cid];
       if(!done)main.append(h("div",{class:"bad-msg"},"Keine Antwort abgegeben. 0 Punkte."));
       else main.append(h("div",{class:(pts>0?"ok-msg":"bad-msg")},(pts>0?"+":"")+(pts||0)+" Punkte"));
+      if(done)main.append(engVerdEl(r,sent[key()]),engMineEl(r,sent[key()]));
       if(r.t==="mc")main.append(h("p",{class:"karte"},"Richtig: "+r.opts[r.a]));if(r.t==="gap")main.append(h("p",{class:"karte"},"Richtig: "+r.ok[0]));if(r.t==="order")main.append(h("p",{class:"karte"},"Richtig: "+r.a));
       if(r.t==="pair")main.append(h("p",{class:"karte"},r.pairs.map(p=>p[0]+" = "+p[1]).join("  ·  ")));
       if(r.why)main.append(h("div",{class:"erkl",html:"<b>Auflösung:</b> "+r.why}));return;}
-    if(done){main.append(h("div",{class:"ok-msg"},st.ak.includes(cid)?"Antwort ist angekommen. Schau zur Tafel!":"Wird gesendet … (einen Moment)"));return;}
+    if(done){main.append(h("div",{class:"ok-msg"},st.ak.includes(cid)?"Antwort ist angekommen. Schau zur Tafel!":"Wird gesendet … (einen Moment)"),engMineEl(r,sent[key()]));return;}
     main.append(input(r));}
   function input(r){const w=h("div",{class:"inp"});
     if(r.t==="mc"||r.t==="poll"){r.opts.forEach((o,i)=>w.append(h("button",{class:"opt",onclick:()=>send(i)},h("span",{class:"k"},String.fromCharCode(65+i)),o)));return w;}
