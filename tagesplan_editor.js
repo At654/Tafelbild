@@ -201,6 +201,7 @@ function renderAll(){
  <h3>6 · Eigene Key Learning Points (optional, eine pro Zeile)</h3>
  <textarea id="tpKx" style="min-height:56px" placeholder="Wird zusätzlich zu den Key Learning Points des Moduls auf Seite 2 angezeigt.">${e2(ED.kx)}</textarea>
  <div class="acts2"><button class="btn pri" data-tp="board">🖥️ Smartboard-Ansicht öffnen</button><button class="btn" data-tp="copy">🔗 Link kopieren</button><button class="btn" data-tp="share">⤴ Teilen</button><button class="btn" data-tp="mail">✉ E-Mail</button></div>
+ <div class="row"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-tp="shortTog" ${shortOn()?'checked':''}> Link automatisch kürzen (is.gd; der Dienst sieht dabei Klasse, Datum und Auftragstitel)</label></div>
  <div class="linkbox" id="tpLinkBox"><label>Link zu diesem Plan (zum Verschicken an die Klasse):</label><input type="text" id="tpLink" readonly><p class="small">Der Link enthält den ganzen Plan. Schüler öffnen ihn am Handy, wählen ihre Sprache und sehen Aufträge und Key Learning Points. Hast du etwas geändert, kopiere den Link erneut.</p></div></div>`;
  renderChips();renderQsug();renderCands();renderItems();renderCarry();renderNote();
 }
@@ -242,6 +243,7 @@ function onChange(ev){
  const t=ev.target;
  if(t.id==='tpSrc'){ED.src=t.value;ED.filter='';$('tpFilter').value='';renderCands();}
  else if(t.id==='tpAddMod'&&t.value){if(!ED.mods.includes(t.value))ED.mods.push(t.value);t.value='';modsChanged();}
+ else if(t.dataset&&t.dataset.tp==='shortTog'){try{localStorage.setItem('tp_short',t.checked?'1':'0');}catch(e){}}
  else if(t.dataset&&t.dataset.tp==='off'){const it=ED.items[+t.dataset.i];if(it){it.off=t.checked;persist();}}
  else if(t.dataset&&t.dataset.tp==='coff'){const it=ED.carry[+t.dataset.i];if(it){it.off=t.checked;persist();}}
  else if(t.dataset&&t.dataset.tp==='cand'){
@@ -252,7 +254,7 @@ function onChange(ev){
 }
 function modsChanged(){if(ED.qAuto||!ED.q.trim()){ED.q=autoQ();$('tpQ').value=ED.q;ED.qAuto=true;}persist();renderChips();renderQsug();}
 function onClick(ev){
- const b=ev.target.closest&&ev.target.closest('[data-tp]');if(!b||b.tagName==='INPUT'&&b.type==='text'||['cand','lab','clab','off','coff'].includes(b.dataset.tp))return;
+ const b=ev.target.closest&&ev.target.closest('[data-tp]');if(!b||b.tagName==='INPUT'&&b.type==='text'||['cand','lab','clab','off','coff','shortTog'].includes(b.dataset.tp))return;
  const a=b.dataset.tp,i=+b.dataset.i;
  switch(a){
   case 'close':close();break;
@@ -270,9 +272,9 @@ function onClick(ev){
   case 'del':ED.items.splice(i,1);persist();renderItems();renderCands();break;
   case 'addOwn':{const l=$('tpOwnL').value.trim(),u=$('tpOwnU').value.trim();if(!l){toast('Bitte einen Text für den Auftrag eintragen',true);break;}ED.items.push({l,u});$('tpOwnL').value='';$('tpOwnU').value='';persist();renderItems();break;}
   case 'board':makeLink().then(u=>{window.open(u,'_blank','noopener');showLink(u);});break;
-  case 'copy':makeLink().then(u=>{showLink(u);copyText(u);});break;
-  case 'share':makeLink().then(async u=>{showLink(u);const d={title:'Unser Plan für heute',text:'Unser Plan für heute – '+TAGE[wd(ED.date)]+' '+de(ED.date)+' ('+ED.klasse+')',url:u};if(navigator.share){try{await navigator.share(d);}catch(e){}}else copyText(u);});break;
-  case 'mail':makeLink().then(u=>{showLink(u);const sub='Unser Plan für heute – '+TAGE[wd(ED.date)]+' '+de(ED.date);location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Hallo zusammen,\n\nhier ist unser Plan für heute (Aufträge, Leitfrage und Key Learning Points – in eurer Sprache):\n\n'+u+'\n');});break;
+  case 'copy':makeShort().then(u=>{showLink(u);copyText(u);});break;
+  case 'share':makeShort().then(async u=>{showLink(u);const d={title:'Unser Plan für heute',text:'Unser Plan für heute – '+TAGE[wd(ED.date)]+' '+de(ED.date)+' ('+ED.klasse+')',url:u};if(navigator.share){try{await navigator.share(d);}catch(e){}}else copyText(u);});break;
+  case 'mail':makeShort().then(u=>{showLink(u);const sub='Unser Plan für heute – '+TAGE[wd(ED.date)]+' '+de(ED.date);location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Hallo zusammen,\n\nhier ist unser Plan für heute (Aufträge, Leitfrage und Key Learning Points – in eurer Sprache):\n\n'+u+'\n');});break;
  }
 }
 function showLink(u){$('tpLinkBox').style.display='block';$('tpLink').value=u;}
@@ -292,6 +294,22 @@ async function makeLink(){
   try{const r=new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')));out=new Uint8Array(await r.arrayBuffer());tag='z';}catch(e){out=bytes;tag='p';}
  }
  return base.href+'#'+tag+'='+b64u(out);
+}
+/* Link automatisch kürzen (is.gd). Bei Fehler, ohne Netz oder lokal geöffneter Datei bleibt der lange Link. Ergebnis wird je Link gemerkt. */
+const shortOn=()=>{try{return localStorage.getItem('tp_short')!=='0';}catch(e){return true;}};
+async function makeShort(){
+ const u=await makeLink();
+ if(!shortOn()||!/^https:\/\//i.test(u))return u;
+ const ck='tp_short:'+u.length+':'+u.slice(-40);
+ try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.l===u)return c.s;}catch(e){}
+ try{
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+  const r=await fetch('https://is.gd/create.php?format=json&url='+encodeURIComponent(u),{signal:ac.signal});clearTimeout(t);
+  const j=await r.json();
+  if(j&&/^https:\/\/is\.gd\//.test(j.shorturl||'')){try{localStorage.setItem(ck,JSON.stringify({l:u,s:j.shorturl}));}catch(e){}return j.shorturl;}
+ }catch(e){}
+ toast('Kürzen nicht möglich – der lange Link wird benutzt',true);
+ return u;
 }
 E.open=open;E.makeLink=makeLink;
 })();
