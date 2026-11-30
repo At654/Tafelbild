@@ -40,6 +40,11 @@ h1{font-size:clamp(2rem,4.4vw,4.2rem);line-height:1.1;margin:.1em 0 .15em;letter
 .chk:hover{border-color:var(--ok)}
 .chk[aria-checked=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .chk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.offb{flex:none;width:clamp(46px,4.4vw,66px);height:clamp(46px,4.4vw,66px);border-radius:14px;border:3px dashed var(--line);background:var(--card);color:var(--mut);font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.offb:hover{border-color:var(--acc)}
+.offb[aria-pressed=true]{background:var(--acc);border:3px solid var(--acc);color:#fff}
+.offb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.auf li.nok{border-color:var(--acc)}
 .auf li.done{border-color:var(--ok)}.auf li.done .lab{opacity:.6}.auf li.done .qr{opacity:.45}
 .prog{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;font-size:clamp(1rem,1.6vw,1.5rem);font-weight:700}
 .prog .pb{flex:1;min-width:140px;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -71,7 +76,7 @@ h1{font-size:clamp(2rem,4.4vw,4.2rem);line-height:1.1;margin:.1em 0 .15em;letter
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14213d;color:#fff;padding:9px 16px;border-radius:99px;display:none;z-index:60}
 .err{background:#fde4e3;border:2px solid #c9302c;color:#7a1412;border-radius:12px;padding:12px 14px;margin:1em 0}
 @media(max-width:700px){main{padding:12px 12px 50px}.auf li{flex-wrap:wrap}.auf .qr{width:96px}.top .hide-sm{display:none}}
-@media print{.top,.navbar,.hint,#toast,#ov{display:none!important}.slide{display:block!important;break-after:page}.kp li.hid{visibility:visible}body{background:#fff}}
+@media print{.top,.navbar,.hint,#toast,#ov,.offb{display:none!important}.slide{display:block!important;break-after:page}.kp li.hid{visibility:visible}body{background:#fff}}
 @media(prefers-reduced-motion:no-preference){.kp li{transition:opacity .2s}}
 </style>
 </head>
@@ -127,6 +132,21 @@ function fillProg(box,total,ol){
  if(LANG!=='de'){sm.textContent=n===total?T('all'):f(LANG,'prog');sm.dir=RTL[LANG]?'rtl':'ltr';sm.style.display='';}else sm.style.display='none';
 }
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+/* Nur auf dem Gerät der Lehrkraft (Stundenplan im selben Browser gespeichert): Aufträge als „nicht geschafft“ markieren →
+   erscheinen im nächsten Tagesplan dieser Klasse automatisch unter „Noch offen vom letzten Termin“. Schüler sehen diesen Knopf nicht. */
+const SPK='stundenplan_dashboard_v1';
+function tState(){try{const x=JSON.parse(localStorage.getItem(SPK)||'null');return x&&x.tagesplaene&&typeof x.tagesplaene==='object'?x:null;}catch(e){return null;}}
+function tTarget(s,open,it,idx){
+ const rec=s&&PLAN&&s.tagesplaene[(PLAN.k||'')+'|'+(PLAN.d||'')];if(!rec)return null;
+ const a=((open?rec.carry:rec.items)||[]).filter(i=>i&&i.l&&String(i.l).trim());
+ const c=a[idx];if(c&&String(c.l).trim()===it[0])return {rec,c};
+ const f=a.find(i=>String(i.l).trim()===it[0]);return f?{rec,c:f}:null;
+}
+function tToggle(open,it,idx,val){
+ const s=tState(),t=tTarget(s,open,it,idx);if(!t)return false;
+ t.c.off=!!val;t.rec.saved=new Date().toISOString();
+ try{localStorage.setItem(SPK,JSON.stringify(s));return true;}catch(e){return false;}
+}
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const T=k=>(UI[LANG]&&UI[LANG][k])||UI.de[k]||'';
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200);}
@@ -188,7 +208,8 @@ function listPage(kind){ /* kind 'open' = Vorseite „Noch offen“, 'plan' = Ag
  if(items.length){
   const pg=el('div','prog');const pb=el('div','pb');pb.appendChild(document.createElement('i'));pg.append(el('span','pt'),pb,el('small'));s.appendChild(pg);
   const ol=el('ol','auf'+(items.length>5?' two':''));
-  items.forEach(it=>{
+  const tS=tState();
+  items.forEach((it,idx)=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
    if(u){const a=el('a','lab',it[0]);a.href=u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(drawQr(cv,u))li.appendChild(cv);}
    else li.appendChild(el('span','lab',it[0]));
@@ -196,9 +217,18 @@ function listPage(kind){ /* kind 'open' = Vorseite „Noch offen“, 'plan' = Ag
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};
    cb.onclick=()=>{if(DONE.has(k))DONE.delete(k);else DONE.add(k);saveDone();sync();fillProg(pg,items.length,ol);};
    li.appendChild(cb);sync();
+   const tg=tTarget(tS,open,it,idx);
+   if(tg){
+    const ob=el('button','offb','↷');ob.type='button';ob.setAttribute('aria-pressed',!!tg.c.off);
+    ob.title='Nicht geschafft – erscheint im nächsten Plan unter „Noch offen vom letzten Termin“';ob.setAttribute('aria-label',ob.title+': '+it[0]);
+    const so=()=>{li.classList.toggle('nok',ob.getAttribute('aria-pressed')==='true');};so();
+    ob.onclick=()=>{const v=ob.getAttribute('aria-pressed')!=='true';if(tToggle(open,it,idx,v)){ob.setAttribute('aria-pressed',v);so();toast(v?'↷ Wird beim nächsten Termin unter „Noch offen“ angezeigt':'Nicht mehr vorgemerkt');}else toast('Konnte nicht gespeichert werden');};
+    li.appendChild(ob);
+   }
    ol.appendChild(li);
   });
   s.appendChild(ol);fillProg(pg,items.length,ol);
+  if(ol.querySelector('.offb'))s.appendChild(el('p','hint','↷ = nicht geschafft: kommt im nächsten Plan dieser Klasse automatisch unter „Noch offen vom letzten Termin“ (nur auf deinem Gerät sichtbar).'));
   if(items.some(x=>safeUrl(x[1]))){const hp=el('p','hint',UI.de.hint);s.appendChild(hp);if(LANG!=='de'){const t=el('p','hint',T('hint'));t.dir=RTL[LANG]?'rtl':'ltr';s.appendChild(t);}}
  }
  if(!open&&PLAN.x)s.appendChild(el('div','own',PLAN.x));
