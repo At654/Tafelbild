@@ -57,7 +57,17 @@ function linksOfKey(key){ /* Modul "LF4.M3" oder ganzes Lernfeld "LF4" */
  const out=[];const m=matOf(key);
  if(key.indexOf('.')>0){const u=unitOf(key);if(u){const pl=(m.pdf||'').trim()||pdfLink(u);if(pl&&isLink(pl))out.push({l:'Arbeitsblatt (PDF)',u:pl});}}
  (m.links||[]).forEach(x=>{if(x.u&&isLink(x.u))out.push({l:x.l||prettify(x.u),u:x.u});});
+ if(key.indexOf('.')<0)partFiles(key).forEach(x=>{if(!out.some(o=>norm(o.u)===x.u))out.push(x);});
  return out;
+}
+/* Ganzer Teil (Lernfeld, WiSo, Englisch, Mathe …): zusätzlich alle Spiele, Escape Rooms, Trainer, Quiz, Übungs-/Probeklausuren und Checks aus dem Ordner,
+   auch wenn sie in der Material-Liste des Teils nicht eingetragen sind. */
+const PART_PRE={WISO1:['WiSo1_','WiSo_'],WISO2:['WiSo2_','WiSo_'],'WPF-M':['WPF-Methoden_','Methoden_'],'WPF-G':['WPF-Grafiken_','Grafiken_'],'WPF-R':['WPF-Rechenfit_'],ENG:['Englisch_'],MATHE:['Fachlager_']};
+const PART_KW=/escape|spiel|trainer|quiz|klausur|probe|arena|abenteuer|story|krimi|planspiel|phantom|memory|activity|wiederholungstest|rettet|imperium|countdown|ladenmacher|blitzkasse|kassensturz|festival|detektiv|-check|lernlandschaft|raetsel|pruefungs/i;
+function partFiles(key){
+ const pre=PART_PRE[key]||(/^LF\d+$/.test(key)?[key+'_',key+' ']:null);if(!pre)return [];
+ return (FILES||[]).filter(f=>f.indexOf('/')<0&&/\.(html?|pdf)$/i.test(f)&&pre.some(p=>f.indexOf(p)===0)&&PART_KW.test(f)
+  &&!/Uebersicht/i.test(f)&&!/_M_\d+_.*Pruefungs-Check/i.test(f)).map(f=>({l:prettify(f),u:f}));
 }
 function dirFiles(dir){const pre=SRC_DIRS[dir][0];return (FILES||[]).filter(f=>f.indexOf(pre)===0&&/\.(html?|pdf|docx?|pptx?)$/i.test(f)).map(f=>({l:prettify(f),u:f}));}
 function cands(){
@@ -74,6 +84,7 @@ const norm=u=>(u||'').trim();
 /* Standard-Reihenfolge: Einstieg, Einstiegsmaterial, Arbeitsblatt, Arbeitsblatt online, Lösung, Digitales Arbeitsblatt, Bastelbögen, Online-Spiele, Sonstiges, ganz zuletzt Selbsttest.
    Gilt beim Anhaken und über „Automatisch sortieren“; mit ↑ ↓ kannst du danach selbst umsortieren. */
 const RANKS=[
+ [/klausur/i,7.5],
  [/^lesen:/i,0.2],[/^arbeitsheft:/i,0.6],
  [/selbsttest/i,9],[/l[öo]e?sung|musterl/i,4.1],[/lehrerhandreichung/i,4.2],[/einstiegsmaterial|einstiegs-material/i,1],
  [/einstieg|live-app|gta auftakt|auftakt/i,0],[/bastel|leporello|k[äa]e?rtchen/i,6],[/digitales arbeitsblatt|interaktives arbeitsblatt|digitale arbeitsbl/i,5],
