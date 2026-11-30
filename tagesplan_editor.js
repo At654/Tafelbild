@@ -19,6 +19,10 @@ const CSS=`#tpEd{position:fixed;inset:0;z-index:40;background:#0009;display:none
 #tpEd .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 #tpEd textarea,#tpEd input[type=text],#tpEd select{width:100%}
 #tpEd .chips{display:flex;flex-wrap:wrap;gap:6px}
+#tpEd #tpChips{display:block;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:4px 0}
+#tpEd #tpChips .chip{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-top:2px solid var(--line);border-radius:0;background:none;padding:8px 2px;font-size:14px}
+#tpEd #tpChips .chip:first-child{border-top:0}
+#tpEd #tpChips>.small{display:block;padding:8px 2px}
 #tpEd .chip{display:inline-flex;gap:6px;align-items:center;background:var(--free);border:1px solid var(--line);border-radius:99px;padding:3px 6px 3px 10px;font-size:13px}
 #tpEd .chip button{border:0;background:none;padding:0 4px;cursor:pointer;color:var(--mut)}
 #tpEd .list{border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;padding:4px 8px}
@@ -137,6 +141,8 @@ function open(klasse,date){
  loadKat().then(()=>{
   FILES=(typeof MAT_FILES!=='undefined'&&MAT_FILES)?[...MAT_FILES]:[];
   state.tagesplaene=state.tagesplaene&&typeof state.tagesplaene==='object'?state.tagesplaene:{};
+  try{const ls=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'),f=ls&&ls.tagesplaene&&ls.tagesplaene[keyOf(klasse,date)],c=state.tagesplaene[keyOf(klasse,date)];
+   if(f&&(!c||String(f.saved||'')>String(c.saved||'')))state.tagesplaene[keyOf(klasse,date)]=f;}catch(e){}
   const dk=dayKeys(klasse,date),sv=state.tagesplaene[keyOf(klasse,date)];
   ED={klasse,date,dayKeys:dk,mods:sv&&Array.isArray(sv.mods)?sv.mods.slice():dk.slice(),q:sv?sv.q:'',qAuto:!sv||sv.qAuto!==false,x:sv?sv.x||'':'',kx:sv?sv.kx||'':'',
    items:sv&&Array.isArray(sv.items)?sv.items.map(i=>({l:i.l,u:i.u,off:!!i.off})):[],note:sv?sv.note||'':'',carry:null,carryFrom:'',src:dk.length?'mod:'+dk[0]:'dir:nuetz',filter:''};
