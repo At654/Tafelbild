@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Baut die 20 Warenkarten (LF 2 Modul 10, Doppelstunde 2) als HTML (eine Karte = eine A4-Seite) + Lösungsblatt.
+"""Baut die 20 Warenkarten (LF 2 Modul 10, Doppelstunde 2) als HTML (6 Karten pro A4-Seite, 2x3, gestrichelte Schnittlinien) + Lösungsblatt.
    Aufruf:  python3 tools/lf2m10/waren.py   -> schreibt tools/lf2m10/_waren.html und _loesung.html
    PDF:     node tools/lf2m10/pdf.js        (Playwright, A4)"""
 import os,html
@@ -54,43 +54,45 @@ CSS=f'''
 @page{{size:A4;margin:0}}
 *{{box-sizing:border-box}}
 body{{margin:0;font-family:"Liberation Sans","DejaVu Sans",Arial,sans-serif;color:#14213d}}
-.seite{{width:210mm;height:297mm;padding:12mm 14mm;page-break-after:always;display:flex;flex-direction:column;position:relative;overflow:hidden}}
-.top{{display:flex;justify-content:space-between;align-items:center;font-size:11pt;color:#4a5873;font-weight:700}}
-.top .nr{{background:#14213d;color:#fff;border-radius:99px;padding:2mm 6mm;font-size:12pt}}
-.bild{{margin:4mm auto 3mm;width:76mm;height:76mm;border-radius:14mm;display:flex;align-items:center;justify-content:center;padding:6mm}}
-.emo{{font-family:"Noto Color Emoji";font-size:48mm;line-height:1}}
-.name{{text-align:center}}
-.name .de{{font-size:36pt;font-weight:800;line-height:1.05}}
-.name .l{{font-size:20pt;font-weight:700;color:#1f4fbf;margin-top:1.5mm}}
-.ar{{direction:rtl;font-family:"NSA","DejaVu Sans",sans-serif;font-size:26pt!important}}
-.preis{{text-align:center;margin:2mm 0 1mm;font-size:56pt;font-weight:800;color:#c2410c;line-height:1}}
-.preis small{{display:block;font-size:12pt;color:#4a5873;font-weight:700;margin-top:1mm}}
-.dauer{{margin:2mm auto 4mm;background:#fff3e3;border:2mm solid #e8710a;border-radius:6mm;padding:3mm 8mm;text-align:center;width:150mm}}
-.dauer .de{{font-size:19pt;font-weight:800}}
-.dauer .j{{font-size:30pt;font-weight:800;color:#c2410c;line-height:1.1}}
-.dauer .l{{font-size:13pt;font-weight:700;color:#4a5873}}
+.seite{{width:210mm;height:297mm;padding:5mm;page-break-after:always;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);overflow:hidden}}
+.k{{border:.35mm dashed #000;padding:2.6mm 3mm;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}}
+.top{{display:flex;justify-content:space-between;align-items:center;font-size:6.5pt;color:#000;font-weight:700}}
+.top .nr{{background:#fff;color:#000;border:.5mm solid #000;border-radius:99px;padding:.6mm 3mm;font-size:8pt}}
+.mid{{display:flex;gap:3mm;align-items:center;margin:2mm 0 2.4mm}}
+.bild{{background:#fff!important;border:.7mm solid #000;filter:grayscale(1) contrast(1.15);flex:none;width:32mm;height:32mm;border-radius:6mm;display:flex;align-items:center;justify-content:center;padding:2mm}}
+.emo{{font-family:"Noto Color Emoji";font-size:21mm;line-height:1}}
+.name{{flex:1;min-width:0}}
+.name .de{{font-size:17pt;font-weight:800;line-height:1.05}}
+.name .l{{font-size:10.5pt;font-weight:700;color:#000;margin-top:.5mm;line-height:1.15}}
+.ar{{direction:rtl;font-family:"NSA","DejaVu Sans",sans-serif;font-size:13pt!important}}
+.row{{display:flex;gap:2.5mm;align-items:stretch}}
+.preis{{flex:none;width:33mm;text-align:center;font-size:27pt;font-weight:800;color:#000;line-height:1;display:flex;flex-direction:column;justify-content:center}}
+.preis small{{display:block;font-size:7pt;color:#000;font-weight:700;margin-top:1.2mm;line-height:1.2}}
+.dauer{{flex:1;min-width:0;background:#fff;border:.9mm solid #000;border-radius:2.5mm;padding:1.2mm 2mm;text-align:center}}
+.dauer .de{{font-size:8.5pt;font-weight:800}}
+.dauer .j{{font-size:16pt;font-weight:800;color:#000;line-height:1.1}}
+.dauer .l{{font-size:7.4pt;font-weight:700;color:#000;line-height:1.25}}
 table{{border-collapse:collapse;width:100%;margin-top:auto;table-layout:fixed}}
-th{{background:#14213d;color:#fff;padding:2mm;font-size:10pt;vertical-align:top;border:1.2mm solid #fff}}
-th .a{{direction:rtl;font-family:"NSA",sans-serif;font-size:11pt}}
-td{{height:19mm;border:2px solid #14213d;background:#fff}}
-.hint{{font-size:9.5pt;color:#4a5873;text-align:center;margin-top:2mm}}
-.hint .ar{{font-size:10pt!important}}
+th{{background:#e3e3e3;color:#000;padding:1mm 1mm;font-size:7pt;vertical-align:top;border:.35mm solid #000;line-height:1.2}}
+th .a{{direction:rtl;font-family:"NSA",sans-serif;font-size:7.5pt}}
+td{{height:15mm;border:.35mm solid #14213d;background:#fff}}
 '''
-HEAD='''<table><tr><th><b>Preis</b><br>السعر · Fiyat · Giá</th><th><b>pro Jahr</b><br><span class="a">في السنة</span> · Yıllık · Mỗi năm</th><th><b>pro Monat</b><br><span class="a">في الشهر</span> · Aylık · Mỗi tháng</th><th><b>pro Tag</b><br><span class="a">في اليوم</span> · Günlük · Mỗi ngày</th></tr><tr><td></td><td></td><td></td><td></td></tr></table>
-<div class="hint">Rechne mit dem Taschenrechner. · <span class="ar">احسب بالآلة الحاسبة.</span> · Hesap makinesiyle hesapla. · Dùng máy tính để tính.</div>'''
+HEAD='''<table><tr><th><b>Preis</b><br><span class="a">السعر</span> · Fiyat · Giá</th><th><b>pro Jahr</b><br><span class="a">في السنة</span> · Yıllık · Mỗi năm</th><th><b>pro Monat</b><br><span class="a">في الشهر</span> · Aylık · Mỗi tháng</th><th><b>pro Tag</b><br><span class="a">في اليوم</span> · Günlük · Mỗi ngày</th></tr><tr><td></td><td></td><td></td><td></td></tr></table>'''
 def karte(i,w):
     de,ar,tr,vi,preis,j,p,col=w
     jd,ja,jt,jv=jahre(j)
-    return f'''<section class="seite">
-<div class="top"><span>LF 2 · Modul 10 · Cent pro Tag</span><span class="nr">Warenkarte · <span class="ar" style="font-size:11pt!important">بطاقة سلعة</span> · Ürün kartı · Thẻ hàng · {i} / 20</span></div>
-<div class="bild" style="background:{col}">{pic(p)}</div>
-<div class="name"><div class="de">{html.escape(de)}</div><div class="l ar">{ar}</div><div class="l">{tr}</div><div class="l">{vi}</div></div>
-<div class="preis">{eur(preis)}<small>Preis · <span class="ar" style="font-size:11pt!important">السعر</span> · Fiyat · Giá</small></div>
+    return f'''<div class="k">
+<div class="top"><span>LF 2 · Modul 10 · Cent pro Tag</span><span class="nr">Warenkarte {i} / 20</span></div>
+<div class="mid"><div class="bild" style="background:{col}">{pic(p)}</div>
+<div class="name"><div class="de">{html.escape(de)}</div><div class="l ar">{ar}</div><div class="l">{tr}</div><div class="l">{vi}</div></div></div>
+<div class="row"><div class="preis">{eur(preis)}<small>Preis · <span class="ar" style="font-size:7.5pt!important">السعر</span> · Fiyat · Giá</small></div>
 <div class="dauer"><div class="de">Übliche Nutzungsdauer</div><div class="j">{jd}</div>
-<div class="l ar" style="font-size:15pt!important">مدة الاستخدام المعتادة: {ja}</div><div class="l">Olağan kullanım süresi: {jt}</div><div class="l">Thời gian sử dụng thông thường: {jv}</div></div>
+<div class="l ar" style="font-size:9pt!important">مدة الاستخدام المعتادة: {ja}</div><div class="l">Olağan kullanım süresi: {jt}</div><div class="l">Thời gian sử dụng thông thường: {jv}</div></div></div>
 {HEAD}
-</section>'''
-open(os.path.join(ROOT,'_waren.html'),'w',encoding='utf-8').write('<!doctype html><html lang="de"><meta charset="utf-8"><title>Warenkarten LF2 M10</title><style>'+CSS+'</style><body>'+''.join(karte(i+1,w) for i,w in enumerate(W))+'</body></html>')
+</div>'''
+def seiten():
+    return ''.join('<section class="seite">'+''.join(karte(k+n+1,w) for n,w in enumerate(W[k:k+6]))+'</section>' for k in range(0,len(W),6))
+open(os.path.join(ROOT,'_waren.html'),'w',encoding='utf-8').write('<!doctype html><html lang="de"><meta charset="utf-8"><title>Warenkarten LF2 M10</title><style>'+CSS+'</style><body>'+seiten()+'</body></html>')
 # Lösungsblatt
 rows=''.join(f'<tr><td>{i+1}</td><td>{html.escape(w[0])}</td><td>{eur(w[4])}</td><td>{w[5]}</td><td>{eur2(w[4]/w[5])}</td><td>{eur2(w[4]/w[5]/12)}</td><td>{round(w[4]/w[5]/365*100)} Cent</td></tr>' for i,w in enumerate(W))
 LCSS=CSS+'''.l1{padding:14mm}h1{font-size:20pt;margin:0 0 3mm}table.l{width:100%;table-layout:auto;margin:4mm 0}table.l th{background:#14213d;color:#fff;font-size:10pt;padding:2mm 3mm;text-align:left}table.l td{height:auto;padding:2mm 3mm;border:1px solid #9aa6b4;font-size:10.5pt}p{font-size:10.5pt;line-height:1.45;margin:2mm 0}'''
