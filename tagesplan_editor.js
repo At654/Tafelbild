@@ -145,7 +145,7 @@ function open(klasse,date){
    if(f&&(!c||String(f.saved||'')>String(c.saved||'')))state.tagesplaene[keyOf(klasse,date)]=f;}catch(e){}
   const dk=dayKeys(klasse,date),sv=state.tagesplaene[keyOf(klasse,date)];
   ED={klasse,date,dayKeys:dk,mods:sv&&Array.isArray(sv.mods)?sv.mods.slice():dk.slice(),q:sv?sv.q:'',qAuto:!sv||sv.qAuto!==false,x:sv?sv.x||'':'',kx:sv?sv.kx||'':'',
-   items:sv&&Array.isArray(sv.items)?sv.items.map(i=>({l:i.l,u:i.u,off:!!i.off})):[],note:sv?sv.note||'':'',carry:null,carryFrom:'',src:dk.length?'mod:'+dk[0]:'dir:nuetz',filter:''};
+   rm:sv&&Array.isArray(sv.rm)?sv.rm.slice():[],ri:sv&&Array.isArray(sv.ri)?sv.ri.map(i=>({l:i.l,u:i.u})):[],rfilter:'',items:sv&&Array.isArray(sv.items)?sv.items.map(i=>({l:i.l,u:i.u,off:!!i.off})):[],note:sv?sv.note||'':'',carry:null,carryFrom:'',src:dk.length?'mod:'+dk[0]:'dir:nuetz',filter:''};
   if(ED.qAuto||!ED.q)ED.q=autoQ();
   if(sv&&Array.isArray(sv.carry)){ED.carry=sv.carry.map(i=>({l:i.l,u:i.u||'',off:!!i.off}));ED.carryFrom=sv.carryFrom||'';}
   else{const po=prevOff(klasse,date);ED.carry=po.list;ED.carryFrom=po.from;}
@@ -156,8 +156,42 @@ function open(klasse,date){
 function close(){const d=$('tpEd');if(d)d.classList.remove('on');}
 function persist(){
  if(!ED||typeof STUDENT!=='undefined'&&STUDENT)return;
- state.tagesplaene[keyOf(ED.klasse,ED.date)]={mods:ED.mods,q:ED.q,qAuto:ED.qAuto,x:ED.x,kx:ED.kx,items:ED.items.map(i=>({l:i.l,u:i.u,off:!!i.off})),carry:ED.carry.map(i=>({l:i.l,u:i.u,off:!!i.off})),carryFrom:ED.carryFrom,note:ED.note,saved:new Date().toISOString()};
+ state.tagesplaene[keyOf(ED.klasse,ED.date)]={mods:ED.mods,q:ED.q,qAuto:ED.qAuto,x:ED.x,kx:ED.kx,rm:ED.rm,ri:ED.ri.map(i=>({l:i.l,u:i.u})),items:ED.items.map(i=>({l:i.l,u:i.u,off:!!i.off})),carry:ED.carry.map(i=>({l:i.l,u:i.u,off:!!i.off})),carryFrom:ED.carryFrom,note:ED.note,saved:new Date().toISOString()};
  try{save();}catch(e){}
+}
+
+
+/* ---------- Wiederholung (Vorseite) ---------- */
+function prevMods(klasse,date){ /* Module des letzten Termins derselben Klasse */
+ const ks=Object.keys(state.tagesplaene||{}).filter(k=>k.indexOf(klasse+'|')===0&&k.slice(klasse.length+1)<date).sort(),k=ks[ks.length-1];
+ return k?((state.tagesplaene[k].mods)||[]).filter(m=>KAT&&KAT[m]):[];
+}
+function repCands(){
+ const L=[],seen=new Set(),parts=new Set();
+ const add=x=>{if(x&&!seen.has(norm(x.u))&&!TEACHER.test(x.l+' '+x.u)){seen.add(norm(x.u));L.push(x);}};
+ ED.rm.forEach(k=>{linksOfKey(k).forEach(add);parts.add(k.split('.')[0]);});
+ parts.forEach(pk=>linksOfKey(pk).forEach(add));
+ const f=(ED.rfilter||'').toLowerCase().trim();
+ return sortRank(f?L.filter(x=>(x.l+' '+x.u).toLowerCase().includes(f)):L);
+}
+function repAddMod(k){
+ if(!KAT||!KAT[k]||ED.rm.includes(k))return;
+ ED.rm.push(k);
+ /* Selbsttest des Moduls gleich als Übung vormerken */
+ const st=linksOfKey(k).find(x=>/selbsttest/i.test(x.l+' '+x.u));
+ if(st&&!ED.ri.some(y=>ikey(y)===ikey(st)))ED.ri.push({l:st.l,u:st.u});
+}
+function renderRep(){
+ const box=$('tpRep');if(!box)return;
+ const ch=ED.rm.map((k,i)=>`<span class="chip">${e2(modShort(k))}<button data-tp="rdelMod" data-i="${i}" title="Entfernen" aria-label="Entfernen">✕</button></span>`).join('')||'<span class="small">Keine Wiederholung – die Vorseite entfällt.</span>';
+ const L=repCands(),have=new Set(ED.ri.map(i=>norm(i.u)));
+ const pm=prevMods(ED.klasse,ED.date).filter(k=>!ED.rm.includes(k));
+ box.innerHTML=`<div id="tpRChips" class="chips">${ch}</div>
+ <div class="row"><select id="tpRAdd" style="flex:1;min-width:220px"><option value="">+ Modul zur Wiederholung hinzufügen …</option>${Object.keys(KAT||{}).map(k=>`<option value="${e2(k)}">${e2(modLabel(k))}</option>`).join('')}</select>${pm.length?`<button class="btn sm" data-tp="rprev">↶ Module vom letzten Termin übernehmen (${pm.length})</button>`:''}</div>
+ ${ED.rm.length?`<div class="small" style="margin-top:6px">Übung darunter – anhaken, was auf der Vorseite stehen soll:</div>
+ <div class="row"><input type="text" id="tpRFilter" style="flex:1;min-width:140px" placeholder="Suchen …" value="${e2(ED.rfilter)}"></div>
+ <div class="list">${L.slice(0,80).map(x=>`<label><input type="checkbox" data-tp="rcand" data-u="${e2(x.u)}" data-l="${e2(x.l)}" ${have.has(norm(x.u))?'checked':''}><span style="flex:1">${e2(x.l)}<br><span class="small">${e2(x.u)}</span></span></label>`).join('')||'<p class="small" style="padding:8px">Keine Dateien gefunden.</p>'}</div>`:''}
+ ${ED.ri.length?`<div id="tpRItems">${ED.ri.map((it,i)=>`<div class="it"><span class="nr">${i+1}</span><input type="text" data-tp="rlab" data-i="${i}" value="${e2(it.l)}" aria-label="Bezeichnung"><button class="btn sm danger" data-tp="rdel" data-i="${i}" aria-label="Entfernen">✕</button><span class="u">${e2(it.u||'(kein Link)')}</span></div>`).join('')}</div>`:''}`;
 }
 
 /* ---------- Ausgabe ---------- */
@@ -200,10 +234,13 @@ function renderAll(){
  <textarea id="tpX" style="min-height:70px" placeholder="z. B. Bitte Heft und Stift bereithalten. Gruppen: …">${e2(ED.x)}</textarea>
  <h3>6 · Eigene Key Learning Points (optional, eine pro Zeile)</h3>
  <textarea id="tpKx" style="min-height:56px" placeholder="Wird zusätzlich zu den Key Learning Points des Moduls auf Seite 2 angezeigt.">${e2(ED.kx)}</textarea>
+ <h3>7 · Wiederholung als Vorseite (optional)</h3>
+ <div class="small">Wenn du die Key Learning Points der letzten Stunde wiederholst: Modul wählen – sie erscheinen als erste Seite („Wiederholung“) und darunter die Übung.</div>
+ <div id="tpRep"></div>
  <div class="acts2"><button class="btn pri" data-tp="board">🖥️ Smartboard-Ansicht öffnen</button><button class="btn" data-tp="copy">🔗 Link kopieren</button><button class="btn" data-tp="share">⤴ Teilen</button><button class="btn" data-tp="mail">✉ E-Mail</button></div>
  <div class="row"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-tp="shortTog" ${shortOn()?'checked':''}> Link automatisch kürzen (is.gd; der Dienst sieht dabei Klasse, Datum und Auftragstitel)</label></div>
  <div class="linkbox" id="tpLinkBox"><label>Link zu diesem Plan (zum Verschicken an die Klasse):</label><input type="text" id="tpLink" readonly><p class="small">Der Link enthält den ganzen Plan. Schüler öffnen ihn am Handy, wählen ihre Sprache und sehen Aufträge und Key Learning Points. Hast du etwas geändert, kopiere den Link erneut.</p></div></div>`;
- renderChips();renderQsug();renderCands();renderItems();renderCarry();renderNote();
+ renderChips();renderQsug();renderCands();renderItems();renderCarry();renderNote();renderRep();
 }
 function renderChips(){
  $('tpChips').innerHTML=ED.mods.map((k,i)=>`<span class="chip">${e2(modShort(k))}${KAT&&KAT[k]?'':' <span class="small">(ohne Key Learning Points)</span>'}<button data-tp="delMod" data-i="${i}" title="Entfernen" aria-label="Entfernen">✕</button></span>`).join('')||'<span class="small">Kein Modul gewählt – unten eines hinzufügen.</span>';
@@ -236,12 +273,20 @@ function onInput(ev){
  else if(t.id==='tpX'){ED.x=t.value;persist();}
  else if(t.id==='tpKx'){ED.kx=t.value;persist();}
  else if(t.id==='tpFilter'){ED.filter=t.value;renderCands();}
+ else if(t.id==='tpRFilter'){ED.rfilter=t.value;const pos=t.selectionStart;renderRep();const n=$('tpRFilter');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}}
+ else if(t.dataset&&t.dataset.tp==='rlab'){const it=ED.ri[+t.dataset.i];if(it){it.l=t.value;persist();}}
  else if(t.dataset&&t.dataset.tp==='lab'){const it=ED.items[+t.dataset.i];if(it){it.l=t.value;persist();}}
  else if(t.dataset&&t.dataset.tp==='clab'){const it=ED.carry[+t.dataset.i];if(it){it.l=t.value;persist();}}
 }
 function onChange(ev){
  const t=ev.target;
  if(t.id==='tpSrc'){ED.src=t.value;ED.filter='';$('tpFilter').value='';renderCands();}
+ else if(t.id==='tpRAdd'&&t.value){repAddMod(t.value);persist();renderRep();}
+ else if(t.dataset&&t.dataset.tp==='rcand'){
+  const u=t.dataset.u,l=t.dataset.l,i=ED.ri.findIndex(x=>norm(x.u)===norm(u));
+  if(t.checked&&i<0)ED.ri=sortRank(ED.ri.concat([{l,u}]));else if(!t.checked&&i>=0)ED.ri.splice(i,1);
+  persist();renderRep();
+ }
  else if(t.id==='tpAddMod'&&t.value){if(!ED.mods.includes(t.value))ED.mods.push(t.value);t.value='';modsChanged();}
  else if(t.dataset&&t.dataset.tp==='shortTog'){try{localStorage.setItem('tp_short',t.checked?'1':'0');}catch(e){}}
  else if(t.dataset&&t.dataset.tp==='off'){const it=ED.items[+t.dataset.i];if(it){it.off=t.checked;persist();}}
@@ -254,10 +299,13 @@ function onChange(ev){
 }
 function modsChanged(){if(ED.qAuto||!ED.q.trim()){ED.q=autoQ();$('tpQ').value=ED.q;ED.qAuto=true;}persist();renderChips();renderQsug();}
 function onClick(ev){
- const b=ev.target.closest&&ev.target.closest('[data-tp]');if(!b||b.tagName==='INPUT'&&b.type==='text'||['cand','lab','clab','off','coff','shortTog'].includes(b.dataset.tp))return;
+ const b=ev.target.closest&&ev.target.closest('[data-tp]');if(!b||b.tagName==='INPUT'&&b.type==='text'||['cand','lab','clab','off','coff','shortTog','rcand','rlab','tpRFilter'].includes(b.dataset.tp))return;
  const a=b.dataset.tp,i=+b.dataset.i;
  switch(a){
   case 'close':close();break;
+  case 'rdelMod':ED.rm.splice(i,1);persist();renderRep();break;
+  case 'rdel':ED.ri.splice(i,1);persist();renderRep();break;
+  case 'rprev':prevMods(ED.klasse,ED.date).forEach(repAddMod);persist();renderRep();break;
   case 'delMod':ED.mods.splice(i,1);modsChanged();break;
   case 'sugQ':ED.q=suggestQ(b.dataset.k);ED.qAuto=false;$('tpQ').value=ED.q;persist();break;
   case 'allStu':{cands().filter(x=>!TEACHER.test(x.l+' '+x.u)).forEach(x=>{addItem(x);});persist();renderCands();renderItems();break;}
@@ -283,7 +331,8 @@ function showLink(u){$('tpLinkBox').style.display='block';$('tpLink').value=u;}
 function plan(){
  const mods=ED.mods.filter(k=>KAT&&KAT[k]);
  return {v:1,d:ED.date,k:ED.klasse,h:ED.mods.map(modShort).join(' + '),q:ED.q.trim(),x:ED.x.trim(),m:mods,kx:ED.kx.split('\n').map(s=>s.trim()).filter(Boolean),
-  i:ED.items.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):'']),o:ED.carry.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):'']),od:ED.carryFrom||''};
+  i:ED.items.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):'']),o:ED.carry.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):'']),od:ED.carryFrom||'',
+  rm:ED.rm.filter(k=>KAT&&KAT[k]),ri:ED.ri.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):''])};
 }
 const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 async function makeLink(){
