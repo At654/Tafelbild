@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stimmt das?</title><style>:root{--bg:#f4f1ea;--panel:#fff;--ink:#1c1b19;--muted:#5f5a52;--line:#d8d2c4;--acc:#1f6f54;--accink:#fff;--bad:#a3291f;--good:#1f6f54;--gold:#b8860b;font-size:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#15140f;--panel:#201f19;--ink:#f1efe6;--muted:#b0aa9c;--line:#3a382e;--acc:#4cb892;--accink:#0c1512;--bad:#e2685c;--good:#4cb892;--gold:#e0b24a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Atkinson Hyperlegible,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.3em 0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:var(--accink);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;margin:4px 4px 4px 0;min-height:48px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input:not([type]){font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:280px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.muted{color:var(--muted)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.big{font-size:1.6rem;font-weight:800}
+.hint{background:#fff2cc;color:#3a2d00;border-radius:10px;padding:10px;margin-top:8px}
+.tafel .wrap{max-width:1200px}.tafel{font-size:26px}
+.zoom{position:fixed;right:8px;bottom:8px;display:flex;gap:6px}
+.zoom button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer}
+</style></head><body><div class="wrap" id="app"></div>
+<script>(function(){var z=document.createElement('div');z.className='zoom';z.innerHTML='<button id="zm">A−</button><button id="zp">A+</button><button id="zt">Tafel</button>';document.body.appendChild(z);
+var s=20;function set(){document.documentElement.style.fontSize=s+'px'}
+document.getElementById('zm').onclick=function(){s=Math.max(14,s-2);set()};document.getElementById('zp').onclick=function(){s=Math.min(36,s+2);set()};
+document.getElementById('zt').onclick=function(){document.body.classList.toggle('tafel');s=document.body.classList.contains('tafel')?26:20;set()}})();
+function parseNum(v){v=String(v).trim().replace(/\s|€|%|kg|m²|kWh|Stück/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return parseFloat(v)}
+function de(x){var r=Math.round(x*100)/100;var p=String(r).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return p.join(',')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function note(pct){return pct>=92?1:pct>=82?2:pct>=67?3:pct>=50?4:pct>=30?5:6}
+</script>
+<script>
+var CFG={"title": "Stimmt das? Prozent-Fallen erkennen", "intro": "Entscheide bei jeder Aussage: stimmt sie oder stimmt sie nicht? Danach siehst du die Begründung. Auch im Plenum am Beamer nutzbar: Klasse stimmt per Handzeichen ab.", "seconds": 0, "shuffle": true, "grade": false, "questions": [{"type": "mc", "q": "Ein Preis steigt um 50 % und sinkt danach um 50 %. Er ist wieder so hoch wie am Anfang.", "opts": ["Stimmt", "Stimmt nicht"], "a": 1, "e": "100 € → 150 € → 75 €. Das sind −25 % insgesamt, denn die 50 % beziehen sich auf unterschiedliche Grundwerte."}, {"type": "mc", "q": "Die Auslastung steigt von 70 % auf 84 %. Das sind 14 Prozentpunkte.", "opts": ["Stimmt", "Stimmt nicht"], "a": 0, "e": "84 − 70 = 14 Prozentpunkte."}, {"type": "mc", "q": "Die Auslastung steigt von 70 % auf 84 %. Das ist eine Steigerung um 14 %.", "opts": ["Stimmt", "Stimmt nicht"], "a": 1, "e": "14 : 70 = 20 %. 14 sind Prozentpunkte, relativ sind es +20 %."}, {"type": "mc", "q": "Der Bestand steigt von 4.000 auf 4.600 Stück. Das sind +15 %.", "opts": ["Stimmt", "Stimmt nicht"], "a": 0, "e": "600 : 4.000 = 0,15 = 15 %."}, {"type": "mc", "q": "Ein Preis sinkt von 80 € auf 60 € (−25 %). Steigt er wieder von 60 € auf 80 €, ist das eine Steigerung um 25 %.", "opts": ["Stimmt", "Stimmt nicht"], "a": 1, "e": "20 : 60 = 33,3 %. Der Grundwert ist jetzt 60 €, nicht mehr 80 €."}, {"type": "mc", "q": "Ein Preis steigt um 10 % und sinkt danach um 10 %. Er ist danach wieder so hoch wie am Anfang.", "opts": ["Stimmt", "Stimmt nicht"], "a": 1, "e": "100 € → 110 € → 99 €."}, {"type": "mc", "q": "Zwei Preiserhöhungen von je 10 % hintereinander ergeben insgesamt 21 %.", "opts": ["Stimmt", "Stimmt nicht"], "a": 0, "e": "1,10 · 1,10 = 1,21 → +21 %."}, {"type": "mc", "q": "Sinkt die Fehlerquote von 0,5 % auf 0,25 %, hat sie sich halbiert.", "opts": ["Stimmt", "Stimmt nicht"], "a": 0, "e": "0,25 : 0,5 = 0,5. Absolut sind es −0,25 Prozentpunkte, relativ −50 %."}, {"type": "mc", "q": "Prozentsätze über 100 % gibt es nicht.", "opts": ["Stimmt", "Stimmt nicht"], "a": 1, "e": "Doch: Ist P größer als G, ist p über 100 %, zum Beispiel 120 % Auslastung bei Überbelegung."}, {"type": "mc", "q": "Bruttopreis 119 € bei 19 % Mehrwertsteuer: Der Nettopreis ist 119 € − 19 % = 96,39 €.", "opts": ["Stimmt", "Stimmt nicht"], "a": 1, "e": "Die 19 % beziehen sich auf den Nettopreis: 119 : 1,19 = 100 €."}]};var Q=CFG.questions,i=0,score=0,wrong=[],t0,timer,left,answered=false,order;
+var app=document.getElementById('app');
+function start(){order=CFG.shuffle?shuffle(Q.map(function(_,k){return k})):Q.map(function(_,k){return k});i=0;score=0;wrong=[];show()}
+function intro(){app.innerHTML='<h1>'+esc(CFG.title)+'</h1><div class="card"><p>'+CFG.intro+'</p><p class="muted">'+Q.length+' Fragen'+(CFG.seconds?' · '+CFG.seconds+' Sekunden pro Frage':'')+'</p><button class="btn" id="go">Los geht\'s</button></div>';document.getElementById('go').onclick=start}
+function show(){if(i>=order.length)return end();var q=Q[order[i]];answered=false;
+ var h='<div class="top"><span>Frage '+(i+1)+' von '+order.length+'</span><span>Punkte: '+score+'</span>'+(CFG.seconds?'<span id="tm" class="big">'+CFG.seconds+'</span>':'')+'</div><div class="bar"><i style="width:'+(i/order.length*100)+'%"></i></div><div class="card"><div class="big" style="font-size:1.25rem">'+q.q+'</div>';
+ if(q.type==='num'){h+='<p><input id="ans" inputmode="decimal" placeholder="Ergebnis"> <span class="muted">'+(q.unit||'')+'</span></p><button class="btn" id="chk">Prüfen</button>'}
+ else{h+='<div class="opts">'+q.opts.map(function(o,k){return '<button class="btn alt opt" data-k="'+k+'">'+esc(o)+'</button>'}).join('')+'</div>'}
+ h+='<div id="fb"></div></div>';app.innerHTML=h;
+ if(q.type==='num'){var inp=document.getElementById('ans');inp.focus();inp.onkeydown=function(e){if(e.key==='Enter')check()};document.getElementById('chk').onclick=check}
+ else Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){check(parseInt(b.dataset.k))}});
+ if(CFG.seconds){left=CFG.seconds;clearInterval(timer);timer=setInterval(function(){left--;var e=document.getElementById('tm');if(e)e.textContent=left;if(left<=0){clearInterval(timer);if(!answered)check(null,true)}},1000)}}
+function check(k,timeout){if(answered)return;answered=true;clearInterval(timer);var q=Q[order[i]],ok=false,given='';
+ if(q.type==='num'){given=document.getElementById('ans').value;var v=parseNum(given);ok=!timeout&&!isNaN(v)&&Math.abs(v-q.a)<0.006}
+ else{ok=(k===q.a);given=k==null?'':q.opts[k]}
+ if(ok){var pts=CFG.seconds?1+(left>CFG.seconds*0.6?1:0):1;score+=pts}else wrong.push(order[i]);
+ var corr=q.type==='num'?de(q.a)+' '+(q.unit||''):q.opts[q.a];
+ document.getElementById('fb').innerHTML='<p class="'+(ok?'ok':'no')+'">'+(timeout?'Zeit abgelaufen. ':'')+(ok?'Richtig!':'Leider falsch.')+(ok?'':' Richtig ist: <b>'+esc(corr)+'</b>')+'</p><p>'+q.e+'</p><button class="btn" id="nx">'+(i+1>=order.length?'Zur Auswertung':'Weiter')+'</button>';
+ Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b,j){if(j===q.a)b.style.borderColor='var(--good)';else if(j===k)b.style.borderColor='var(--bad)';b.disabled=true});
+ var inp=document.getElementById('ans');if(inp)inp.disabled=true;var c=document.getElementById('chk');if(c)c.disabled=true;
+ document.getElementById('nx').onclick=function(){i++;show()};document.getElementById('nx').focus()}
+function end(){var maxp=Q.length*(CFG.seconds?2:1),pct=Math.round(score/maxp*100);
+ var amp=pct>=80?'🟢 grün – sicher':pct>=50?'🟡 gelb – fast':'🔴 rot – noch üben';
+ app.innerHTML='<h1>Geschafft!</h1><div class="card"><p class="big">'+score+' von '+maxp+' Punkten ('+pct+' %)</p><p>Ampel: '+amp+'</p>'+(CFG.grade?'<p>Note (Schätzung): <b>'+note(pct)+'</b></p>':'')+
+ (wrong.length?'<h2>Das solltest du wiederholen</h2><ul>'+wrong.map(function(k){return '<li>'+Q[k].q+'</li>'}).join('')+'</ul>':'<p class="ok">Alles richtig!</p>')+
+ '<p class="muted">Zeige diese Seite deiner Lehrkraft (Foto genügt).</p><button class="btn" id="again">Nochmal</button>'+(wrong.length?'<button class="btn alt" id="rep">Nur Fehler wiederholen</button>':'')+'</div>';
+ document.getElementById('again').onclick=start;var r=document.getElementById('rep');if(r)r.onclick=function(){order=wrong.slice();wrong=[];i=0;score=0;show()}}
+intro();
+</script></body></html>

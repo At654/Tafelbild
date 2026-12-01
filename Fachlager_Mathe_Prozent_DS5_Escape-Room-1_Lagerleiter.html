@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape Room 1</title><style>:root{--bg:#f4f1ea;--panel:#fff;--ink:#1c1b19;--muted:#5f5a52;--line:#d8d2c4;--acc:#1f6f54;--accink:#fff;--bad:#a3291f;--good:#1f6f54;--gold:#b8860b;font-size:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#15140f;--panel:#201f19;--ink:#f1efe6;--muted:#b0aa9c;--line:#3a382e;--acc:#4cb892;--accink:#0c1512;--bad:#e2685c;--good:#4cb892;--gold:#e0b24a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Atkinson Hyperlegible,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.3em 0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:var(--accink);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;margin:4px 4px 4px 0;min-height:48px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input:not([type]){font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:280px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.muted{color:var(--muted)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.big{font-size:1.6rem;font-weight:800}
+.hint{background:#fff2cc;color:#3a2d00;border-radius:10px;padding:10px;margin-top:8px}
+.tafel .wrap{max-width:1200px}.tafel{font-size:26px}
+.zoom{position:fixed;right:8px;bottom:8px;display:flex;gap:6px}
+.zoom button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer}
+
+.lock{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.code{font-size:1.4rem;font-weight:800;letter-spacing:.1em;background:#1c1b19;color:#7CFC9A;border-radius:8px;padding:4px 14px;display:inline-block}
+.room{border-left:6px solid var(--line)}.room.solved{border-left-color:var(--good)}.room.locked{opacity:.45}
+table.t{border-collapse:collapse;margin:6px 0}table.t td,table.t th{border:1px solid var(--line);padding:4px 10px}
+</style></head><body><div class="wrap" id="app"></div><script>(function(){var z=document.createElement('div');z.className='zoom';z.innerHTML='<button id="zm">A−</button><button id="zp">A+</button><button id="zt">Tafel</button>';document.body.appendChild(z);
+var s=20;function set(){document.documentElement.style.fontSize=s+'px'}
+document.getElementById('zm').onclick=function(){s=Math.max(14,s-2);set()};document.getElementById('zp').onclick=function(){s=Math.min(36,s+2);set()};
+document.getElementById('zt').onclick=function(){document.body.classList.toggle('tafel');s=document.body.classList.contains('tafel')?26:20;set()}})();
+function parseNum(v){v=String(v).trim().replace(/\s|€|%|kg|m²|kWh|Stück/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return parseFloat(v)}
+function de(x){var r=Math.round(x*100)/100;var p=String(r).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return p.join(',')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function note(pct){return pct>=92?1:pct>=82?2:pct>=67?3:pct>=50?4:pct>=30?5:6}
+</script>
+<script>
+var E={"title": "Escape Room 1: Der Lagerleiter ist eingesperrt", "minutes": 40, "story": "Es ist Freitag, 17:45 Uhr in der Nordstadt-Kauf GmbH in Bremerhaven. Lagerleiter Herr Brandt hat sich im Büro eingeschlossen, weil der Schlüssel verschwunden ist. Die Tür hat vier Zahlenschlösser. Rechnet die Rätsel, sammelt die Codes und holt ihn raus!", "riddles": [{"name": "Rätsel 1: Das Lagertor", "t": "Das Lager hat 2.400 Plätze. 15 % sind gesperrt. Wie viele Plätze sind gesperrt?", "a": 360, "code": "360", "h": "Gesucht ist der Prozentwert P: P = G · p : 100.", "e": "2.400 · 15 : 100 = 360"}, {"name": "Rätsel 2: Das Büro", "t": "Von 250 Kartons im Wareneingang sind 45 beschädigt. Wie viel Prozent sind das?", "a": 18, "code": "18", "h": "Gesucht ist der Prozentsatz p: p = P : G · 100.", "e": "45 : 250 · 100 = 18 %"}, {"name": "Rätsel 3: Der Tresor", "t": "12 % der Wertware sind 96 Stück. Wie viele Stück Wertware gibt es insgesamt?", "a": 800, "code": "800", "h": "Gesucht ist der Grundwert G: G = P · 100 : p.", "e": "96 : 12 · 100 = 800"}, {"name": "Rätsel 4: Das Funkgerät", "t": "7,5 % von 840 Paketen sind falsch etikettiert. Wie viele Pakete sind das?", "a": 63, "code": "63", "h": "Gesucht ist P. 840 · 7,5 : 100.", "e": "840 · 7,5 : 100 = 63"}], "finaltext": "Gebt die Summe aller vier Codes als Schloss-Code ein.", "final": 1241, "finalhint": "Tipp: Codes addieren.", "extra": "Herr Brandt wiegt 80 kg, 2,5 % davon sind sein Rucksack. Wie viel kg ist das? (Lösung: 2 kg.) Und welchen Anteil seiner 480 Minuten Schicht hat er mit 66 Minuten Wegezeit verbraucht? (Lösung: 13,75 %.)"};var app=document.getElementById('app'),st=null,tmr=null,t0=0,penalty=0;
+function load(){return {solved:{},hints:{},final:false,extra:false}}
+function intro(){app.innerHTML='<h1>🔐 '+esc(E.title)+'</h1><div class="card"><p>'+E.story+'</p><p>Ihr habt <b>'+E.minutes+' Minuten</b>. Löst alle Rätsel, schreibt jeden Code auf und gebt am Ende den Schloss-Code ein. Tipps kosten je 2 Strafminuten.</p><p>Teamname: <input id="tn" placeholder="Teamname"></p><button class="btn" id="go">Escape starten</button></div>';
+ document.getElementById('go').onclick=function(){st=load();st.team=document.getElementById('tn').value||'Team';t0=Date.now();penalty=0;draw();tmr=setInterval(tick,1000)}}
+function el(){var s=Math.floor((Date.now()-t0)/1000)+penalty*60;return s}
+function fmt(s){var m=Math.floor(s/60);return m+':'+('0'+(s%60)).slice(-2)}
+function tick(){var e=document.getElementById('tm');if(e){var s=el();e.textContent=fmt(s);e.style.color=s>E.minutes*60?'var(--bad)':''}}
+function draw(){var n=Object.keys(st.solved).length;
+ var h='<div class="top"><span>'+esc(st.team)+'</span><span class="big" id="tm">'+fmt(el())+'</span><span>Rätsel: '+n+' / '+E.riddles.length+'</span></div><div class="bar"><i style="width:'+(n/E.riddles.length*100)+'%"></i></div>';
+ E.riddles.forEach(function(q,k){var sv=st.solved[k];h+='<div class="card room'+(sv?' solved':'')+'"><h2>'+(sv?'🔓 ':'🔒 ')+esc(q.name)+'</h2><p>'+q.t+'</p>';
+  if(sv)h+='<p>Code: <span class="code">'+q.code+'</span></p><p class="ok">'+q.e+'</p>';
+  else{h+='<div class="lock"><input id="a'+k+'" inputmode="decimal" placeholder="Ergebnis"><button class="btn" data-c="'+k+'">Prüfen</button><button class="btn alt" data-h="'+k+'">Tipp (+2 Min.)</button></div><div id="m'+k+'"></div>';if(st.hints[k])h+='<div class="hint">'+q.h+'</div>'}
+  h+='</div>'});
+ if(n===E.riddles.length){h+='<div class="card room"><h2>🚪 Der Ausgang</h2><p>'+E.finaltext+'</p>'+(st.final?'':'<div class="lock"><input id="fin" inputmode="numeric" placeholder="Schloss-Code"><button class="btn" id="fc">Öffnen</button></div><div id="fm"></div>')+'</div>'}
+ if(st.final){clearInterval(tmr);var s=el(),ok=s<=E.minutes*60;h+='<div class="card"><h1>🎉 Ihr seid raus!</h1><p class="big">Zeit: '+fmt(s)+' (inkl. Strafminuten: '+penalty+')</p><p>'+(ok?'In der Zeit geschafft. ':'Zeit überschritten – trotzdem geschafft. ')+'Foto an die Lehrkraft für die Siegerliste.</p>'+(E.extra?'<h2>Zusatzrätsel für Experten</h2><p>'+E.extra+'</p>':'')+'<button class="btn" id="again">Nochmal spielen</button></div>'}
+ app.innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll('[data-c]'),function(b){b.onclick=function(){var k=+b.dataset.c,v=parseNum(document.getElementById('a'+k).value);if(!isNaN(v)&&Math.abs(v-E.riddles[k].a)<0.006){st.solved[k]=true;draw()}else document.getElementById('m'+k).innerHTML='<p class="no">Das Schloss bleibt zu. Rechne noch einmal nach.</p>'}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-h]'),function(b){b.onclick=function(){var k=+b.dataset.h;if(!st.hints[k]){st.hints[k]=true;penalty+=2}draw()}});
+ var fc=document.getElementById('fc');if(fc)fc.onclick=function(){var v=parseInt(document.getElementById('fin').value,10);if(v===E.final){st.final=true;draw()}else document.getElementById('fm').innerHTML='<p class="no">Falscher Code. Schaut euch die Codes der Rätsel noch einmal an. '+E.finalhint+'</p>'};
+ var ag=document.getElementById('again');if(ag)ag.onclick=intro}
+intro();
+</script></body></html>

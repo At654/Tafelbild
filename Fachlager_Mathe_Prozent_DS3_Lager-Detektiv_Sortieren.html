@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lager-Detektiv</title><style>:root{--bg:#f4f1ea;--panel:#fff;--ink:#1c1b19;--muted:#5f5a52;--line:#d8d2c4;--acc:#1f6f54;--accink:#fff;--bad:#a3291f;--good:#1f6f54;--gold:#b8860b;font-size:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#15140f;--panel:#201f19;--ink:#f1efe6;--muted:#b0aa9c;--line:#3a382e;--acc:#4cb892;--accink:#0c1512;--bad:#e2685c;--good:#4cb892;--gold:#e0b24a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Atkinson Hyperlegible,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.3em 0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:var(--accink);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;margin:4px 4px 4px 0;min-height:48px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input:not([type]){font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:280px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.muted{color:var(--muted)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.big{font-size:1.6rem;font-weight:800}
+.hint{background:#fff2cc;color:#3a2d00;border-radius:10px;padding:10px;margin-top:8px}
+.tafel .wrap{max-width:1200px}.tafel{font-size:26px}
+.zoom{position:fixed;right:8px;bottom:8px;display:flex;gap:6px}
+.zoom button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer}
+
+.cardx{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer}.cardx.sel{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.bin{border:3px dashed var(--line);border-radius:14px;padding:10px;min-height:120px;cursor:pointer}.bin h2{margin:0 0 6px}.bin .cardx{cursor:default;font-size:.85rem}
+.bin.hot{border-color:var(--acc)}
+</style></head><body><div class="wrap" id="app"></div><script>(function(){var z=document.createElement('div');z.className='zoom';z.innerHTML='<button id="zm">A−</button><button id="zp">A+</button><button id="zt">Tafel</button>';document.body.appendChild(z);
+var s=20;function set(){document.documentElement.style.fontSize=s+'px'}
+document.getElementById('zm').onclick=function(){s=Math.max(14,s-2);set()};document.getElementById('zp').onclick=function(){s=Math.min(36,s+2);set()};
+document.getElementById('zt').onclick=function(){document.body.classList.toggle('tafel');s=document.body.classList.contains('tafel')?26:20;set()}})();
+function parseNum(v){v=String(v).trim().replace(/\s|€|%|kg|m²|kWh|Stück/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return parseFloat(v)}
+function de(x){var r=Math.round(x*100)/100;var p=String(r).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return p.join(',')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function note(pct){return pct>=92?1:pct>=82?2:pct>=67?3:pct>=50?4:pct>=30?5:6}
+</script>
+<script>
+var T=[{"t": "Das Lager hat 2.400 m². 35 % sind Regalfläche. Wie viel m²?", "c": "P", "e": "G und p sind gegeben, der Teil P ist gesucht."}, {"t": "Eine Lieferung wiegt 1.250 kg, der Schwund beträgt 1,2 %. Wie viel kg gehen verloren?", "c": "P", "e": "G und p sind gegeben."}, {"t": "1.600 Positionen, Fehlerquote 0,75 %. Wie viele Fehler?", "c": "P", "e": "G und p sind gegeben."}, {"t": "Listenpreis 85 €, 15 % Rabatt. Wie hoch ist der Rabatt in €?", "c": "P", "e": "G und p sind gegeben, der Rabatt ist der Teil P."}, {"t": "48 von 640 Positionen sind falsch. Wie hoch ist die Fehlerquote?", "c": "p", "e": "P und G sind gegeben, die Quote ist p."}, {"t": "3.850 von 5.000 Plätzen sind belegt. Wie hoch ist die Auslastung?", "c": "p", "e": "P und G sind gegeben."}, {"t": "156 von 2.400 Sendungen kommen zurück. Wie hoch ist die Retourenquote?", "c": "p", "e": "P und G sind gegeben."}, {"t": "Soll 8.400 Stück, Ist 8.274 Stück. Wie viel Prozent beträgt die Differenz?", "c": "p", "e": "P = 126 (Differenz) und G = 8.400 sind gegeben, gesucht ist p."}, {"t": "18 % einer Lieferung sind 270 Paletten. Wie viele Paletten hat die Lieferung?", "c": "G", "e": "p und P sind gegeben, das Ganze G ist gesucht."}, {"t": "Der Schwund von 2 % beträgt 36 kg. Wie schwer war die Ware?", "c": "G", "e": "p und P sind gegeben."}, {"t": "85 % Auslastung entsprechen 1.020 Plätzen. Wie viele Plätze hat das Lager?", "c": "G", "e": "p und P sind gegeben."}, {"t": "Der Akku hat noch 35 % Ladung, das sind 14 kWh. Wie groß ist der Akku?", "c": "G", "e": "p und P sind gegeben."}];var app=document.getElementById('app'),pool,bins,sel=null,checked=false;
+var BN={P:'Prozentwert P gesucht (der Teil)',p:'Prozentsatz p gesucht (wie viel Prozent?)',G:'Grundwert G gesucht (das Ganze)'};
+function init(){pool=shuffle(T.map(function(_,k){return k}));bins={P:[],p:[],G:[]};sel=null;checked=false;draw()}
+function draw(){var h='<h1>Lager-Detektiv: Was ist gesucht?</h1><p>Tippe erst eine Aufgabe, dann das passende Feld. Noch nicht rechnen!</p><div class="card">';
+ if(!pool.length&&!checked)h+='<p><b>Alles sortiert.</b></p><button class="btn" id="chk">Überprüfen</button>';
+ pool.forEach(function(k){h+='<div class="cardx'+(sel===k?' sel':'')+'" data-k="'+k+'">'+T[k].t+'</div>'});h+='</div><div class="bins">';
+ ['P','p','G'].forEach(function(b){h+='<div class="bin" data-b="'+b+'"><h2>'+BN[b]+'</h2>'+bins[b].map(function(k){var c=checked?(T[k].c===b?'✅ ':'❌ '):'';return '<div class="cardx" data-u="'+k+'" data-bb="'+b+'">'+c+T[k].t+(checked&&T[k].c!==b?'<br><b>Richtig: '+BN[T[k].c]+'</b><br>'+T[k].e:'')+'</div>'}).join('')+'</div>'});h+='</div>';
+ if(checked){var ok=0;['P','p','G'].forEach(function(b){bins[b].forEach(function(k){if(T[k].c===b)ok++})});h+='<div class="card"><p class="big">'+ok+' von '+T.length+' richtig</p><button class="btn" id="re">Nochmal</button></div>'}
+ app.innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll('[data-k]'),function(e){e.onclick=function(){sel=+e.dataset.k;draw()}});
+ Array.prototype.forEach.call(document.querySelectorAll('.bin'),function(e){e.onclick=function(ev){if(checked||sel===null)return;if(ev.target.dataset.u)return;bins[e.dataset.b].push(sel);pool=pool.filter(function(x){return x!==sel});sel=null;draw()}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-u]'),function(e){e.onclick=function(ev){ev.stopPropagation();if(checked)return;var k=+e.dataset.u,b=e.dataset.bb;bins[b]=bins[b].filter(function(x){return x!==k});pool.push(k);draw()}});
+ var c=document.getElementById('chk');if(c)c.onclick=function(){checked=true;draw()};var r=document.getElementById('re');if(r)r.onclick=init}
+init();
+</script></body></html>

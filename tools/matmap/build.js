@@ -26,7 +26,7 @@ function walk(dir, rel, out) {
   await b.close();
   const raw = fs.readFileSync(path.join(ROOT, 'uebersicht_daten.js'), 'utf8');
   const U = JSON.parse(raw.slice(raw.indexOf('=') + 1).trim().replace(/;$/, ''));
-  const KMAP = { 'MATHE.B1': 'MATHE.M2', 'MATHE.D1': 'MATHE.M3', 'MATHE.G1': 'MATHE' };
+  const KMAP = { 'MATHE.B1': 'MATHE.M2', 'MATHE.D1': 'MATHE.M3', 'MATHE.P1': 'MATHE.M4','MATHE.G1': 'MATHE' };
   const mat = {};
   const ok = u => /^https?:/i.test(u) || has.has(u);
   Object.keys(cur).forEach(k => {
