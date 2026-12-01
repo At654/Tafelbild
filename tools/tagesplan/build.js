@@ -40,6 +40,11 @@ klp.split('<section class="lf"').slice(1).forEach(sec=>{
  Object.keys(Z.mods).forEach(key=>{const m=Z.mods[key],i=key.indexOf('.'),pid=key.slice(0,i),code=key.slice(i+1);
   const pts=m.p.map(a=>{const d={};Z.langs.forEach((l,j)=>{if(a[j])d[l]=a[j];});return d;});
   (parts[pid]=parts[pid]||{})[code]={t:m.t,tt:{},p:pts};cat[key]={t:m.t,q:m.q||'',n:pts.length};n++;});}
+/* Nachtrag: Übersetzungen es/ru/pt/ti für Punkte, die im Quell-HTML fehlen (tools/tagesplan/klp_nachtrag.tsv) */
+{let nn=0;rd('tools/tagesplan/klp_nachtrag.tsv').split('\n').forEach(l=>{if(!l||l[0]==='#')return;const c=l.split('\t'),m=/^(.+)\.(M\d+)\.(\d+)$/.exec(c[0]);if(!m)return;
+  const pt=parts[m[1]]&&parts[m[1]][m[2]]&&parts[m[1]][m[2]].p[+m[3]];if(!pt)return;
+  ['es','ru','pt','ti'].forEach((lg,i)=>{if(c[i+1]&&!pt[lg]){pt[lg]=c[i+1].trim();nn++;}});});
+ console.log('Nachtrag:',nn,'Übersetzungen ergänzt');}
 fs.mkdirSync(path.join(root,'tagesplan_daten'),{recursive:true});
 Object.keys(parts).forEach(pid=>{
  fs.writeFileSync(path.join(root,'tagesplan_daten',pid+'.js'),'/* Key Learning Points '+pid+' (erzeugt mit tools/tagesplan/build.js – nicht von Hand ändern). Übersetzungen maschinell erstellt. */\nwindow.TPD&&TPD.add('+JSON.stringify(pid)+','+JSON.stringify(parts[pid])+');\n');
