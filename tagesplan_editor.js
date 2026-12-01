@@ -332,7 +332,7 @@ function plan(){
  const mods=ED.mods.filter(k=>KAT&&KAT[k]);
  return {v:1,d:ED.date,k:ED.klasse,h:ED.mods.map(modShort).join(' + '),q:ED.q.trim(),x:ED.x.trim(),m:mods,kx:ED.kx.split('\n').map(s=>s.trim()).filter(Boolean),
   i:ED.items.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):'']),o:ED.carry.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):'']),od:ED.carryFrom||'',
-  rm:ED.rm.filter(k=>KAT&&KAT[k]),ri:ED.ri.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):''])};
+  rm:ED.rm.filter(k=>KAT&&KAT[k]),rq:ED.rm.filter(k=>KAT&&KAT[k]).map(k=>KAT[k].q||''),ri:ED.ri.filter(i=>i.l&&i.l.trim()).map(i=>[i.l.trim(),i.u?encU(i.u):''])};
 }
 const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 async function makeLink(){
