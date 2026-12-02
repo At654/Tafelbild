@@ -96,7 +96,7 @@ const UI={
  title:T('Klausurtrainer LF 2','Luyện thi LF 2','التدريب على امتحان LF 2'),
  sub:T('Verkaufsgespräche kundenorientiert führen','Thực hiện cuộc trò chuyện bán hàng theo hướng khách hàng','إجراء حوارات البيع بما يلائم الزبون'),
  back:T('Zum Stundenplan','Về thời khóa biểu','إلى الجدول الدراسي'),
- sAll:T('Alles','Tất cả','الكل'),s1:T('Klausur 1','Bài kiểm tra 1','الامتحان 1'),s2:T('Klausur 2','Bài kiểm tra 2','الامتحان 2'),
+ sAll:T('Alles','Tất cả','الكل'),s1:T('Klausur 1 (Modul 1–7)','Bài kiểm tra 1 (Modul 1–7)','الامتحان 1 (Modul 1–7)'),s2:T('Klausur 2 (Modul 8–15)','Bài kiểm tra 2 (Modul 8–15)','الامتحان 2 (Modul 8–15)'),
  tphasen:T('Phasen','Các giai đoạn','المراحل'),tkarten:T('Lernkarten','Thẻ học','بطاقات'),tquiz:T('Quiz','Trắc nghiệm','اختبار'),tluecke:T('Lücken','Điền chỗ trống','الفراغات'),treihe:T('Reihenfolge','Thứ tự','الترتيب'),
  prog:T('Klausurtraining zu {p} % gelernt','Đã học {p} % bài luyện thi','تم تعلّم {p}% من التدريب'),
  progquiz:T('Quiz zu {p} % gelernt','Đã học {p} % phần trắc nghiệm','تم تعلّم {p}% من الاختبار'),
@@ -224,9 +224,10 @@ function viewLuecke(){
  return mb+`<div class="card"><div class="qh"><span class="hint">${it.ic} ${esc(t('qof',{i:S.lk.i+1,n:L.length}))}</span>${tlBtns(key)}</div>${trans}<div class="q">${sent}</div><div class="hint">${esc(t('fill'))}</div>${chips}${fb}</div>`;
 }
 function viewReihe(){
- if(!S.or)S.or={pool:shuffle(PH.map(p=>p.id)),placed:[],err:0,fin:false,shake:false};
+ const L=PH.filter(p=>inScope(p));
+ if(!S.or||S.or.sc!==S.scope)S.or={sc:S.scope,pool:shuffle(L.map(p=>p.id)),placed:[],err:0,fin:false,shake:false};
  const o=S.or,mb=miniBar('reihe',['or']);
- const slots=PH.map((p,i)=>{const f=i<o.placed.length;return `<div class="slot ${f?'f':''}"><span class="nr">${i+1}</span>${f?`<span>${p.ic}</span><span class="de" dir="ltr">${esc(p.n.de)}</span>`:''}</div>`;}).join('');
+ const slots=L.map((p,i)=>{const f=i<o.placed.length;return `<div class="slot ${f?'f':''}"><span class="nr">${i+1}</span>${f?`<span>${p.ic}</span><span class="de" dir="ltr">${esc(p.n.de)}</span>`:''}</div>`;}).join('');
  const pool=o.pool.filter(id=>!o.placed.includes(id)).map(id=>{const p=PH.find(x=>x.id===id);return `<button data-a="opick" data-id="${id}"><span class="e">${p.ic}</span><b>${D(p.n.de,true)}</b>${lang==='de'?'':`<span class="alt">${X(p.n,lang)}</span>`}</button>`;}).join('');
  let msg='';if(o.fin)msg=`<div class="fb ok"><b>🎉 ${esc(t('odone'))}</b><div>${esc(t('errs',{n:o.err}))}</div></div><div class="chips"><button class="pri" data-a="orestart">${esc(t('restart'))}</button></div>`;
  else if(o.shake)msg=`<div class="fb bad">${esc(t('oerr'))}</div>`;
@@ -277,7 +278,7 @@ document.addEventListener('click',e=>{
   case 'lkpick':{const it=LL[S.lk.i];if(!it||S.lk.pick!=null)break;const n=+b.dataset.n;S.lk.pick=n;mark1('lk'+it.i,permOf('lk'+it.i,it.w.length)[n]===it.r);render();break;}
   case 'lknext':S.lk.i++;S.lk.pick=null;render();window.scrollTo({top:0});break;
   case 'lkrestart':S.lk.i=0;S.lk.pick=null;render();break;
-  case 'opick':{const o=S.or,id=+b.dataset.id;if(o.fin)break;if(id===o.placed.length+1){o.placed.push(id);o.shake=false;if(o.placed.length===PH.length){o.fin=true;mark1('or',o.err===0);}}else{o.err++;o.shake=true;}render();break;}
+  case 'opick':{const o=S.or,id=+b.dataset.id,L=PH.filter(p=>inScope(p));if(o.fin)break;if(id===L[o.placed.length].id){o.placed.push(id);o.shake=false;if(o.placed.length===L.length){o.fin=true;mark1('or',o.err===0);}}else{o.err++;o.shake=true;}render();break;}
   case 'orestart':S.or=null;render();break;
   case 'reset':if(confirm(t('resetq'))){P={done:{}};saveP();S.fc.i=S.qz.i=S.lk.i=null;S.qz.pick=S.lk.pick=null;S.or=null;render();}break;
  }
