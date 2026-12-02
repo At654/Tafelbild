@@ -1571,6 +1571,7 @@ function runStudent(){
   document.documentElement.dir="ltr";
   if(!me){
    $("view").innerHTML=`<div class="rules">${h(L("rules"))}</div>
+   <div class="card" style="text-align:center"><h2>📱 QR-Code · Link</h2><canvas id="qrStart" width="440" height="440" style="background:#fff;border-radius:12px;padding:8px;width:min(260px,70vw);height:auto"></canvas><p style="margin:8px 0 0"><b>${h(WSBASE+"advent.html")}</b></p></div>
    <div class="card"><h2>🎁 ${h(L("login_h"))}</h2>
     <label>${h(L("lang_l"))}</label>${langBtns()}
     <label for="fn">${h(L("name_l"))}</label><input id="fn" maxlength="30" autocomplete="off">
@@ -1578,7 +1579,7 @@ function runStudent(){
     <label for="fp">${h(L("pin_l"))}</label><input id="fp" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off">
     <div class="hint">${h(L("pin_hint"))}</div>
     <div class="row"><button class="btn green" id="go">${h(L("start"))} 🎄</button></div><div class="msg bad" id="lm"></div></div>`;
-   bindLang();
+   bindLang();drawQR($("qrStart"),WSBASE+"advent.html");
    $("go").onclick=()=>{const n=clean($("fn").value,30),k=$("fk").value,pin=$("fp").value.replace(/\D/g,"");
     if(n.length<2||!k||pin.length!==4){$("lm").textContent=L("fill");return;}
     me={n,k,pin,lang,sid:sid(k,n,pin)};store(PK+"me",me);net.sub("sub/"+me.sid);ans={};store(PK+"ans",ans);render();};
