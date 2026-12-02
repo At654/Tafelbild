@@ -172,7 +172,7 @@ a{color:#ffe08a}
  <header>
   <div class="bell">🔔</div>
   <div><h1>Klingel-Kasse Advent</h1><div class="sub" id="sub">24 Türchen · 24 Knobeleien · 1 Gewinner</div></div>
-  <img class="logo" id="logo" alt="KLA">
+  <img class="logo" id="logo" alt="KLA"><canvas id="qrStart" width="220" height="220" title="advent.html" style="height:56px;width:56px;background:#fff;border-radius:8px;padding:3px"></canvas>
  </header>
  <div class="lights"></div>
  <div id="view"></div>
@@ -1571,7 +1571,6 @@ function runStudent(){
   document.documentElement.dir="ltr";
   if(!me){
    $("view").innerHTML=`<div class="rules">${h(L("rules"))}</div>
-   <div class="card" style="text-align:center"><h2>📱 QR-Code · Link</h2><canvas id="qrStart" width="440" height="440" style="background:#fff;border-radius:12px;padding:8px;width:min(260px,70vw);height:auto"></canvas><p style="margin:8px 0 0"><b>${h(WSBASE+"advent.html")}</b></p></div>
    <div class="card"><h2>🎁 ${h(L("login_h"))}</h2>
     <label>${h(L("lang_l"))}</label>${langBtns()}
     <label for="fn">${h(L("name_l"))}</label><input id="fn" maxlength="30" autocomplete="off">
@@ -1579,7 +1578,7 @@ function runStudent(){
     <label for="fp">${h(L("pin_l"))}</label><input id="fp" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off">
     <div class="hint">${h(L("pin_hint"))}</div>
     <div class="row"><button class="btn green" id="go">${h(L("start"))} 🎄</button></div><div class="msg bad" id="lm"></div></div>`;
-   bindLang();drawQR($("qrStart"),WSBASE+"advent.html");
+   bindLang();
    $("go").onclick=()=>{const n=clean($("fn").value,30),k=$("fk").value,pin=$("fp").value.replace(/\D/g,"");
     if(n.length<2||!k||pin.length!==4){$("lm").textContent=L("fill");return;}
     me={n,k,pin,lang,sid:sid(k,n,pin)};store(PK+"me",me);net.sub("sub/"+me.sid);ans={};store(PK+"ans",ans);render();};
@@ -1738,6 +1737,7 @@ function drawQR(canvas,text){const ctx=canvas.getContext("2d");ctx.fillStyle="#f
  const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(text);q.make();const n=q.getModuleCount(),cell=Math.floor(canvas.width/(n+4)),off=Math.floor((canvas.width-cell*n)/2);
  ctx.fillStyle="#000";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))ctx.fillRect(off+c*cell,off+r*cell,cell,cell);}
 
+if(!TEACHER)drawQR($("qrStart"),WSBASE+"advent.html");else $("qrStart").style.display="none";
 if(TEACHER)runTeacher();else runStudent();
 </script>
 </body>
