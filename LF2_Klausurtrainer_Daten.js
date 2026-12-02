@@ -1,6 +1,6 @@
 (function(){'use strict';
 /* ===== INHALTE LF 2 (alle Texte dreisprachig: de / vi / ar) =====
-   Neue Inhalte: einfach einen Eintrag in PH, TERMS, MC oder LK ergänzen – k = 1 (Klausur 1: M1–M7), 2 (Klausur 2: M8–M15), 0 (beide). */
+   Neue Inhalte: einfach einen Eintrag in PH, TERMS, MC oder LK ergänzen – k = 1 (Klausur 1: Modul 1–7), 2 (Klausur 2: Modul 8–15 = der Rest), 0 (beide). */
 const T=(de,vi,ar)=>({de,vi,ar});
 
 /* Phasen des Verkaufsgesprächs */
