@@ -1866,6 +1866,11 @@ const U={
  nzq:["Was bringt das dem Kunden?","Bu müşteriye ne kazandırır?","Điều đó mang lại gì cho khách hàng?","ماذا يستفيد الزبون من ذلك؟"],
  stair:["Tippe die Karten in der richtigen Reihenfolge an: 1 Merkmal → 2 Vorteil → 3 Nutzen.","Kartlara doğru sırayla dokun: 1 Özellik → 2 Avantaj → 3 Fayda.","Chạm vào các thẻ theo đúng thứ tự: 1 Đặc điểm → 2 Ưu điểm → 3 Lợi ích.","اضغط على البطاقات بالترتيب الصحيح: 1 الخاصية ← 2 الميزة ← 3 الفائدة."],
  undo:["Zurück","Geri al","Hoàn tác","تراجع"],
+ saved:["Antworten gespeichert","Cevaplar kaydedildi","Đã lưu câu trả lời","تم حفظ الإجابات"],
+ chg:["Du kannst deine Antworten noch ändern, bis der Spielleiter die Runde schließt.","Oyun yöneticisi turu kapatana kadar cevaplarını değiştirebilirsin.","Bạn vẫn có thể đổi câu trả lời cho đến khi người điều khiển đóng vòng chơi.","يمكنك تغيير إجاباتك إلى أن يُغلق قائد اللعبة الجولة."],
+ change:["Antwort ändern","Cevabı değiştir","Đổi câu trả lời","تغيير الإجابة"],
+ cancel:["Abbrechen","Vazgeç","Hủy","إلغاء"],
+ mine:["Meine Antworten ansehen","Cevaplarıma bak","Xem câu trả lời của tôi","عرض إجاباتي"],
  order:["So ist es richtig:","Doğrusu böyle:","Thứ tự đúng là:","الترتيب الصحيح:"],
  naundv:["Na und? Was kann die Ware deshalb?","Ee, ne olmuş? Ürün bu sayede ne yapabilir?","Thì sao? Vì vậy món hàng làm được gì?","وماذا في ذلك؟ ماذا تستطيع السلعة بفضل ذلك؟"],
  naundn:["Na und? Was bringt das dem Kunden?","Ee, ne olmuş? Bu müşteriye ne kazandırır?","Thì sao? Điều đó mang lại gì cho khách hàng?","وماذا في ذلك؟ ماذا يستفيد الزبون من ذلك؟"],
@@ -2055,6 +2060,28 @@ const Music=(()=>{
 const roomCode=(params.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
 const PIDX={2:2,3:3,6:4};
 const cntR=s=>{let n=0;for(const ch of s)if(ch!=="-")n++;return n;};
+/* Bunter Konfettiregen zum Schluss (Tafel und Handys) */
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const old=document.getElementById("confetti");if(old)old.remove();
+  const cv=document.createElement("canvas");cv.id="confetti";
+  cv.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;document.body.appendChild(cv);
+  const g=cv.getContext("2d");g.scale(dpr,dpr);
+  const col=["#e63946","#f4a300","#2a9d8f","#1f5fae","#8e44ad","#ff6fb5","#7ac143","#00b4d8"];
+  const N=Math.round(Math.min(220,Math.max(90,W/6))),T0=performance.now(),DUR=7000;
+  const ps=Array.from({length:N},()=>({x:Math.random()*W,y:-20-Math.random()*H*.9,w:6+Math.random()*8,h:10+Math.random()*10,
+    c:col[Math.floor(Math.random()*col.length)],vy:2+Math.random()*3.5,vx:-1+Math.random()*2,r:Math.random()*6.28,vr:-.2+Math.random()*.4,ph:Math.random()*6.28,round:Math.random()<.25}));
+  (function frame(now){
+    const t=now-T0;g.clearRect(0,0,W,H);
+    for(const p of ps){p.y+=p.vy;p.x+=p.vx+Math.sin(p.ph+t/400)*.9;p.r+=p.vr;
+      if(p.y>H+20&&t<DUR-2500){p.y=-20;p.x=Math.random()*W;}
+      g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.globalAlpha=t>DUR-1500?Math.max(0,(DUR-t)/1500):1;
+      if(p.round){g.beginPath();g.arc(0,0,p.w/2,0,6.28);g.fill();}else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();}
+    if(t<DUR)requestAnimationFrame(frame);else cv.remove();
+  })(T0);
+}
 const quo=s=>"„"+s+"“";
 
 /* ---------- gemeinsame Grafiken ---------- */
@@ -2123,13 +2150,26 @@ function tafelApp(){
   function later(){clearTimeout(renT);renT=setTimeout(render,300);}
 
   function scoreAnswer(p,st,i,a){
-    if(!(i>=0&&i<NI[st])||p.r[st][i]!=="-"||typeof a!=="string")return false;
+    if(!(i>=0&&i<NI[st])||typeof a!=="string")return false;
+    if(st===2){/* Sportabteilung: Antwort bleibt änderbar, bewertet wird erst beim Schließen der Runde */
+      if(!/^[012]{3}$/.test(a)||new Set(a).size!==3)return false;
+      if(!p.a2)p.a2={};const was=p.a2[i];p.a2[i]=a;
+      if(p.r[2][i]==="-"){const r=p.r[2].split("");r[i]="p";p.r[2]=r.join("");return true;}
+      return was!==a;}
+    if(p.r[st][i]!=="-")return false;
     let ch;
-    if(st===2){if(!/^[012]{3}$/.test(a)||new Set(a).size!==3)return false;ch=a==="012"?"1":"0";if(ch==="1")p.pts+=100;}
-    else if(st===3){if(!/^[012]{2}$/.test(a))return false;const sc=(a[0]==="0")+(a[1]==="0");ch=String(sc);p.pts+=50*sc;}
+    if(st===3){if(!/^[012]{2}$/.test(a))return false;const sc=(a[0]==="0")+(a[1]==="0");ch=String(sc);p.pts+=50*sc;}
     else{if(!/^[01]$/.test(a))return false;ch=+a===SORT[i].k?"1":"0";if(ch==="1")p.pts+=50;}
     const r=p.r[st].split("");r[i]=ch;p.r[st]=r.join("");return true;}
 
+  function finalize2(){
+    for(const [,p] of players()){
+      const a2=p.a2||{},r=p.r[2].split("");
+      const old=p.p2!==undefined?p.p2:100*r.filter(c=>c==="1").length;
+      for(let i=0;i<NI[2];i++){if(a2[i]!==undefined)r[i]=a2[i]==="012"?"1":"0";else if(r[i]==="p")r[i]="-";}
+      const now=100*r.filter(c=>c==="1").length;
+      p.r[2]=r.join("");p.pts+=now-old;p.p2=now;}}
+  function closeSt(st){T.op[st]=0;if(st===2)finalize2();}
   function onMsg(topic,m){
     if(!m||typeof m!=="object"||typeof m.pid!=="string"||!/^[a-z0-9]{6}$/.test(m.pid))return;
     const pid=m.pid;let p=T.pl[pid];
@@ -2137,7 +2177,7 @@ function tafelApp(){
       if(p||T.ban.includes(pid)){pub();return;}
       let n=clean(m.n,16);if(!n||players().length>=45)return;
       const names=players().map(e=>e[1].n);let base=n,i=2;while(names.includes(n))n=base.slice(0,13)+" "+(i++);
-      T.pl[pid]={n,pts:0,tm:-1,r:{2:"-".repeat(NI[2]),3:"-".repeat(NI[3]),6:"-".repeat(NI[6])},f:0,fx:[]};assignTeam(pid);
+      T.pl[pid]={n,pts:0,tm:-1,r:{2:"-".repeat(NI[2]),3:"-".repeat(NI[3]),6:"-".repeat(NI[6])},a2:{},p2:0,f:0,fx:[]};assignTeam(pid);
       pub();renderHead();later();return;}
     if(!p)return;
     if(m.k==="a"){const st=+m.st;if(!(st in NI)||!T.op[st]||T.ph!==st||!m.as||typeof m.as!=="object")return;
@@ -2175,9 +2215,9 @@ function tafelApp(){
   function go(ph){
     if(T.q){if(T.q.o){T.q.o=0;settle();}T.q=null;}
     if(T.ph===1)T.duel.o=0;
-    if(T.ph in NI)T.op[T.ph]=0;
+    if(T.ph in NI)closeSt(T.ph);
     if(T.ph===7){T.op[7]=0;if(T.fin.vo){T.fin.vo=0;T.fin.rv=1;finBonus();}}
-    T.ph=ph;secret=0;pub();renderHead();render();window.scrollTo(0,0);}
+    T.ph=ph;secret=0;pub();renderHead();render();window.scrollTo(0,0);if(ph===8)setTimeout(confetti,300);}
 
   function drawQR(canvas,text){
     const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -2325,7 +2365,7 @@ function tafelApp(){
     on("bDRev",()=>{T.duel.o=0;T.duel.rv=1;pub();render();});
     on("bSec",()=>{secret=1;render();});
     on("bStart",()=>{T.op[T.ph]=1;pub();render();});
-    on("bStop",()=>{T.op[T.ph]=0;pub();render();});
+    on("bStop",()=>{closeSt(T.ph);pub();render();});
     on("bDone",()=>{T.done[T.ph]=1;pub();renderHead();render();});
     M.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{shown[b.dataset.show]=1;render();});
     on("bQ",nextQ);on("bRev",reveal);on("bEnd",()=>{T.q=null;pub();render();});
@@ -2348,19 +2388,19 @@ function phoneApp(){
   let me=store(MK);
   if(!me||!me.pid||!me.as)me={pid:rnd(6),n:"",lang:"de",as:{2:{},3:{},6:{}},o:{2:shuffle(STAIR.map((_,i)=>i)),3:shuffle(CHAIN.map((_,i)=>i)),6:shuffle(SORT.map((_,i)=>i))},cp:{},c3:null,subs:[],qa:{},dv:{},fv:null};
   lang=me.lang||"de";
-  let S=null,lastKey="",pending=null,conn={up:0},fb=null,pick=[],draft="",warn="",warnFor="",form=true;
+  let S=null,lastKey="",pending=null,conn={up:0},fb=null,pick=[],draft="",warn="",warnFor="",form=true,ed2=null,ov2=false,conf=false;
   const saveMe=()=>store(MK,me);
   const net=new Net((t,m)=>{if(t===NS+code+"/st"&&m&&m.c===code){S=m;render();}},c=>{conn=c;const d=$("pdot");if(d)d.className="dot "+(c.up?"on":"");});
   net.sub(code+"/st");
   function send(m){m.pid=me.pid;net.pub(code+"/in",m);}
   const my=()=>S&&S.P&&S.P[me.pid];
   function sync(){const m=my();if(!m||!S)return;
-    for(const st of [2,3,6]){const loc=Object.keys(me.as[st]).length;if(S.ph===st&&S.op[st]&&loc>m[PIDX[st]])send({k:"a",st,as:me.as[st]});}
+    for(const st of [2,3,6]){const loc=Object.keys(me.as[st]).length;if(S.ph===st&&S.op[st]&&(loc>m[PIDX[st]]||(st===2&&loc>0)))send({k:"a",st,as:me.as[st]});}
     if(S.ph===7&&S.op[7]&&me.subs.length>m[5])send({k:"w",subs:me.subs});
     if(pending&&!pending.done())send(pending.msg);}
   setInterval(()=>{if(!me.n)return;if(!my()){if(!S||S.ph!==-1)send({k:"hi",n:me.n});}else sync();},2500);
   function perm(k,n){if(!me.cp[k]){let p;do{p=shuffle([...Array(n).keys()]);}while(n>2&&p.every((x,i)=>x===i));me.cp[k]=p;saveMe();}return me.cp[k];}
-  function keyOf(){const m=my();return JSON.stringify([me.n,lang,S&&[S.ph,S.nt,S.op,S.done,S.duel&&[S.duel.id,S.duel.o],S.q&&[S.q.id,S.q.o,S.q.sol],S.fin&&[S.fin.vo,S.fin.rv],S.rk&&S.rk.indexOf(me.pid),S.tr],m&&m.join(","),me.as,me.c3,me.subs.length,me.qa,me.dv,me.fv,fb,pick,warn,form]);}
+  function keyOf(){const m=my();return JSON.stringify([ed2,ov2,me.n,lang,S&&[S.ph,S.nt,S.op,S.done,S.duel&&[S.duel.id,S.duel.o],S.q&&[S.q.id,S.q.o,S.q.sol],S.fin&&[S.fin.vo,S.fin.rv],S.rk&&S.rk.indexOf(me.pid),S.tr],m&&m.join(","),me.as,me.c3,me.subs.length,me.qa,me.dv,me.fv,fb,pick,warn,form]);}
   const geh=ph=>{const st=STN[ph];return S.done[ph]?`<div class="psecret"><div class="letter">${CODE[st.no-1]}</div><div><div class="lbl">${u("secret")}</div><b>${L(GEH[st.no-1])}</b></div></div>`:"";};
   const codeStrip=()=>`<div class="codew sm2">${[...CODE].map((c,j)=>`<span class="${S&&S.done[j+2]?"on":""}">${S&&S.done[j+2]?c:"?"}</span>`).join("")}</div>`;
   const topBar=()=>{const m=my(),tm=m?m[1]:-1;return `<div class="ph-top"><span><span id="pdot" class="dot ${conn.up?"on":""}"></span>${tm>=0?temb(tm,16)+" ":""}${h(me.n)}${m?` · <b>${m[0]}</b> ${h(U.pts[0])}`:""}</span>
@@ -2371,7 +2411,31 @@ function phoneApp(){
 
   function stationScore(st){const a=me.as[st];let n=0;for(const [i,x] of Object.entries(a)){if(st===2&&x==="012")n++;if(st===3)n+=(x[0]==="0")+(x[1]==="0");if(st===6&&+x===SORT[i].k)n++;}return n;}
   function selfPaced(ph){
-    const st=ph,nxt=me.o[st].find(i=>!(i in me.as[st])),n=Object.keys(me.as[st]).length;let s=storyCard(ph)+geh(ph);
+    const st=ph,n=Object.keys(me.as[st]).length;let s=storyCard(ph)+geh(ph);
+    if(st===2){
+      const nxt0=me.o[2].find(i=>!(i in me.as[2])),open=S.op[2];
+      if(!open&&n===0)return s+`<div class="pcard"><h2>${u("soon")}</h2>${u("look")}</div>`;
+      const ordHTML=(it,a)=>[...a].map((c,j)=>`<div class="pstep" style="--c:${C3[j]}">${lab(["mk","vt","nz"][j],C3[j])}${L(it.c[c])}</div>`).join("");
+      if(!open){/* Runde geschlossen: Auswertung */
+        return s+`<div class="pcard" style="text-align:center"><h2>${u(nxt0===undefined?"done":"look")}</h2><div class="bigpts">${stationScore(2)} / ${NI[2]}</div><div class="muted">${u("corr")}</div></div>`+
+          me.o[2].filter(i=>i in me.as[2]).map(i=>{const it=STAIR[i],a=me.as[2][i],ok=a==="012";
+            return `<div class="fb ${ok?"ok":"bad"}"><div class="pq">${L(it.w)}</div><b>${u(ok?"right":"wrong")}</b>${ok?"":`<div style="margin-top:4px">${u("order")}</div>${ordHTML(it,"012")}`}</div>`;}).join("")+
+          (nxt0===undefined?`<div class="pcard pprof"><div class="lbl">${u("pro")}</div>${L(PROFI[2])}</div>`:"");}
+      const edit=ed2!==null?ed2:nxt0;
+      if(edit===undefined||(ov2&&ed2===null)){/* Übersicht: Antworten ansehen und ändern */
+        return s+`<div class="pcard" style="text-align:center"><h2>${u("saved")}</h2><div class="muted">${u("chg")}</div></div>`+
+          me.o[2].filter(i=>i in me.as[2]).map(i=>{const it=STAIR[i];
+            return `<div class="pcard"><div class="pq">${L(it.w)}</div>${ordHTML(it,me.as[2][i])}<button class="sm" data-ed="${i}" style="margin-top:6px">${u("change")}</button></div>`;}).join("")+
+          (nxt0!==undefined?`<button class="pri big1" id="bOv">${u("next")}</button>`:"");}
+      const it=STAIR[edit],pm=perm("2-"+edit,3);
+      return s+`<div class="muted">${h(U.card[0])} ${me.o[2].indexOf(edit)+1} / ${NI[2]}</div>
+        <div class="pcard"><div class="pq">${L(it.w)}</div><div style="margin-top:6px">${u("stair")}</div></div>
+        ${pm.map(c=>{const k=pick.indexOf(c);return `<button class="pc ${k>=0?"sel":""}" data-pc="${c}">${k>=0?`<span class="num" style="background:${C3[k]}">${k+1}</span>`:`<span class="num e"></span>`}<span>${L(it.c[c])}</span></button>`;}).join("")}
+        ${pick.length?`<button id="bUndo" style="width:100%">${u("undo")}</button>`:""}
+        ${ed2!==null?`<button id="bEdCancel" style="width:100%;margin-top:6px">${u("cancel")}</button>`:""}
+        ${n>0&&ed2===null?`<button id="bOv" style="width:100%;margin-top:6px">${u("mine")}</button>`:""}
+        <div class="muted" style="margin-top:8px">${u("chg")}</div>`;}
+    const nxt=me.o[st].find(i=>!(i in me.as[st]));
     if(fb&&fb.st===st){
       if(st===2){const it=STAIR[fb.i],ok=fb.a==="012";
         s+=`<div class="fb ${ok?"ok":"bad"}"><b>${u(ok?"right":"wrong")}</b>${ok?"":`<div style="margin-top:4px">${u("order")}</div>`}
@@ -2461,6 +2525,7 @@ function phoneApp(){
           ${GEH.map((g,j)=>S.done[j+2]?`<div class="pov"><b>${CODE[j]}</b> ${L(g)}</div>`:"").join("")}`;}
     }
     P.innerHTML=s;
+    if(S&&S.ph===8&&m){if(!conf){conf=true;confetti();}}else if(S&&S.ph!==8)conf=false;
     const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
     P.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{const keep=$("nick")?$("nick").value:"";lang=me.lang=b.dataset.lang;saveMe();render(true);if($("nick"))$("nick").value=keep;});
     const sl=$("selLang");if(sl)sl.onchange=()=>{const tx=$("txt");if(tx)draft=tx.value;lang=me.lang=sl.value;saveMe();render(true);};
@@ -2469,7 +2534,10 @@ function phoneApp(){
     const answer=(st,i,a)=>{me.as[st][i]=a;saveMe();send({k:"a",st,as:me.as[st]});};
     on("bFbNext",()=>{fb=null;render(true);window.scrollTo(0,0);});
     P.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{const c=+b.dataset.pc;if(pick.includes(c))return;pick.push(c);
-      if(pick.length===3){const i=me.o[2].find(x=>!(x in me.as[2]));if(i===undefined)return;const a=pick.join("");pick=[];answer(2,i,a);fb={st:2,i,a};window.scrollTo(0,0);}render(true);});
+      if(pick.length===3){const i=ed2!==null?ed2:me.o[2].find(x=>!(x in me.as[2]));if(i===undefined||!S.op[2])return;const a=pick.join("");pick=[];answer(2,i,a);if(ed2!==null){ed2=null;ov2=true;}window.scrollTo(0,0);}render(true);});
+    P.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{if(!S.op[2])return;ed2=+b.dataset.ed;ov2=false;pick=[];window.scrollTo(0,0);render(true);});
+    on("bEdCancel",()=>{ed2=null;ov2=true;pick=[];render(true);});
+    on("bOv",()=>{ov2=!ov2;pick=[];render(true);});
     on("bUndo",()=>{pick.pop();render(true);});
     P.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{const c=+b.dataset.ch,i=me.o[3].find(x=>!(x in me.as[3]));if(i===undefined)return;
       if(!me.c3||me.c3.i!==i){me.c3={i,v:c};saveMe();fb={st:3,i,step:"v",c};}
