@@ -89,6 +89,8 @@ if(!window.KV_DATA){document.getElementById('app').innerHTML='<div class="card">
 let {PH,TERMS,HV,MC,LK}=window.KV_DATA;
 /* Übungen, die die Lehrkraft im Dashboard ausgeblendet hat (?x=mc3,lk2,fc7) */
 const OFF=new Set((new URLSearchParams(location.search).get('x')||'').split(',').filter(Boolean));
+[PH,TERMS,MC,LK].forEach(a=>a.sort((x,y)=>(x.m||0)-(y.m||0)));
+const MT=it=>it.m?`<span class="tag">Modul ${it.m}</span>`:'';
 TERMS=TERMS.filter(x=>!OFF.has('fc'+x.i));MC=MC.filter(x=>!OFF.has('mc'+x.i));LK=LK.filter(x=>!OFF.has('lk'+x.i));
 
 /* ===== OBERFLÄCHE in drei Sprachen ===== */
@@ -179,7 +181,7 @@ function levelOf(po){return po>=100?4:po>=75?3:po>=50?2:po>=25?1:0;}
 function viewPhasen(){
  const L=PH.filter(p=>inScope(p));
  return `<div class="hint" style="margin-bottom:8px">💬 ${esc(t('hover'))}</div>`+L.map(p=>`<div class="card"><div class="ph"><div class="big">${p.ic}</div><div>
- <h3><span class="nr">${p.id}</span> ${D(p.n.de,true)}<span class="tag">${p.k===1?esc(UI.s1[lang]):esc(UI.s2[lang])}</span></h3>
+ <h3><span class="nr">${p.id}</span> ${D(p.n.de,true)}${MT(p)}</h3>
  ${lang==='de'?'':`<div class="nm">${X(p.n,lang)}</div>`}
  <ul>${p.pts.map(x=>`<li><span>${x[0]}</span><span>${two(x[1],lang,true)}</span></li>`).join('')}</ul>
  <div class="hint">${esc(t('example'))}</div><div class="bubble">💬 ${two(p.ex,lang,true)}</div></div></div></div>`).join('');
@@ -190,7 +192,7 @@ function viewKarten(){
  if(S.fc.i==null)S.fc.i=firstOpen(L,'fc');
  if(S.fc.i>=L.length){const st=statOf(L.map(x=>'fc'+x.i));return mb+`<div class="card center"><div style="font-size:48px">🎉</div><h2>${esc(t('done'))}</h2><p>${esc(t('result',{o:st.o,n:st.n}))}</p><button class="pri" data-a="fcrestart">${esc(t('restart'))}</button></div>`;}
  const it=L[S.fc.i],key='fc'+it.i,l=qlOf(key);
- const front=`<div class="e">${it.ic}</div><div class="t">${two(it.t,l,false)}</div><div class="hint">${esc(t('flip'))}</div>`;
+ const front=`<div class="e">${it.ic}</div>${MT(it)}<div class="t">${two(it.t,l,false)}</div><div class="hint">${esc(t('flip'))}</div>`;
  const back=`<div class="e">${it.ic}</div><div class="t">${D(it.t.de)}</div><div style="font-size:17px">${two(it.d,l,true)}</div>`;
  return mb+`<div class="qh"><span class="hint">${esc(t('cof',{i:S.fc.i+1,n:L.length}))}</span>${tlBtns(key)}</div>
  <div class="card fc" data-a="flip" tabindex="0" role="button">${S.fc.flip?back:front}</div>
@@ -205,7 +207,7 @@ function viewQuiz(){
  const opts=pm.map((ri,n)=>{let c='opt';if(pk!=null){if(ri===it.r)c+=' ok';else if(n===pk)c+=' bad';}
   return `<button class="${c}" data-a="qpick" data-n="${n}" ${pk!=null?'disabled':''}>${two(it.o[ri],l,true)}</button>`;}).join('');
  let fb='';if(pk!=null){const good=pm[pk]===it.r;fb=`<div class="fb ${good?'ok':'bad'}"><b>${good?'✅ '+esc(t('ok')):'❌ '+esc(t('bad'))}</b>${good?'':`<div>${esc(t('right'))} ${D(it.o[it.r].de,true)}</div>`}<div style="margin-top:4px">${two(it.e,l,true)}</div></div><div class="chips"><button class="pri" data-a="qnext">${esc(t('next'))} ▶</button></div>`;}
- return mb+`<div class="card"><div class="qh"><span class="hint">${it.ic} ${esc(t('qof',{i:S.qz.i+1,n:L.length}))}</span>${tlBtns(key)}</div><div class="q">${two(it.q,l,true)}</div>${opts}${fb}</div>`;
+ return mb+`<div class="card"><div class="qh"><span class="hint">${it.ic} ${MT(it)} ${esc(t('qof',{i:S.qz.i+1,n:L.length}))}</span>${tlBtns(key)}</div><div class="q">${two(it.q,l,true)}</div>${opts}${fb}</div>`;
 }
 function viewLuecke(){
  const L=LK.filter(x=>inScope(x));if(!L.length)return `<div class="card">${esc(t('none'))}</div>`;
@@ -221,7 +223,7 @@ function viewLuecke(){
  const chips=pm.map((ri,n)=>{let c='opt';if(pk!=null){if(ri===it.r)c+=' ok';else if(n===pk)c+=' bad';}
   return `<button class="${c}" data-a="lkpick" data-n="${n}" ${pk!=null?'disabled':''}><b>${D(it.w[ri].de)}</b>${l==='de'?'':`<span class="alt"> · ${X(it.w[ri],l)}</span>`}</button>`;}).join('');
  let fb='';if(pk!=null)fb=`<div class="fb ${good?'ok':'bad'}"><b>${good?'✅ '+esc(t('ok')):'❌ '+esc(t('bad'))}</b>${good?'':`<div>${esc(t('right'))} ${D(it.w[it.r].de)}</div>`}</div><div class="chips"><button class="pri" data-a="lknext">${esc(t('next'))} ▶</button></div>`;
- return mb+`<div class="card"><div class="qh"><span class="hint">${it.ic} ${esc(t('qof',{i:S.lk.i+1,n:L.length}))}</span>${tlBtns(key)}</div>${trans}<div class="q">${sent}</div><div class="hint">${esc(t('fill'))}</div>${chips}${fb}</div>`;
+ return mb+`<div class="card"><div class="qh"><span class="hint">${it.ic} ${MT(it)} ${esc(t('qof',{i:S.lk.i+1,n:L.length}))}</span>${tlBtns(key)}</div>${trans}<div class="q">${sent}</div><div class="hint">${esc(t('fill'))}</div>${chips}${fb}</div>`;
 }
 function viewReihe(){
  const L=PH.filter(p=>inScope(p));
