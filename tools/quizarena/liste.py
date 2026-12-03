@@ -17,9 +17,19 @@ for f in os.listdir(D):
         gruppe, gk = 'Lernfeld ' + m.group(2), int(m.group(2))
     elif m and m.group(1).lower() == 'wiso':
         gruppe, gk = 'WiSo ' + m.group(2), 100 + int(m.group(2) or 0)
+    elif f.startswith('WPFMethoden'):
+        gruppe, gk = 'WPF Methoden', 201
+    elif f.startswith('WPFGrafiken'):
+        gruppe, gk = 'WPF Grafiken', 202
+    elif f.startswith('WPFRechenfit'):
+        gruppe, gk = 'WPF Rechenfit', 203
+    elif f.startswith('Englisch'):
+        gruppe, gk = 'Englisch', 300
     else:
         gruppe, gk = 'Weitere', 999
     mm = re.search(r'Modul\s*(\d+)', f)
+    if f.startswith('WiSo1Zusatz'):
+        gk = 101.5; gruppe = 'WiSo 1'
     out.append({'gruppe': gruppe, 'gk': gk, 'mk': int(mm.group(1)) if mm else 0,
                 'titel': q.get('title') or f[:-5], 'datei': f, 'fragen': len([x for x in qs if x.get('ty') != 'info']), 'sprachen': spr})
 out.sort(key=lambda x: (x['gk'], x['mk'], x['titel']))
