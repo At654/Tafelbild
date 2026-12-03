@@ -205,6 +205,12 @@ html.dphone .wrap,html.dphone .tafelbar,html.dphone #qrfab,html.dphone .dq{displ
 .dph-b{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dph-b button{border:3px solid #2d5a60;background:#16424a;color:#fff;border-radius:12px;min-height:78px;font:800 1.2rem var(--d)}
 .dph-b .y.sel{background:#2e9e6a;border-color:#2e9e6a}.dph-b .n.sel{background:#e0475b;border-color:#e0475b}
 .dph-m{opacity:.9}.dph-res{border-radius:10px;padding:12px 14px;color:#1b1b1b}.dph-res.ok{background:#bfe8d2}.dph-res.bad{background:#f7c9d0}
+.urk{background:#fffdf6;color:#1b1b1b;border:6px double #b8892b;border-radius:10px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.urk-h{font:900 2.2rem var(--d);color:#0e5a63;letter-spacing:.06em;text-transform:uppercase}.urk-s{font-size:.9rem;color:#555}
+.urk-n{font:800 1.7rem var(--d);border-bottom:2px solid #b8892b;padding:6px 4px;margin:6px 0;overflow-wrap:anywhere}.urk-r{font:800 1.2rem var(--d);color:#c8102e}.urk-d{font-size:.85rem;color:#555}
+.urk-in{border:2px solid #2d5a60;background:#fff;color:#1b1b1b;border-radius:10px;padding:12px;font-size:1rem;width:100%}
+.urk-b{border:0;border-radius:12px;min-height:56px;background:#ffd84a;color:#0f2a2e;font:800 1.05rem var(--d)}
+@media print{html.dphone body{background:#fff}html.dphone #dph{position:static;background:#fff;color:#000;overflow:visible}html.dphone .dph-in>*:not(.urk){display:none!important}html.dphone .urk{margin:30px auto;max-width:600px;font-size:1.2rem}}
 </style>
 </head>
 <body>
@@ -699,6 +705,16 @@ function phoneMode(code){
  net.sub(code+'/state');setInterval(()=>hi(false),30000);
  let up=false;function draw0(u){up=!!u;if(!st)draw()}
  const key=()=>st.gid+':'+st.r;
+ const pname=()=>{try{return sessionStorage.getItem('mythos-duell-name')||''}catch(e){return''}};
+ function urkunde(tm,tname){const tot=st.o.length;let k=0;for(let i=0;i<tot;i++){const q=POOL[st.o[i]];if(q&&mine[st.gid+':'+i]===q[1])k++}
+  const my=tm?st.b:st.a,ot=tm?st.a:st.b,res=my>ot?'Team-Sieg':my===ot?'Unentschieden':'Knapp verloren – nächstes Mal klappt es';
+  const rank=k>=tot*.75?'Mythen-Profi':k>=tot*.5?'Mythen-Kenner':'Mythen-Starter',nm=pname();
+  return `<div class="urk" id="urk"><div class="urk-h">Urkunde</div><div class="urk-s">Mythos-Check Ausbildung · Mythos-Duell</div>
+   <div class="urk-n" id="urk-n">${nm?esc(nm):'Dein Name'}</div><div class="urk-r">${rank}</div>
+   <p>hat für <b>${esc(tname)}</b> <b>${k} von ${tot}</b> Behauptungen richtig beurteilt.</p>
+   <p>Team-Ergebnis: ${esc(st.na)} ${+st.a||0} : ${+st.b||0} ${esc(st.nb)} – ${res}</p><p class="urk-d">${new Date().toLocaleDateString('de-DE')}</p></div>
+   <input id="urk-in" class="urk-in" maxlength="40" placeholder="Hier deinen Namen eintippen" value="${esc(nm)}" aria-label="Dein Name für die Urkunde">
+   <button type="button" class="urk-b" id="urk-p">Urkunde drucken / als PDF speichern</button>`}
  function draw(){const o=[];
   if(!st){ov.innerHTML=`<div class="dph-in"><div class="dph-t">Mythos-Duell</div><p class="dph-m">${up?'Warte, bis die Lehrkraft das Spiel startet …':'Verbinde …'}</p></div>`;return}
   const tm=st.teams?st.teams[cid]:null;
@@ -706,14 +722,15 @@ function phoneMode(code){
   const name=tm?st.nb:st.na,end=st.r>=st.o.length,p=end?null:POOL[st.o[st.r]];
   let h=`<div class="dph-in"><div class="dph-team t${tm}"><small>Du spielst in</small><b>${esc(name)}</b><span>${tm?'Gruppe B':'Gruppe A'}</span></div>
    <div class="dph-sc"><span>${esc(st.na)} <b>${+st.a||0}</b></span><span>${esc(st.nb)} <b>${+st.b||0}</b></span></div>`;
-  if(end||!p){const w=st.a===st.b?'Unentschieden!':`${esc(st.a>st.b?st.na:st.nb)} gewinnt!`;h+=`<div class="dph-q">Spiel vorbei</div><p class="dph-m">${w}</p>`}
+  if(end||!p){const w=st.a===st.b?'Unentschieden!':`${esc(st.a>st.b?st.na:st.nb)} gewinnt!`;h+=`<div class="dph-q">Spiel vorbei</div><p class="dph-m">${w}</p>`+urkunde(tm,name)}
   else{const v=mine[key()];
    h+=`<div class="dph-r">Runde ${st.r+1} von ${st.o.length}</div><div class="dph-q">${esc(p[0])}</div>`;
    if(!st.shown){h+=`<div class="dph-b"><button type="button" class="y${v===1?' sel':''}" data-v="1">stimmt</button><button type="button" class="n${v===0?' sel':''}" data-v="0">stimmt nicht</button></div>
      <p class="dph-m">${v==null?'Tippe deine Antwort. Ihr entscheidet im Team – die Mehrheit zählt.':'Antwort gesendet. Du kannst sie noch ändern. Schau zur Tafel!'}</p>`}
    else{const ok=v===p[1];h+=`<div class="dph-res ${p[1]?'ok':'bad'}"><b>${p[1]?'Stimmt.':'Stimmt nicht.'}</b> ${esc(p[2])}</div>${v==null?'':`<p class="dph-m">${ok?'Deine Antwort war richtig.':'Deine Antwort war falsch.'} Das Team-Ergebnis steht an der Tafel.</p>`}`}}
   ov.innerHTML=h+'</div>'}
- ov.addEventListener('click',e=>{const b=e.target.closest('.dph-b button');if(!b||!st)return;const v=+b.dataset.v;mine[key()]=v;ss('mythos-duell-v',mine);
+ ov.addEventListener('input',e=>{if(e.target.id!=='urk-in')return;const v=e.target.value.slice(0,40);try{sessionStorage.setItem('mythos-duell-name',v)}catch(x){}$('#urk-n').textContent=v.trim()||'Dein Name'});
+ ov.addEventListener('click',e=>{if(e.target.id==='urk-p'){window.print();return}const b=e.target.closest('.dph-b button');if(!b||!st)return;const v=+b.dataset.v;mine[key()]=v;ss('mythos-duell-v',mine);
   net.pub(code+'/v',{cid,gid:st.gid,r:st.r,v});draw()});
  draw();
 }
