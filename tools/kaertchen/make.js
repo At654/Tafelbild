@@ -26,6 +26,7 @@ const VERSIONS = {
   B: { langs: ['es', 'pt', 'ti', 'uk', 'ru'], file: 'ES-PT-TI-UK-RU' },
   C: { langs: ['vi'], file: 'VI' },
   D: { langs: ['es'], file: 'ES' },
+  E: { langs: ['es', 'pt', 'ru'], file: 'ES-PT-RU' },
 };
 const COLORS = {
   blue: ['#e8f0fb', '#2f6db5'], orange: ['#fdebdc', '#d9741a'], green: ['#e6f4e6', '#3a8a3a'],
