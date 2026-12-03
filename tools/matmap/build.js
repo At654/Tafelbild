@@ -28,7 +28,8 @@ function walk(dir, rel, out) {
   const U = JSON.parse(raw.slice(raw.indexOf('=') + 1).trim().replace(/;$/, ''));
   const KMAP = { 'MATHE.B1': 'MATHE.M2', 'MATHE.D1': 'MATHE.M3', 'MATHE.G1': 'MATHE' };
   const mat = {};
-  const ok = u => /^https?:/i.test(u) || has.has(u);
+  const base = u => String(u || '').split('?')[0]; /* Links mit ?quiz=… (Quiz-Arena) zählen über ihre Datei */
+  const ok = u => /^https?:/i.test(u) || has.has(base(u));
   Object.keys(cur).forEach(k => {
     const e = cur[k], links = [];
     (e.links || []).forEach(l => { if (l.u && ok(l.u) && !links.some(x => x.u === l.u)) links.push({ l: l.l, u: l.u }); });
@@ -39,7 +40,7 @@ function walk(dir, rel, out) {
     if (!keys.includes(k) && k !== 'MATHE') return;
     const e = mat[k] || (mat[k] = { pdf: '', links: [] });
     m.mats.forEach(x => {
-      if (!has.has(x.u)) return;
+      if (!has.has(base(x.u))) return;
       if (x.c === 'aufgaben' && /\.pdf$/i.test(x.u) && !e.pdf) { e.pdf = x.u; return; }
       if (x.u === e.pdf || e.links.some(l => l.u === x.u)) return;
       e.links.push({ l: x.c === 'loesung' ? 'Lösungen (PDF)' : x.label, u: x.u });
