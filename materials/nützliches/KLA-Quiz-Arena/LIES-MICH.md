@@ -27,3 +27,24 @@ Neue `.json`-Dateien einfach in `Quizze/` legen und im Stundenplan als weiteren 
 ## Hinweise
 - Keine Schülerdaten werden gespeichert; die Live-Verbindung läuft über öffentliche MQTT-Broker (hivemq, emqx).
 - Die Datei `index.html` nicht umbenennen und nicht in mehrere Dateien aufteilen.
+
+## Quizze in den Modulen (Stand 03.12.2026)
+Jedes Quiz ist direkt beim Modul verlinkt (Kategorie „Lernspiel“, Übersicht und Stundenplan). Die Schüler wählen am Handy nach dem QR-Code ihre Sprache.
+
+| Modul | Datei in `Quizze/` | Sprachen |
+|---|---|---|
+| WiSo 1 M 8 Tarifvertrag | `WiSo1 Modul 8 - Tarifvertrag (ES).json` | DE · ES |
+| WiSo 1 M 9 Tarifverhandlung und Streik | `WiSo1 Modul 9 - Tarifverhandlung und Streik (ES).json` | DE · ES |
+| WiSo 1 M 10 Betriebsrat | `WiSo1 Modul 10 - Betriebsrat (ES).json` | DE · ES |
+| LF 4 M 3 Schaufenster | `LF4 Modul 3 - Schaufenster (ES-PT-RU).json` | DE · ES · PT · RU |
+| LF 4 M 4 Verkaufsformen | `LF4 Modul 4 - Verkaufsformen (ES-PT-RU).json` | DE · ES · PT · RU |
+| LF 4 M 5 Raumaufteilung und Laufwege | `LF4 Modul 5 - Raumaufteilung und Laufwege (ES-PT-RU).json` | DE · ES · PT · RU |
+| LF 4 M 6 Verkaufszonen | `LF4 Modul 6 - Verkaufszonen (ES-PT-RU).json` | DE · ES · PT · RU |
+| LF 4 M 7 Warenträger und Platzierung | `LF4 Modul 7 - Warentraeger und Platzierung (ES-PT-RU).json` | DE · ES · PT · RU |
+| LF 10 M 1 Jugendschutz an der Kasse | `LF10 Modul 1 - Jugendschutz an der Kasse (VI-TR-AR).json` | DE · VI · TR · AR |
+| LF 10 M 2 Kasse mit besonderen Situationen | `LF10 Modul 2 - Kasse mit besonderen Situationen (VI-TR-AR).json` | DE · VI · TR · AR |
+| LF 10 M 3 Beschwerden und Konflikte | `LF10 Modul 3 - Beschwerden und Konflikte (VI-TR-AR).json` | DE · VI · TR · AR |
+| LF 10 M 4 Umtausch, Kulanz, Reklamation | `LF10 Modul 4 - Umtausch Kulanz Reklamation (VI-TR-AR).json` | DE · VI · TR · AR |
+| LF 10 M 5 Rechte bei mangelhafter Ware | `LF10 Modul 5 - Rechte bei mangelhafter Ware (VI-TR-AR).json` | DE · VI · TR · AR |
+
+`tools/matmap/build.js` behält Links mit `?quiz=` beim Neubau (geprüft wird die Datei vor dem `?`).
