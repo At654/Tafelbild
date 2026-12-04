@@ -72,7 +72,7 @@ svg text{font-family:var(--body)}
 .x2{background:var(--gold);color:#1a1200;border-radius:8px;padding:.1em .6em;font-family:var(--display);font-weight:800}
 .qtext{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:clamp(1.6rem,3.4vw,3rem);text-align:center;background:var(--surface);border-radius:18px;padding:18px 24px;border:1px solid var(--line)}
 .qmid{display:flex;align-items:center;justify-content:center;gap:24px;flex:1}
-.qmid img{max-height:44vh;max-width:56vw;border-radius:14px;object-fit:contain;background:#fff}
+.qmid img{max-height:min(44vh,calc(100vh - 470px));min-height:120px;max-width:56vw;border-radius:14px;object-fit:contain;background:#fff}
 .imgcr{font-size:.72rem;color:var(--muted);text-align:right}
 .timer{font-family:var(--display);font-size:3rem;font-weight:800;min-width:2.1em;text-align:center;border-radius:50%;background:var(--surface);border:6px solid var(--brand);aspect-ratio:1;display:flex;align-items:center;justify-content:center;line-height:1;padding:.1em}
 .timer.low{border-color:var(--bad);color:var(--bad);animation:pulse .5s infinite alternate}
@@ -1650,7 +1650,9 @@ function validAns(q,v){
   }return null;}
 /* Quiz aus Datei prüfen und bereinigen */
 function cleanTr(o,max){if(o==null)return {de:""};if(typeof o==="string")return {de:clean(o,max)};const r={};for(const l of LK){if(typeof o[l]==="string"&&o[l].trim())r[l]=clean(o[l],max);}if(!r.de)r.de="";return r;}
-function cleanImg(s){s=String(s||"");return /^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/.test(s)&&s.length<900000?s:"";}
+/* Bilder: eingebettet (data:) oder als Link zu Unsplash (images.unsplash.com) */
+function imgOk(s){return typeof s==="string"&&(/^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/.test(s)&&s.length<900000||/^https:\/\/images\.unsplash\.com\/photo-[\w-]+(\?[\w=&.%-]{0,300})?$/.test(s));}
+function cleanImg(s){s=String(s||"");return imgOk(s)?s:"";}
 function sanitizeQuiz(raw){
   if(!raw||typeof raw!=="object"||!Array.isArray(raw.qs))throw new Error("Das ist keine Quiz-Datei (Feld „qs“ fehlt).");
   const qs=[];
@@ -2115,7 +2117,7 @@ function tafelApp(){
     M.innerHTML=`<div class="qwrap"><div class="qtop"><span class="qtype">${i+1} / ${Q.qs.length} · ${h(label)}</span>${q.pts===2?`<span class="x2">Doppelte Punkte</span>`:""}<span class="grow"></span>
       ${G.ph==="q"&&q.ty!=="info"?`<span style="font-size:1.2rem"><b>${an}</b> / ${np} haben geantwortet</span>`:""}</div>
       ${q.ty==="info"?"":`<div class="qtext">${h(tx(q.q,"de"))}</div>`}
-      ${(intro||imgOnly||(q.ty==="info"&&q.img)||timed)?`<div class="qmid">${intro?`<div class="timer" style="border-color:var(--gold)"><span id="rdc">${Math.max(1,Math.ceil((G.rdEnd-Date.now())/1000))}</span></div>`:""}${imgOnly?`<div><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${q.ty==="info"&&q.img?`<img src="${q.img}" alt="">`:""}${timed?`<div class="timer" id="clk">${Math.ceil(Math.max(0,G.qDur-(Date.now()-G.qStart)/1000))}</div>`:""}</div>`:""}
+      ${(intro||imgOnly||(q.ty==="info"&&q.img)||timed)?`<div class="qmid">${intro?`<div class="timer" style="border-color:var(--gold)"><span id="rdc">${Math.max(1,Math.ceil((G.rdEnd-Date.now())/1000))}</span></div>`:""}${imgOnly?`<div><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${q.ty==="info"&&q.img?`<div><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${timed?`<div class="timer" id="clk">${Math.ceil(Math.max(0,G.qDur-(Date.now()-G.qStart)/1000))}</div>`:""}</div>`:""}
       ${intro?`<div class="cnt muted">Lies die Frage. Gleich kommen die Antworten.</div>`:`<div>${qBody(q,res)}</div>`}
       ${res&&q.x&&tx(q.x,"de")?`<div class="expl"><b>Erklärung:</b> ${h(tx(q.x,"de"))}</div>`:""}${stat}
       <div class="ctrl">${btn}<button data-act="skip">Frage überspringen</button></div></div>`;
@@ -2457,7 +2459,7 @@ function phoneApp(){
     if(!p||typeof p!=="object")return;
     if(t===NS+roomCode+"/st"){if(p.seq<=Sseq)return;Sseq=p.seq;S=p;recvS=Date.now();}
     else if(t===NS+roomCode+"/qz"){if(QZ&&QZ.v===p.v)return;QZ=p;IMG={};imgAsk={};for(let i=0;i<p.n;i++)net.sub(roomCode+"/img/"+i);}
-    else if(t.startsWith(NS+roomCode+"/img/")){if(QZ&&p.v===QZ.v&&typeof p.d==="string"&&/^data:image\//.test(p.d))IMG[p.i]=p.d;}
+    else if(t.startsWith(NS+roomCode+"/img/")){if(QZ&&p.v===QZ.v&&imgOk(p.d))IMG[p.i]=p.d;}
     else if(t===NS+roomCode+"/p/"+P.pid){if(p.seq<=Mseq)return;Mseq=p.seq;M=p;recvM=Date.now();if(p.ok&&!P.joined){P.joined=1;savP();}}
     pend=pend.filter(x=>!x.ok());
     if(S&&P.joined&&(!M||!M.ok)&&Date.now()-rejoinT>4000&&S.ph!=="closed"){rejoinT=Date.now();sendHi();}
