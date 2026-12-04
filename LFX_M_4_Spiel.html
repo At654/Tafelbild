@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LF X Modul 4 – Behörden-Memory</title>
+<style>
+:root{--bg:#f4f1fa;--ink:#1d2433;--muted:#5b6475;--line:#d9d2ea;--acc:#7a3fc2;--dark:#3b1e66;--ok:#1d8a4e;--okb:#e3f5ea;--bad:#c0392b;--badb:#fbeaea;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;overflow-wrap:anywhere;font-size:18px}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--dark);color:#fff;padding:8px 12px}
+header .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header .t{font-weight:800;flex:1;min-width:160px}
+.pts{background:var(--gold);color:var(--dark);border-radius:14px;padding:2px 12px;font-weight:800}
+.prog{height:8px;background:#ffffff33;border-radius:4px;margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.langs{display:flex;flex-wrap:wrap;gap:5px}
+.langs button{min-height:36px;border-radius:18px;border:1.5px solid #ffffff99;background:transparent;color:#fff;padding:2px 10px;font-size:.8rem}
+.langs button.on{background:#fff;color:var(--dark);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:1.6rem;margin:.2em 0}
+.tr{display:block;font-size:.88em;color:#4b5a8a;margin-top:2px}
+.tr[dir=rtl]{text-align:right;font-size:1em}
+.big{font-size:1.25rem;font-weight:700}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:1.1rem;margin-top:10px;padding:8px 12px}
+.btn .tr{color:#efe6ff}
+.btn.s2 .tr{color:#4b5a8a}
+.btn.s2{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choices.c2{grid-template-columns:1fr 1fr}.choices.c3{grid-template-columns:1fr 1fr 1fr}
+.ch{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:8px;font-size:1rem;font-weight:700;color:var(--ink)}
+.ch.ok{border-color:var(--ok);background:var(--okb)}.ch.bad{border-color:var(--bad);background:var(--badb)}
+.ch.k0{border-color:#2e86de}.ch.k1{border-color:#f39c12}.ch.k2{border-color:#27ae60}
+.fb{margin-top:12px;padding:12px;border-radius:12px;display:none}
+.fb.ok{display:block;background:var(--okb);color:var(--ok)}.fb.bad{display:block;background:var(--badb);color:var(--bad)}
+.belt{position:relative;height:12px;background:#ddd;border-radius:6px;overflow:hidden;margin-top:12px}
+.belt i{position:absolute;left:0;top:0;bottom:0;background:var(--bad);transition:width .1s linear}
+.lives{font-size:1.3rem}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc{min-height:96px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:.9rem;font-weight:700;padding:6px;perspective:400px}
+.mc.open{background:#fff;color:var(--ink);border:2px solid var(--acc)}
+.mc.done{background:var(--okb);color:var(--ok);border:2px solid var(--ok)}
+.mc.b{background:var(--dark)}
+.mc.open.b,.mc.done.b{background:#fff8dc;color:var(--dark)}
+.step{display:block;width:100%;text-align:left;min-height:54px;border-radius:12px;border:2px solid var(--line);background:#fff;margin:6px 0;padding:8px 12px;font-size:1rem;color:var(--ink)}
+.step.used{opacity:.35}
+.seq{counter-reset:s}
+.seq div{background:var(--okb);border-radius:10px;padding:8px 12px;margin:6px 0}
+.baro{height:26px;background:#eee;border-radius:13px;overflow:hidden;position:relative;margin:10px 0}
+.baro i{display:block;height:100%;background:linear-gradient(90deg,#e74c3c,#f1c40f,#2ecc71);transition:width .6s}
+.baro b{position:absolute;top:2px;width:3px;height:22px;background:var(--dark)}
+.stars{font-size:2.6rem;text-align:center;letter-spacing:.2em}
+.merke{background:#fff8dc;border-left:6px solid var(--gold);padding:12px;border-radius:10px;margin-top:12px}
+.hint{font-size:.85rem;color:var(--muted)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:20}
+@media (max-width:560px){.mem{grid-template-columns:repeat(3,1fr)}.choices.c3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="r"><span class="t" id="ht"></span><span class="pts" id="pt">0</span></div><div class="langs" id="lg"></div><div class="prog"><i id="pg"></i></div></header>
+<main id="m"></main>
+<canvas id="cf"></canvas>
+<script>
+"use strict";
+const G={"id": "lfxg4", "nr": 4, "titel": "Behörden-Memory", "mode": "memory", "story": "Finde die Paare: Welches Problem gehört zu welcher Stelle? Decke zwei Karten auf.", "paare": [["Ausbildungsvertrag eintragen", "IHK"], ["Unfallverhütungsvorschriften", "Berufsgenossenschaft"], ["Kontrolle des Arbeitsschutzes", "Gewerbeaufsicht"], ["Waage prüfen", "Eichamt"], ["Umschulung", "Agentur für Arbeit"], ["Lohnsteuer", "Finanzamt"], ["Hygiene an der Fleischtheke", "Lebensmittelüberwachung"], ["Reha und Kur", "Krankenkasse / Rentenversicherung"]], "merke": "IHK = Ausbildung. Berufsgenossenschaft = Unfallregeln. Gewerbeaufsicht = Kontrolle."};const TR={"Gib einen Spitznamen ein (kein echter Name nötig).": {"es": "Introduzca un apodo (no es necesario su nombre real).", "pt": "Introduza um apelido (não é necessário nome real).", "ru": "Введите псевдоним (не нужно настоящее имя).", "vi": "Nhập một biệt danh (không cần tên thật).", "ar": "أدخل اسم مستعار (لا يحتاج إلى اسم حقيقي).", "tr": "Bir takma isim girin (gerçek adınız gerekmez)."}, "Gleich geht’s los. Schau zur Tafel.": {"es": "Ahora vamos a empezar.", "pt": "Vamos começar, olha para o quadro.", "ru": "Сейчас начнем.", "vi": "Chúng ta sẽ bắt đầu ngay.", "ar": "سنبدأ الآن، انظر إلى اللوحة", "tr": "- Birazdan başlıyoruz."}, "Geschafft! Danke fürs Mitmachen.": {"es": "Gracias por venir.", "pt": "Obrigado por teres vindo.", "ru": "Спасибо, что пришли.", "vi": "Cảm ơn đã tham gia.", "ar": "لقد نجحنا شكراً على مشاركتكم", "tr": "- Katıldığınız için teşekkürler."}, "Antwort ist angekommen. Schau zur Tafel!": {"es": "La respuesta ha llegado.", "pt": "A resposta chegou.", "ru": "Ответ прибыл.", "vi": "Câu trả lời đã đến.", "ar": "لقد وصلت الإجابة، انظر إلى اللوحة", "tr": "Cevap geldi. Tahtaya bak!"}, "Code von der Tafel eingeben:": {"es": "Introduzca el código del cuadro:", "pt": "Digite o código do quadro:", "ru": "Введите код с таблицы:", "vi": "Nhập mã từ bảng:", "ar": "إدخال رمز من اللوحة:", "tr": "Tablodan kod gir:"}, "Weiter": {"es": "Seguir adelante", "pt": "Continuar", "ru": "Продолжаем", "vi": "Tiếp tục", "ar": "واصل", "tr": "Devam edin"}, "Los geht’s": {"es": "¡Vamos ahora!", "pt": "Vamos lá", "ru": "Давай", "vi": "Bắt đầu đi", "ar": "هيا بنا", "tr": "Hadi bakalım."}, "Nochmal spielen": {"es": "Juega otra vez", "pt": "Toca outra vez", "ru": "Поиграем еще раз", "vi": "Chơi lại", "ar": "ألعبه ثانيةً", "tr": "Tekrar oynayın"}, "Ende": {"es": "El fin", "pt": "Acabou", "ru": "Конец", "vi": "Kết thúc", "ar": "نهاية", "tr": "Son"}, "Richtig!": {"es": "¡Eso es lo que está pasando!", "pt": "- É verdade.", "ru": "- Да, это так.", "vi": "Đúng rồi!", "ar": "هذا صحيح", "tr": "- Evet, doğru."}, "Richtig ist:": {"es": "Es cierto:", "pt": "É verdade.", "ru": "Правильно:", "vi": "Đúng là:", "ar": "هذا صحيح", "tr": "Doğru:"}, "Welche Regel oder Stelle passt?": {"es": "¿Qué regla o lugar es adecuado?", "pt": "Qual é a regra ou o lugar certo?", "ru": "Какие правила или места подходят?", "vi": "Quy tắc hay đoạn nào phù hợp?", "ar": "أي قاعدة أو مقالة مناسبة؟", "tr": "Hangi kural ya da kısım uygun?"}, "Tippe die Schritte in der richtigen Reihenfolge an.": {"es": "Escriba los pasos en el orden correcto.", "pt": "Digite os passos na ordem correta.", "ru": "Нажмите на шаги в правильном порядке.", "vi": "Nhấp vào các bước theo đúng thứ tự.", "ar": "اضغط على الخطوات بالترتيب الصحيح", "tr": "Adımları doğru sırada yaz."}, "✓ Richtige Reihenfolge!": {"es": "✓ En el orden correcto.", "pt": "✓ Em ordem!", "ru": "✓ В правильном порядке!", "vi": "✓ Trật tự đúng!", "ar": "✓ بالترتيب الصحيح", "tr": "✓ Doğru sırada!"}, "Finde die Paare: Problem 🟪 und zuständige Stelle 🟫.": {"es": "Encuentra las parejas: problema  y organismo responsable .", "pt": "Encontrar os pares: problema  e entidade competente .", "ru": "Найдите пары: проблема  и компетентный орган .", "vi": "Tìm cặp: vấn đề  và cơ quan có thẩm quyền .", "ar": "ابحث عن الأزواج: المشكلة  والجهة المسؤولة .", "tr": "Çiftleri bul: Sorun  ve yetkili kurum ."}, "Super! Du bist richtig fit.": {"es": "¡Estás muy bien!", "pt": "- Estás muito bem.", "ru": "Ты в отличной форме.", "vi": "Tốt, anh khỏe lắm.", "ar": "رائع، أنت في حالة جيدة", "tr": "Harika, çok iyi görünüyorsun."}, "Gut! Noch einmal spielen bringt mehr Sterne.": {"es": "¡Bueno, jugar otra vez traerá más estrellas!", "pt": "Bom, mais uma vez, e mais estrelas.", "ru": "Хорошо, если мы снова сыграем, это принесет больше звезд.", "vi": "Được rồi, chơi lại một lần sẽ mang lại nhiều ngôi sao hơn.", "ar": "حسناً، ألعاب أخرى ستجلب المزيد من النجوم", "tr": "İyi, bir kez daha oynamak yıldızlar kazandırır."}, "Noch einmal versuchen – lies die Erklärungen genau.": {"es": "Inténtalo otra vez  lea las explicaciones con atención.", "pt": "Tente novamente  leia as explicações cuidadosamente.", "ru": "Попробуйте еще раз  внимательно прочитайте объяснения.", "vi": "Hãy thử lại  đọc kỹ lời giải thích.", "ar": "حاول مرة أخرى  اقرأ التفسيرات بدقة", "tr": "Tekrar dene  açıklamaları dikkatlice oku."}, "Geschafft! Das Team ist motiviert.": {"es": "¡El equipo está motivado!", "pt": "A equipa está motivada.", "ru": "Сделано! Команда мотивирована.", "vi": "Đội đã có động lực.", "ar": "لقد نجحنا، الفريق متحفز", "tr": "- Takım motive."}, "Ziel verfehlt – das Team ist unzufrieden.": {"es": "El objetivo falla  el equipo está insatisfecho.", "pt": "Missão no alvo  a equipa está insatisfeita.", "ru": "Цель не достигнута. Команда недовольна.", "vi": "Mục tiêu không đạt được  Đội không hài lòng.", "ar": "هدف مفقود، الفريق غير راضٍ", "tr": "Hedefimiz kaçırıldı. Takım memnun değil."}, "Fair": {"es": "Justo", "pt": "Justo", "ru": "Честно", "vi": "Công bằng", "ar": "عادل", "tr": "Adil"}, "Falle": {"es": "Trampa", "pt": "Armadilha", "ru": "Ловушка", "vi": "Cái bẫy", "ar": "فخ", "tr": "Tuzak"}, "✅ Fair": {"es": "✅ Justo", "pt": "✅ Justo", "ru": "✅ Честно", "vi": "✅ Công bằng", "ar": "✅ عادل", "tr": "✅ Adil"}, "⚠️ Falle": {"es": "⚠️ Trampa", "pt": "⚠️ Armadilha", "ru": "⚠️ Ловушка", "vi": "⚠️ Cái bẫy", "ar": "⚠️ فخ", "tr": "⚠️ Tuzak"}, "Behörden-Memory": {"es": "Memoria de las autoridades", "pt": "Memória de autoridades", "ru": "Мемориальная система", "vi": "Lưu trữ của cơ quan", "ar": "ذاكرة السلطات", "tr": "Yetkililer hafızası"}, "Finde die Paare: Welches Problem gehört zu welcher Stelle? Decke zwei Karten auf.": {"es": "Encuentra las parejas: ¿Cuál problema pertenece a qué lugar?", "pt": "Encontre os pares: qual problema pertence a qual ponto?", "ru": "Найдите пары: какая проблема относится к какой части? Откройте две карты.", "vi": "Tìm cặp: vấn đề nào thuộc về vị trí nào?", "ar": "ابحث عن الأزواج، أي مشكلة تنتمي إلى أي نقطة؟", "tr": "Çiftleri bul: Hangi problem hangi bölüme ait? İki kart aç."}, "Ausbildungsvertrag eintragen": {"es": "Entra en el contrato de formación", "pt": "Inscrever um contrato de formação", "ru": "Записать договор обучения", "vi": "Đăng ký hợp đồng đào tạo", "ar": "إدراج عقد تدريب", "tr": "Eğitim sözleşmesi yaptırmak"}, "IHK": {"es": "Cámara de Comercio (IHK)", "pt": "Câmara de Comércio (IHK)", "ru": "Торгово-промышленная палата (IHK)", "vi": "Phòng Thương mại (IHK)", "ar": "غرفة التجارة (IHK)", "tr": "Ticaret Odası (IHK)"}, "Unfallverhütungsvorschriften": {"es": "Las disposiciones relativas a la prevención de accidentes", "pt": "Normas de prevenção dos acidentes", "ru": "Правила предотвращения несчастных случаев", "vi": "Các quy định phòng ngừa tai nạn", "ar": "قوانين الوقاية من الحوادث", "tr": "Kaza önleme kuralları"}, "Berufsgenossenschaft": {"es": "mutua de accidentes de trabajo (Berufsgenossenschaft)", "pt": "seguradora de acidentes de trabalho (Berufsgenossenschaft)", "ru": "отраслевая страховая касса от несчастных случаев (Berufsgenossenschaft)", "vi": "quỹ bảo hiểm tai nạn lao động (Berufsgenossenschaft)", "ar": "هيئة التأمين ضد حوادث العمل (Berufsgenossenschaft)", "tr": "iş kazası sigorta birliği (Berufsgenossenschaft)"}, "Kontrolle des Arbeitsschutzes": {"es": "Control de la seguridad en el trabajo", "pt": "Controlo da segurança no trabalho", "ru": "Контроль за охраной труда", "vi": "Kiểm tra an toàn tại nơi làm việc", "ar": "مراقبة السلامة في العمل", "tr": "İş güvenliği denetimi"}, "Gewerbeaufsicht": {"es": "inspección de trabajo (Gewerbeaufsicht)", "pt": "inspeção do trabalho (Gewerbeaufsicht)", "ru": "инспекция труда (Gewerbeaufsicht)", "vi": "thanh tra lao động (Gewerbeaufsicht)", "ar": "مفتشية العمل (Gewerbeaufsicht)", "tr": "iş denetim dairesi (Gewerbeaufsicht)"}, "Waage prüfen": {"es": "Verificar el equilibrio", "pt": "Verificar a balança", "ru": "Проверка баланса", "vi": "Kiểm tra cân bằng", "ar": "التحقق من الميزان", "tr": "Dengeli Olmak"}, "Eichamt": {"es": "oficina de pesas y medidas (Eichamt)", "pt": "instituto de pesos e medidas (Eichamt)", "ru": "палата мер и весов (Eichamt)", "vi": "cơ quan kiểm định cân đo (Eichamt)", "ar": "مكتب المعايرة (Eichamt)", "tr": "ayar ve ölçü dairesi (Eichamt)"}, "Umschulung": {"es": "Recreación", "pt": "Reforma profissional", "ru": "Переподготовка", "vi": "Chuyên gia đào tạo lại", "ar": "إعادة التدريب", "tr": "Tekrar eğitim"}, "Agentur für Arbeit": {"es": "Agencia de Empleo (Agentur für Arbeit)", "pt": "Agência de Emprego (Agentur für Arbeit)", "ru": "Агентство по труду (Agentur für Arbeit)", "vi": "Cơ quan việc làm (Agentur für Arbeit)", "ar": "وكالة العمل (Agentur für Arbeit)", "tr": "İş Ajansı (Agentur für Arbeit)"}, "Lohnsteuer": {"es": "Impuesto sobre los salarios", "pt": "Imposto sobre salários", "ru": "Налог на заработную плату", "vi": "Thuế lương", "ar": "ضريبة الأجور", "tr": "Ücret vergisi"}, "Finanzamt": {"es": "oficina de Hacienda (Finanzamt)", "pt": "repartição de Finanças (Finanzamt)", "ru": "налоговая инспекция (Finanzamt)", "vi": "cơ quan thuế (Finanzamt)", "ar": "مكتب الضرائب (Finanzamt)", "tr": "vergi dairesi (Finanzamt)"}, "Hygiene an der Fleischtheke": {"es": "Higiene en el puesto de venta", "pt": "Higiene no balcão de carne", "ru": "Гигиена на мясной стойке", "vi": "Chế độ vệ sinh tại quầy thịt", "ar": "نظافة في مكتب اللحوم", "tr": "Et masasında hijyen"}, "Lebensmittelüberwachung": {"es": "Control de los alimentos", "pt": "Monitorização dos géneros alimentícios", "ru": "Контроль за продуктами питания", "vi": "Kiểm tra thực phẩm", "ar": "مراقبة الأغذية", "tr": "Gıda denetimleri"}, "Reha und Kur": {"es": "Rehabilitación y tratamiento", "pt": "Rehabilitação e cura", "ru": "Реабилитация и лечение", "vi": "Phục hồi và chữa trị", "ar": "إعادة التأهيل والعلاج", "tr": "Rehabilitasyon ve Tedavi"}, "Krankenkasse / Rentenversicherung": {"es": "seguro de enfermedad / seguro de pensiones", "pt": "seguro de saúde / segurança social (pensões)", "ru": "больничная касса / пенсионное страхование", "vi": "bảo hiểm y tế / bảo hiểm hưu trí", "ar": "التأمين الصحي / تأمين التقاعد", "tr": "sağlık sigortası / emeklilik sigortası"}, "IHK = Ausbildung. Berufsgenossenschaft = Unfallregeln. Gewerbeaufsicht = Kontrolle.": {"es": "El trabajo de los trabajadores en el sector privado es un proceso que se desarrolla a través de la formación.", "pt": "IHK = formação. Sindicato profissional = regras de acidentes. Supervisão industrial = controlo.", "ru": "IHK = обучение. Профессиональная ассоциация = правила несчастных случаев. Промышленный надзор = контроль.", "vi": "IHK = đào tạo. Liên minh nghề nghiệp = quy tắc tai nạn. Giám sát công nghiệp = kiểm soát.", "ar": "الهيئة التدريبية للشركات = التعليم. الاتحاد المهني = قواعد الحوادث. الإشراف على العمل = الرقابة.", "tr": "IHK = eğitim. Mesleki birlik = kaza kuralları. İş denetimi = kontrol."}};
+const LANGS=[["de","Deutsch"],["es","Español"],["pt","Português"],["ru","Русский"],["vi","Tiếng Việt"],["ar","العربية"],["tr","Türkçe"]];
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+let lang=store("lfxgame:lang")||"de";let pts=0,step=0,total=1,redraw=()=>{};
+const $=(i)=>document.getElementById(i);
+function h(tag,a,...k){const e=document.createElement(tag);if(a)for(const x in a){if(x==="class")e.className=a[x];else if(x.startsWith("on"))e.addEventListener(x.slice(2),a[x]);else if(a[x]!=null&&a[x]!==false)e.setAttribute(x,a[x]);}for(const c of k.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}return e;}
+function tl(s){if(lang==="de")return "";const x=TR[s];return (x&&x[lang])||"";}
+function bi(s,cls,tag){const e=h(tag||"div",{class:cls||""},h("span",null,s));const t=tl(s);if(t)e.append(h("span",{class:"tr",dir:lang==="ar"?"rtl":"ltr",lang},t));return e;}
+function lb(){const w=$("lg");w.innerHTML="";LANGS.forEach(([k,n])=>w.append(h("button",{class:lang===k?"on":"",onclick:()=>{lang=k;store("lfxgame:lang",k);lb();redraw();}},n)));}
+function setPts(d){pts=Math.max(0,pts+d);$("pt").textContent=pts+" ⭐";}
+function prog(){$("pg").style.width=Math.min(100,100*step/total)+"%";}
+let AC=null;function beep(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=ok?880:200;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.13);}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const M=$("m");
+function view(fn){redraw=fn;fn();}
+function intro(){pts=0;step=0;setPts(0);prog();view(()=>{M.innerHTML="";const best=store("lfxgame:best:"+G.id);
+  M.append(h("div",{class:"card"},h("div",{class:"hint"},"LF X · Bonuslevel · Modul "+G.nr),h("h1",null,G.titel),bi(G.story),best?h("p",{class:"hint"},"Bestwert: "+best+" ⭐"):null,h("button",{class:"btn",onclick:play},bi("Los geht’s","","span"))));});}
+function ende(max){step=total;prog();const best=Math.max(pts,store("lfxgame:best:"+G.id)||0);store("lfxgame:best:"+G.id,best);
+  const q=pts/Math.max(1,max);const st=q>=.85?3:q>=.6?2:q>=.3?1:0;if(st>=2)confetti();
+  view(()=>{M.innerHTML="";M.append(h("div",{class:"card"},h("h1",null,"🏁 "+G.titel),h("div",{class:"stars"},"★".repeat(st)+"☆".repeat(3-st)),h("p",{class:"big",style:"text-align:center"},pts+" / "+max+" ⭐"),
+    bi(st===3?"Super! Du bist richtig fit.":st>=1?"Gut! Noch einmal spielen bringt mehr Sterne.":"Noch einmal versuchen – lies die Erklärungen genau.","big"),
+    h("div",{class:"merke"},bi(G.merke)),h("button",{class:"btn",onclick:intro},bi("Nochmal spielen","","span"))));});}
+function confetti(){const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=[...Array(120)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*200,v:2+Math.random()*4,r:4+Math.random()*5,c:["#ffd166","#7a3fc2","#2ecc71","#e74c3c","#2e86de"][Math.floor(Math.random()*5)]}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+n)/30);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r);});if(++n<220)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();}
+
+/* ---------- Sortieren ---------- */
+function playSort(){const it=shuffle(G.items);total=it.length;let i=0,ans=null;
+  function d(){M.innerHTML="";if(i>=it.length){ende(it.length*10);return;}const [t,ok,e]=it[i];
+    const box=h("div",{class:"card"},h("div",{class:"hint"},"Fall "+(i+1)+" / "+it.length),bi("🔎 "+t,"big"));
+    const ch=h("div",{class:"choices c2"});G.bins.forEach((b,k)=>{let cls="ch k"+k;if(ans!=null){if(k===ok)cls+=" ok";else if(k===ans)cls+=" bad";}ch.append(h("button",{class:cls,onclick:()=>{if(ans!=null)return;ans=k;const r=k===ok;beep(r);setPts(r?10:0);d();}},bi(b,"","span")));});
+    box.append(ch);if(ans!=null){box.append(h("div",{class:"fb "+(ans===ok?"ok":"bad")},(ans===ok?"✓ ":"✗ "),bi(e,"","span")),h("button",{class:"btn",onclick:()=>{i++;step=i;prog();ans=null;d();}},bi("Weiter","","span")));}M.append(box);}
+  view(d);}
+/* ---------- Fliessband ---------- */
+function playBand(){const it=shuffle(G.items);total=it.length;let i=0,lives=3,tm=null,left=0,ans=null;
+  function next(){clearInterval(tm);if(i>=it.length||lives<=0){ende(it.length*10);return;}ans=null;left=G.sek*10;d();
+    tm=setInterval(()=>{left--;const b=$("bl");if(b)b.style.width=(100-100*left/(G.sek*10))+"%";if(left<=0){clearInterval(tm);ans=-1;lives--;beep(false);d();}},100);}
+  function d(){M.innerHTML="";if(i>=it.length||lives<=0&&ans==null){return;}const [t,ok]=it[i];
+    const box=h("div",{class:"card"},h("div",{style:"display:flex;justify-content:space-between"},h("span",{class:"hint"},(i+1)+" / "+it.length),h("span",{class:"lives"},"❤️".repeat(Math.max(0,lives))+"🤍".repeat(3-Math.max(0,lives)))),
+      h("div",{class:"big",style:"text-align:center;font-size:1.5rem;margin:14px 0"},"📦"),bi(t,"big"),h("div",{class:"belt"},h("i",{id:"bl"})));
+    const ch=h("div",{class:"choices c3"});G.bins.forEach((b,k)=>{let cls="ch k"+k;if(ans!=null){if(k===ok)cls+=" ok";else if(k===ans)cls+=" bad";}
+      ch.append(h("button",{class:cls,onclick:()=>{if(ans!=null)return;clearInterval(tm);ans=k;const r=k===ok;beep(r);if(r)setPts(5+Math.round(5*left/(G.sek*10)));else lives--;d();}},bi(b,"","span")));});
+    box.append(ch);if(ans!=null){box.append(h("div",{class:"fb "+(ans===ok?"ok":"bad")},ans===-1?"⏱ ":(ans===ok?"✓ ":"✗ "),bi(ans===ok?"Richtig!":"Richtig ist:","","span")," ",bi(G.bins[ok],"","span")),h("button",{class:"btn",onclick:()=>{i++;step=i;prog();next();}},bi(lives<=0?"Ende":"Weiter","","span")));}
+    M.append(box);}
+  redraw=d;next();}
+/* ---------- Zwei Schritte ---------- */
+function playZwei(){const it=shuffle(G.items);total=it.length;let i=0,a1=null,a2=null;
+  function d(){M.innerHTML="";if(i>=it.length){ende(it.length*10);return;}const [t,fair,reg,e]=it[i];
+    const box=h("div",{class:"card"},h("div",{class:"hint"},"Situation "+(i+1)+" / "+it.length),bi("🛒 "+t,"big"));
+    const c1=h("div",{class:"choices c2"});["Fair","Falle"].forEach((b,k)=>{let cls="ch";if(a1!=null){if(k===fair)cls+=" ok";else if(k===a1)cls+=" bad";}c1.append(h("button",{class:cls,onclick:()=>{if(a1!=null)return;a1=k;beep(k===fair);if(k===fair)setPts(5);d();}},bi(k?"⚠️ "+b:"✅ "+b,"","span")));});
+    box.append(c1);
+    if(a1!=null){box.append(bi("Welche Regel oder Stelle passt?","big"));const c2=h("div",{class:"choices"});G.regeln.forEach((b,k)=>{let cls="ch";if(a2!=null){if(k===reg)cls+=" ok";else if(k===a2)cls+=" bad";}
+        c2.append(h("button",{class:cls,onclick:()=>{if(a2!=null)return;a2=k;beep(k===reg);if(k===reg)setPts(5);d();}},bi(b,"","span")));});box.append(c2);}
+    if(a2!=null)box.append(h("div",{class:"fb "+(a1===fair&&a2===reg?"ok":"bad")},bi(e)),h("button",{class:"btn",onclick:()=>{i++;step=i;prog();a1=a2=null;d();}},bi("Weiter","","span")));
+    M.append(box);}
+  view(d);}
+/* ---------- Memory ---------- */
+function playMemory(){const cards=shuffle(G.paare.flatMap((p,k)=>[{k,s:p[0],b:0},{k,s:p[1],b:1}]));total=G.paare.length;let open=[],done=new Set(),tries=0,lock=false;
+  function d(){M.innerHTML="";const box=h("div",{class:"card"},bi("Finde die Paare: Problem 🟪 und zuständige Stelle 🟫.","hint"),h("p",{class:"hint"},"Versuche: "+tries));const g=h("div",{class:"mem"});
+    cards.forEach((c,i)=>{const isO=open.includes(i)||done.has(c.k);const cls="mc"+(c.b?" b":"")+(done.has(c.k)?" done":isO?" open":"");
+      g.append(h("button",{class:cls,onclick:()=>flip(i)},isO?bi(c.s,"","span"):(c.b?"🏛️":"❓")));});
+    box.append(g);M.append(box);}
+  function flip(i){if(lock||open.includes(i)||done.has(cards[i].k))return;open.push(i);if(open.length===2){tries++;const [a,b]=open;
+      if(cards[a].k===cards[b].k&&cards[a].b!==cards[b].b){done.add(cards[a].k);open=[];beep(true);setPts(10);step=done.size;prog();d();if(done.size===G.paare.length){setPts(Math.max(0,(G.paare.length+4-tries))*2);setTimeout(()=>ende(G.paare.length*10+8),700);}return;}
+      lock=true;d();beep(false);setTimeout(()=>{open=[];lock=false;d();},1400);return;}d();}
+  view(d);}
+/* ---------- Ordnen ---------- */
+function playOrdnen(){total=G.runden.length+G.quiz.length;let r=0,seq=[],err=0,qi=0,qa=null;const MAX=G.runden.length*10+G.quiz.length*5;
+  function d(){M.innerHTML="";
+    if(r<G.runden.length){const [titel,steps]=G.runden[r];const mix=G._mix||(G._mix=shuffle(steps.map((s,k)=>k)));
+      const box=h("div",{class:"card"},h("div",{class:"hint"},"Projekt "+(r+1)+" / "+G.runden.length),bi("🧩 "+titel,"big"),bi("Tippe die Schritte in der richtigen Reihenfolge an.","hint"));
+      const sq=h("div",{class:"seq"});seq.forEach((k,n)=>sq.append(h("div",null,(n+1)+". ",bi(steps[k],"","span"))));box.append(sq);
+      mix.forEach(k=>{if(seq.includes(k))return;box.append(h("button",{class:"step",onclick:(ev)=>{if(k===seq.length){seq.push(k);beep(true);if(seq.length===steps.length){setPts(Math.max(2,10-3*err));}d();}else{err++;beep(false);const b=ev.currentTarget;b.style.borderColor="#c0392b";setTimeout(()=>{b.style.borderColor="";},600);}}},bi(steps[k],"","span")));});
+      if(seq.length===steps.length)box.append(h("div",{class:"fb ok"},bi("✓ Richtige Reihenfolge!")),h("button",{class:"btn",onclick:()=>{r++;step=r;prog();seq=[];err=0;G._mix=null;d();}},bi("Weiter","","span")));
+      M.append(box);return;}
+    if(qi<G.quiz.length){const [q,o,ok]=G.quiz[qi];const box=h("div",{class:"card"},h("div",{class:"hint"},"Bonusfrage "+(qi+1)+" / "+G.quiz.length),bi(q,"big"));const ch=h("div",{class:"choices c2"});
+      o.forEach((b,k)=>{let cls="ch";if(qa!=null){if(k===ok)cls+=" ok";else if(k===qa)cls+=" bad";}ch.append(h("button",{class:cls,onclick:()=>{if(qa!=null)return;qa=k;beep(k===ok);if(k===ok)setPts(5);d();}},bi(b,"","span")));});
+      box.append(ch);if(qa!=null)box.append(h("button",{class:"btn",onclick:()=>{qi++;step=G.runden.length+qi;prog();qa=null;d();}},bi("Weiter","","span")));M.append(box);return;}
+    ende(MAX);}
+  view(d);}
+/* ---------- Barometer ---------- */
+function playBaro(){let v=G.start,i=0,ans=null;const it=G.items.map(([t,o])=>[t,shuffle(o)]);total=it.length;
+  function bar(){return h("div",null,h("div",{class:"baro"},h("i",{style:"width:"+v+"%"}),h("b",{style:"left:"+G.ziel+"%"})),h("div",{class:"hint"},"Klima: "+v+" / 100 · Ziel: "+G.ziel));}
+  function d(){M.innerHTML="";if(i>=it.length){pts=0;setPts(Math.max(0,v));const box=h("div",{class:"card"},bar(),bi(v>=G.ziel?"Geschafft! Das Team ist motiviert.":"Ziel verfehlt – das Team ist unzufrieden.","big"));M.append(box);setTimeout(()=>ende(100),1200);return;}
+    const [t,o]=it[i];const box=h("div",{class:"card"},bar(),h("div",{class:"hint"},"Entscheidung "+(i+1)+" / "+it.length),bi("🏬 "+t,"big"));const ch=h("div",{class:"choices"});
+    o.forEach(([b,e],k)=>{let cls="ch";if(ans!=null){if(e>0)cls+=" ok";else if(k===ans)cls+=" bad";}ch.append(h("button",{class:cls,onclick:()=>{if(ans!=null)return;ans=k;v=Math.max(0,Math.min(100,v+e));beep(e>0);d();}},bi(b,"","span"),ans!=null?h("div",{class:"hint"},(e>0?"+":"")+e):null));});
+    box.append(ch);if(ans!=null)box.append(h("button",{class:"btn",onclick:()=>{i++;step=i;prog();ans=null;d();}},bi("Weiter","","span")));M.append(box);}
+  view(d);}
+function play(){({sort:playSort,band:playBand,zwei:playZwei,memory:playMemory,ordnen:playOrdnen,barometer:playBaro})[G.mode]();}
+$("ht").textContent="LF X · "+G.titel;lb();intro();
+</script>
+</body>
+</html>
