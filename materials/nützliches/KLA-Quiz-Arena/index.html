@@ -47,7 +47,7 @@ svg text{font-family:var(--body)}
 .mini canvas{width:56px;height:56px;border-radius:6px;background:#fff}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:4px}
 .dot.on{background:var(--ok)}
-#tMain{padding:18px 22px 40px;max-width:1500px;margin:0 auto}
+#tMain{padding:14px 22px 12px;max-width:1500px;margin:0 auto;zoom:var(--tz,1)}
 .ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 .ctrl button{font-size:1.05rem}
 .big{font-size:clamp(1.6rem,3.2vw,2.6rem)}
@@ -66,20 +66,22 @@ svg text{font-family:var(--body)}
 .seg button{padding:.35em .7em;font-size:.95rem}
 .seg button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
 /* Fragen auf der Tafel */
-.qwrap{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 140px)}
+.qwrap{display:flex;flex-direction:column;gap:10px;height:calc((100dvh - var(--hh,80px) - 92px)/var(--tz,1));min-height:300px}
+.qwrap .ctrl{margin-top:0}
 .qtop{display:flex;align-items:center;gap:14px}
 .qtype{font-family:var(--display);font-weight:800;background:var(--surface);border:2px solid var(--brand);border-radius:999px;padding:.2em .9em;font-size:1rem}
 .x2{background:var(--gold);color:#1a1200;border-radius:8px;padding:.1em .6em;font-family:var(--display);font-weight:800}
 .qtext{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:clamp(1.6rem,3.4vw,3rem);text-align:center;background:var(--surface);border-radius:18px;padding:18px 24px;border:1px solid var(--line)}
-.qmid{display:flex;align-items:center;justify-content:center;gap:24px;flex:1}
-.qmid img{max-height:min(44vh,calc(100vh - 470px));min-height:120px;max-width:56vw;border-radius:14px;object-fit:contain;background:#fff}
+.qmid{display:flex;align-items:center;justify-content:center;gap:24px;flex:1 1 0;min-height:112px}
+.qmid>div.ib{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.qmid img{flex:1 1 auto;min-height:0;height:100%;max-height:100%;width:auto;max-width:56vw;border-radius:14px;object-fit:contain;background:#fff}
 .imgcr{font-size:.72rem;color:var(--muted);text-align:right}
 .timer{font-family:var(--display);font-size:3rem;font-weight:800;min-width:2.1em;text-align:center;border-radius:50%;background:var(--surface);border:6px solid var(--brand);aspect-ratio:1;display:flex;align-items:center;justify-content:center;line-height:1;padding:.1em}
 .timer.low{border-color:var(--bad);color:var(--bad);animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.08)}}
 .cnt{font-family:var(--display);font-size:2.4rem;font-weight:800;text-align:center}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opt{border-radius:16px;padding:16px 18px;color:#fff;font-size:clamp(1.1rem,2vw,1.7rem);font-weight:700;position:relative;display:flex;align-items:center;gap:14px;min-height:76px}
+.opt{border-radius:16px;padding:12px 18px;color:#fff;font-size:clamp(1.1rem,2vw,1.7rem);font-weight:700;position:relative;display:flex;align-items:center;gap:14px;min-height:64px}
 .opt svg.sh{width:34px;height:34px;flex:none;fill:currentColor}
 .opt .n{margin-left:auto;font-family:var(--display);font-size:1.8rem;font-weight:800}
 .opt.dim{opacity:.28}
@@ -141,9 +143,12 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .pinimg i{position:absolute;border:4px solid var(--ok);border-radius:50%;transform:translate(-50%,-50%);background:rgba(31,122,63,.25);pointer-events:none}
 @media (max-width:900px){.join,.opts,.ed{grid-template-columns:1fr}.qmid img{max-width:100%}}
 /* ---------- Handy ---------- */
-#phone{max-width:560px;margin:0 auto;padding:12px 14px 40px;min-height:100vh}
+#phone{max-width:560px;margin:0 auto;padding:8px 12px 12px;height:100vh;height:100dvh;overflow-y:auto;display:flex;flex-direction:column}
+#phone[hidden]{display:none}
+#phone>*{flex-shrink:0}
+#phone>.pimg{flex:0 1 auto;min-height:56px}
 #phone[dir=rtl]{text-align:right}
-.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:.95rem}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:.95rem}
 .ptop .me{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
 .ptop .me svg{width:34px;height:34px;border-radius:50%;flex:none}
 .ptop .me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -158,18 +163,23 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .colg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .colg button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid transparent}
 .colg button.on{border-color:var(--ink)}
-.pq{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:6px 0 10px;line-height:1.2}
-.pq2{font-size:.95rem;color:var(--muted);margin:-4px 0 10px}
-.pimg{width:100%;max-height:34vh;object-fit:contain;border-radius:12px;background:#fff;margin-bottom:8px}
-.ptimer{height:10px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:6px 0 12px}
+.pq{font-family:var(--display);font-weight:800;font-size:1.15rem;margin:4px 0 6px;line-height:1.2}
+.pq2{font-size:.9rem;color:var(--muted);margin:-2px 0 6px}
+.pimg{display:block;width:100%;max-height:20vh;max-height:20dvh;object-fit:contain;border-radius:12px;background:#fff;margin-bottom:8px}
+.ptimer{height:8px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:4px 0 8px}
 .ptimer i{display:block;height:100%;background:var(--brand);width:100%}
-.pbtn{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:16px 14px;border-radius:16px;color:#fff;border:none;font-size:1.1rem;font-weight:700;text-align:start}
-.pbtn svg.sh{width:28px;height:28px;fill:currentColor;flex:none}
+.pbtn{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0;padding:11px 12px;border-radius:14px;color:#fff;border:none;font-size:1.05rem;line-height:1.2;font-weight:700;text-align:start}
+.pbtn svg.sh{width:24px;height:24px;fill:currentColor;flex:none}
 .pbtn.o2{color:#1a1200}
 .pbtn.sel{outline:5px solid var(--ink);outline-offset:2px}
 .pbtn.gone{opacity:.15;pointer-events:none}
 .ptf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ptf .pbtn{justify-content:center;font-size:1.3rem;min-height:110px}
+.ptf .pbtn{justify-content:center;font-size:1.3rem;min-height:min(110px,18dvh)}
+/* kurze Antworten: 2×2-Kacheln */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.pgrid .pbtn{margin:0;flex-direction:column;justify-content:center;text-align:center;min-height:min(96px,15dvh)}
+.pgrid .pbtn span{flex:none!important}
+.wait{padding:14px 10px}
 .item{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}
 .item span{flex:1}
 .item button{padding:.3em .7em;font-weight:800}
@@ -193,6 +203,23 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .paus{text-align:center;font-family:var(--display);font-size:2.4rem;font-weight:800;padding:70px 10px}
 .vote{display:block;width:100%;text-align:start;margin:6px 0;padding:12px;border-radius:12px;font-size:1.05rem}
 .vote.sel{outline:4px solid var(--gold);background:var(--surface2)}
+
+/* ---------- Größensteuerung / Tafel-Modus (nur Beamer) ---------- */
+html.tafel .nur-schueler{display:none!important}
+#tzLeiste{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:8px;align-items:center;
+  padding:6px;border-radius:14px;background:var(--surface,#fff);color:var(--ink,#111);
+  border:1px solid var(--line,rgba(128,128,128,.4));box-shadow:0 4px 16px rgba(0,0,0,.25);
+  font:600 18px/1 system-ui,sans-serif;zoom:1}
+#tzLeiste button{min-height:48px;min-width:48px;padding:0 14px;border-radius:10px;cursor:pointer;
+  font:inherit;background:var(--brand,#1f6feb);color:var(--brand-ink,#fff);border:0;touch-action:manipulation}
+#tzLeiste button:disabled{opacity:.35;cursor:default}
+#tzLeiste button[aria-pressed="true"]{outline:3px solid var(--ink,#111);outline-offset:-3px}
+#tzLeiste #tzAus{background:var(--surface2,#eee);color:var(--ink,#111);padding:0 10px}
+#tzLeiste.zu .tzg{display:none}
+#tzWert{min-width:4.2em;text-align:center}
+#tafel[hidden]~#tzLeiste{display:none}
+@media (max-width:700px){#tzLeiste{display:none}}
+@media print{#tzLeiste{display:none}}
 </style>
 </head>
 <body>
@@ -2117,7 +2144,7 @@ function tafelApp(){
     M.innerHTML=`<div class="qwrap"><div class="qtop"><span class="qtype">${i+1} / ${Q.qs.length} · ${h(label)}</span>${q.pts===2?`<span class="x2">Doppelte Punkte</span>`:""}<span class="grow"></span>
       ${G.ph==="q"&&q.ty!=="info"?`<span style="font-size:1.2rem"><b>${an}</b> / ${np} haben geantwortet</span>`:""}</div>
       ${q.ty==="info"?"":`<div class="qtext">${h(tx(q.q,"de"))}</div>`}
-      ${(intro||imgOnly||(q.ty==="info"&&q.img)||timed)?`<div class="qmid">${intro?`<div class="timer" style="border-color:var(--gold)"><span id="rdc">${Math.max(1,Math.ceil((G.rdEnd-Date.now())/1000))}</span></div>`:""}${imgOnly?`<div><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${q.ty==="info"&&q.img?`<div><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${timed?`<div class="timer" id="clk">${Math.ceil(Math.max(0,G.qDur-(Date.now()-G.qStart)/1000))}</div>`:""}</div>`:""}
+      ${(intro||imgOnly||(q.ty==="info"&&q.img)||timed)?`<div class="qmid">${intro?`<div class="timer" style="border-color:var(--gold)"><span id="rdc">${Math.max(1,Math.ceil((G.rdEnd-Date.now())/1000))}</span></div>`:""}${imgOnly?`<div class="ib"><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${q.ty==="info"&&q.img?`<div class="ib"><img src="${q.img}" alt="">${q.cr?`<div class="imgcr">${h(q.cr)}</div>`:""}</div>`:""}${timed?`<div class="timer" id="clk">${Math.ceil(Math.max(0,G.qDur-(Date.now()-G.qStart)/1000))}</div>`:""}</div>`:""}
       ${intro?`<div class="cnt muted">Lies die Frage. Gleich kommen die Antworten.</div>`:`<div>${qBody(q,res)}</div>`}
       ${res&&q.x&&tx(q.x,"de")?`<div class="expl"><b>Erklärung:</b> ${h(tx(q.x,"de"))}</div>`:""}${stat}
       <div class="ctrl">${btn}<button data-act="skip">Frage überspringen</button></div></div>`;
@@ -2507,7 +2534,8 @@ function phoneApp(){
     switch(q.ty){
     case "mc":case "poll":{
       const hid=M&&M.jk&&M.jk.q===i?M.jk.h:[];
-      b+=(q.multi?`<p class="muted">${h(T("multi"))}</p>`:"")+q.o.map((o,k)=>`<button class="pbtn o${k} ${L.sel&&L.sel.includes(k)?"sel":""} ${hid.includes(k)?"gone":""}" data-opt="${k}">${SHAPES[k]}${dual(o)}</button>`).join("");
+      const gr=q.o.length>=3&&q.o.every(o=>(tx(o,P.l)+(P.de&&P.l!=="de"?tx(o,"de"):"")).length<=44);
+      b+=(q.multi?`<p class="muted">${h(T("multi"))}</p>`:"")+(gr?`<div class="pgrid">`:"")+q.o.map((o,k)=>`<button class="pbtn o${k} ${L.sel&&L.sel.includes(k)?"sel":""} ${hid.includes(k)?"gone":""}" data-opt="${k}">${SHAPES[k]}${dual(o)}</button>`).join("")+(gr?`</div>`:"");
       if(q.multi)b+=`<button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${L.sel&&L.sel.length?"":"disabled"}>${h(T("send"))}</button>`;
       if(S.cfg&&S.cfg.joker&&q.ty==="mc"&&!q.multi&&q.o.length>=3&&M&&!M.j)b+=`<button class="joker" data-joker="1">${h("50:50")}</button>`;
       break;}
@@ -2643,6 +2671,42 @@ function joinPage(){const r=$("phone");r.hidden=false;const l=guessLang();
   $("jb").onclick=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)location.search="?s="+c;};}
 if(roomCode)phoneApp();else if(params.get("join"))joinPage();else tafelApp();
 
+</script>
+<div id="tzLeiste" role="toolbar" aria-label="Größe und Tafel-Modus">
+  <button id="tzAus" type="button" aria-label="Größensteuerung ein- oder ausblenden" title="Größensteuerung ein/aus">🔍</button>
+  <button id="tzMinus" class="tzg" type="button" aria-label="Kleiner">A−</button>
+  <span id="tzWert" class="tzg" aria-live="polite">100 %</span>
+  <button id="tzPlus" class="tzg" type="button" aria-label="Größer">A+</button>
+  <button id="tzTafel" class="tzg" type="button" aria-pressed="false">Tafel-Modus</button>
+  <button id="tzVoll" class="tzg" type="button" hidden>Vollbild</button>
+</div>
+<script>
+(function(){
+  const STUFEN=[60,75,90,100,110,125,150,175,200,250,300];
+  const KEY='tafelansicht:KLA-Quiz-Arena',KEY2='tafelansicht-aus:KLA-Quiz-Arena';
+  const root=document.documentElement,$=id=>document.getElementById(id),bar=$('tzLeiste');
+  let st={z:100,t:false};
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&STUFEN.includes(s.z))st={z:s.z,t:!!s.t};}catch(e){}
+  try{if(localStorage.getItem(KEY2)==='1')bar.classList.add('zu');}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function kopf(){const h=document.querySelector('#tafel header');if(h)root.style.setProperty('--hh',h.offsetHeight+'px');}
+  function apply(halten){
+    const max=()=>Math.max(1,root.scrollHeight-innerHeight);const anteil=halten?scrollY/max():null;
+    root.style.setProperty('--tz',st.z/100);root.classList.toggle('tafel',st.t);
+    $('tzWert').textContent=st.z+' %';const i=STUFEN.indexOf(st.z);
+    $('tzMinus').disabled=i<=0;$('tzPlus').disabled=i>=STUFEN.length-1;
+    const b=$('tzTafel');b.setAttribute('aria-pressed',String(st.t));b.textContent=st.t?'Tafel-Modus beenden':'Tafel-Modus';
+    $('tzVoll').hidden=!(st.t&&document.fullscreenEnabled);kopf();
+    if(anteil!==null)requestAnimationFrame(()=>scrollTo(0,anteil*max()));save();}
+  function stufe(d){const i=STUFEN.indexOf(st.z)+d;if(i>=0&&i<STUFEN.length){st.z=STUFEN[i];apply(true);}}
+  $('tzMinus').onclick=()=>stufe(-1);$('tzPlus').onclick=()=>stufe(1);
+  $('tzAus').onclick=()=>{const zu=bar.classList.toggle('zu');try{localStorage.setItem(KEY2,zu?'1':'0');}catch(e){}};
+  $('tzTafel').onclick=()=>{st.t=!st.t;st.z=st.t?150:100;if(!st.t&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});apply(true);};
+  $('tzVoll').onclick=()=>{const b=$('tzVoll');const hinweis=()=>{b.textContent='Vollbild: F11';setTimeout(()=>b.textContent='Vollbild',3000);};
+    try{const p=root.requestFullscreen();if(p&&p.catch)p.catch(hinweis);}catch(e){hinweis();}};
+  addEventListener('resize',kopf);setInterval(kopf,1500);
+  apply(false);
+})();
 </script>
 </body>
 </html>
