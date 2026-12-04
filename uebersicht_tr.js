@@ -279,6 +279,15 @@ window.UEB_TR={
   "5 Warenannahme und -kontrolle": "5 Mal kabulü ve kontrolü",
   "1 Aufgaben der Lagerhaltung": "1 Depolamanın görevleri",
   "Fachlageristen": "Depo işçileri",
-  "Rechnen im Lager: Brüche, Größen, Dreisatz.": "Depoda hesaplama: kesirler, birimler, üçlü kural."
+  "Rechnen im Lager: Brüche, Größen, Dreisatz.": "Depoda hesaplama: kesirler, birimler, üçlü kural.",
+  "Lernfeld X – Bonuslevel": "Öğrenme alanı X – Bonus seviye",
+  "Zusatzthemen für die Ausbildung: Datenschutz, IT im Betrieb, Verbraucherschutz, Behörden, Projektarbeit, Gesundheit und Betriebsklima.": "Meslek eğitimi için ek konular: veri koruma, işletmede BT, tüketici koruma, resmi kurumlar, proje çalışması, sağlık ve çalışma ortamı.",
+  "Wahlpflicht-Angebote: besser lernen und arbeiten, Grafiken lesen, Rechenfit für die Prüfung und das Bonuslevel Lernfeld X.": "Zorunlu seçmeli dersler: daha iyi öğrenmek ve çalışmak, grafik okumak, sınav için hesap ve öğrenme alanı X bonus seviyesi.",
+  "Datenschutz": "Veri koruma",
+  "IT im Betrieb": "İşletmede BT",
+  "Verbraucherschutz": "Tüketici koruma",
+  "Behörden": "Resmi kurumlar",
+  "Projektarbeit": "Proje çalışması",
+  "Gesundheit und Betriebsklima": "Sağlık ve çalışma ortamı"
  }
 };
