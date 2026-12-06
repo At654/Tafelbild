@@ -51,7 +51,7 @@ App('lf10-m8-hochbetrieb-ladenschluss','LF 10 · M 8 – Hochbetrieb, Ladenschlu
   ['Blickkontakt zur wartenden Kundin|зоровий контакт із тією, що чекає|зрительный контакт с ожидающей|contacto visual con la que espera|contacto visual com quem espera|bekleyenle göz teması|تواصل بصري مع المنتظرة|nhìn khách đang chờ',
    '„Ich bin gleich für Sie da.“|«Я зараз підійду.»|«Я сейчас подойду.»|«Enseguida le atiendo.»|«Já a atendo.»|„Hemen geliyorum.“|«سأكون معك حالًا.»|„Tôi đến ngay.“',
    'aktuelles Gespräch zügig abschließen|швидко завершити розмову|быстро завершить разговор|terminar rápido la conversación|terminar depressa a conversa|mevcut görüşmeyi çabuk bitir|أنهِ الحديث الحالي بسرعة|kết thúc nhanh cuộc tư vấn',
-   '„Danke fürs Warten! Wie kann ich helfen?“|«Дякую, що зачекали!»|«Спасибо, что подождали!»|«¡Gracias por esperar!»|«Obrigado por esperar!»|„Beklediğiniz için teşekkürler!“|«شكرًا على الانتظار!»|„Cảm ơn đã chờ!“'],None),
+   '„Danke fürs Warten! Wie kann ich helfen?“|«Дякую, що зачекали!»|«Спасибо, что подождали!»|«¡Gracias por esperar!»|«Obrigado por esperar!»|„Beklediğiniz için teşekkürler!“|«شكرًا على الانتظار!»|„Cảm ơn đã chờ!“'],'Wer wartet, soll sich gesehen fühlen.|Хто чекає, має відчути, що його помітили.|Ожидающий должен чувствовать, что его заметили.|Quien espera debe sentirse visto.|Quem espera deve sentir-se visto.|Bekleyen fark edildiğini hissetmeli.|من ينتظر يجب أن يشعر بأنه مرئي.|Khách chờ cần thấy mình được chú ý.'),
  ],'LF10-M8-Hochbetrieb')
 
 App('lf10-m9-ratenkauf-finanzkauf','LF 10 · M 9 – Ratenkauf und Finanzkauf',10,9,
