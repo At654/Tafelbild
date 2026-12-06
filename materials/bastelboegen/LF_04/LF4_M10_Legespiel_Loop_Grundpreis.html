@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loop „Ich habe … wer hat …?“ – Grundpreis</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#c0392b;--acc2:#962d22;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.6cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;border-right:2px dashed #000;font-size:12pt}
+.pstone .b{flex:1 1 0;text-align:center;font-size:17pt;font-weight:800}
+.pstone .u{font-size:10.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.psheet h2{margin:.2em 0}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pqc{border:1.5px dashed #888;min-height:8.6cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:26pt}
+.pqc .tx{font-size:13pt;font-weight:800}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:5.2cm;padding:8px 12px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:15pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:6px;font-size:11.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🔁</div>
+  <div><h1>Loop „Ich habe … wer hat …?“ – Grundpreis</h1><p class="sub">Kettenspiel im Plenum: Grundpreise je kg oder l rechnen, bis der Loop wieder bei START ist.</p>
+   <div><span class="chip">LF 4</span><span class="chip">Modul 10</span><span class="chip">Legespiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 15 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>2 min</td><td>Rechenweg wiederholen</td><td>250 g = 0,25 kg → 4,49 € : 0,25 kg = 17,96 € je kg. <b>Seit 2022 nur noch je 1 kg oder 1 l!</b></td></tr><tr><td>10 min</td><td>Loop im Plenum</td><td>16 Karten an 16 Personen (bei weniger: einige bekommen zwei). START liest vor, alle rechnen, wer das Ergebnis hat, ruft „Ich habe …!“. Zeit stoppen – zweite Runde schneller?</td></tr><tr><td>3 min</td><td>Sicherung</td><td>Die Pfand-Karte (Mineralwasser) besprechen: Pfand gehört nicht in die Grundpreisrechnung.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>Taschenrechner</b> erlaubt; Schwächere bekommen die Karten mit runden Mengen (1 kg Mehl, 2 kg Reis, 100 g Schokolade).</li><li><b>Digital:</b> allein am Handy üben – nach jeder Karte erscheint der Rechenweg.</li><li><b>Fachlageristen:</b> Das gleiche Prinzip passt zu Prozentrechnung und Dreisatz.</li></ul></div><div class="box"><h3>🚀 Vertiefung für Starke (Verkürzer)</h3><p><b>Eigene Legekarten bauen:</b> Erstellt zu diesem Thema 4 neue Karten bzw. Kanten. Schreibt zu jeder auf die Rückseite <i>„Das passt zusammen, weil …“</i>. Eine andere Gruppe legt eure Karten als Probe – stimmt die Begründung?</p></div><div class="box"><h3>✅ Lösung (Reihenfolge der Karten)</h3><ol><li>250 g Kaffee für 4,49 € → <b>17,96 € je kg</b><br><small>250 g = 0,25 kg → 4,49 € : 0,25 kg = 17,96 € je kg</small></li><li>0,75 l Orangensaft für 2,19 € → <b>2,92 € je l</b><br><small>2,19 € : 0,75 l = 2,92 € je l</small></li><li>250 g Butter für 2,29 € → <b>9,16 € je kg</b><br><small>250 g = 0,25 kg → 2,29 € : 0,25 kg = 9,16 € je kg</small></li><li>0,5 l Mineralwasser für 1,29 € → <b>2,58 € je l</b><br><small>1,29 € : 0,5 l = 2,58 € je l (Pfand 0,25 € nicht mitrechnen!)</small></li><li>150 g Fruchtjoghurt für 0,69 € → <b>4,60 € je kg</b><br><small>150 g = 0,15 kg → 0,69 € : 0,15 kg = 4,60 € je kg</small></li><li>0,5 l Olivenöl für 5,99 € → <b>11,98 € je l</b><br><small>5,99 € : 0,5 l = 11,98 € je l</small></li><li>400 g Spaghetti für 1,19 € → <b>2,98 € je kg</b><br><small>400 g = 0,4 kg → 1,19 € : 0,4 kg = 2,98 € je kg</small></li><li>200 ml Sahne für 0,99 € → <b>4,95 € je l</b><br><small>200 ml = 0,2 l → 0,99 € : 0,2 l = 4,95 € je l</small></li><li>1,35 kg Waschmittel für 5,99 € → <b>4,44 € je kg</b><br><small>5,99 € : 1,35 kg = 4,44 € je kg</small></li><li>100 g Schokolade für 1,29 € → <b>12,90 € je kg</b><br><small>100 g = 0,1 kg → 1,29 € : 0,1 kg = 12,90 € je kg</small></li><li>2 kg Reis für 3,49 € → <b>1,75 € je kg</b><br><small>3,49 € : 2 kg = 1,75 € je kg</small></li><li>200 g Käse für 2,49 € → <b>12,45 € je kg</b><br><small>200 g = 0,2 kg → 2,49 € : 0,2 kg = 12,45 € je kg</small></li><li>250 ml Duschgel für 1,95 € → <b>7,80 € je l</b><br><small>250 ml = 0,25 l → 1,95 € : 0,25 l = 7,80 € je l</small></li><li>1,5 l Apfelsaft für 2,49 € → <b>1,66 € je l</b><br><small>2,49 € : 1,5 l = 1,66 € je l</small></li><li>75 g Tee für 2,49 € → <b>33,20 € je kg</b><br><small>75 g = 0,075 kg → 2,49 € : 0,075 kg = 33,20 € je kg</small></li><li>1 kg Mehl für 0,79 € → <b>0,79 € je kg</b><br><small>0,79 € : 1 kg = 0,79 € je kg</small></li></ol></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Jede Person bekommt eine Karte. Wer „START“ hat, beginnt und liest „Wer hat …?“ vor.", "es": "Cada persona recibe una carta. Quien tiene «START» empieza y lee «¿Quién tiene …?».", "pt": "Cada pessoa recebe uma carta. Quem tem «START» começa e lê «Quem tem …?».", "ru": "Каждый получает карточку. Начинает тот, у кого «START», и читает «У кого …?».", "ti": "ነፍሲ ወከፍ ሰብ ሓንቲ ካርድ ይረክብ። «START» ዘለዎ ይጅምር፡ «መን ኣለዎ …?» የንብብ።", "vi": "Mỗi người nhận một thẻ. Ai có „START“ thì bắt đầu và đọc „Ai có …?“.", "ar": "يحصل كل شخص على بطاقة. من لديه «START» يبدأ ويقرأ «من لديه …؟».", "tr": "Herkes bir kart alır. „START“ kartı olan başlar ve „… kimde?“ sorusunu okur."}, {"de": "Alle rechnen. Wer das Ergebnis hat, ruft „Ich habe …!“ und liest seine Frage vor.", "es": "Todos calculan. Quien tiene el resultado dice «¡Yo tengo …!» y lee su pregunta.", "pt": "Todos calculam. Quem tem o resultado diz «Eu tenho …!» e lê a sua pergunta.", "ru": "Все считают. У кого результат, говорит «У меня …!» и читает свой вопрос.", "ti": "ኩሎም ይሕስቡ። ውጽኢት ዘለዎ «ኣነ … ኣለኒ!» ኢሉ ሕቶኡ የንብብ።", "vi": "Mọi người cùng tính. Ai có kết quả thì nói „Tôi có …!“ rồi đọc câu hỏi của mình.", "ar": "الجميع يحسب. من لديه النتيجة يقول «عندي …!» ويقرأ سؤاله.", "tr": "Herkes hesaplar. Sonuç kimdeyse „Bende … var!“ der ve kendi sorusunu okur."}, {"de": "Grundpreis = Preis : Menge in kg oder l. Das Pfand gehört nicht dazu!", "es": "Precio por kilo o litro = precio : cantidad en kg o l. ¡El depósito no cuenta!", "pt": "Preço por quilo ou litro = preço : quantidade em kg ou l. A tara não conta!", "ru": "Цена за кг или л = цена : количество в кг или л. Залог не учитывается!", "ti": "ዋጋ ንሓደ ኪሎ ወይ ሊትሮ = ዋጋ : መጠን ብኪሎ ወይ ሊትሮ። ፋንድ ኣይሕወስን!", "vi": "Đơn giá = giá : khối lượng tính bằng kg hoặc l. Tiền cọc không tính!", "ar": "سعر الكيلو أو اللتر = السعر ÷ الكمية بالكيلو أو اللتر. التأمين لا يُحسب!", "tr": "Birim fiyat = fiyat : kg veya l cinsinden miktar. Depozito dahil değildir!"}], "karten": [{"w": {"de": "Kaffee", "es": "café", "pt": "café", "ru": "кофе", "ti": "ቡን", "vi": "cà phê", "ar": "قهوة", "tr": "kahve"}, "menge": "250 g", "preis": "4,49 €", "pfand": false, "ans": "17,96 € je kg", "rech": "250 g = 0,25 kg → 4,49 € : 0,25 kg = 17,96 € je kg"}, {"w": {"de": "Orangensaft", "es": "zumo de naranja", "pt": "sumo de laranja", "ru": "апельсиновый сок", "ti": "ጽማቕ ኣራንሺ", "vi": "nước cam", "ar": "عصير برتقال", "tr": "portakal suyu"}, "menge": "0,75 l", "preis": "2,19 €", "pfand": false, "ans": "2,92 € je l", "rech": "2,19 € : 0,75 l = 2,92 € je l"}, {"w": {"de": "Butter", "es": "mantequilla", "pt": "manteiga", "ru": "сливочное масло", "ti": "ቅቤ", "vi": "bơ", "ar": "زبدة", "tr": "tereyağı"}, "menge": "250 g", "preis": "2,29 €", "pfand": false, "ans": "9,16 € je kg", "rech": "250 g = 0,25 kg → 2,29 € : 0,25 kg = 9,16 € je kg"}, {"w": {"de": "Mineralwasser", "es": "agua mineral", "pt": "água mineral", "ru": "минеральная вода", "ti": "ሚነራላዊ ማይ", "vi": "nước khoáng", "ar": "مياه معدنية", "tr": "maden suyu"}, "menge": "0,5 l", "preis": "1,29 €", "pfand": true, "ans": "2,58 € je l", "rech": "1,29 € : 0,5 l = 2,58 € je l (Pfand 0,25 € nicht mitrechnen!)"}, {"w": {"de": "Fruchtjoghurt", "es": "yogur de frutas", "pt": "iogurte de fruta", "ru": "фруктовый йогурт", "ti": "ዮጉርት ፍረታት", "vi": "sữa chua trái cây", "ar": "زبادي بالفواكه", "tr": "meyveli yoğurt"}, "menge": "150 g", "preis": "0,69 €", "pfand": false, "ans": "4,60 € je kg", "rech": "150 g = 0,15 kg → 0,69 € : 0,15 kg = 4,60 € je kg"}, {"w": {"de": "Olivenöl", "es": "aceite de oliva", "pt": "azeite", "ru": "оливковое масло", "ti": "ዘይቲ ኣውሊዕ", "vi": "dầu ô liu", "ar": "زيت الزيتون", "tr": "zeytinyağı"}, "menge": "0,5 l", "preis": "5,99 €", "pfand": false, "ans": "11,98 € je l", "rech": "5,99 € : 0,5 l = 11,98 € je l"}, {"w": {"de": "Spaghetti", "es": "espaguetis", "pt": "esparguete", "ru": "спагетти", "ti": "ስፓጌቲ", "vi": "mì spaghetti", "ar": "سباغيتي", "tr": "spagetti"}, "menge": "400 g", "preis": "1,19 €", "pfand": false, "ans": "2,98 € je kg", "rech": "400 g = 0,4 kg → 1,19 € : 0,4 kg = 2,98 € je kg"}, {"w": {"de": "Sahne", "es": "nata", "pt": "natas", "ru": "сливки", "ti": "ክሬም ጸባ", "vi": "kem sữa", "ar": "قشطة", "tr": "krema"}, "menge": "200 ml", "preis": "0,99 €", "pfand": false, "ans": "4,95 € je l", "rech": "200 ml = 0,2 l → 0,99 € : 0,2 l = 4,95 € je l"}, {"w": {"de": "Waschmittel", "es": "detergente", "pt": "detergente", "ru": "стиральный порошок", "ti": "ሳሙና ሕጽቦ", "vi": "bột giặt", "ar": "مسحوق غسيل", "tr": "çamaşır deterjanı"}, "menge": "1,35 kg", "preis": "5,99 €", "pfand": false, "ans": "4,44 € je kg", "rech": "5,99 € : 1,35 kg = 4,44 € je kg"}, {"w": {"de": "Schokolade", "es": "chocolate", "pt": "chocolate", "ru": "шоколад", "ti": "ቸኮላታ", "vi": "sô-cô-la", "ar": "شوكولاتة", "tr": "çikolata"}, "menge": "100 g", "preis": "1,29 €", "pfand": false, "ans": "12,90 € je kg", "rech": "100 g = 0,1 kg → 1,29 € : 0,1 kg = 12,90 € je kg"}, {"w": {"de": "Reis", "es": "arroz", "pt": "arroz", "ru": "рис", "ti": "ሩዝ", "vi": "gạo", "ar": "أرز", "tr": "pirinç"}, "menge": "2 kg", "preis": "3,49 €", "pfand": false, "ans": "1,75 € je kg", "rech": "3,49 € : 2 kg = 1,75 € je kg"}, {"w": {"de": "Käse", "es": "queso", "pt": "queijo", "ru": "сыр", "ti": "ፎርማጆ", "vi": "phô mai", "ar": "جبن", "tr": "peynir"}, "menge": "200 g", "preis": "2,49 €", "pfand": false, "ans": "12,45 € je kg", "rech": "200 g = 0,2 kg → 2,49 € : 0,2 kg = 12,45 € je kg"}, {"w": {"de": "Duschgel", "es": "gel de ducha", "pt": "gel de banho", "ru": "гель для душа", "ti": "ጀል ሻወር", "vi": "sữa tắm", "ar": "جل الاستحمام", "tr": "duş jeli"}, "menge": "250 ml", "preis": "1,95 €", "pfand": false, "ans": "7,80 € je l", "rech": "250 ml = 0,25 l → 1,95 € : 0,25 l = 7,80 € je l"}, {"w": {"de": "Apfelsaft", "es": "zumo de manzana", "pt": "sumo de maçã", "ru": "яблочный сок", "ti": "ጽማቕ ቱፋሕ", "vi": "nước táo", "ar": "عصير تفاح", "tr": "elma suyu"}, "menge": "1,5 l", "preis": "2,49 €", "pfand": false, "ans": "1,66 € je l", "rech": "2,49 € : 1,5 l = 1,66 € je l"}, {"w": {"de": "Tee", "es": "té", "pt": "chá", "ru": "чай", "ti": "ሻሂ", "vi": "trà", "ar": "شاي", "tr": "çay"}, "menge": "75 g", "preis": "2,49 €", "pfand": false, "ans": "33,20 € je kg", "rech": "75 g = 0,075 kg → 2,49 € : 0,075 kg = 33,20 € je kg"}, {"w": {"de": "Mehl", "es": "harina", "pt": "farinha", "ru": "мука", "ti": "ዱቕቲ", "vi": "bột mì", "ar": "طحين", "tr": "un"}, "menge": "1 kg", "preis": "0,79 €", "pfand": false, "ans": "0,79 € je kg", "rech": "0,79 € : 1 kg = 0,79 € je kg"}], "ui": {"habe": {"de": "Ich habe", "es": "Yo tengo", "pt": "Eu tenho", "ru": "У меня", "ti": "ኣነ ኣለኒ", "vi": "Tôi có", "ar": "عندي", "tr": "Bende var"}, "wer": {"de": "Wer hat den Grundpreis für", "es": "¿Quién tiene el precio por kilo o litro de", "pt": "Quem tem o preço por quilo ou litro de", "ru": "У кого цена за кг или л для", "ti": "ዋጋ ንሓደ ኪሎ ወይ ሊትሮ መን ኣለዎ ን", "vi": "Ai có đơn giá của", "ar": "من لديه سعر الكيلو أو اللتر لـ", "tr": "Birim fiyatı kimde:"}, "pfand": {"de": "zzgl. 0,25 € Pfand", "es": "más 0,25 € de depósito", "pt": "mais 0,25 € de tara", "ru": "плюс 0,25 € залог", "ti": "ተወሳኺ 0.25 € ፋንድ", "vi": "cộng 0,25 € tiền cọc chai", "ar": "بالإضافة إلى 0,25 € تأمين العبوة", "tr": "artı 0,25 € depozito"}, "regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}, "titel": "Loop „Ich habe … wer hat …?“ – Grundpreis"};
+const GAME='LF4_M10_Legespiel_Loop_Grundpreis.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["es", "🇪🇸 ES", "V26/1"], ["pt", "🇵🇹 PT", "V26/1"], ["ru", "🇷🇺 RU", "V26/1"], ["ti", "🇪🇷 TI", "V26/1"], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const K=DATA.karten,N=K.length,UI=DATA.ui;
+function frageHtml(k){const c=K[k];return `${esc(UI.wer.de)} <b>${esc(c.menge)} ${esc(c.w.de)}</b> für <b>${esc(c.preis)}</b>${c.pfand?' ('+esc(UI.pfand.de)+')':''}?`
+ +(lang!=='de'?`<span class="u"${lang==='ar'?' dir="rtl"':''}>${esc(UI.wer[lang])} ${esc(c.menge)} ${esc(c.w[lang])} – ${esc(c.preis)}${c.pfand?' ('+esc(UI.pfand[lang])+')':''}</span>`:'');}
+const S={i:0,fehler:0,last:null};
+function renderGame(){
+ const fertig=S.i>=N;
+ const habe=S.i===0?'START':K[S.i-1].ans;
+ const opts=fertig?[]:shuffle([S.i].concat(shuffle(K.map((_,j)=>j).filter(j=>j!==S.i)).slice(0,3)));
+ $('#game').innerHTML=`
+ <div class="row"><span class="tag">Karte ${Math.min(S.i+1,N)} / ${N}</span><span>Fehler: <b id="fz">${S.fehler}</b></span>
+  <button class="btn grey" id="neu" style="margin-left:auto">↺ Neu</button></div>
+ ${S.last!=null?`<div class="rech">✅ ${esc(K[S.last].rech)}</div>`:''}
+ ${fertig?`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Der Loop ist geschlossen!</b> Die START-Karte sagt: „${esc(UI.habe.de)} ${esc(K[N-1].ans)}.“ Fehler: ${S.fehler}</div>`:`
+ <div class="loopcard"><div class="hab">${S.i===0?'<span class="tag">START</span>':esc(UI.habe.de)+': '+esc(habe)}</div>
+  <div class="wer">${frageHtml(S.i)}</div></div>
+ <p>Wer hat das Ergebnis? Tippe auf die richtige Karte:</p>
+ <div class="opts">${opts.map(j=>`<button class="opt" data-j="${j}" style="text-align:center;font-size:1.3em;font-weight:700">${esc(UI.habe.de)}: ${esc(K[j].ans)}</button>`).join('')}</div>`}`;
+ $('#neu').onclick=()=>{S.i=0;S.fehler=0;S.last=null;renderGame();};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+  if(j===S.i){S.last=S.i;S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+}
+function buildPrint(){
+ $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – 16 Karten ausschneiden</h3><div class="pl">'+K.map((c,k)=>`<div class="plc">
+  <div>${k===0?'<span class="st">START</span><br>':''}<span class="hab">${esc(UI.habe.de)}: ${esc(K[(k-1+N)%N].ans)}</span>${k===0?'<div style="font-size:9pt;color:#666">(am Ende: „… – Ende!“)</div>':''}</div>
+  <div class="wer">${frageHtml(k)}</div></div>`).join('')+'</div>';
+ $('#pinfo').textContent=N+' Karten';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>

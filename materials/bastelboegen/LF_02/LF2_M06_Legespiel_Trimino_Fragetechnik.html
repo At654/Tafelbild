@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trimino „Fragetechnik“</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#2c5aa0;--acc2:#20437a;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.6cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;border-right:2px dashed #000;font-size:12pt}
+.pstone .b{flex:1 1 0;text-align:center;font-size:17pt;font-weight:800}
+.pstone .u{font-size:10.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.psheet h2{margin:.2em 0}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pqc{border:1.5px dashed #888;min-height:8.6cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:26pt}
+.pqc .tx{font-size:13pt;font-weight:800}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:5.2cm;padding:8px 12px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:15pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:6px;font-size:11.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🔺</div>
+  <div><h1>Trimino „Fragetechnik“</h1><p class="sub">9 Dreiecke mit passenden Kanten zu einem Großdreieck legen: Frageart ↔ Beispiel.</p>
+   <div><span class="chip">LF 2</span><span class="chip">Modul 6</span><span class="chip">Legespiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 25 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>3 min</td><td>Einstieg</td><td>Merkhilfe wiederholen: <i>Am Anfang offen – in der Mitte alternativ – am Ende geschlossen.</i></td></tr><tr><td>15 min</td><td>Trimino legen</td><td>Zweier- oder Dreiergruppen, ein Satz pro Gruppe. Die ★-Kanten liegen außen.</td></tr><tr><td>7 min</td><td>Kontrolle und Sicherung</td><td>Lösungsbild am Beamer (Knopf „Lösungsbild zeigen“). Jede Gruppe formuliert zu einer Frageart eine eigene Frage in wörtlicher Rede.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>DaZ:</b> Druck mit Übersetzung (VI · AR · TR) – die Übersetzung steht klein über dem deutschen Text.</li><li><b>Leichter:</b> Zuerst digital die Paare zuordnen, dann legen.</li></ul></div><div class="box"><h3>🚀 Vertiefung für Starke (Verkürzer)</h3><p><b>Eigene Legekarten bauen:</b> Erstellt zu diesem Thema 4 neue Karten bzw. Kanten. Schreibt zu jeder auf die Rückseite <i>„Das passt zusammen, weil …“</i>. Eine andere Gruppe legt eure Karten als Probe – stimmt die Begründung?</p></div><div class="box"><h3>✅ Lösung: die 9 Kanten</h3><ol><li><b>offene Frage</b> – „Wofür möchten Sie die Bohrmaschine verwenden?“</li><li><b>geschlossene Frage</b> – „Haben Sie Schuhgröße 42?“</li><li><b>Alternativfrage</b> – „Möchten Sie lieber die gestreifte oder die einfarbige Bluse?“</li><li><b>Suggestivfrage</b> – „Sonst brauchen Sie nichts?“</li><li><b>rhetorische Frage</b> – Es wird keine Antwort erwartet.</li><li><b>W-Fragewörter</b> – Wer? Wie? Was? Wofür? Wann?</li><li><b>den Grund der Frage nennen</b> – „Ich frage das, weil …“</li><li><b>Nie am Anfang fragen!</b> – „Kann ich Ihnen helfen?“</li><li><b>Fragetechnik</b> – Wer fragt, führt das Gespräch.</li></ol></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Schneide die 9 Dreiecke aus.", "vi": "Cắt 9 hình tam giác ra.", "ar": "قصّ المثلثات التسعة.", "tr": "9 üçgeni kes."}, {"de": "Lege sie so, dass an jeder Kante Begriff und Beispiel zusammenpassen.", "vi": "Xếp chúng sao cho ở mỗi cạnh, thuật ngữ và ví dụ khớp nhau.", "ar": "رتّبها بحيث يتطابق المصطلح مع المثال عند كل ضلع.", "tr": "Onları her kenarda kavram ile örnek uyacak şekilde yerleştir."}, {"de": "Am Ende entsteht ein großes Dreieck. Die Kanten mit ★ liegen außen.", "vi": "Cuối cùng tạo thành một tam giác lớn. Các cạnh có ★ nằm bên ngoài.", "ar": "في النهاية يتكوّن مثلث كبير. الأضلاع التي عليها ★ تكون في الخارج.", "tr": "Sonunda büyük bir üçgen oluşur. ★ olan kenarlar dışarıda kalır."}], "paare": [{"a": {"de": "offene Frage", "vi": "câu hỏi mở", "ar": "سؤال مفتوح", "tr": "açık soru"}, "b": {"de": "„Wofür möchten Sie die Bohrmaschine verwenden?“", "vi": "„Anh/chị muốn dùng máy khoan để làm gì?“", "ar": "«لأي غرض تريد استخدام المثقاب؟»", "tr": "„Matkabı ne için kullanmak istiyorsunuz?“"}}, {"a": {"de": "geschlossene Frage", "vi": "câu hỏi đóng", "ar": "سؤال مغلق", "tr": "kapalı soru"}, "b": {"de": "„Haben Sie Schuhgröße 42?“", "vi": "„Anh/chị đi giày cỡ 42 phải không?“", "ar": "«هل مقاس حذائك 42؟»", "tr": "„Ayakkabı numaranız 42 mi?“"}}, {"a": {"de": "Alternativfrage", "vi": "câu hỏi lựa chọn", "ar": "سؤال الاختيار بين بديلين", "tr": "seçenekli soru"}, "b": {"de": "„Möchten Sie lieber die gestreifte oder die einfarbige Bluse?“", "vi": "„Chị thích áo sọc hay áo một màu hơn?“", "ar": "«هل تفضّلين البلوزة المخططة أم ذات اللون الواحد؟»", "tr": "„Çizgili bluzu mu, düz renkli olanı mı tercih edersiniz?“"}}, {"a": {"de": "Suggestivfrage", "vi": "câu hỏi dẫn dắt", "ar": "سؤال إيحائي", "tr": "yönlendirici soru"}, "b": {"de": "„Sonst brauchen Sie nichts?“", "vi": "„Anh/chị không cần gì khác nữa chứ?“", "ar": "«لا تحتاج شيئاً آخر، أليس كذلك؟»", "tr": "„Başka bir şeye ihtiyacınız yok, değil mi?“"}}, {"a": {"de": "rhetorische Frage", "vi": "câu hỏi tu từ", "ar": "سؤال بلاغي", "tr": "retorik soru"}, "b": {"de": "Es wird keine Antwort erwartet.", "vi": "Không cần câu trả lời.", "ar": "لا يُنتظر أي جواب.", "tr": "Cevap beklenmez."}}, {"a": {"de": "W-Fragewörter", "vi": "từ để hỏi (W)", "ar": "أدوات الاستفهام", "tr": "soru kelimeleri (W)"}, "b": {"de": "Wer? Wie? Was? Wofür? Wann?", "vi": "Ai? Như thế nào? Cái gì? Để làm gì? Khi nào?", "ar": "من؟ كيف؟ ماذا؟ لأي غرض؟ متى؟", "tr": "Kim? Nasıl? Ne? Ne için? Ne zaman?"}}, {"a": {"de": "den Grund der Frage nennen", "vi": "nói lý do của câu hỏi", "ar": "ذكر سبب السؤال", "tr": "sorunun nedenini söylemek"}, "b": {"de": "„Ich frage das, weil …“", "vi": "„Tôi hỏi điều này vì …“", "ar": "«أسأل هذا لأن …»", "tr": "„Bunu soruyorum, çünkü …“"}}, {"a": {"de": "Nie am Anfang fragen!", "vi": "Đừng bao giờ hỏi lúc đầu!", "ar": "لا تسأل هذا في البداية أبداً!", "tr": "Başta asla sorma!"}, "b": {"de": "„Kann ich Ihnen helfen?“", "vi": "„Tôi giúp anh/chị được không?“", "ar": "«هل يمكنني مساعدتك؟»", "tr": "„Yardımcı olabilir miyim?“"}}, {"a": {"de": "Fragetechnik", "vi": "kỹ thuật đặt câu hỏi", "ar": "تقنية طرح الأسئلة", "tr": "soru tekniği"}, "b": {"de": "Wer fragt, führt das Gespräch.", "vi": "Ai hỏi thì người đó dẫn dắt cuộc trò chuyện.", "ar": "من يسأل يقود المحادثة.", "tr": "Soran, konuşmayı yönetir."}}], "kanten": [{"p": 2, "f": 0}, {"p": 1, "f": 0}, {"p": 6, "f": 1}, {"p": 0, "f": 0}, {"p": 5, "f": 1}, {"p": 4, "f": 0}, {"p": 7, "f": 0}, {"p": 8, "f": 0}, {"p": 3, "f": 0}], "drehung": [0, 0, 2, 1, 1, 1, 0, 2, 0], "titel": "Trimino „Fragetechnik“", "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}};
+const GAME='LF2_M06_Legespiel_Trimino_Fragetechnik.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+/* Geometrie: großes Dreieck aus 9 kleinen (Seitenlänge 3). Innere Kanten tragen Begriff | Gegenstück, äußere ★. */
+function geom(Sz){const h=Sz*Math.sqrt(3)/2,W=3*Sz,T=[];
+ for(let r=0;r<3;r++)for(let i=0;i<=r;i++){const ax=W/2+(i-r/2)*Sz;T.push([[ax,r*h],[ax-Sz/2,(r+1)*h],[ax+Sz/2,(r+1)*h]]);}
+ for(let r=1;r<3;r++)for(let j=0;j<r;j++){const x=W/2+(j-r/2)*Sz;T.push([[x,r*h],[x+Sz/2,(r+1)*h],[x+Sz,r*h]]);}
+ return T;}
+const KEY_=(p,q)=>{const a=p.map(v=>v.toFixed(1)).join(','),b=q.map(v=>v.toFixed(1)).join(',');return a<b?a+'|'+b:b+'|'+a;};
+function texte(){const T=geom(100),E={};
+ T.forEach((P,ti)=>[0,1,2].forEach(e=>{const k=KEY_(P[e],P[(e+1)%3]);(E[k]=E[k]||[]).push([ti,e]);}));
+ const inner=Object.keys(E).filter(k=>E[k].length===2).sort();
+ const tx=T.map(()=>[null,null,null]);
+ inner.forEach((k,n)=>{const kp=DATA.kanten[n],p=DATA.paare[kp.p];const[x,y]=E[k];
+  tx[x[0]][x[1]]=kp.f?p.b:p.a;tx[y[0]][y[1]]=kp.f?p.a:p.b;});
+ return {T,tx};}
+function wrap(s,n){const w=String(s).split(' '),L=[];let c='';w.forEach(x=>{if(c&&(c+' '+x).length>n){L.push(c);c=x;}else c=c?c+' '+x:x;});if(c)L.push(c);return L;}
+function triSvg(P,tx,o){o=o||{};const fs=o.fs||12,C=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+ let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${o.fill||'#fff'}" stroke="#222" stroke-width="${o.sw||1.5}" ${o.dash?'stroke-dasharray="6 4"':''}/>`;
+ for(let e=0;e<3;e++){const A=P[e],B=P[(e+1)%3],len=Math.hypot(B[0]-A[0],B[1]-A[1]),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+  let n=[M[0]-C[0],M[1]-C[1]];const nl=Math.hypot(n[0],n[1]);n=[n[0]/nl,n[1]/nl];
+  const deg=Math.atan2(-n[0],n[1])*180/Math.PI;const t=tx[e];
+  if(!t){s+=`<text transform="translate(${M[0]-n[0]*fs*1.1},${M[1]-n[1]*fs*1.1}) rotate(${deg})" text-anchor="middle" font-size="${fs*1.3}" fill="#bbb">★</text>`;continue;}
+  const cpl=Math.max(10,Math.floor(len*0.78/(fs*0.6)));
+  const de=wrap(t.de,cpl).map(x=>[x,fs,'#111',700,0]);
+  const tr=(o.lang&&o.lang!=='de'&&t[o.lang])?wrap(t[o.lang],Math.floor(cpl*1.15)).map(x=>[x,fs*0.82,'#555',400,1]):[];
+  const lines=tr.concat(de);let y=-fs*0.45;const out=[];
+  for(let i=lines.length-1;i>=0;i--){out.unshift([lines[i],y]);y-=lines[i][1]*1.15;}
+  s+=`<g transform="translate(${M[0]},${M[1]}) rotate(${deg})">`+out.map(([l,yy])=>`<text x="0" y="${yy.toFixed(1)}" text-anchor="middle" font-size="${l[1].toFixed(1)}" font-weight="${l[3]}" fill="${l[2]}"${o.lang==='ar'&&l[4]?' direction="rtl"':''}>${esc(l[0])}</text>`).join('')+'</g>';}
+ return s;}
+function loesungSvg(Sz,fs){const lg='de';const T=geom(Sz),{tx}=texte();const h=Sz*Math.sqrt(3)/2;
+ return `<svg viewBox="-4 -4 ${3*Sz+8} ${3*h+8}" xmlns="http://www.w3.org/2000/svg">${T.map((P,i)=>triSvg(P,tx[i],{fs:fs,lang:lg})).join('')}</svg>`;}
+const S={ord:shuffle(DATA.paare.map((_,i)=>i)),i:0,fehler:0,zeig:false};
+function renderGame(){
+ const fertig=S.i>=S.ord.length;const p=fertig?null:DATA.paare[S.ord[S.i]];
+ const rest=shuffle(S.ord.slice(S.i));
+ $('#game').innerHTML=`
+ <div class="box"><b>Digital üben:</b> Wähle zu jedem Begriff das passende Gegenstück – so wie die Kanten beim Trimino zusammenpassen. Danach siehst du das fertige Großdreieck.</div>
+ <div class="row"><span class="tag">${S.i} / ${S.ord.length} Kanten</span><span>Fehler: <b id="fz">${S.fehler}</b></span>
+  <button class="btn grey" id="zg" style="margin-left:auto">🔺 Lösungsbild ${S.zeig?'ausblenden':'zeigen'}</button><button class="btn grey" id="neu">↺ Neu</button></div>
+ ${fertig?`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Alle Kanten passen!</b> Fehler: ${S.fehler}</div>`:`
+ <div class="box" style="text-align:center"><div class="need">${esc(p.a.de)}</div>${U(p.a)}</div>
+ <div class="opts">${rest.map(k=>`<button class="opt" data-k="${k}">${esc(DATA.paare[k].b.de)}${U(DATA.paare[k].b)}</button>`).join('')}</div>`}
+ ${fertig||S.zeig?`<div class="box tri-wrap">${loesungSvg(300,10)}</div>`:''}`;
+ $('#zg').onclick=()=>{S.zeig=!S.zeig;renderGame();};
+ $('#neu').onclick=()=>{S.ord=shuffle(S.ord);S.i=0;S.fehler=0;renderGame();};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.k===S.ord[S.i]){S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+}
+function buildPrint(){
+ const {T,tx}=texte();const Sz=300,h=Sz*Math.sqrt(3)/2;const A=[[Sz/2,6],[6,h+6],[Sz-6,h+6]];
+ const karten=shuffle(T.map((_,i)=>i)).map(i=>{const r=DATA.drehung[i];const t=[0,1,2].map(e=>tx[i][(e+r)%3]);
+  return `<svg viewBox="0 0 ${Sz} ${h+12}" xmlns="http://www.w3.org/2000/svg">${triSvg(A,t,{fs:10.5,lang:lang,dash:true,sw:1.2})}</svg>`;});
+ $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – 9 Dreiecke ausschneiden</h3><div class="ptri">'+karten.join('')+'</div>'
+  +'<div class="pbreak tri-wrap"><h3>Lösung (für die Lehrkraft)</h3>'+loesungSvg(300,11)+'</div>';
+ $('#pinfo').textContent='9 Dreiecke + Lösungsbild';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>
