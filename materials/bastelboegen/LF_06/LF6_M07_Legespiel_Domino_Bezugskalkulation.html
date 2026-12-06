@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domino „Bezugskalkulation“</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#1f7a6d;--acc2:#165a50;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pcards.c3{grid-template-columns:1fr 1fr 1fr}
+.pc.sm{min-height:4.25cm;padding:7px 9px}
+.pc.sm .term{font-size:16pt}.pc.sm .u{font-size:10pt}.pc.sm .verb{font-size:10pt;margin-top:5px}
+.pdom{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.4cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;min-width:0;border-right:2px dashed #000;font-size:10.5pt}
+.pstone .b{flex:1 1 0;min-width:0;text-align:center;font-size:14pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pstone .u{font-size:9.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.pgap{margin-top:10px}
+.psheet h2{margin:.2em 0;break-after:avoid;page-break-after:avoid}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pq.c4{grid-template-columns:1fr 1fr 1fr 1fr}.pq.c4 .tx{font-size:11pt}
+.pqc{border:1.5px dashed #888;min-height:6.5cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:20pt}
+.pqc .tx{font-size:12pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:4.3cm;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:13pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:5px;font-size:10.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+
+.sent{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:#fff;border-radius:14px;padding:12px;border:3px dashed #c9d0dc;margin:10px 0}
+.chunk{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sent .chunk{background:#e6f4ea;border-color:var(--ok);cursor:default}
+.chunk.wrong{animation:shake .35s;border-color:var(--bad)}
+.tabs2{display:flex;gap:8px;margin-bottom:10px}.tabs2 .btn{flex:1}.tabs2 .btn.off{background:#c9d0dc;color:#333}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mc{min-height:120px;border-radius:12px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:2em;font-weight:800;cursor:pointer;padding:6px;border:3px solid transparent;user-select:none}
+.mc.up{background:#fff;color:var(--ink);font-size:1em;cursor:default;border-color:#d5dae3}
+.mc.up.b{background:#fff7e0}
+.mc.found{border-color:var(--ok);opacity:.75}
+.mc .mic{font-size:2em;line-height:1.1}.mc .mt{font-weight:800}
+.mc img{max-width:100%;max-height:140px;border-radius:8px}
+.board{position:relative;width:100%;min-width:760px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bwrap{overflow-x:auto;margin:10px 0}
+.board svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.fld{position:absolute;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #8a93a3;border-radius:10px;background:#f7f8fb;padding:2px 4px;overflow:hidden;line-height:1.15;cursor:pointer}
+.fld.ok{border:2px solid var(--ok);background:#e6f4ea;font-weight:700;cursor:default}
+.fld.fix{border:3px solid var(--ink);background:#fff;font-weight:800;cursor:default}
+.fld .u{font-size:.85em;margin:0}
+.fld.wrong{animation:shake .35s;border-color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .opt{flex:0 1 230px}.pool .opt.sel{border-color:var(--acc);background:#eef3fb;box-shadow:0 0 0 3px var(--acc)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:10px auto}
+.bcell{background:#fff;border:2px solid #d5dae3;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;font-weight:700;font-size:.95em}
+.bcell.x{background:var(--acc);color:#fff;border-color:var(--acc)}.bcell.x .u{color:#fff}
+.bcall{font-size:1.5em;font-weight:800;text-align:center;padding:18px}
+.ws input[type=text]{font:inherit;padding:6px 8px;border:1px solid #c9d0dc;border-radius:8px;width:100%}
+.ws table{width:100%;border-collapse:collapse}.ws td{padding:3px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.foto{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.foto img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+/* Druck */
+.pmem{display:grid;grid-template-columns:repeat(4,1fr)}
+.pmc{border:1.5px dashed #888;min-height:4.3cm;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}
+.pmc .mic{font-size:24pt}.pmc .mt{font-size:12pt;font-weight:800}.pmc .u{font-size:9.5pt}
+.pmc img{max-width:100%;max-height:3.8cm}
+.pmc.b{background:#fffaf0}
+.pstrip{display:flex;margin:0 0 5px;break-inside:avoid}
+.pstrip span{border:1.5px dashed #555;padding:7px 8px;font-size:12pt;font-weight:700;flex:1 1 auto;text-align:center}
+.pstrip i{font-style:normal;font-size:8pt;color:#777;display:block;font-weight:400}
+.pbrd{position:relative;width:27cm;height:15.1cm;font-size:.378cm;border:1px solid #bbb}
+.pbrd .fld{background:#fff}
+.pkarten{display:grid;grid-template-columns:repeat(5,1fr)}
+.pkarten div{border:1.5px dashed #888;min-height:2.5cm;padding:5px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11pt;break-inside:avoid}
+.pkarten .u{font-weight:400;font-size:9pt}
+.pbingo{break-inside:avoid;margin-bottom:.5cm}
+.pbingo table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pbingo td{border:2px solid #222;height:2.75cm;text-align:center;vertical-align:middle;padding:3px;font-weight:800;font-size:12pt}
+.pbingo td .u{font-weight:400;font-size:9pt}
+.pbingo h3{margin:0 0 3px;font-size:13pt}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🧮</div>
+  <div><h1>Domino „Bezugskalkulation“</h1><p class="sub">Begriffe des Kalkulationsschemas und ein Rechenbeispiel zu einer Kette legen.</p>
+   <div><span class="chip">LF 6</span><span class="chip">Modul 7</span><span class="chip">Legespiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   <p><label><input type="checkbox" id="pue"> Erklärungen auch übersetzen (leichtere Fassung)</label></p>
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 15–20 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>3 min</td><td>Schema wiederholen</td><td>LEP − Rabatt = ZEP − Skonto = BEP + Bezugskosten = Bezugspreis. <b>Rabatt vom LEP, Skonto vom ZEP, Bezugskosten in €.</b></td></tr><tr><td>10 min</td><td>Kette legen</td><td>Begriffe und das Rechenbeispiel (800,00 € Listenpreis, 10 % Rabatt, 2 % Skonto, 25,00 € Fracht) sind gemischt.</td></tr><tr><td>5 min</td><td>Sicherung</td><td>Rechenbeispiel als Schema an die Tafel. Wer schneller ist: dasselbe mit 15 % Rabatt und 3 % Skonto.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (VI · AR · TR), auch im Druck.</li><li><b>Taschenrechner</b> erlaubt.</li><li>Passt zum Bezugskalkulations-Sortierer in M 7.</li></ul></div><div class="box"><h3>🚀 Vertiefung für Starke (Verkürzer)</h3><p><b>Eigene Legekarten bauen:</b> Erstellt zu diesem Thema 4 neue Karten bzw. Kanten. Schreibt zu jeder auf die Rückseite <i>„Das passt zusammen, weil …“</i>. Eine andere Gruppe legt eure Karten als Probe – stimmt die Begründung?</p></div><div class="box"><h3>✅ Lösung</h3><ol><li><b>Listeneinkaufspreis</b> – Preis aus der Preisliste des Lieferers – hier startet die Rechnung.</li><li><b>Liefererrabatt</b> – Nachlass in %, wird vom Listeneinkaufspreis berechnet.</li><li><b>Zieleinkaufspreis</b> – Listeneinkaufspreis minus Liefererrabatt</li><li><b>Liefererskonto</b> – Nachlass für schnelle Zahlung, wird vom Zieleinkaufspreis berechnet.</li><li><b>Bareinkaufspreis</b> – Zieleinkaufspreis minus Liefererskonto</li><li><b>Bezugskosten</b> – Fracht, Verpackung, Versicherung – immer in Euro, nie in %.</li><li><b>Bezugspreis (Einstandspreis)</b> – Bareinkaufspreis plus Bezugskosten</li><li><b>80,00 €</b> – 10 % Rabatt von 800,00 €</li><li><b>720,00 €</b> – Listeneinkaufspreis 800,00 € − 80,00 € Rabatt</li><li><b>14,40 €</b> – 2 % Skonto von 720,00 €</li><li><b>705,60 €</b> – Zieleinkaufspreis 720,00 € − 14,40 € Skonto</li><li><b>730,60 €</b> – Bareinkaufspreis 705,60 € + 25,00 € Fracht</li></ol><p>Schema: 800,00 € − 80,00 € = 720,00 € − 14,40 € = 705,60 € + 25,00 € = <b>730,60 €</b></p></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Jeder Stein hat links eine Erklärung oder ein Beispiel und rechts einen Begriff.", "vi": "Mỗi quân có lời giải thích hoặc ví dụ bên trái và một thuật ngữ bên phải.", "ar": "لكل حجر شرح أو مثال على اليسار ومصطلح على اليمين.", "tr": "Her taşın solunda bir açıklama veya örnek, sağında bir kavram var."}, {"de": "Lege an den Begriff den Stein mit der passenden Erklärung oder dem passenden Kundensatz.", "vi": "Đặt quân có lời giải thích hoặc câu của khách phù hợp cạnh thuật ngữ.", "ar": "ضع بجانب المصطلح الحجر الذي يحمل الشرح أو جملة الزبون المناسبة.", "tr": "Kavramın yanına uygun açıklamanın veya müşteri cümlesinin olduğu taşı koy."}, {"de": "Die Kette schließt sich zum Kreis, wenn alles stimmt.", "vi": "Chuỗi sẽ khép thành vòng tròn khi mọi thứ đúng.", "ar": "تنغلق السلسلة في دائرة عندما يكون كل شيء صحيحاً.", "tr": "Her şey doğruysa zincir bir daire olarak kapanır."}], "steine": [{"b": {"de": "Listeneinkaufspreis", "vi": "Giá mua niêm yết", "ar": "سعر الشراء حسب القائمة", "tr": "Liste alış fiyatı"}, "e": {"de": "Preis aus der Preisliste des Lieferers – hier startet die Rechnung.", "vi": "Giá trong bảng giá của nhà cung cấp – phép tính bắt đầu từ đây.", "ar": "السعر من قائمة أسعار المورّد – هنا يبدأ الحساب.", "tr": "Tedarikçinin fiyat listesindeki fiyat – hesap burada başlar."}}, {"b": {"de": "Liefererrabatt", "vi": "Chiết khấu nhà cung cấp", "ar": "خصم المورّد", "tr": "Tedarikçi indirimi"}, "e": {"de": "Nachlass in %, wird vom Listeneinkaufspreis berechnet.", "vi": "Giảm giá theo %, tính trên giá mua niêm yết.", "ar": "تخفيض بالنسبة المئوية، يُحسب من سعر القائمة.", "tr": "% olarak indirim, liste alış fiyatından hesaplanır."}}, {"b": {"de": "Zieleinkaufspreis", "vi": "Giá mua trả chậm", "ar": "سعر الشراء الآجل", "tr": "Vadeli alış fiyatı"}, "e": {"de": "Listeneinkaufspreis minus Liefererrabatt", "vi": "Giá niêm yết trừ chiết khấu", "ar": "سعر القائمة ناقص الخصم", "tr": "Liste alış fiyatı eksi indirim"}}, {"b": {"de": "Liefererskonto", "vi": "Chiết khấu thanh toán sớm", "ar": "خصم الدفع المبكر", "tr": "Erken ödeme indirimi (iskonto)"}, "e": {"de": "Nachlass für schnelle Zahlung, wird vom Zieleinkaufspreis berechnet.", "vi": "Giảm giá khi trả nhanh, tính trên giá mua trả chậm.", "ar": "تخفيض للدفع السريع، يُحسب من السعر الآجل.", "tr": "Hızlı ödeme indirimi, vadeli alış fiyatından hesaplanır."}}, {"b": {"de": "Bareinkaufspreis", "vi": "Giá mua tiền mặt", "ar": "سعر الشراء النقدي", "tr": "Peşin alış fiyatı"}, "e": {"de": "Zieleinkaufspreis minus Liefererskonto", "vi": "Giá trả chậm trừ chiết khấu thanh toán", "ar": "السعر الآجل ناقص خصم الدفع المبكر", "tr": "Vadeli alış fiyatı eksi iskonto"}}, {"b": {"de": "Bezugskosten", "vi": "Chi phí vận chuyển", "ar": "تكاليف الاستلام", "tr": "Tedarik masrafları"}, "e": {"de": "Fracht, Verpackung, Versicherung – immer in Euro, nie in %.", "vi": "Cước vận chuyển, bao bì, bảo hiểm – luôn tính bằng euro, không bao giờ bằng %.", "ar": "الشحن والتغليف والتأمين – دائماً باليورو، وليس بالنسبة المئوية.", "tr": "Navlun, ambalaj, sigorta – her zaman euro, asla % değil."}}, {"b": {"de": "Bezugspreis (Einstandspreis)", "vi": "Giá nhập hàng (giá vốn)", "ar": "سعر التكلفة (سعر الاستلام)", "tr": "Maliyet fiyatı"}, "e": {"de": "Bareinkaufspreis plus Bezugskosten", "vi": "Giá mua tiền mặt cộng chi phí vận chuyển", "ar": "السعر النقدي زائد تكاليف الاستلام", "tr": "Peşin alış fiyatı artı tedarik masrafları"}}, {"b": {"de": "80,00 €", "vi": "80,00 €", "ar": "80,00 €", "tr": "80,00 €"}, "e": {"de": "10 % Rabatt von 800,00 €", "vi": "Chiết khấu 10 % của 800,00 €", "ar": "خصم 10 % من 800,00 €", "tr": "800,00 €'nun %10 indirimi"}}, {"b": {"de": "720,00 €", "vi": "720,00 €", "ar": "720,00 €", "tr": "720,00 €"}, "e": {"de": "Listeneinkaufspreis 800,00 € − 80,00 € Rabatt", "vi": "Giá niêm yết 800,00 € − chiết khấu 80,00 €", "ar": "سعر القائمة 800,00 € − خصم 80,00 €", "tr": "Liste fiyatı 800,00 € − 80,00 € indirim"}}, {"b": {"de": "14,40 €", "vi": "14,40 €", "ar": "14,40 €", "tr": "14,40 €"}, "e": {"de": "2 % Skonto von 720,00 €", "vi": "Chiết khấu 2 % của 720,00 €", "ar": "خصم 2 % من 720,00 €", "tr": "720,00 €'nun %2 iskontosu"}}, {"b": {"de": "705,60 €", "vi": "705,60 €", "ar": "705,60 €", "tr": "705,60 €"}, "e": {"de": "Zieleinkaufspreis 720,00 € − 14,40 € Skonto", "vi": "Giá trả chậm 720,00 € − chiết khấu 14,40 €", "ar": "السعر الآجل 720,00 € − خصم 14,40 €", "tr": "Vadeli fiyat 720,00 € − 14,40 € iskonto"}}, {"b": {"de": "730,60 €", "vi": "730,60 €", "ar": "730,60 €", "tr": "730,60 €"}, "e": {"de": "Bareinkaufspreis 705,60 € + 25,00 € Fracht", "vi": "Giá tiền mặt 705,60 € + 25,00 € cước", "ar": "السعر النقدي 705,60 € + 25,00 € شحن", "tr": "Peşin fiyat 705,60 € + 25,00 € navlun"}}], "titel": "Domino „Bezugskalkulation“", "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}};
+const GAME='LF6_M07_Legespiel_Domino_Bezugskalkulation.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const N=DATA.steine.length;
+const S={chain:[],fehler:0,ue:false};
+function stone(i,cls){const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
+ return `<div class="stone ${cls||''}"><div class="e">${esc(a.e.de)}${S.ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}
+function newGame(){S.chain=[Math.floor(Math.random()*N)];S.fehler=0;}
+newGame();
+function renderGame(){
+ const last=S.chain[S.chain.length-1];const need=(last+1)%N;const fertig=S.chain.length===N;
+ const rest=shuffle(DATA.steine.map((_,i)=>i).filter(i=>S.chain.indexOf(i)<0));
+ $('#game').innerHTML=`
+ <div class="row"><span class="tag">${S.chain.length} / ${N} Steine</span><span>Fehler: <b id="fz">${S.fehler}</b></span>
+  <label style="margin-left:auto"><input type="checkbox" id="ue" ${S.ue?'checked':''}> Erklärungen übersetzen</label>
+  <button class="btn grey" id="neu">↺ Neu starten</button></div>
+ <div class="chain">${S.chain.map((i,k)=>stone(i,k===S.chain.length-1?'new':'')).join('')}</div>
+ ${fertig?`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Kreis geschlossen!</b> „${esc(DATA.steine[S.chain[0]].b.de)}“ passt zur Erklärung auf dem ersten Stein. Fehler: ${S.fehler}</div>`:`
+ <div class="box"><div>Welche Erklärung passt zu</div><div class="need">${esc(DATA.steine[need].b.de)}</div>${U(DATA.steine[need].b)}</div>
+ <div class="opts">${rest.map(i=>`<button class="opt" data-i="${i}">${esc(DATA.steine[i].e.de)}${S.ue?U(DATA.steine[i].e):''}</button>`).join('')}</div>`}`;
+ $('#ue').onchange=e=>{S.ue=e.target.checked;renderGame();};
+ $('#neu').onclick=()=>{newGame();renderGame();};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===need){S.chain.push(i);renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+}
+function buildPrint(){
+ const ue=$('#pue')&&$('#pue').checked;
+ const order=shuffle(DATA.steine.map((_,i)=>i));
+ $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – ausschneiden und mischen</h3><div class="pdom">'+order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
+  return `<div class="pstone"><div class="e">${esc(a.e.de)}${ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}).join('')+'</div>';
+ $('#pinfo').textContent=N+' Steine (gemischt)';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>

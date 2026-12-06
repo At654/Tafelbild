@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prüfungs-Trimino „Fit für die Zwischenprüfung“</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#e08a00;--acc2:#b36e00;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pcards.c3{grid-template-columns:1fr 1fr 1fr}
+.pc.sm{min-height:4.25cm;padding:7px 9px}
+.pc.sm .term{font-size:16pt}.pc.sm .u{font-size:10pt}.pc.sm .verb{font-size:10pt;margin-top:5px}
+.pdom{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.4cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;min-width:0;border-right:2px dashed #000;font-size:10.5pt}
+.pstone .b{flex:1 1 0;min-width:0;text-align:center;font-size:14pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pstone .u{font-size:9.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.pgap{margin-top:10px}
+.psheet h2{margin:.2em 0;break-after:avoid;page-break-after:avoid}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pq.c4{grid-template-columns:1fr 1fr 1fr 1fr}.pq.c4 .tx{font-size:11pt}
+.pqc{border:1.5px dashed #888;min-height:6.5cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:20pt}
+.pqc .tx{font-size:12pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:4.3cm;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:13pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:5px;font-size:10.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+
+.sent{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:#fff;border-radius:14px;padding:12px;border:3px dashed #c9d0dc;margin:10px 0}
+.chunk{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sent .chunk{background:#e6f4ea;border-color:var(--ok);cursor:default}
+.chunk.wrong{animation:shake .35s;border-color:var(--bad)}
+.tabs2{display:flex;gap:8px;margin-bottom:10px}.tabs2 .btn{flex:1}.tabs2 .btn.off{background:#c9d0dc;color:#333}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mc{min-height:120px;border-radius:12px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:2em;font-weight:800;cursor:pointer;padding:6px;border:3px solid transparent;user-select:none}
+.mc.up{background:#fff;color:var(--ink);font-size:1em;cursor:default;border-color:#d5dae3}
+.mc.up.b{background:#fff7e0}
+.mc.found{border-color:var(--ok);opacity:.75}
+.mc .mic{font-size:2em;line-height:1.1}.mc .mt{font-weight:800}
+.mc img{max-width:100%;max-height:140px;border-radius:8px}
+.board{position:relative;width:100%;min-width:760px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bwrap{overflow-x:auto;margin:10px 0}
+.board svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.fld{position:absolute;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #8a93a3;border-radius:10px;background:#f7f8fb;padding:2px 4px;overflow:hidden;line-height:1.15;cursor:pointer}
+.fld.ok{border:2px solid var(--ok);background:#e6f4ea;font-weight:700;cursor:default}
+.fld.fix{border:3px solid var(--ink);background:#fff;font-weight:800;cursor:default}
+.fld .u{font-size:.85em;margin:0}
+.fld.wrong{animation:shake .35s;border-color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .opt{flex:0 1 230px}.pool .opt.sel{border-color:var(--acc);background:#eef3fb;box-shadow:0 0 0 3px var(--acc)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:10px auto}
+.bcell{background:#fff;border:2px solid #d5dae3;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;font-weight:700;font-size:.95em}
+.bcell.x{background:var(--acc);color:#fff;border-color:var(--acc)}.bcell.x .u{color:#fff}
+.bcall{font-size:1.5em;font-weight:800;text-align:center;padding:18px}
+.ws input[type=text]{font:inherit;padding:6px 8px;border:1px solid #c9d0dc;border-radius:8px;width:100%}
+.ws table{width:100%;border-collapse:collapse}.ws td{padding:3px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.foto{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.foto img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+/* Druck */
+.pmem{display:grid;grid-template-columns:repeat(4,1fr)}
+.pmc{border:1.5px dashed #888;min-height:4.3cm;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}
+.pmc .mic{font-size:24pt}.pmc .mt{font-size:12pt;font-weight:800}.pmc .u{font-size:9.5pt}
+.pmc img{max-width:100%;max-height:3.8cm}
+.pmc.b{background:#fffaf0}
+.pstrip{display:flex;margin:0 0 5px;break-inside:avoid}
+.pstrip span{border:1.5px dashed #555;padding:7px 8px;font-size:12pt;font-weight:700;flex:1 1 auto;text-align:center}
+.pstrip i{font-style:normal;font-size:8pt;color:#777;display:block;font-weight:400}
+.pbrd{position:relative;width:27cm;height:15.1cm;font-size:.378cm;border:1px solid #bbb}
+.pbrd .fld{background:#fff}
+.pkarten{display:grid;grid-template-columns:repeat(5,1fr)}
+.pkarten div{border:1.5px dashed #888;min-height:2.5cm;padding:5px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11pt;break-inside:avoid}
+.pkarten .u{font-weight:400;font-size:9pt}
+.pbingo{break-inside:avoid;margin-bottom:.5cm}
+.pbingo table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pbingo td{border:2px solid #222;height:2.75cm;text-align:center;vertical-align:middle;padding:3px;font-weight:800;font-size:12pt}
+.pbingo td .u{font-weight:400;font-size:9pt}
+.pbingo h3{margin:0 0 3px;font-size:13pt}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🔺</div>
+  <div><h1>Prüfungs-Trimino „Fit für die Zwischenprüfung“</h1><p class="sub">16 Dreiecke, 18 Kanten aus Verkauf, Warenwirtschaft und WiSo – selbst formuliert im Prüfungsstil.</p>
+   <div><span class="chip">Prüfung</span><span class="chip">LF 1–10 + WiSo</span><span class="chip">Legespiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   <p><label><input type="checkbox" id="ploes" checked> Lösungsblatt mitdrucken (1 Seite extra – für Schülersätze abwählen)</label></p>
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⚠️ Hinweis zu den Inhalten</h3><p>Alle 18 Kanten sind <b>selbst formulierte Fragen im Prüfungsstil</b> (Lehrbuchwissen aus LF 1–10 und WiSo). Es werden <b>keine originalen IHK-Prüfungsaufgaben</b> verwendet – das Material darf öffentlich auf GitHub liegen.</p></div><div class="box"><h3>⏱️ Ablauf (ca. 30 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>2 min</td><td>Austeilen</td><td>Ein Bogen (Querformat, 16 Dreiecke) pro Zweier- oder Dreiergruppe.</td></tr><tr><td>20 min</td><td>Legen</td><td>Großes Dreieck mit 4 Reihen. Tipp: Zuerst die Teile mit zwei ★ suchen – das sind die Ecken.</td></tr><tr><td>8 min</td><td>Sicherung</td><td>Lösungsbild zeigen. Jede Gruppe wählt zwei Kanten und formuliert daraus eine eigene Prüfungsfrage mit Antwort.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (ES · PT · RU · TI · VI · AR · TR), auch im Druck.</li><li><b>Leichter:</b> Zuerst digital die Paare zuordnen.</li><li><b>Stark:</b> Mit der Trimino-Werkstatt ein eigenes Prüfungs-Trimino für die Klasse bauen.</li></ul></div><div class="box"><h3>✅ Lösung: die 18 Kanten</h3><ol><li><b>Probezeit in der Ausbildung</b> – 1 bis 4 Monate</li><li><b>Jugendarbeitsschutzgesetz</b> – gilt für Beschäftigte unter 18</li><li><b>Betriebsrat</b> – ab 5 wahlberechtigten Beschäftigten</li><li><b>JAV</b> – vertritt Jugendliche und Azubis im Betrieb</li><li><b>Tarifvertrag</b> – zwischen Gewerkschaft und Arbeitgeberverband</li><li><b>Bruttolohn minus Abzüge</b> – Nettolohn</li><li><b>Unfallversicherung</b> – zahlt allein der Arbeitgeber</li><li><b>Grundpreis</b> – Preis je 1 kg oder 1 l</li><li><b>Kernsortiment</b> – bringt den meisten Umsatz</li><li><b>Sicht- und Greifzone</b> – verkaufsstarke Regalzonen</li><li><b>offene Frage</b> – beginnt mit einem W-Fragewort</li><li><b>Bezugspreis</b> – Bareinkaufspreis + Bezugskosten</li><li><b>Kaufvertrag</b> – Antrag + Annahme</li><li><b>Gewährleistung</b> – 2 Jahre ab Übergabe</li><li><b>Mindesthaltbarkeitsdatum</b> – danach ist Ware oft noch genießbar</li><li><b>Inventur</b> – zählen, messen, wiegen</li><li><b>Arbeitslosenversicherung</b> – Träger: Agentur für Arbeit</li><li><b>Azubi wechselt den Beruf</b> – Kündigung: schriftlich, 4 Wochen Frist</li></ol></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Schneide die 16 Dreiecke aus.", "es": "Recorta los 16 triángulos.", "pt": "Recorta os 16 triângulos.", "ru": "Вырежи 16 треугольников.", "ti": "16 ሰለስተ-ኩርናዕ ቁረጽ።", "vi": "Cắt 16 hình tam giác ra.", "ar": "قصّ المثلثات الستة عشر.", "tr": "16 üçgeni kes."}, {"de": "An jeder Kante müssen Frage und Antwort zusammenpassen. Themen: Verkauf, Warenwirtschaft, WiSo.", "es": "En cada lado deben coincidir pregunta y respuesta. Temas: venta, gestión de mercancías, economía y sociedad.", "pt": "Em cada lado, pergunta e resposta têm de combinar. Temas: venda, gestão de mercadorias, economia e sociedade.", "ru": "На каждой стороне должны совпадать вопрос и ответ. Темы: продажи, товарное хозяйство, экономика и общество.", "ti": "ኣብ ነፍሲ ወከፍ ወሰን ሕቶን መልስን ክሰማምዑ ኣለዎም። ኣርእስታት፦ መሸጣ፣ ምሕደራ ኣቑሑ፣ ቁጠባን ሕብረተሰብን።", "vi": "Ở mỗi cạnh, câu hỏi và câu trả lời phải khớp nhau. Chủ đề: bán hàng, quản lý hàng hóa, kinh tế xã hội.", "ar": "عند كل ضلع يجب أن يتطابق السؤال مع الجواب. المواضيع: البيع، إدارة البضائع، الاقتصاد والمجتمع.", "tr": "Her kenarda soru ve cevap uymalı. Konular: satış, mal yönetimi, ekonomi ve toplum."}, {"de": "Am Ende entsteht ein großes Dreieck. Die Kanten mit ★ liegen außen.", "es": "Al final se forma un gran triángulo. Los lados con ★ quedan fuera.", "pt": "No fim forma-se um grande triângulo. Os lados com ★ ficam por fora.", "ru": "В конце получается большой треугольник. Стороны со ★ находятся снаружи.", "ti": "ኣብ መወዳእታ ዓቢ ሰለስተ-ኩርናዕ ይፍጠር። ★ ዘለዎም ወሰናት ኣብ ደገ ይኾኑ።", "vi": "Cuối cùng tạo thành một tam giác lớn. Các cạnh có ★ nằm bên ngoài.", "ar": "في النهاية يتكوّن مثلث كبير. الأضلاع التي عليها ★ تكون في الخارج.", "tr": "Sonunda büyük bir üçgen oluşur. ★ olan kenarlar dışarıda kalır."}], "form": "tri", "n": 4, "paare": [{"a": {"de": "Probezeit in der Ausbildung", "es": "Período de prueba en la formación", "pt": "Período experimental na formação", "ru": "Испытательный срок в обучении", "ti": "ናይ ፈተነ እዋን ኣብ ስልጠና", "vi": "Thời gian thử việc khi học nghề", "ar": "فترة التجربة في التدريب المهني", "tr": "Meslek eğitiminde deneme süresi"}, "b": {"de": "1 bis 4 Monate", "es": "de 1 a 4 meses", "pt": "de 1 a 4 meses", "ru": "от 1 до 4 месяцев", "ti": "ካብ 1 ክሳብ 4 ኣዋርሕ", "vi": "từ 1 đến 4 tháng", "ar": "من شهر إلى 4 أشهر", "tr": "1 ila 4 ay"}}, {"a": {"de": "Jugendarbeitsschutzgesetz", "es": "Ley de protección laboral de menores", "pt": "Lei de proteção do trabalho juvenil", "ru": "Закон об охране труда молодёжи", "ti": "ሕጊ ሓለዋ ስራሕ መንእሰያት", "vi": "Luật bảo vệ lao động thanh thiếu niên", "ar": "قانون حماية العمال الأحداث", "tr": "Genç işçileri koruma kanunu"}, "b": {"de": "gilt für Beschäftigte unter 18", "es": "rige para empleados menores de 18", "pt": "aplica-se a trabalhadores com menos de 18", "ru": "действует для работников младше 18", "ti": "ን ትሕቲ 18 ዓመት ሰራሕተኛታት ይምልከት", "vi": "áp dụng cho người lao động dưới 18 tuổi", "ar": "يسري على العاملين دون 18 سنة", "tr": "18 yaş altı çalışanlar için geçerli"}}, {"a": {"de": "Betriebsrat", "es": "Comité de empresa", "pt": "Comissão de trabalhadores", "ru": "Производственный совет", "ti": "ቤት ምኽሪ ሰራሕተኛታት", "vi": "Hội đồng lao động", "ar": "مجلس العمال", "tr": "İşyeri konseyi"}, "b": {"de": "ab 5 wahlberechtigten Beschäftigten", "es": "desde 5 empleados con voto", "pt": "a partir de 5 trabalhadores com voto", "ru": "от 5 работников с правом голоса", "ti": "ካብ 5 መሰል ድምጺ ዘለዎም ሰራሕተኛታት", "vi": "từ 5 nhân viên có quyền bầu cử", "ar": "من 5 عاملين لهم حق التصويت", "tr": "oy hakkı olan 5 çalışandan itibaren"}}, {"a": {"de": "JAV", "es": "JAV (representación de jóvenes)", "pt": "JAV (representação dos jovens)", "ru": "JAV (представительство молодёжи)", "ti": "JAV (ወኪል መንእሰያት)", "vi": "JAV (đại diện thanh niên)", "ar": "JAV (ممثلو الشباب)", "tr": "JAV (gençlik temsilciliği)"}, "b": {"de": "vertritt Jugendliche und Azubis im Betrieb", "es": "representa a jóvenes y aprendices en la empresa", "pt": "representa jovens e aprendizes na empresa", "ru": "представляет молодёжь и учеников на предприятии", "ti": "ንመንእሰያትን ተማሃሮ ሞያን ኣብ ትካል ይውክል", "vi": "đại diện cho thanh niên và học viên trong công ty", "ar": "يمثّل الشباب والمتدربين في المنشأة", "tr": "işyerinde gençleri ve çırakları temsil eder"}}, {"a": {"de": "Tarifvertrag", "es": "Convenio colectivo", "pt": "Contrato coletivo", "ru": "Тарифный договор", "ti": "ውዕል ደሞዝ", "vi": "Thỏa ước lao động tập thể", "ar": "الاتفاقية الجماعية", "tr": "Toplu sözleşme"}, "b": {"de": "zwischen Gewerkschaft und Arbeitgeberverband", "es": "entre sindicato y patronal", "pt": "entre sindicato e associação patronal", "ru": "между профсоюзом и союзом работодателей", "ti": "ኣብ መንጎ ማሕበር ሰራሕተኛታትን ማሕበር ኣስራሕትን", "vi": "giữa công đoàn và hiệp hội người sử dụng lao động", "ar": "بين النقابة واتحاد أصحاب العمل", "tr": "sendika ile işveren sendikası arasında"}}, {"a": {"de": "Bruttolohn minus Abzüge", "es": "Salario bruto menos deducciones", "pt": "Salário bruto menos descontos", "ru": "Зарплата брутто минус вычеты", "ti": "ጠቕላላ ደሞዝ ምቕናስ ቅናሳት", "vi": "Lương gộp trừ các khoản khấu trừ", "ar": "الأجر الإجمالي ناقص الاستقطاعات", "tr": "Brüt ücret eksi kesintiler"}, "b": {"de": "Nettolohn", "es": "salario neto", "pt": "salário líquido", "ru": "зарплата нетто", "ti": "ጽሩይ ደሞዝ", "vi": "lương thực nhận", "ar": "الأجر الصافي", "tr": "net ücret"}}, {"a": {"de": "Unfallversicherung", "es": "Seguro de accidentes", "pt": "Seguro de acidentes", "ru": "Страхование от несчастных случаев", "ti": "መድሕን ሓደጋ", "vi": "Bảo hiểm tai nạn", "ar": "التأمين ضد الحوادث", "tr": "Kaza sigortası"}, "b": {"de": "zahlt allein der Arbeitgeber", "es": "la paga solo el empleador", "pt": "paga apenas o empregador", "ru": "платит только работодатель", "ti": "ኣስራሒ ጥራይ ይኸፍሎ", "vi": "chỉ người sử dụng lao động trả", "ar": "يدفعه صاحب العمل وحده", "tr": "sadece işveren öder"}}, {"a": {"de": "Grundpreis", "es": "Precio por unidad", "pt": "Preço por unidade", "ru": "Цена за единицу", "ti": "መሰረታዊ ዋጋ", "vi": "Giá cơ sở", "ar": "السعر الأساسي", "tr": "Birim fiyat"}, "b": {"de": "Preis je 1 kg oder 1 l", "es": "precio por 1 kg o 1 l", "pt": "preço por 1 kg ou 1 l", "ru": "цена за 1 кг или 1 л", "ti": "ዋጋ ን1 ኪሎ ወይ 1 ሊትሮ", "vi": "giá cho 1 kg hoặc 1 l", "ar": "السعر لكل 1 كغ أو 1 لتر", "tr": "1 kg veya 1 l başına fiyat"}}, {"a": {"de": "Kernsortiment", "es": "Surtido principal", "pt": "Sortido principal", "ru": "Основной ассортимент", "ti": "ቀንዲ ዓይነት ኣቑሑ", "vi": "Danh mục hàng chính", "ar": "التشكيلة الأساسية", "tr": "Ana ürün grubu"}, "b": {"de": "bringt den meisten Umsatz", "es": "aporta la mayor parte de las ventas", "pt": "traz a maior parte das vendas", "ru": "приносит наибольший оборот", "ti": "ዝበዝሐ መሸጣ የምጽእ", "vi": "mang lại doanh thu nhiều nhất", "ar": "يجلب أكبر نسبة من المبيعات", "tr": "en çok ciroyu getirir"}}, {"a": {"de": "Sicht- und Greifzone", "es": "Zona de vista y de alcance", "pt": "Zona de visão e de alcance", "ru": "Зона видимости и досягаемости", "ti": "ዞባ ምርኣይን ምሓዝን", "vi": "Vùng nhìn và vùng với tay", "ar": "منطقة النظر والتناول", "tr": "Görüş ve uzanma bölgesi"}, "b": {"de": "verkaufsstarke Regalzonen", "es": "zonas de estantería que más venden", "pt": "zonas de prateleira que mais vendem", "ru": "самые продающие зоны полки", "ti": "ብዙሕ ዝሸጣ ዞባታት መደርደሪ", "vi": "vùng kệ bán chạy", "ar": "مناطق الرف الأكثر مبيعاً", "tr": "en çok satan raf bölgeleri"}}, {"a": {"de": "offene Frage", "es": "Pregunta abierta", "pt": "Pergunta aberta", "ru": "Открытый вопрос", "ti": "ክፉት ሕቶ", "vi": "Câu hỏi mở", "ar": "سؤال مفتوح", "tr": "Açık soru"}, "b": {"de": "beginnt mit einem W-Fragewort", "es": "empieza con una palabra interrogativa (qué, cómo…)", "pt": "começa com uma palavra interrogativa (o quê, como…)", "ru": "начинается с вопросительного слова", "ti": "ብቃል ሕቶ ይጅምር", "vi": "bắt đầu bằng từ để hỏi", "ar": "تبدأ بأداة استفهام", "tr": "soru kelimesiyle başlar"}}, {"a": {"de": "Bezugspreis", "es": "Precio de adquisición", "pt": "Preço de aquisição", "ru": "Себестоимость закупки", "ti": "ዋጋ ምምጻእ", "vi": "Giá nhập hàng", "ar": "سعر التكلفة", "tr": "Maliyet fiyatı"}, "b": {"de": "Bareinkaufspreis + Bezugskosten", "es": "precio de compra al contado + gastos de adquisición", "pt": "preço de compra a pronto + custos de aquisição", "ru": "закупочная цена за наличные + расходы на доставку", "ti": "ዋጋ ብጥረ ገንዘብ + ወጻኢ ምምጻእ", "vi": "giá mua tiền mặt + chi phí vận chuyển", "ar": "سعر الشراء النقدي + تكاليف الاستلام", "tr": "peşin alış fiyatı + tedarik masrafları"}}, {"a": {"de": "Kaufvertrag", "es": "Contrato de compraventa", "pt": "Contrato de compra e venda", "ru": "Договор купли-продажи", "ti": "ውዕል ዕድጊ", "vi": "Hợp đồng mua bán", "ar": "عقد البيع", "tr": "Satış sözleşmesi"}, "b": {"de": "Antrag + Annahme", "es": "oferta + aceptación", "pt": "proposta + aceitação", "ru": "предложение + принятие", "ti": "ሕቶ + ተቐባልነት", "vi": "đề nghị + chấp nhận", "ar": "إيجاب + قبول", "tr": "teklif + kabul"}}, {"a": {"de": "Gewährleistung", "es": "Garantía legal", "pt": "Garantia legal", "ru": "Гарантия по закону", "ti": "ሕጋዊ ውሕስነት", "vi": "Bảo đảm theo luật", "ar": "الضمان القانوني", "tr": "Yasal garanti"}, "b": {"de": "2 Jahre ab Übergabe", "es": "2 años desde la entrega", "pt": "2 anos desde a entrega", "ru": "2 года с момента передачи", "ti": "2 ዓመት ካብ ዝተረከበሉ", "vi": "2 năm kể từ khi giao hàng", "ar": "سنتان من تاريخ التسليم", "tr": "teslimden itibaren 2 yıl"}}, {"a": {"de": "Mindesthaltbarkeitsdatum", "es": "Fecha de consumo preferente", "pt": "Data de durabilidade mínima", "ru": "Срок годности (минимальный)", "ti": "ዝተሓተ ዕለት ጽንዓት", "vi": "Hạn sử dụng tốt nhất", "ar": "تاريخ الصلاحية الأدنى", "tr": "Son tüketim tarihi (tavsiye)"}, "b": {"de": "danach ist Ware oft noch genießbar", "es": "después el producto suele ser aún comestible", "pt": "depois o produto muitas vezes ainda é comestível", "ru": "после него товар часто ещё съедобен", "ti": "ድሕሪኡ ኣቕሓ መብዛሕትኡ ግዜ ገና ይበላዕ", "vi": "sau đó hàng thường vẫn ăn được", "ar": "بعده تكون البضاعة غالباً صالحة للأكل", "tr": "sonrasında ürün çoğu zaman hâlâ yenebilir"}}, {"a": {"de": "Inventur", "es": "Inventario", "pt": "Inventário", "ru": "Инвентаризация", "ti": "ቆጸራ ንብረት", "vi": "Kiểm kê", "ar": "الجرد", "tr": "Envanter sayımı"}, "b": {"de": "zählen, messen, wiegen", "es": "contar, medir, pesar", "pt": "contar, medir, pesar", "ru": "считать, измерять, взвешивать", "ti": "ምቑጻር፣ ምዕቃን፣ ምምዛን", "vi": "đếm, đo, cân", "ar": "العدّ، القياس، الوزن", "tr": "saymak, ölçmek, tartmak"}}, {"a": {"de": "Arbeitslosenversicherung", "es": "Seguro de desempleo", "pt": "Seguro de desemprego", "ru": "Страхование по безработице", "ti": "መድሕን ስራሕ ኣልቦነት", "vi": "Bảo hiểm thất nghiệp", "ar": "التأمين ضد البطالة", "tr": "İşsizlik sigortası"}, "b": {"de": "Träger: Agentur für Arbeit", "es": "gestiona: Agencia de Empleo", "pt": "gere: Agência de Emprego", "ru": "ведает: агентство по труду", "ti": "ዘመሓድሮ፦ ኤጀንሲ ስራሕ", "vi": "cơ quan: Sở Lao động", "ar": "الجهة: وكالة العمل", "tr": "yürüten: İş Ajansı"}}, {"a": {"de": "Azubi wechselt den Beruf", "es": "El aprendiz cambia de profesión", "pt": "O aprendiz muda de profissão", "ru": "Ученик меняет профессию", "ti": "ተማሃራይ ሞያ ይቕይር", "vi": "Học viên đổi nghề", "ar": "المتدرب يغيّر المهنة", "tr": "Çırak meslek değiştirir"}, "b": {"de": "Kündigung: schriftlich, 4 Wochen Frist", "es": "despido: por escrito, 4 semanas de plazo", "pt": "rescisão: por escrito, prazo de 4 semanas", "ru": "увольнение: письменно, срок 4 недели", "ti": "ምቁራጽ፦ ብጽሑፍ፣ 4 ሰሙን", "vi": "nghỉ việc: bằng văn bản, báo trước 4 tuần", "ar": "الاستقالة: كتابياً، مهلة 4 أسابيع", "tr": "fesih: yazılı, 4 hafta süre"}}], "kanten": [{"p": 5, "f": 0}, {"p": 2, "f": 1}, {"p": 0, "f": 0}, {"p": 1, "f": 1}, {"p": 13, "f": 0}, {"p": 4, "f": 1}, {"p": 11, "f": 1}, {"p": 7, "f": 0}, {"p": 16, "f": 1}, {"p": 6, "f": 1}, {"p": 8, "f": 1}, {"p": 12, "f": 1}, {"p": 9, "f": 1}, {"p": 15, "f": 0}, {"p": 14, "f": 1}, {"p": 17, "f": 0}, {"p": 10, "f": 1}, {"p": 3, "f": 1}], "drehung": [0, 1, 2, 2, 2, 0, 0, 2, 2, 2, 1, 2, 2, 2, 1, 2], "titel": "Prüfungs-Trimino „Fit für die Zwischenprüfung“", "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}};
+const GAME='Pruefungs-Trimino.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["es", "🇪🇸 ES", "V26/1"], ["pt", "🇵🇹 PT", "V26/1"], ["ru", "🇷🇺 RU", "V26/1"], ["ti", "🇪🇷 TI", "V26/1"], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+/* Geometrie: großes Dreieck aus 9 kleinen (Seitenlänge 3). Innere Kanten tragen Begriff | Gegenstück, äußere ★. */
+function geom(Sz){const T=[];
+ if(DATA.form==='sq'){const g=DATA.n||3;for(let r=0;r<g;r++)for(let c=0;c<g;c++)T.push([[c*Sz,r*Sz],[c*Sz,(r+1)*Sz],[(c+1)*Sz,(r+1)*Sz],[(c+1)*Sz,r*Sz]]);return T;}
+ const n=DATA.n||3,h=Sz*Math.sqrt(3)/2,W=n*Sz;
+ for(let r=0;r<n;r++)for(let i=0;i<=r;i++){const ax=W/2+(i-r/2)*Sz;T.push([[ax,r*h],[ax-Sz/2,(r+1)*h],[ax+Sz/2,(r+1)*h]]);}
+ for(let r=1;r<n;r++)for(let j=0;j<r;j++){const x=W/2+(j-r/2)*Sz;T.push([[x,r*h],[x+Sz/2,(r+1)*h],[x+Sz,r*h]]);}
+ return T;}
+function gsize(Sz){const n=DATA.n||3;return DATA.form==='sq'?[n*Sz,n*Sz]:[n*Sz,n*Sz*Math.sqrt(3)/2];}
+const KEY_=(p,q)=>{const a=p.map(v=>v.toFixed(1)).join(','),b=q.map(v=>v.toFixed(1)).join(',');return a<b?a+'|'+b:b+'|'+a;};
+function texte(){const T=geom(100),E={};
+ T.forEach((P,ti)=>P.forEach((_,e)=>{const k=KEY_(P[e],P[(e+1)%P.length]);(E[k]=E[k]||[]).push([ti,e]);}));
+ const inner=Object.keys(E).filter(k=>E[k].length===2).sort();
+ const tx=T.map(P=>P.map(()=>null));
+ inner.forEach((k,n)=>{const kp=DATA.kanten[n],p=DATA.paare[kp.p];const[x,y]=E[k];
+  tx[x[0]][x[1]]=kp.f?p.b:p.a;tx[y[0]][y[1]]=kp.f?p.a:p.b;});
+ return {T,tx};}
+function wrap(s,n){const w=String(s).split(' '),L=[];let c='';w.forEach(x=>{if(c&&(c+' '+x).length>n){L.push(c);c=x;}else c=c?c+' '+x:x;});if(c)L.push(c);return L;}
+function triSvg(P,tx,o){o=o||{};const fs=o.fs||12,K=P.length,C=[P.reduce((a,p)=>a+p[0],0)/K,P.reduce((a,p)=>a+p[1],0)/K];
+ let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${o.fill||'#fff'}" stroke="#222" stroke-width="${o.sw||1.5}" ${o.dash?'stroke-dasharray="6 4"':''}/>`;
+ for(let e=0;e<K;e++){const A=P[e],B=P[(e+1)%K],len=Math.hypot(B[0]-A[0],B[1]-A[1]),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+  let n=[M[0]-C[0],M[1]-C[1]];const nl=Math.hypot(n[0],n[1]);n=[n[0]/nl,n[1]/nl];
+  const deg=Math.atan2(-n[0],n[1])*180/Math.PI;const t=tx[e];
+  if(!t){s+=`<text transform="translate(${M[0]-n[0]*fs*1.1},${M[1]-n[1]*fs*1.1}) rotate(${deg})" text-anchor="middle" font-size="${fs*1.3}" fill="#bbb">★</text>`;continue;}
+  const cpl=Math.max(10,Math.floor(len*0.78/(fs*0.6)));
+  const de=wrap(t.de,cpl).map(x=>[x,fs,'#111',700,0]);
+  const tr=(o.lang&&o.lang!=='de'&&t[o.lang])?wrap(t[o.lang],Math.floor(cpl*1.15)).map(x=>[x,fs*0.82,'#555',400,1]):[];
+  const lines=tr.concat(de);let y=-fs*0.45;const out=[];
+  for(let i=lines.length-1;i>=0;i--){out.unshift([lines[i],y]);y-=lines[i][1]*1.15;}
+  s+=`<g transform="translate(${M[0]},${M[1]}) rotate(${deg})">`+out.map(([l,yy])=>`<text x="0" y="${yy.toFixed(1)}" text-anchor="middle" font-size="${l[1].toFixed(1)}" font-weight="${l[3]}" fill="${l[2]}"${o.lang==='ar'&&l[4]?' direction="rtl"':''}>${esc(l[0])}</text>`).join('')+'</g>';}
+ return s;}
+function loesungSvg(Sz,fs){const lg='de';const T=geom(Sz),{tx}=texte();const [gw,gh]=gsize(Sz);
+ return `<svg viewBox="-4 -4 ${gw+8} ${gh+8}" xmlns="http://www.w3.org/2000/svg">${T.map((P,i)=>triSvg(P,tx[i],{fs:fs,lang:lg})).join('')}</svg>`;}
+const S={ord:shuffle(DATA.paare.map((_,i)=>i)),i:0,fehler:0,zeig:false};
+function renderGame(){
+ const fertig=S.i>=S.ord.length;const p=fertig?null:DATA.paare[S.ord[S.i]];
+ const rest=shuffle(S.ord.slice(S.i));
+ $('#game').innerHTML=`
+ <div class="box"><b>Digital üben:</b> Wähle zu jedem Begriff das passende Gegenstück – so wie die Kanten beim Trimino zusammenpassen. Danach siehst du das fertige Lösungsbild.</div>
+ <div class="row"><span class="tag">${S.i} / ${S.ord.length} Kanten</span><span>Fehler: <b id="fz">${S.fehler}</b></span>
+  <button class="btn grey" id="zg" style="margin-left:auto">🧩 Lösungsbild ${S.zeig?'ausblenden':'zeigen'}</button><button class="btn grey" id="neu">↺ Neu</button></div>
+ ${fertig?`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Alle Kanten passen!</b> Fehler: ${S.fehler}</div>`:`
+ <div class="box" style="text-align:center"><div class="need">${esc(p.a.de)}</div>${U(p.a)}</div>
+ <div class="opts">${rest.map(k=>`<button class="opt" data-k="${k}">${esc(DATA.paare[k].b.de)}${U(DATA.paare[k].b)}</button>`).join('')}</div>`}
+ ${fertig||S.zeig?`<div class="box tri-wrap">${loesungSvg(300,10)}</div>`:''}`;
+ $('#zg').onclick=()=>{S.zeig=!S.zeig;renderGame();};
+ $('#neu').onclick=()=>{S.ord=shuffle(S.ord);S.i=0;S.fehler=0;renderGame();};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.k===S.ord[S.i]){S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+}
+function layout(N,sq,W,H){let best=null;
+ for(let c=2;c<=12;c++){const r=Math.ceil(N/c);const s=sq?Math.min(W/c,H/r):Math.min(W/((c+1)/2),H/(r*Math.sqrt(3)/2));if(!best||s>best.s+1e-9)best={c,r,s};}
+ return best;}
+function buildPrint(){
+ const {T,tx}=texte();const sq=DATA.form==='sq',N=T.length;
+ const L=layout(N,sq,27.4,17.6);const Sz=300,h=sq?Sz:Sz*Math.sqrt(3)/2;
+ const fs=10.5*Math.min(sq?1.6:1.3,9.3/L.s);
+ const ord=shuffle(T.map((_,i)=>i));let svg='';
+ ord.forEach((i,k)=>{const row=Math.floor(k/L.c),col=k%L.c,y=row*h;let P;
+  if(sq){const x=col*Sz;P=[[x,y],[x,y+Sz],[x+Sz,y+Sz],[x+Sz,y]];}
+  else{const x=col*Sz/2;P=(col+row)%2===0?[[x+Sz/2,y],[x,y+h],[x+Sz,y+h]]:[[x,y],[x+Sz/2,y+h],[x+Sz,y]];}
+  const K=P.length,r=DATA.drehung[i]%K;svg+=triSvg(P,P.map((_,e)=>tx[i][(e+r)%K]),{fs:fs,lang:lang,sw:1.6});});
+ const vw=sq?L.c*Sz:(L.c+1)*Sz/2,vh=L.r*h;
+ const loes=$('#ploes')?$('#ploes').checked:true;
+ $('#print').innerHTML='<style>@page{size:A4 landscape;margin:0.8cm}</style><h3 style="margin:0 0 4px;font-size:11pt">'+esc(DATA.titel)+' – entlang der Linien ausschneiden ('+N+' Teile)</h3>'
+  +`<svg style="width:${(vw/Sz*L.s).toFixed(2)}cm;height:${(vh/Sz*L.s).toFixed(2)}cm;display:block" viewBox="-3 -3 ${vw+6} ${vh+6}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`
+  +(loes?'<div class="pbreak tri-wrap"><h3 style="margin:0">Lösung (für die Lehrkraft)</h3><div style="height:16.8cm">'+loesungSvg(300,11).replace('<svg ','<svg style="height:100%;width:auto" ')+'</div></div>':'')+(window.extraPrint?extraPrint():'');
+ $('#pinfo').textContent=N+(sq?' Quadrate':' Dreiecke')+' auf 1 Seite (Querformat)'+(loes?' + Lösungsblatt':'');
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>

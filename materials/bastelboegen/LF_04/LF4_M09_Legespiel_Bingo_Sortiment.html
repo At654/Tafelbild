@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo „Sortiment“</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#7a3fb0;--acc2:#5d2e88;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pcards.c3{grid-template-columns:1fr 1fr 1fr}
+.pc.sm{min-height:4.25cm;padding:7px 9px}
+.pc.sm .term{font-size:16pt}.pc.sm .u{font-size:10pt}.pc.sm .verb{font-size:10pt;margin-top:5px}
+.pdom{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.4cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;min-width:0;border-right:2px dashed #000;font-size:10.5pt}
+.pstone .b{flex:1 1 0;min-width:0;text-align:center;font-size:14pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pstone .u{font-size:9.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.pgap{margin-top:10px}
+.psheet h2{margin:.2em 0;break-after:avoid;page-break-after:avoid}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pq.c4{grid-template-columns:1fr 1fr 1fr 1fr}.pq.c4 .tx{font-size:11pt}
+.pqc{border:1.5px dashed #888;min-height:6.5cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:20pt}
+.pqc .tx{font-size:12pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:4.3cm;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:13pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:5px;font-size:10.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+
+.sent{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:#fff;border-radius:14px;padding:12px;border:3px dashed #c9d0dc;margin:10px 0}
+.chunk{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sent .chunk{background:#e6f4ea;border-color:var(--ok);cursor:default}
+.chunk.wrong{animation:shake .35s;border-color:var(--bad)}
+.tabs2{display:flex;gap:8px;margin-bottom:10px}.tabs2 .btn{flex:1}.tabs2 .btn.off{background:#c9d0dc;color:#333}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mc{min-height:120px;border-radius:12px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:2em;font-weight:800;cursor:pointer;padding:6px;border:3px solid transparent;user-select:none}
+.mc.up{background:#fff;color:var(--ink);font-size:1em;cursor:default;border-color:#d5dae3}
+.mc.up.b{background:#fff7e0}
+.mc.found{border-color:var(--ok);opacity:.75}
+.mc .mic{font-size:2em;line-height:1.1}.mc .mt{font-weight:800}
+.mc img{max-width:100%;max-height:140px;border-radius:8px}
+.board{position:relative;width:100%;min-width:760px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bwrap{overflow-x:auto;margin:10px 0}
+.board svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.fld{position:absolute;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #8a93a3;border-radius:10px;background:#f7f8fb;padding:2px 4px;overflow:hidden;line-height:1.15;cursor:pointer}
+.fld.ok{border:2px solid var(--ok);background:#e6f4ea;font-weight:700;cursor:default}
+.fld.fix{border:3px solid var(--ink);background:#fff;font-weight:800;cursor:default}
+.fld .u{font-size:.85em;margin:0}
+.fld.wrong{animation:shake .35s;border-color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .opt{flex:0 1 230px}.pool .opt.sel{border-color:var(--acc);background:#eef3fb;box-shadow:0 0 0 3px var(--acc)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:10px auto}
+.bcell{background:#fff;border:2px solid #d5dae3;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;font-weight:700;font-size:.95em}
+.bcell.x{background:var(--acc);color:#fff;border-color:var(--acc)}.bcell.x .u{color:#fff}
+.bcall{font-size:1.5em;font-weight:800;text-align:center;padding:18px}
+.ws input[type=text]{font:inherit;padding:6px 8px;border:1px solid #c9d0dc;border-radius:8px;width:100%}
+.ws table{width:100%;border-collapse:collapse}.ws td{padding:3px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.foto{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.foto img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+/* Druck */
+.pmem{display:grid;grid-template-columns:repeat(4,1fr)}
+.pmc{border:1.5px dashed #888;min-height:4.3cm;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}
+.pmc .mic{font-size:24pt}.pmc .mt{font-size:12pt;font-weight:800}.pmc .u{font-size:9.5pt}
+.pmc img{max-width:100%;max-height:3.8cm}
+.pmc.b{background:#fffaf0}
+.pstrip{display:flex;margin:0 0 5px;break-inside:avoid}
+.pstrip span{border:1.5px dashed #555;padding:7px 8px;font-size:12pt;font-weight:700;flex:1 1 auto;text-align:center}
+.pstrip i{font-style:normal;font-size:8pt;color:#777;display:block;font-weight:400}
+.pbrd{position:relative;width:27cm;height:15.1cm;font-size:.378cm;border:1px solid #bbb}
+.pbrd .fld{background:#fff}
+.pkarten{display:grid;grid-template-columns:repeat(5,1fr)}
+.pkarten div{border:1.5px dashed #888;min-height:2.5cm;padding:5px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11pt;break-inside:avoid}
+.pkarten .u{font-weight:400;font-size:9pt}
+.pbingo{break-inside:avoid;margin-bottom:.5cm}
+.pbingo table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pbingo td{border:2px solid #222;height:2.75cm;text-align:center;vertical-align:middle;padding:3px;font-weight:800;font-size:12pt}
+.pbingo td .u{font-weight:400;font-size:9pt}
+.pbingo h3{margin:0 0 3px;font-size:13pt}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🎱</div>
+  <div><h1>Bingo „Sortiment“</h1><p class="sub">20 Begriffe rund um das Sortiment: Erklärung hören, Begriff ankreuzen, Bingo!</p>
+   <div><span class="chip">LF 4</span><span class="chip">Modul 9</span><span class="chip">Legespiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   <p><label>Anzahl Bingo-Karten: <input type="number" id="pn" value="8" min="1" max="40" style="width:5em;font:inherit"></label> (2 Karten pro Seite, jede anders gemischt)</p>
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 15–20 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>2 min</td><td>Karten austeilen</td><td>Jede Karte ist anders gemischt (Anzahl beim Drucken einstellen) – oder Handy: „Meine Bingo-Karte“.</td></tr><tr><td>10 min</td><td>Bingo</td><td>Lehrkraft liest am Beamer (Reiter „Lehrkraft“) oder von der Vorlese-Liste die Erklärung vor. Lernende kreuzen den Begriff an.</td></tr><tr><td>5 min</td><td>Kontrolle</td><td>Wer „Bingo!“ ruft, erklärt die vier Begriffe der Reihe. Falsch erklärt = weiterspielen.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (ES · PT · RU · TI · VI · AR · TR), auch im Druck.</li><li><b>Stark:</b> Statt Ankreuzen jeweils ein Beispiel aus dem eigenen Betrieb nennen.</li></ul></div><div class="box"><h3>🚀 Vertiefung für Starke (Verkürzer)</h3><p><b>Eigene Legekarten bauen:</b> Erstellt zu diesem Thema 4 neue Karten bzw. Kanten. Schreibt zu jeder auf die Rückseite <i>„Das passt zusammen, weil …“</i>. Eine andere Gruppe legt eure Karten als Probe – stimmt die Begründung?</p></div><div class="box"><h3>✅ Lösung</h3><ol><li><b>breites Sortiment</b> – viele verschiedene Warenarten</li><li><b>schmales Sortiment</b> – nur wenige Warenarten</li><li><b>tiefes Sortiment</b> – viele Sorten je Warenart (Größen, Farben, Marken)</li><li><b>flaches Sortiment</b> – nur wenige Sorten je Warenart</li><li><b>Kernsortiment</b> – bringt den meisten Umsatz</li><li><b>Randsortiment</b> – ergänzt die Hauptware, z. B. Schuhcreme im Schuhgeschäft</li><li><b>Saisonsortiment</b> – nur zu einer bestimmten Zeit, z. B. Lebkuchen im Winter</li><li><b>Eigenmarke</b> – Marke des Händlers, meist günstiger</li><li><b>Markenartikel</b> – bekannter Hersteller, überall gleiche Qualität</li><li><b>Sortimentsbereich</b> – größte Einheit, z. B. Lebensmittel</li><li><b>Warengruppe</b> – z. B. Milchprodukte</li><li><b>Warenart</b> – z. B. Joghurt</li><li><b>Artikel</b> – z. B. Fruchtjoghurt 150 g einer Marke</li><li><b>Sorte</b> – kleinste Einheit, z. B. Geschmack Erdbeere</li><li><b>Sortiment</b> – alle Waren, die ein Geschäft anbietet</li><li><b>Fachgeschäft</b> – Sortiment schmal und tief</li><li><b>Warenhaus</b> – Sortiment breit und tief</li><li><b>Discounter</b> – Sortiment schmal und flach, niedrige Preise</li><li><b>Handelsspanne</b> – Unterschied zwischen Verkaufspreis und Einkaufspreis</li><li><b>Ladenhüter</b> – Ware, die sich kaum verkauft</li></ol></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Jede Person bekommt eine Bingo-Karte mit 16 Begriffen.", "es": "Cada persona recibe un cartón de bingo con 16 términos.", "pt": "Cada pessoa recebe um cartão de bingo com 16 termos.", "ru": "Каждый получает карточку бинго с 16 понятиями.", "ti": "ነፍሲ ወከፍ ሰብ 16 ቃላት ዘለዋ ካርድ ቢንጎ ይወስድ።", "vi": "Mỗi người nhận một thẻ bingo có 16 thuật ngữ.", "ar": "يحصل كل شخص على بطاقة بينغو فيها 16 مصطلحاً.", "tr": "Herkes 16 kavramlı bir tombala kartı alır."}, {"de": "Die Lehrkraft liest eine Erklärung vor. Wer den passenden Begriff hat, kreuzt ihn an.", "es": "El profesor lee una explicación. Quien tenga el término correcto lo marca.", "pt": "O professor lê uma explicação. Quem tiver o termo certo marca-o.", "ru": "Учитель читает объяснение. У кого есть подходящее понятие – отмечает его.", "ti": "መምህር ሓደ መግለጺ የንብብ። እቲ ቅኑዕ ቃል ዘለዎ ምልክት ይገብረሉ።", "vi": "Giáo viên đọc một lời giải thích. Ai có thuật ngữ phù hợp thì đánh dấu.", "ar": "يقرأ المعلم شرحاً. من لديه المصطلح المناسب يضع عليه علامة.", "tr": "Öğretmen bir açıklama okur. Uygun kavramı olan onu işaretler."}, {"de": "Vier in einer Reihe (waagerecht, senkrecht oder diagonal): „Bingo!“ – dann den Begriff erklären.", "es": "Cuatro en línea (horizontal, vertical o diagonal): «¡Bingo!» – y explica los términos.", "pt": "Quatro em linha (horizontal, vertical ou diagonal): «Bingo!» – e explica os termos.", "ru": "Четыре в ряд (по горизонтали, вертикали или диагонали): «Бинго!» – и объясни понятия.", "ti": "ኣርባዕተ ብመስመር (ብጎድኒ፣ ብቐጥታ ወይ ብሰያፍ)፦ «ቢንጎ!» – ድሕሪኡ ነቶም ቃላት ኣረድእ።", "vi": "Bốn ô thẳng hàng (ngang, dọc hoặc chéo): „Bingo!“ – rồi giải thích các thuật ngữ.", "ar": "أربعة في صف (أفقياً أو عمودياً أو قطرياً): «بينغو!» – ثم اشرح المصطلحات.", "tr": "Bir sırada dört tane (yatay, dikey veya çapraz): „Tombala!“ – sonra kavramları açıkla."}], "begriffe": [{"t": {"de": "breites Sortiment", "es": "surtido amplio", "pt": "sortido largo", "ru": "широкий ассортимент", "ti": "ሰፊሕ ዓይነት ኣቑሑ", "vi": "danh mục hàng rộng", "ar": "تشكيلة واسعة", "tr": "geniş ürün yelpazesi"}, "h": {"de": "viele verschiedene Warenarten", "es": "muchos tipos de productos distintos", "pt": "muitos tipos diferentes de produtos", "ru": "много разных видов товаров", "ti": "ብዙሓት ዝተፈላለዩ ዓይነታት ኣቑሑ", "vi": "nhiều loại hàng khác nhau", "ar": "أنواع كثيرة مختلفة من البضائع", "tr": "birçok farklı mal türü"}}, {"t": {"de": "schmales Sortiment", "es": "surtido estrecho", "pt": "sortido estreito", "ru": "узкий ассортимент", "ti": "ጸቢብ ዓይነት ኣቑሑ", "vi": "danh mục hàng hẹp", "ar": "تشكيلة ضيقة", "tr": "dar ürün yelpazesi"}, "h": {"de": "nur wenige Warenarten", "es": "solo pocos tipos de productos", "pt": "apenas poucos tipos de produtos", "ru": "лишь несколько видов товаров", "ti": "ውሑዳት ዓይነታት ኣቑሑ ጥራይ", "vi": "chỉ ít loại hàng", "ar": "أنواع قليلة فقط من البضائع", "tr": "sadece birkaç mal türü"}}, {"t": {"de": "tiefes Sortiment", "es": "surtido profundo", "pt": "sortido profundo", "ru": "глубокий ассортимент", "ti": "ዓሚቕ ዓይነት ኣቑሑ", "vi": "danh mục hàng sâu", "ar": "تشكيلة عميقة", "tr": "derin ürün yelpazesi"}, "h": {"de": "viele Sorten je Warenart (Größen, Farben, Marken)", "es": "muchas variantes por tipo (tallas, colores, marcas)", "pt": "muitas variantes por tipo (tamanhos, cores, marcas)", "ru": "много вариантов каждого вида (размеры, цвета, марки)", "ti": "ብዙሓት ዓይነታት ኣብ ሓደ ዓይነት ኣቑሑ (መጠን፣ ሕብሪ፣ ማርካ)", "vi": "nhiều loại trong mỗi nhóm hàng (cỡ, màu, nhãn hiệu)", "ar": "أصناف كثيرة لكل نوع (مقاسات، ألوان، ماركات)", "tr": "her mal türünde çok çeşit (beden, renk, marka)"}}, {"t": {"de": "flaches Sortiment", "es": "surtido plano", "pt": "sortido raso", "ru": "мелкий ассортимент", "ti": "ጥልቂ ዘይብሉ ዓይነት ኣቑሑ", "vi": "danh mục hàng nông", "ar": "تشكيلة سطحية", "tr": "sığ ürün yelpazesi"}, "h": {"de": "nur wenige Sorten je Warenart", "es": "pocas variantes por tipo", "pt": "poucas variantes por tipo", "ru": "мало вариантов каждого вида", "ti": "ኣብ ሓደ ዓይነት ውሑዳት ዓይነታት ጥራይ", "vi": "chỉ ít loại trong mỗi nhóm hàng", "ar": "أصناف قليلة فقط لكل نوع", "tr": "her mal türünde az çeşit"}}, {"t": {"de": "Kernsortiment", "es": "surtido principal", "pt": "sortido principal", "ru": "основной ассортимент", "ti": "ቀንዲ ዓይነት ኣቑሑ", "vi": "danh mục hàng chính", "ar": "التشكيلة الأساسية", "tr": "ana ürün grubu"}, "h": {"de": "bringt den meisten Umsatz", "es": "aporta la mayor parte de las ventas", "pt": "traz a maior parte das vendas", "ru": "приносит наибольший оборот", "ti": "ዝበዝሐ መሸጣ የምጽእ", "vi": "mang lại doanh thu nhiều nhất", "ar": "يجلب أكبر نسبة من المبيعات", "tr": "en çok ciroyu getirir"}}, {"t": {"de": "Randsortiment", "es": "surtido complementario", "pt": "sortido complementar", "ru": "дополнительный ассортимент", "ti": "ተወሳኺ ዓይነት ኣቑሑ", "vi": "danh mục hàng phụ", "ar": "التشكيلة التكميلية", "tr": "tamamlayıcı ürün grubu"}, "h": {"de": "ergänzt die Hauptware, z. B. Schuhcreme im Schuhgeschäft", "es": "complementa los productos principales, p. ej. betún en una zapatería", "pt": "complementa os produtos principais, p. ex. graxa numa sapataria", "ru": "дополняет основной товар, напр. крем для обуви в обувном", "ti": "ንቐንዲ ኣቑሑ ይውስኽ፣ ንኣብነት ክሬም ጫማ ኣብ ድኳን ጫማ", "vi": "bổ sung hàng chính, ví dụ xi đánh giày ở tiệm giày", "ar": "يكمّل البضاعة الرئيسية، مثل ملمّع الأحذية في متجر الأحذية", "tr": "ana malı tamamlar, örn. ayakkabıcıda ayakkabı boyası"}}, {"t": {"de": "Saisonsortiment", "es": "surtido de temporada", "pt": "sortido sazonal", "ru": "сезонный ассортимент", "ti": "ወቕታዊ ዓይነት ኣቑሑ", "vi": "hàng theo mùa", "ar": "التشكيلة الموسمية", "tr": "sezonluk ürünler"}, "h": {"de": "nur zu einer bestimmten Zeit, z. B. Lebkuchen im Winter", "es": "solo en cierta época, p. ej. galletas de Navidad en invierno", "pt": "só numa certa época, p. ex. bolachas de Natal no inverno", "ru": "только в определённое время, напр. пряники зимой", "ti": "ኣብ ፍሉይ እዋን ጥራይ፣ ንኣብነት ብስኲት ልደት ኣብ ክረምቲ", "vi": "chỉ vào thời điểm nhất định, ví dụ bánh gừng mùa đông", "ar": "فقط في وقت معين، مثل كعك الزنجبيل في الشتاء", "tr": "sadece belirli zamanda, örn. kışın zencefilli kurabiye"}}, {"t": {"de": "Eigenmarke", "es": "marca propia", "pt": "marca própria", "ru": "собственная марка", "ti": "ናይ ገዛእ ርእሲ ማርካ", "vi": "nhãn hiệu riêng", "ar": "علامة تجارية خاصة", "tr": "özel marka"}, "h": {"de": "Marke des Händlers, meist günstiger", "es": "marca del comerciante, normalmente más barata", "pt": "marca do comerciante, normalmente mais barata", "ru": "марка торговца, обычно дешевле", "ti": "ማርካ ናይ ነጋዳይ፣ መብዛሕትኡ ግዜ ሕሱር", "vi": "nhãn hiệu của nhà bán lẻ, thường rẻ hơn", "ar": "علامة التاجر، غالباً أرخص", "tr": "satıcının markası, genelde daha ucuz"}}, {"t": {"de": "Markenartikel", "es": "artículo de marca", "pt": "artigo de marca", "ru": "брендовый товар", "ti": "ማርካ ዘለዎ ኣቑሑ", "vi": "hàng có thương hiệu", "ar": "منتج ذو علامة تجارية", "tr": "markalı ürün"}, "h": {"de": "bekannter Hersteller, überall gleiche Qualität", "es": "fabricante conocido, la misma calidad en todas partes", "pt": "fabricante conhecido, a mesma qualidade em todo o lado", "ru": "известный производитель, везде одинаковое качество", "ti": "ፍሉጥ ኣፍራዪ፣ ኣብ ኩሉ ቦታ ሓደ ዓይነት ጽሬት", "vi": "nhà sản xuất nổi tiếng, chất lượng như nhau ở mọi nơi", "ar": "مصنّع معروف، نفس الجودة في كل مكان", "tr": "tanınmış üretici, her yerde aynı kalite"}}, {"t": {"de": "Sortimentsbereich", "es": "área del surtido", "pt": "área do sortido", "ru": "раздел ассортимента", "ti": "ክፍሊ ዓይነት ኣቑሑ", "vi": "lĩnh vực hàng hóa", "ar": "قطاع التشكيلة", "tr": "ürün alanı"}, "h": {"de": "größte Einheit, z. B. Lebensmittel", "es": "la unidad más grande, p. ej. alimentos", "pt": "a maior unidade, p. ex. alimentos", "ru": "самая крупная единица, напр. продукты питания", "ti": "እቲ ዝዓበየ ክፍሊ፣ ንኣብነት መግቢ", "vi": "đơn vị lớn nhất, ví dụ thực phẩm", "ar": "أكبر وحدة، مثل المواد الغذائية", "tr": "en büyük birim, örn. gıda"}}, {"t": {"de": "Warengruppe", "es": "grupo de productos", "pt": "grupo de produtos", "ru": "товарная группа", "ti": "ጉጅለ ኣቑሑ", "vi": "nhóm hàng", "ar": "مجموعة البضائع", "tr": "mal grubu"}, "h": {"de": "z. B. Milchprodukte", "es": "p. ej. productos lácteos", "pt": "p. ex. laticínios", "ru": "напр. молочные продукты", "ti": "ንኣብነት ፍርያት ጸባ", "vi": "ví dụ sản phẩm sữa", "ar": "مثل منتجات الألبان", "tr": "örn. süt ürünleri"}}, {"t": {"de": "Warenart", "es": "tipo de producto", "pt": "tipo de produto", "ru": "вид товара", "ti": "ዓይነት ኣቑሑ", "vi": "loại hàng", "ar": "نوع البضاعة", "tr": "mal türü"}, "h": {"de": "z. B. Joghurt", "es": "p. ej. yogur", "pt": "p. ex. iogurte", "ru": "напр. йогурт", "ti": "ንኣብነት ርጎ", "vi": "ví dụ sữa chua", "ar": "مثل اللبن الزبادي", "tr": "örn. yoğurt"}}, {"t": {"de": "Artikel", "es": "artículo", "pt": "artigo", "ru": "артикул", "ti": "ኣቕሓ", "vi": "mặt hàng", "ar": "الصنف", "tr": "ürün (artikel)"}, "h": {"de": "z. B. Fruchtjoghurt 150 g einer Marke", "es": "p. ej. yogur de frutas 150 g de una marca", "pt": "p. ex. iogurte de fruta 150 g de uma marca", "ru": "напр. фруктовый йогурт 150 г одной марки", "ti": "ንኣብነት ርጎ ፍሩታ 150 ግ ካብ ሓንቲ ማርካ", "vi": "ví dụ sữa chua trái cây 150 g của một hãng", "ar": "مثل زبادي بالفواكه 150 غ من ماركة معيّنة", "tr": "örn. bir markanın 150 g meyveli yoğurdu"}}, {"t": {"de": "Sorte", "es": "variedad", "pt": "variedade", "ru": "сорт", "ti": "ዓይነት", "vi": "loại (vị)", "ar": "النكهة / الصنف الفرعي", "tr": "çeşit"}, "h": {"de": "kleinste Einheit, z. B. Geschmack Erdbeere", "es": "la unidad más pequeña, p. ej. sabor fresa", "pt": "a menor unidade, p. ex. sabor morango", "ru": "самая мелкая единица, напр. вкус клубники", "ti": "እቲ ዝነኣሰ ክፍሊ፣ ንኣብነት ጣዕሚ ፍራውለ", "vi": "đơn vị nhỏ nhất, ví dụ vị dâu", "ar": "أصغر وحدة، مثل نكهة الفراولة", "tr": "en küçük birim, örn. çilek aroması"}}, {"t": {"de": "Sortiment", "es": "surtido", "pt": "sortido", "ru": "ассортимент", "ti": "ዓይነታት ኣቑሑ", "vi": "danh mục hàng hóa", "ar": "التشكيلة", "tr": "ürün yelpazesi"}, "h": {"de": "alle Waren, die ein Geschäft anbietet", "es": "todos los productos que ofrece una tienda", "pt": "todos os produtos que uma loja oferece", "ru": "все товары, которые предлагает магазин", "ti": "ኩሉ እቲ ድኳን ዘቕርቦ ኣቑሑ", "vi": "tất cả hàng hóa mà một cửa hàng bán", "ar": "كل البضائع التي يعرضها المتجر", "tr": "bir mağazanın sunduğu tüm mallar"}}, {"t": {"de": "Fachgeschäft", "es": "tienda especializada", "pt": "loja especializada", "ru": "специализированный магазин", "ti": "ፍሉይ ድኳን", "vi": "cửa hàng chuyên doanh", "ar": "متجر متخصص", "tr": "uzman mağaza"}, "h": {"de": "Sortiment schmal und tief", "es": "surtido estrecho y profundo", "pt": "sortido estreito e profundo", "ru": "ассортимент узкий и глубокий", "ti": "ጸቢብን ዓሚቕን ዓይነት ኣቑሑ", "vi": "danh mục hẹp và sâu", "ar": "تشكيلة ضيقة وعميقة", "tr": "dar ve derin ürün yelpazesi"}}, {"t": {"de": "Warenhaus", "es": "gran almacén", "pt": "grande armazém", "ru": "универмаг", "ti": "ዓቢ ድኳን", "vi": "cửa hàng bách hóa", "ar": "متجر متعدد الأقسام", "tr": "büyük mağaza"}, "h": {"de": "Sortiment breit und tief", "es": "surtido amplio y profundo", "pt": "sortido largo e profundo", "ru": "ассортимент широкий и глубокий", "ti": "ሰፊሕን ዓሚቕን ዓይነት ኣቑሑ", "vi": "danh mục rộng và sâu", "ar": "تشكيلة واسعة وعميقة", "tr": "geniş ve derin ürün yelpazesi"}}, {"t": {"de": "Discounter", "es": "discount", "pt": "discount", "ru": "дискаунтер", "ti": "ዲስካውንተር", "vi": "cửa hàng giá rẻ", "ar": "متجر التخفيضات", "tr": "indirim marketi"}, "h": {"de": "Sortiment schmal und flach, niedrige Preise", "es": "surtido estrecho y plano, precios bajos", "pt": "sortido estreito e raso, preços baixos", "ru": "ассортимент узкий и мелкий, низкие цены", "ti": "ጸቢብን ጥልቂ ዘይብሉን ዓይነት፣ ትሑት ዋጋ", "vi": "danh mục hẹp và nông, giá thấp", "ar": "تشكيلة ضيقة وسطحية، أسعار منخفضة", "tr": "dar ve sığ ürün yelpazesi, düşük fiyatlar"}}, {"t": {"de": "Handelsspanne", "es": "margen comercial", "pt": "margem comercial", "ru": "торговая наценка (маржа)", "ti": "ፍልልይ ዋጋ ንግዲ", "vi": "biên lợi nhuận thương mại", "ar": "هامش الربح التجاري", "tr": "ticari marj"}, "h": {"de": "Unterschied zwischen Verkaufspreis und Einkaufspreis", "es": "diferencia entre precio de venta y precio de compra", "pt": "diferença entre preço de venda e preço de compra", "ru": "разница между ценой продажи и ценой закупки", "ti": "ፍልልይ ኣብ መንጎ ዋጋ መሸጣን ዋጋ ዕድጊን", "vi": "chênh lệch giữa giá bán và giá mua", "ar": "الفرق بين سعر البيع وسعر الشراء", "tr": "satış fiyatı ile alış fiyatı arasındaki fark"}}, {"t": {"de": "Ladenhüter", "es": "producto invendible", "pt": "produto encalhado", "ru": "залежалый товар", "ti": "ዘይሽየጥ ኣቕሓ", "vi": "hàng tồn khó bán", "ar": "بضاعة كاسدة", "tr": "satılmayan mal"}, "h": {"de": "Ware, die sich kaum verkauft", "es": "mercancía que casi no se vende", "pt": "mercadoria que quase não se vende", "ru": "товар, который почти не продаётся", "ti": "ዳርጋ ዘይሽየጥ ኣቕሓ", "vi": "hàng hầu như không bán được", "ar": "بضاعة لا تكاد تُباع", "tr": "neredeyse hiç satılmayan mal"}}], "titel": "Bingo „Sortiment“", "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}};
+const GAME='LF4_M09_Legespiel_Bingo_Sortiment.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["es", "🇪🇸 ES", "V26/1"], ["pt", "🇵🇹 PT", "V26/1"], ["ru", "🇷🇺 RU", "V26/1"], ["ti", "🇪🇷 TI", "V26/1"], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const BG=DATA.begriffe;
+const S={m:'lk',drawn:[],show:false,card:[],x:[],bingo:false};
+function neueKarte(){S.card=shuffle(BG.map((_,i)=>i)).slice(0,16);S.x=[];S.bingo=false;}
+neueKarte();
+function lines(){const L=[];for(let r=0;r<4;r++){L.push([0,1,2,3].map(c=>r*4+c));L.push([0,1,2,3].map(c=>c*4+r));}L.push([0,5,10,15]);L.push([3,6,9,12]);return L;}
+function renderGame(){
+ let h=`<div class="tabs2"><button class="btn ${S.m==='lk'?'':'off'}" id="m1">👩‍🏫 Lehrkraft (Beamer)</button><button class="btn ${S.m==='sus'?'':'off'}" id="m2">📱 Meine Bingo-Karte</button></div>`;
+ if(S.m==='lk'){const last=S.drawn[S.drawn.length-1];
+  h+=`<div class="row"><span class="tag">${S.drawn.length} / ${BG.length} vorgelesen</span><button class="btn" id="zie" ${S.drawn.length>=BG.length?'disabled':''}>🎲 Nächste Erklärung</button>
+   <label style="margin-left:auto"><input type="checkbox" id="sh" ${S.show?'checked':''}> Begriffe zeigen (Kontrolle)</label><button class="btn grey" id="neu">↺ Neu</button></div>
+  ${last!=null?`<div class="big"><div class="bcall">${esc(BG[last].h.de)}</div>${U(BG[last].h)}${S.show?`<div class="tag" style="font-size:1em;margin-top:8px">${esc(BG[last].t.de)}</div>`:''}</div>`:'<div class="box">Klicke auf „Nächste Erklärung“ und lies sie vor.</div>'}
+  <div class="box"><b>Schon vorgelesen:</b><ol>${S.drawn.map(i=>`<li>${esc(BG[i].h.de)}${S.show?' → <b>'+esc(BG[i].t.de)+'</b>':''}</li>`).join('')}</ol></div>`;}
+ else{h+=`<div class="row"><span>Tippe die Begriffe an, die vorgelesen werden.</span><button class="btn grey" id="nk" style="margin-left:auto">🔀 Neue Karte</button></div>
+  ${S.bingo?'<div class="box" style="text-align:center;font-size:1.6em">🎉 <b>BINGO!</b> Ruf laut „Bingo!“ und erkläre deine Reihe.</div>':''}
+  <div class="bgrid">${S.card.map((i,p)=>`<div class="bcell ${S.x.indexOf(p)>-1?'x':''}" data-p="${p}">${esc(BG[i].t.de)}${U(BG[i].t)}</div>`).join('')}</div>`;}
+ $('#game').innerHTML=h;
+ $('#m1').onclick=()=>{S.m='lk';renderGame();};$('#m2').onclick=()=>{S.m='sus';renderGame();};
+ if(S.m==='lk'){$('#zie').onclick=()=>{const r=BG.map((_,i)=>i).filter(i=>S.drawn.indexOf(i)<0);if(r.length){S.drawn.push(shuffle(r)[0]);renderGame();}};
+  $('#sh').onchange=e=>{S.show=e.target.checked;renderGame();};$('#neu').onclick=()=>{S.drawn=[];renderGame();};}
+ else{$('#nk').onclick=()=>{neueKarte();renderGame();};
+  document.querySelectorAll('.bcell').forEach(c=>c.onclick=()=>{const p=+c.dataset.p,k=S.x.indexOf(p);if(k>-1)S.x.splice(k,1);else S.x.push(p);
+   S.bingo=lines().some(L=>L.every(q=>S.x.indexOf(q)>-1));renderGame();});}
+}
+function buildPrint(){const n=Math.max(1,Math.min(40,+($('#pn')?$('#pn').value:8)||8));let h='';
+ for(let c=0;c<n;c++){const k=shuffle(BG.map((_,i)=>i)).slice(0,16);
+  h+=`<div class="pbingo"><h3>🎱 ${esc(DATA.titel)} · Karte ${c+1}</h3><table>${[0,1,2,3].map(r=>'<tr>'+[0,1,2,3].map(q=>{const i=k[r*4+q];return `<td>${esc(BG[i].t.de)}${U(BG[i].t)}</td>`;}).join('')+'</tr>').join('')}</table></div>`;}
+ h+='<div class="pbreak"><h3>Vorlese-Liste (Lehrkraft) – Erklärung vorlesen, Begriff abhaken</h3><ol>'+shuffle(BG.map((_,i)=>i)).map(i=>`<li style="margin:4px 0">☐ ${esc(BG[i].h.de)} <b>→ ${esc(BG[i].t.de)}</b></li>`).join('')+'</ol></div>';
+ $('#print').innerHTML=h;$('#pinfo').textContent=n+' Bingo-Karten (2 pro Seite) + Vorlese-Liste';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>

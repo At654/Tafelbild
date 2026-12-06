@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puzzle-Satz „Kundenorientiert sprechen“</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#2c5aa0;--acc2:#20437a;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pcards.c3{grid-template-columns:1fr 1fr 1fr}
+.pc.sm{min-height:4.25cm;padding:7px 9px}
+.pc.sm .term{font-size:16pt}.pc.sm .u{font-size:10pt}.pc.sm .verb{font-size:10pt;margin-top:5px}
+.pdom{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.4cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;min-width:0;border-right:2px dashed #000;font-size:10.5pt}
+.pstone .b{flex:1 1 0;min-width:0;text-align:center;font-size:14pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pstone .u{font-size:9.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.pgap{margin-top:10px}
+.psheet h2{margin:.2em 0;break-after:avoid;page-break-after:avoid}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pq.c4{grid-template-columns:1fr 1fr 1fr 1fr}.pq.c4 .tx{font-size:11pt}
+.pqc{border:1.5px dashed #888;min-height:6.5cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:20pt}
+.pqc .tx{font-size:12pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:4.3cm;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:13pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:5px;font-size:10.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+
+.sent{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:#fff;border-radius:14px;padding:12px;border:3px dashed #c9d0dc;margin:10px 0}
+.chunk{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sent .chunk{background:#e6f4ea;border-color:var(--ok);cursor:default}
+.chunk.wrong{animation:shake .35s;border-color:var(--bad)}
+.tabs2{display:flex;gap:8px;margin-bottom:10px}.tabs2 .btn{flex:1}.tabs2 .btn.off{background:#c9d0dc;color:#333}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mc{min-height:120px;border-radius:12px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:2em;font-weight:800;cursor:pointer;padding:6px;border:3px solid transparent;user-select:none}
+.mc.up{background:#fff;color:var(--ink);font-size:1em;cursor:default;border-color:#d5dae3}
+.mc.up.b{background:#fff7e0}
+.mc.found{border-color:var(--ok);opacity:.75}
+.mc .mic{font-size:2em;line-height:1.1}.mc .mt{font-weight:800}
+.mc img{max-width:100%;max-height:140px;border-radius:8px}
+.board{position:relative;width:100%;min-width:760px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bwrap{overflow-x:auto;margin:10px 0}
+.board svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.fld{position:absolute;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #8a93a3;border-radius:10px;background:#f7f8fb;padding:2px 4px;overflow:hidden;line-height:1.15;cursor:pointer}
+.fld.ok{border:2px solid var(--ok);background:#e6f4ea;font-weight:700;cursor:default}
+.fld.fix{border:3px solid var(--ink);background:#fff;font-weight:800;cursor:default}
+.fld .u{font-size:.85em;margin:0}
+.fld.wrong{animation:shake .35s;border-color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .opt{flex:0 1 230px}.pool .opt.sel{border-color:var(--acc);background:#eef3fb;box-shadow:0 0 0 3px var(--acc)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:10px auto}
+.bcell{background:#fff;border:2px solid #d5dae3;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;font-weight:700;font-size:.95em}
+.bcell.x{background:var(--acc);color:#fff;border-color:var(--acc)}.bcell.x .u{color:#fff}
+.bcall{font-size:1.5em;font-weight:800;text-align:center;padding:18px}
+.ws input[type=text]{font:inherit;padding:6px 8px;border:1px solid #c9d0dc;border-radius:8px;width:100%}
+.ws table{width:100%;border-collapse:collapse}.ws td{padding:3px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.foto{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.foto img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+/* Druck */
+.pmem{display:grid;grid-template-columns:repeat(4,1fr)}
+.pmc{border:1.5px dashed #888;min-height:4.3cm;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}
+.pmc .mic{font-size:24pt}.pmc .mt{font-size:12pt;font-weight:800}.pmc .u{font-size:9.5pt}
+.pmc img{max-width:100%;max-height:3.8cm}
+.pmc.b{background:#fffaf0}
+.pstrip{display:flex;margin:0 0 5px;break-inside:avoid}
+.pstrip span{border:1.5px dashed #555;padding:7px 8px;font-size:12pt;font-weight:700;flex:1 1 auto;text-align:center}
+.pstrip i{font-style:normal;font-size:8pt;color:#777;display:block;font-weight:400}
+.pbrd{position:relative;width:27cm;height:15.1cm;font-size:.378cm;border:1px solid #bbb}
+.pbrd .fld{background:#fff}
+.pkarten{display:grid;grid-template-columns:repeat(5,1fr)}
+.pkarten div{border:1.5px dashed #888;min-height:2.5cm;padding:5px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11pt;break-inside:avoid}
+.pkarten .u{font-weight:400;font-size:9pt}
+.pbingo{break-inside:avoid;margin-bottom:.5cm}
+.pbingo table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pbingo td{border:2px solid #222;height:2.75cm;text-align:center;vertical-align:middle;padding:3px;font-weight:800;font-size:12pt}
+.pbingo td .u{font-weight:400;font-size:9pt}
+.pbingo h3{margin:0 0 3px;font-size:13pt}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🧩</div>
+  <div><h1>Puzzle-Satz „Kundenorientiert sprechen“</h1><p class="sub">Zerschnittene Verkäufersätze richtig zusammensetzen – und Gesprächsstörer entlarven.</p>
+   <div><span class="chip">LF 2</span><span class="chip">Modul 1</span><span class="chip">Legespiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 20 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>2 min</td><td>Einstieg</td><td>Satzbaukasten aus M 1 an die Tafel: <i>„Damit können Sie …“, „Wenn ich Sie richtig verstanden habe, …“, „Ich sehe sofort nach.“</i></td></tr><tr><td>10 min</td><td>Satzstreifen legen</td><td>Zweierteams, ein Umschlag mit den 8 zerschnittenen Sätzen (Buchstabe A–H zeigt, welche Teile zusammengehören). Fertige Sätze laut vorlesen.</td></tr><tr><td>8 min</td><td>Fallen-Karten</td><td>Je Störer-Karte die Art (Befehl, Killerphrase, Überredung, Vorwurf, Erwartung dämpfen) und den besseren Satz legen. Digital: Reiter „Fallen-Karten“.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (VI · AR · TR), auch im Druck.</li><li><b>Leichter:</b> Den ersten Teil jedes Satzes vorgeben.</li><li><b>Stark:</b> Zu jedem Störer einen zweiten besseren Satz formulieren.</li></ul></div><div class="box"><h3>🚀 Vertiefung für Starke (Verkürzer)</h3><p><b>Eigene Legekarten bauen:</b> Erstellt zu diesem Thema 4 neue Karten bzw. Kanten. Schreibt zu jeder auf die Rückseite <i>„Das passt zusammen, weil …“</i>. Eine andere Gruppe legt eure Karten als Probe – stimmt die Begründung?</p></div><div class="box"><h3>✅ Lösung</h3><ol><li>Wenn ich Sie richtig verstanden habe, suchen Sie eine leichte Jacke für den Herbst.</li><li>Damit können Sie auch bei Regen trocken zur Arbeit fahren.</li><li>Ich sehe sofort im Lager nach, ob wir Größe 40 noch haben.</li><li>Darf ich Ihnen kurz zeigen, wie einfach die Bedienung ist?</li><li>Mit diesem Gerät sparen Sie jeden Monat Stromkosten.</li><li>Gern bestelle ich die Farbe für Sie, dann ist sie am Freitag da.</li><li>Was ist Ihnen bei einem Rucksack besonders wichtig?</li><li>Probieren Sie die Schuhe ganz in Ruhe an.</li></ol><p><b>Fallen:</b></p><ol><li>Befehl: „Nehmen Sie die blaue, die ist besser!“ → <b>„Ich empfehle Ihnen die blaue, denn sie ist wasserdicht.“</b></li><li>Killerphrase: „Das verstehen Sie sowieso nicht.“ → <b>„Ich erkläre es Ihnen gern Schritt für Schritt.“</b></li><li>Überredung: „Kaufen Sie heute, morgen ist alles weg!“ → <b>„Möchten Sie in Ruhe überlegen? Ich lege sie gern zurück.“</b></li><li>Vorwurf: „Das hätten Sie vorher sagen müssen!“ → <b>„Danke für den Hinweis – dann suchen wir jetzt gemeinsam.“</b></li><li>Erwartung dämpfen: „Da muss ich mal nachsehen, aber ich glaube eher nicht.“ → <b>„Ich sehe sofort für Sie nach.“</b></li></ol></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Jeder Satz ist in Teile zerschnitten. Lege die Teile in die richtige Reihenfolge.", "vi": "Mỗi câu bị cắt thành nhiều phần. Hãy xếp các phần theo đúng thứ tự.", "ar": "كل جملة مقطّعة إلى أجزاء. رتّب الأجزاء بالترتيب الصحيح.", "tr": "Her cümle parçalara ayrıldı. Parçaları doğru sıraya koy."}, {"de": "Lies den fertigen Satz laut vor – so klingt kundenorientierte Sprache.", "vi": "Đọc to câu hoàn chỉnh – đó là cách nói hướng đến khách hàng.", "ar": "اقرأ الجملة الكاملة بصوت عالٍ – هكذا تبدو اللغة الموجّهة للزبون.", "tr": "Tamamlanan cümleyi yüksek sesle oku – müşteri odaklı dil böyle duyulur."}, {"de": "Fallen-Karten: Welcher Gesprächsstörer steckt darin? Finde den besseren Satz.", "vi": "Thẻ bẫy: Câu này chứa lỗi giao tiếp nào? Hãy tìm câu tốt hơn.", "ar": "بطاقات الفخ: أي معطّل للحوار يوجد فيها؟ ابحث عن الجملة الأفضل.", "tr": "Tuzak kartları: İçinde hangi konuşma bozucu var? Daha iyi cümleyi bul."}], "saetze": [{"t": ["Wenn ich Sie", "richtig verstanden habe,", "suchen Sie eine leichte Jacke", "für den Herbst."], "u": {"de": "Wenn ich Sie richtig verstanden habe, suchen Sie eine leichte Jacke für den Herbst.", "vi": "Nếu tôi hiểu đúng, anh/chị đang tìm một chiếc áo khoác nhẹ cho mùa thu.", "ar": "إذا فهمتك بشكل صحيح، فأنت تبحث عن سترة خفيفة للخريف.", "tr": "Sizi doğru anladıysam, sonbahar için hafif bir ceket arıyorsunuz."}}, {"t": ["Damit können Sie", "auch bei Regen", "trocken", "zur Arbeit fahren."], "u": {"de": "Damit können Sie auch bei Regen trocken zur Arbeit fahren.", "vi": "Với cái này, anh/chị có thể đi làm mà vẫn khô ráo, kể cả khi trời mưa.", "ar": "بهذا يمكنك الذهاب إلى العمل جافاً حتى في المطر.", "tr": "Bununla yağmurda bile kuru bir şekilde işe gidebilirsiniz."}}, {"t": ["Ich sehe sofort", "im Lager nach,", "ob wir Größe 40", "noch haben."], "u": {"de": "Ich sehe sofort im Lager nach, ob wir Größe 40 noch haben.", "vi": "Tôi sẽ xem ngay trong kho xem còn cỡ 40 không.", "ar": "سأتحقق فوراً في المخزن إن كان المقاس 40 ما زال متوفراً.", "tr": "Hemen depoya bakıyorum, 40 beden hâlâ var mı."}}, {"t": ["Darf ich Ihnen", "kurz zeigen,", "wie einfach", "die Bedienung ist?"], "u": {"de": "Darf ich Ihnen kurz zeigen, wie einfach die Bedienung ist?", "vi": "Tôi có thể cho anh/chị xem nhanh cách sử dụng đơn giản thế nào không?", "ar": "هل تسمح لي أن أريك بسرعة كم هو سهل الاستخدام؟", "tr": "Kullanımın ne kadar kolay olduğunu size kısaca gösterebilir miyim?"}}, {"t": ["Mit diesem Gerät", "sparen Sie", "jeden Monat", "Stromkosten."], "u": {"de": "Mit diesem Gerät sparen Sie jeden Monat Stromkosten.", "vi": "Với thiết bị này, anh/chị tiết kiệm tiền điện mỗi tháng.", "ar": "مع هذا الجهاز توفّر تكاليف الكهرباء كل شهر.", "tr": "Bu cihazla her ay elektrik masrafından tasarruf edersiniz."}}, {"t": ["Gern bestelle ich", "die Farbe für Sie,", "dann ist sie", "am Freitag da."], "u": {"de": "Gern bestelle ich die Farbe für Sie, dann ist sie am Freitag da.", "vi": "Tôi sẵn lòng đặt màu này cho anh/chị, thứ Sáu hàng sẽ về.", "ar": "يسعدني أن أطلب لك هذا اللون، وسيكون هنا يوم الجمعة.", "tr": "Bu rengi sizin için memnuniyetle sipariş ederim, cuma günü burada olur."}}, {"t": ["Was ist Ihnen", "bei einem Rucksack", "besonders", "wichtig?"], "u": {"de": "Was ist Ihnen bei einem Rucksack besonders wichtig?", "vi": "Điều gì đặc biệt quan trọng với anh/chị khi chọn ba lô?", "ar": "ما الذي يهمّك بشكل خاص في حقيبة الظهر؟", "tr": "Bir sırt çantasında sizin için özellikle ne önemli?"}}, {"t": ["Probieren Sie", "die Schuhe", "ganz in Ruhe", "an."], "u": {"de": "Probieren Sie die Schuhe ganz in Ruhe an.", "vi": "Anh/chị cứ thử giày thoải mái nhé.", "ar": "جرّب الحذاء على مهل.", "tr": "Ayakkabıları acele etmeden deneyin."}}], "fallen": [{"typ": 0, "s": {"de": "„Nehmen Sie die blaue, die ist besser!“", "vi": "„Lấy cái màu xanh đi, cái đó tốt hơn!“", "ar": "«خذ الزرقاء، إنها أفضل!»", "tr": "„Maviyi alın, o daha iyi!“"}, "b": {"de": "„Ich empfehle Ihnen die blaue, denn sie ist wasserdicht.“", "vi": "„Tôi gợi ý cái màu xanh vì nó chống nước.“", "ar": "«أنصحك بالزرقاء لأنها مقاومة للماء.»", "tr": "„Size maviyi öneririm, çünkü su geçirmez.“"}}, {"typ": 1, "s": {"de": "„Das verstehen Sie sowieso nicht.“", "vi": "„Đằng nào anh/chị cũng không hiểu đâu.“", "ar": "«لن تفهم هذا على أي حال.»", "tr": "„Bunu zaten anlamazsınız.“"}, "b": {"de": "„Ich erkläre es Ihnen gern Schritt für Schritt.“", "vi": "„Tôi sẵn lòng giải thích từng bước.“", "ar": "«يسعدني أن أشرح لك ذلك خطوة بخطوة.»", "tr": "„Size memnuniyetle adım adım açıklarım.“"}}, {"typ": 2, "s": {"de": "„Kaufen Sie heute, morgen ist alles weg!“", "vi": "„Mua hôm nay đi, mai hết sạch rồi!“", "ar": "«اشترِ اليوم، غداً سينفد كل شيء!»", "tr": "„Bugün alın, yarın hepsi biter!“"}, "b": {"de": "„Möchten Sie in Ruhe überlegen? Ich lege sie gern zurück.“", "vi": "„Anh/chị muốn suy nghĩ thêm không? Tôi giữ lại cho.“", "ar": "«هل تريد التفكير على مهل؟ يسعدني أن أحجزها لك.»", "tr": "„Sakin sakin düşünmek ister misiniz? Sizin için ayırırım.“"}}, {"typ": 3, "s": {"de": "„Das hätten Sie vorher sagen müssen!“", "vi": "„Lẽ ra anh/chị phải nói trước chứ!“", "ar": "«كان يجب أن تقول هذا من قبل!»", "tr": "„Bunu önceden söylemeliydiniz!“"}, "b": {"de": "„Danke für den Hinweis – dann suchen wir jetzt gemeinsam.“", "vi": "„Cảm ơn đã cho biết – giờ chúng ta cùng tìm nhé.“", "ar": "«شكراً على الملاحظة – لنبحث الآن معاً.»", "tr": "„Bilgi için teşekkürler – şimdi birlikte arayalım.“"}}, {"typ": 4, "s": {"de": "„Da muss ich mal nachsehen, aber ich glaube eher nicht.“", "vi": "„Để tôi xem, nhưng chắc là không có đâu.“", "ar": "«عليّ أن أتحقق، لكن لا أظن ذلك.»", "tr": "„Bir bakmam lazım ama pek sanmıyorum.“"}, "b": {"de": "„Ich sehe sofort für Sie nach.“", "vi": "„Tôi xem ngay cho anh/chị.“", "ar": "«سأتحقق لك فوراً.»", "tr": "„Hemen sizin için bakıyorum.“"}}], "typen": [{"de": "Befehl", "vi": "Mệnh lệnh", "ar": "أمر", "tr": "Emir"}, {"de": "Killerphrase", "vi": "Câu nói hạ thấp", "ar": "عبارة قاتلة", "tr": "Konuşmayı öldüren söz"}, {"de": "Überredung", "vi": "Thuyết phục ép buộc", "ar": "إقناع بالضغط", "tr": "Zorla ikna"}, {"de": "Vorwurf", "vi": "Trách móc", "ar": "لوم", "tr": "Suçlama"}, {"de": "Erwartung dämpfen", "vi": "Làm giảm kỳ vọng", "ar": "تخفيض التوقعات", "tr": "Beklentiyi düşürmek"}], "pui": {"stoerer": {"de": "Welcher Gesprächsstörer ist das?", "vi": "Đây là lỗi giao tiếp nào?", "ar": "ما نوع معطّل الحوار هذا؟", "tr": "Bu hangi konuşma bozucu?"}, "besser": {"de": "So ist es besser:", "vi": "Nói thế này tốt hơn:", "ar": "هكذا أفضل:", "tr": "Böyle daha iyi:"}}, "titel": "Puzzle-Satz „Kundenorientiert sprechen“", "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}};
+const GAME='LF2_M01_Legespiel_Puzzle-Satz.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const S={m:'satz',i:0,ord:shuffle(DATA.saetze.map((_,i)=>i)),got:[],pool:[],fehler:0,done:false,f:0,fo:shuffle(DATA.fallen.map((_,i)=>i)),fok:false};
+function startSatz(){const s=DATA.saetze[S.ord[S.i]];S.got=[];S.pool=shuffle(s.t.map((_,k)=>k));S.done=false;}
+startSatz();
+function renderGame(){
+ let h=`<div class="tabs2"><button class="btn ${S.m==='satz'?'':'off'}" id="m1">🧩 Sätze puzzeln</button><button class="btn ${S.m==='falle'?'':'off'}" id="m2">⚠️ Fallen-Karten</button></div>
+ <div class="row"><span>Fehler: <b id="fz">${S.fehler}</b></span><button class="btn grey" id="neu" style="margin-left:auto">↺ Neu</button></div>`;
+ if(S.m==='satz'){
+  if(S.i>=S.ord.length){h+=`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Alle ${S.ord.length} Sätze gepuzzelt!</b> Jetzt die Fallen-Karten.</div>`;}
+  else{const s=DATA.saetze[S.ord[S.i]];
+   h+=`<p><span class="tag">Satz ${S.i+1} / ${S.ord.length}</span> Tippe die Teile in der richtigen Reihenfolge an.</p>
+   <div class="sent">${S.got.map(k=>`<span class="chunk">${esc(s.t[k])}</span>`).join('')}</div>
+   ${S.done?`<div class="box">✅ <b>${esc(s.t.join(' '))}</b>${U(s.u)}<div class="row" style="margin-top:8px"><button class="btn ok" id="wt">Weiter ➜</button></div></div>`
+   :`<div class="row">${S.pool.map(k=>`<button class="chunk" data-k="${k}">${esc(s.t[k])}</button>`).join('')}</div>`}`;}
+ }else{
+  if(S.f>=S.fo.length){h+=`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Alle Fallen entdeckt!</b></div>`;}
+  else{const f=DATA.fallen[S.fo[S.f]];
+   h+=`<div class="box" style="border-left:8px solid var(--bad)"><span class="tag" style="background:var(--bad)">Falle ${S.f+1} / ${S.fo.length}</span><div class="need" style="margin-top:6px">${esc(f.s.de)}</div>${U(f.s)}</div>
+   ${S.fok?`<div class="box" style="border-left:8px solid var(--ok)"><b>${esc(DATA.typen[f.typ].de)}</b> – ${esc(DATA.pui.besser.de)}${U(DATA.pui.besser)}<div class="need" style="margin-top:6px">${esc(f.b.de)}</div>${U(f.b)}<div class="row" style="margin-top:8px"><button class="btn ok" id="wt">Weiter ➜</button></div></div>`
+   :`<p><b>${esc(DATA.pui.stoerer.de)}</b>${U(DATA.pui.stoerer)}</p><div class="opts">${DATA.typen.map((t,k)=>`<button class="opt" data-t="${k}">${esc(t.de)}${U(t)}</button>`).join('')}</div>`}`;}
+ }
+ $('#game').innerHTML=h;
+ $('#m1').onclick=()=>{S.m='satz';renderGame();};$('#m2').onclick=()=>{S.m='falle';renderGame();};
+ $('#neu').onclick=()=>{if(S.m==='satz'){S.ord=shuffle(S.ord);S.i=0;startSatz();}else{S.fo=shuffle(S.fo);S.f=0;S.fok=false;}S.fehler=0;renderGame();};
+ const wt=$('#wt');if(wt)wt.onclick=()=>{if(S.m==='satz'){S.i++;if(S.i<S.ord.length)startSatz();}else{S.f++;S.fok=false;}renderGame();};
+ document.querySelectorAll('.row .chunk[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+  if(k===S.got.length){S.got.push(k);S.pool=S.pool.filter(x=>x!==k);if(!S.pool.length)S.done=true;renderGame();}
+  else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+ document.querySelectorAll('.opt[data-t]').forEach(b=>b.onclick=()=>{const f=DATA.fallen[S.fo[S.f]];
+  if(+b.dataset.t===f.typ){S.fok=true;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+}
+function buildPrint(){
+ const L='ABCDEFGHIJ';
+ let h='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – Satzstreifen: an den Linien zerschneiden, mischen, neu legen</h3>';
+ DATA.saetze.forEach((s,i)=>{h+='<div class="pstrip">'+shuffle(s.t.map((_,k)=>k)).map(k=>`<span><i>${L[i]}</i>${esc(s.t[k])}</span>`).join('')+'</div>';});
+ h+='<h3 style="margin:10px 0 6px">Fallen-Karten: Störer (rot) – Art – besserer Satz (grün) zu Dreiergruppen legen</h3><div class="pcards c3">';
+ DATA.fallen.forEach(f=>{h+=`<div class="pc sm" style="border-left:8px solid #d64545"><div class="lf">Störer</div><div style="font-size:12pt;font-weight:700">${esc(f.s.de)}</div>${U(f.s)}</div>`
+  +`<div class="pc sm" style="border-left:8px solid #8a93a3;min-height:2.6cm"><div class="lf">Art</div><div class="term">${esc(DATA.typen[f.typ].de)}</div>${U(DATA.typen[f.typ])}</div>`
+  +`<div class="pc sm" style="border-left:8px solid #1f9d55"><div class="lf">Besser</div><div style="font-size:12pt;font-weight:700">${esc(f.b.de)}</div>${U(f.b)}</div>`;});
+ $('#print').innerHTML=h+'</div>';
+ $('#pinfo').textContent=DATA.saetze.length+' Satzstreifen + '+DATA.fallen.length*3+' Fallen-Karten';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>

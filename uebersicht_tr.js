@@ -55,6 +55,10 @@ window.UEB_TR={
   "count": "{n} materyal"
  },
  "tr": {
+  "Trimino-Werkstatt": "Trimino atölyesi",
+  "Foto-Memory mit eigenen Fotos": "Kendi fotoğraflarınla hafıza oyunu",
+  "Prüfungs-Trimino": "Sınav triminosu",
+  "Prozentrechnung im Lager": "Depoda yüzde hesabı",
   "Waren beschaffen": "Mal tedariki",
   "Rechtsgeschäfte, Nichtigkeit, Anfechtung": "Hukuki işlemler, geçersizlik, iptal davası",
   "Die Kasse und der Kassenbon": "Kasa ve kasa fişi",
