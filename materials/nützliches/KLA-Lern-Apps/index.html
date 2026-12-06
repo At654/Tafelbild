@@ -212,6 +212,12 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(10,30,60,.05)}
 .card h3{margin:0;font-size:1.12rem}
 .card .meta{font-size:.86rem;color:var(--muted)}
+.card .cimg{margin:-16px -16px 2px;height:130px;border-radius:18px 18px 0 0;background:#dfe6ee center/cover no-repeat;position:relative}
+.titelfoto{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;background:#dfe6ee}
+.titelfoto img{display:block;width:100%;height:190px;object-fit:cover}
+.titelfoto .cr,.card .cimg .cr{position:absolute;right:6px;bottom:4px;font-size:.62rem;color:#fff;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px}
+.titelfoto .tt{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;font-weight:700;font-size:1.15rem;background:linear-gradient(transparent,rgba(0,0,0,.68))}
+.lobbyfoto{width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin-bottom:8px}
 .card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 .flags{font-size:.95rem;letter-spacing:.08em}
 .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 14%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:18px}
@@ -1874,6 +1880,8 @@ const LS_KEY="klalern_apps";
 function eigeneApps(){const a=store(LS_KEY);return Array.isArray(a)?a:[];}
 function eigeneSichern(list){store(LS_KEY,list);}
 function appId(a){return a.id||("x"+(tx(a.titel,"de")||"app").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40));}
+function fotoUrl(a,w){const f=a&&a.foto;if(!f||!f.url)return "";return f.url.split("?")[0]+"?auto=format&fit=crop&w="+(w||900)+"&q=70";}
+function lfName(a){const l=a.lf;return /^\d+$/.test(String(l))?"LF "+l:String(l||"");}
 function anzahlAufgaben(a){return (a.aufgaben||[]).length;}
 /* Einstellungen der Lehrkraft: Aufgaben abschalten (aus=Nummern, 1-basiert) und Überspringen erlauben (skip=1).
    Sie reisen im Link zu den Schülern mit; pro App merkt sich die Lehrkraft sie im Browser. */
@@ -1900,11 +1908,11 @@ async function ladeRef(ref){
 async function ladeKatalog(){
   try{
     const r=await fetch("Apps/katalog.json",{cache:"no-store"});if(!r.ok)return [];
-    const k=await r.json();const out=[];
-    for(const e of (k.apps||k)){
-      try{const r2=await fetch(e.datei,{cache:"no-store"});if(!r2.ok)continue;const a=await r2.json();a.__ref=e.datei;out.push(a);}catch(err){}
-    }
-    return out;
+    const k=await r.json();
+    const res=await Promise.all((k.apps||k).map(async e=>{
+      try{const r2=await fetch(e.datei,{cache:"no-store"});if(!r2.ok)return null;const a=await r2.json();a.__ref=e.datei;return a;}catch(err){return null;}
+    }));
+    return res.filter(Boolean);
   }catch(e){return [];}
 }
 
@@ -2345,14 +2353,14 @@ let filterLf="alle";
 function male(){
   const lfs=[...new Set(ALLE.map(a=>a.lf||"?"))].sort((a,b)=>String(a).localeCompare(String(b),"de",{numeric:true}));
   $("filter").innerHTML=`<button class="chip${filterLf==="alle"?" on":""}" data-f="alle">Alle (${ALLE.length})</button>`+
-    lfs.map(l=>`<button class="chip${filterLf===String(l)?" on":""}" data-f="${h(String(l))}">${/^\d+$/.test(String(l))?"LF "+h(String(l)):h(String(l))}</button>`).join("");
+    lfs.map(l=>`<button class="chip${filterLf===String(l)?" on":""}" data-f="${h(String(l))}">${/^\d+$/.test(String(l))?"LF "+h(String(l)):h(String(l))} <span class="muted">(${ALLE.filter(a=>String(a.lf||"?")===String(l)).length})</span></button>`).join("");
   $("filter").querySelectorAll("button").forEach(b=>b.onclick=()=>{filterLf=b.dataset.f;male();});
   const liste=ALLE.filter(a=>filterLf==="alle"||String(a.lf)===filterLf);
   $("liste").innerHTML=liste.length?"":`<p class="muted">Hier ist noch nichts. Lege eine App-Datei in den Ordner <code>Apps/</code> und trage sie in <code>Apps/katalog.json</code> ein – oder importiere eine Datei.</p>`;
   liste.forEach(a=>{
     const el=document.createElement("div");el.className="card";
     const eigen=eigeneApps().some(x=>appId(x)===appId(a));
-    el.innerHTML=`<div class="meta">${a.lf?("LF "+h(String(a.lf))):""}${a.modul?(" · Modul "+h(String(a.modul))):""} · ${anzahlAufgaben(a)} Aufgaben</div>
+    el.innerHTML=`${a.foto?`<div class="cimg" style="background-image:url('${fotoUrl(a,600)}')"><span class="cr">${h(a.foto.cr||"Unsplash")}</span></div>`:""}<div class="meta">${a.lf?h(lfName(a)):""}${a.modul?(" · Modul "+h(String(a.modul))):""} · ${anzahlAufgaben(a)} Aufgaben</div>
       <h3>${h(tx(a.titel,"de"))}</h3>
       <div>${typenVon(a).map(t=>`<span class="badge t">${h(TYPNAME[t]||t)}</span>`).join(" ")}</div>
       <div class="flags">${sprachenVon(a).map(l=>FLAG[l]||l).join(" ")}</div>
@@ -2551,6 +2559,7 @@ function tafelApp(app){
         <div class="qrbox"><canvas id="qrBig"></canvas><div class="code">${code}</div>
           <div class="joinurl">${h(joinUrl.replace(/^https?:\/\//,""))}</div></div>
         <div style="flex:1;min-width:280px">
+          ${app.foto?`<img class="lobbyfoto" src="${fotoUrl(app,1200)}" alt="">`:""}
           <h2>${h(tx(app.titel,"de"))}</h2>
           <p class="muted">${aktiveAufgaben(app).length} Aufgaben${SKIP?" · ⏭ Überspringen erlaubt":""} · ${typenVon(app).map(t=>TYPNAME[t]||t).join(" · ")}<br>
           Sprachen: ${sprachenVon(app).map(l=>FLAG[l]+" "+LANGNAME_DE[l]).join(" · ")}</p>
@@ -2631,6 +2640,7 @@ function spielerStart(app,opt){
   function mal(){
     const [an,fa]=av.split(".");
     r.innerHTML=`<div class="phead"><img src="${LOGO}" style="height:34px"><b>${h(tx(app.titel,"de"))}</b></div>
+      ${app.foto?`<div class="titelfoto"><img src="${fotoUrl(app,900)}" alt=""><div class="tt">${h(tx(app.titel,"de"))}</div><div class="cr">${h(app.foto.cr||"Unsplash")}</div></div>`:""}
       <div class="box">
         <label>${h(T(L,"lang"))}</label>
         <div class="row" id="lgs">${spr.map(l=>`<button class="chip${l===L?" on":""}" data-l="${l}">${FLAG[l]||""} ${h(LANGS.find(x=>x[0]===l)[1])}</button>`).join("")}</div>
