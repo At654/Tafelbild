@@ -28,8 +28,8 @@ Neue `.json`-Dateien einfach in `Quizze/` legen und im Stundenplan als weiteren 
 - Keine Schülerdaten werden gespeichert; die Live-Verbindung läuft über öffentliche MQTT-Broker (hivemq, emqx).
 - Die Datei `index.html` nicht umbenennen und nicht in mehrere Dateien aufteilen.
 
-## Quizze in den Modulen (Stand 03.12.2026)
-Jedes Quiz ist direkt beim Modul verlinkt (Kategorie „Lernspiel“, Übersicht und Stundenplan). Die Schüler wählen am Handy nach dem QR-Code ihre Sprache.
+## Quizze in den Modulen (Stand 06.12.2026)
+Die Quiz-Arena wird **nicht mehr bei den einzelnen Modulen** verlinkt, sondern nur noch unter „Nützliches“. Dort auf der Startseite der Arena das gewünschte Quiz wählen. Die Tabelle unten zeigt, welche Quiz-Dateien es gibt.
 
 | Modul | Datei in `Quizze/` | Sprachen |
 |---|---|---|
