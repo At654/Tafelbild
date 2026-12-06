@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Inhalte der Klassenspiele (Reiter Verkäufer → Klassenspiele).
    Reihenfolge der Übersetzungen in jedem Tupel: es, pt, ru, ti, vi, ar, tr, uk
-   (V26/1: ES PT RU TI · V26/2: VI AR TR · zusätzlich UK).
+   (V26/1: ES PT RU · V26/2: VI AR TR · zusätzlich UK).
    Übersetzungen maschinell erstellt – bitte bei Gelegenheit gegenlesen lassen."""
 
 L = ['es', 'pt', 'ru', 'ti', 'vi', 'ar', 'tr', 'uk']

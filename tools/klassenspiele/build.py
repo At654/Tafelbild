@@ -5,7 +5,7 @@
      materials/klassenspiele/Reklamations-Karten.html
      materials/klassenspiele/Wer-bin-ich_WiSo.html
    Jede Datei: Spielen (Beamer/Handy) · Karten drucken · Für die Lehrkraft,
-   Sprachwahl DE + ES PT RU TI (V26/1) · VI AR TR (V26/2) · UK.
+   Sprachwahl DE + ES PT RU (V26/1) · VI AR TR (V26/2) · UK.
    Aufruf: python3 tools/klassenspiele/build.py   (aus dem Repo-Ordner)"""
 import json, os, sys, html
 sys.path.insert(0, os.path.dirname(__file__))

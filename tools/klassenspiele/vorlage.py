@@ -186,5 +186,9 @@ FLAG = {'de': '🇩🇪 Deutsch', 'es': '🇪🇸 ES', 'pt': '🇵🇹 PT', 'ru'
 GRP = {'es': 'V26/1', 'pt': 'V26/1', 'ru': 'V26/1', 'ti': 'V26/1', 'vi': 'V26/2', 'ar': 'V26/2', 'tr': 'V26/2', 'uk': 'weitere'}
 
 
+OHNE = {'ti'}  # Tigrinya wird nicht mehr gebraucht (Stand 12/2026)
+
+
 def langs_js(codes):
+    codes = [c for c in codes if c not in OHNE]
     return json.dumps([['de', FLAG['de'], '']] + [[c, FLAG[c], GRP[c]] for c in codes], ensure_ascii=False)

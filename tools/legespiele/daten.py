@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Inhalte der Legespiele für LF 2 und LF 4.
    LF 2 läuft in V26/2 → Übersetzungen VI · AR · TR.
-   LF 4 läuft in V26/1 und V26/2 → ES · PT · RU · TI · VI · AR · TR.
+   LF 4 läuft in V26/1 und V26/2 → ES · PT · RU · VI · AR · TR.
    Übersetzungen maschinell erstellt – bitte bei Gelegenheit gegenlesen lassen."""
 
 L2 = ['vi', 'ar', 'tr']
