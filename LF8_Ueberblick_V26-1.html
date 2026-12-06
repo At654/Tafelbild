@@ -110,6 +110,7 @@ body.mobile #langBox select{font-size:3.4em}
 </div></div>
 
 <script src="uebersicht_qr.js"></script>
+<script src="ueberblick_teaser/LF8.js"></script>
 <script src="ueberblick_zusatz.js"></script>
 <script>
 const TR={"name": ["Geschäftsprozesse erfassen und kontrollieren", "Registrar y controlar procesos de negocio", "Registar e controlar processos de negócio", "Учёт и контроль бизнес-процессов", "ቢዝነስ ሂደታት ምምዝጋብን ምቁጽጻርን"], "desc": ["Ein Jahr im Sockenladen: Inventur, Inventurdifferenzen, Bilanz und Gewinn- und Verlustrechnung lesen – genau das, was die Abschlussprüfung fragt.", "Un año en la tienda de calcetines: inventario, diferencias de inventario, leer el balance y la cuenta de pérdidas y ganancias – justo lo que pregunta el examen final.", "Um ano na loja de meias: inventário, diferenças de inventário, ler o balanço e a demonstração de resultados – exatamente o que o exame final pergunta.", "Год в магазине носков: инвентаризация, расхождения, чтение баланса и отчёта о прибылях и убытках – именно то, что спрашивают на выпускном экзамене.", "ሓደ ዓመት ኣብ ድኳን ካልሲ፦ ኢንቬንተር፣ ፍልልያት ኢንቬንተር፣ ባላንስ ምንባብን ሒሳብ ረብሓን ክሳራን – ልክዕ እቲ ኣብ ናይ መወዳእታ ፈተና ዝሕተት።"], "t1": ["Die Inventurnacht · Inventur und Inventurverfahren", "La noche del inventario · Inventario y métodos de inventario", "A noite do inventário · Inventário e métodos de inventário", "Ночь инвентаризации · Инвентаризация и её методы", "ለይቲ ኢንቬንተር · ኢንቬንተርን ኣገባባቱን"], "t2": ["312 Paar Socken sind weg · Inventurdifferenzen", "Faltan 312 pares de calcetines · Diferencias de inventario", "Sumiram 312 pares de meias · Diferenças de inventário", "Пропало 312 пар носков · Инвентаризационные расхождения", "312 ጥንዲ ካልሲ ጠፊኡ · ፍልልያት ኢንቬንተር"], "t3": ["Was ist der Laden eigentlich wert? · Die Bilanz lesen", "¿Cuánto vale realmente la tienda? · Leer el balance", "Quanto vale realmente a loja? · Ler o balanço", "Сколько на самом деле стоит магазин? · Чтение баланса", "ድኳን ብሓቂ ክንደይ ዋጋ ኣለዎ? · ባላንስ ምንባብ"], "t4": ["Hat sich das Jahr gelohnt? · GuV lesen und Kennzahlen", "¿Valió la pena el año? · Leer la cuenta de resultados e indicadores", "Valeu a pena o ano? · Ler a demonstração de resultados e indicadores", "Стоил ли год усилий? · Чтение отчёта о прибылях и убытках и показатели", "ዓመቱ ጥቕሚ ሂቡዶ? · ሒሳብ ረብሓን ክሳራን ምንባብን ቀንዲ ቁጽርታትን"], "ueb": ["Überblick", "Resumen", "Resumo", "Обзор", "ሓፈሻዊ ርድኢት"], "lf": ["Lernfeld", "Campo de aprendizaje", "Campo de aprendizagem", "Учебное поле", "ትምህርታዊ ዓውዲ"], "modul": ["Modul", "Módulo", "Módulo", "Модуль", "ሞጁል"], "module": ["Module", "Módulos", "Módulos", "Модули", "ሞጁላት"], "o_h": ["Alle Module im Überblick", "Todos los módulos de un vistazo", "Todos os módulos num relance", "Все модули – обзор", "ኩሎም ሞጁላት ብሓጺሩ"], "o_qr": ["QR-Code scannen – dort kannst du die Sprache einstellen.", "Escanea el código QR: allí puedes elegir tu idioma.", "Leia o código QR – lá você pode escolher o idioma.", "Отсканируй QR-код – там можно выбрать язык.", "QR-ኮድ ስካን ግበር – ኣብኡ ቋንቋኻ ክትመርጽ ትኽእል።"]};
@@ -123,31 +124,22 @@ const L=(k,suf='')=>{const e=TR[k];let h='<span class="de">'+e[0]+suf+'</span>';
   if(lang!=='de')h+='<span class="tr"'+(lang==='ar'?' dir="rtl"':'')+'>'+e[LI[lang]]+suf+'</span>';return h;};
 const MODS=[{"n": 1}, {"n": 2}, {"n": 3}, {"n": 4}];
 const ICON='📒';
-function card(i,nr,tt){return `<div class="card" style="animation-delay:${.15+i*.3}s"><div class="nr" style="font-size:2.4em">${nr}</div><div class="tt" style="font-size:2.3em">${tt}</div></div>`;}
+function card(i,nr,tt,mn){return `<div class="card tcard" style="animation-delay:${.15+i*.45}s"><div class="thead"><span class="tic">${UB_ICON(mn)}</span><div class="nr" style="font-size:1.6em">${nr}</div></div><div class="tt" style="font-size:1.85em">${tt}</div><div class="teaser">${UB_TEASE(mn)}</div></div>`;}
 function build(){
  const S=[];
  const n=MODS.length;
- S.push({d:12,h:`
-<div style="flex:1;display:flex;align-items:center;gap:4%">
- <div style="flex:1.4">
-  <span class="tag">${L('ueb')} · ${KLASSE}</span>
-  <h1 style="font-size:4.6em">${L('lf',' 8')}</h1>
-  <h2 style="margin-top:.5em">${L('name')}</h2>
-  <p class="sub" style="font-size:1.7em">${L('desc')}</p>
-  <p class="sub" style="font-size:1.8em;color:#ffb703">${n} ${lang==='de'?'Module':TR.module[LI[lang]]}</p>
- </div>
- <div style="flex:.7;text-align:center;font-size:12em;line-height:1">${ICON}</div>
-</div>`});
+ S.push({d:12,h:UB_HERO({tag:`${L('ueb')} · ${KLASSE}`,lf:L('lf',' 8'),name:L('name'),desc:L('desc'),icon:ICON,mods:`${n} ${lang==='de'?'Module':TR.module[LI[lang]]}`})});
+ if(window.UB_T&&UB_T.q)S.push({d:16,h:UB_FRAGEN(L('lf',' 8'))});
  const per=6;
  for(let p=0;p<n;p+=per){
   const part=MODS.slice(p,p+per);
-  S.push({d:18,h:`<span class="tag">${L('lf',' 8')} · ${L('modul',' '+part[0].n+(part.length>1?'–'+part[part.length-1].n:''))}</span>
+  S.push({d:24,h:`<span class="tag">${L('lf',' 8')} · ${L('modul',' '+part[0].n+(part.length>1?'–'+part[part.length-1].n:''))}</span>
 <div class="grid" style="grid-template-columns:repeat(${part.length>4?3:2},1fr);align-content:start;margin-top:.4em">
- ${part.map((m,i)=>card(i,L('modul',' '+m.n),L('t'+m.n))).join('')}
+ ${part.map((m,i)=>card(i,L('modul',' '+m.n),L('t'+m.n),m.n)).join('')}
 </div>`});
  }
  const big=n>12;
- const ov=m=>`<div class="ov"><div class="t" style="font-size:${big?'1.05':'1.25'}em"><b>M${m.n}</b>${L('t'+m.n)}</div></div>`;
+ const ov=m=>`<div class="ov"><div class="t" style="font-size:${big?'1.05':'1.25'}em">${UB_ICON(m.n)} <b>M${m.n}</b>${L('t'+m.n)}</div></div>`;
  S.push({d:0,last:true,h:`<div style="display:flex;align-items:baseline;gap:.6em;margin-bottom:.4em"><h2 style="margin:0;font-size:2.8em">${L('o_h')}</h2><span class="tag" style="margin:0">${KLASSE}</span></div>
 <div class="row" style="align-items:flex-start;gap:2.5%">
  <div style="flex:2.3"><div class="ovgrid">${MODS.map(ov).join('')}</div></div>
