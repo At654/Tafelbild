@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wer bin ich? – Rollen in der Ausbildung</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#2c5aa0;--acc2:#20437a;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.6cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;border-right:2px dashed #000;font-size:12pt}
+.pstone .b{flex:1 1 0;text-align:center;font-size:17pt;font-weight:800}
+.pstone .u{font-size:10.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.psheet h2{margin:.2em 0}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🤔</div>
+  <div><h1>Wer bin ich? – Rollen in der Ausbildung</h1><p class="sub">Stirnkarte mit Rolle (Ausbilder, Betriebsrat, IHK …) – mit Ja/Nein-Fragen erraten.</p>
+   <div><span class="chip">WiSo</span><span class="chip">Duales System</span><span class="chip">12 Rollen</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 15–20 Minuten)</h3><table>
+<tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr>
+<tr><td>3 min</td><td>Fragen-Hilfe besprechen</td><td>Die Fragen gemeinsam lesen. Wichtig: nur Ja/Nein-Fragen.</td></tr>
+<tr><td>12 min</td><td>Spiel in Kleingruppen</td><td>Handy an die Stirn (Knopf „Rolle ziehen“) oder gedruckte Stirnkarten (oben knicken, mit Klammer oder Stirnband). Die anderen dürfen den Tipp vorlesen, wenn es nach 10 Fragen nicht klappt.</td></tr>
+<tr><td>5 min</td><td>Sicherung</td><td>Tafelbild: Wer gehört <i>in</i> den Betrieb (Azubi, Ausbilder, Betriebsrat, JAV) – wer steht <i>außerhalb</i> (IHK, Berufsschule, Gewerkschaft, Arbeitgeberverband, Ämter, Gericht)?</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul>
+<li><b>DaZ:</b> Die Fragen-Hilfe in der eigenen Sprache nutzen; Rollen vorher als Liste an der Tafel.</li>
+<li><b>Stark / Verkürzer:</b> Nach dem Erraten in einem Satz erklären, welches Gesetz zur Rolle passt (BBiG, BetrVG, JArbSchG, Tarifvertragsgesetz).</li></ul></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Halte das Handy (oder die Karte) an die Stirn. Du siehst deine Rolle nicht.", "es": "Pon el móvil (o la tarjeta) en la frente. No ves tu papel.", "pt": "Põe o telemóvel (ou o cartão) na testa. Não vês o teu papel.", "ru": "Приложи телефон (или карточку) ко лбу. Ты не видишь свою роль.", "ti": "ሞባይል (ወይ ካርድ) ኣብ ግንባርካ ሓዞ። ተራኻ ኣይትርእዮን ኢኻ።", "vi": "Đặt điện thoại (hoặc thẻ) lên trán. Bạn không nhìn thấy vai của mình.", "ar": "ضع الهاتف (أو البطاقة) على جبينك. أنت لا ترى دورك.", "tr": "Telefonu (veya kartı) alnına tut. Rolünü görmüyorsun.", "uk": "Приклади телефон (або картку) до чола. Ти не бачиш своєї ролі."}, {"de": "Stelle Ja/Nein-Fragen. Die anderen sagen nur Ja oder Nein.", "es": "Haz preguntas de sí o no. Los demás solo dicen sí o no.", "pt": "Faz perguntas de sim ou não. Os outros só dizem sim ou não.", "ru": "Задавай вопросы, на которые отвечают «да» или «нет».", "ti": "ሕቶታት ኢወ/ኣይፋልን ሕተት። ካልኦት ኢወ ወይ ኣይፋልን ጥራይ ይብሉ።", "vi": "Đặt câu hỏi có/không. Người khác chỉ trả lời có hoặc không.", "ar": "اطرح أسئلة جوابها نعم أو لا. الآخرون يقولون نعم أو لا فقط.", "tr": "Evet/hayır soruları sor. Diğerleri sadece evet ya da hayır der.", "uk": "Став запитання «так/ні». Інші відповідають лише «так» або «ні»."}, {"de": "Wer seine Rolle mit höchstens 10 Fragen errät, bekommt einen Punkt.", "es": "Quien adivina su papel con 10 preguntas como máximo gana un punto.", "pt": "Quem adivinhar o seu papel com no máximo 10 perguntas ganha um ponto.", "ru": "Кто угадает свою роль максимум за 10 вопросов, получает очко.", "ti": "ብ10 ሕቶታት ወይ ብውሑድ ተራኡ ዝገመተ ሓደ ነጥቢ ይረክብ።", "vi": "Ai đoán đúng vai của mình với tối đa 10 câu hỏi thì được một điểm.", "ar": "من يخمّن دوره بعشرة أسئلة على الأكثر يحصل على نقطة.", "tr": "Rolünü en fazla 10 soruda bilen bir puan alır.", "uk": "Хто вгадає свою роль щонайбільше за 10 запитань, отримує бал."}], "fragen": [{"de": "Bin ich eine Person?", "es": "¿Soy una persona?", "pt": "Sou uma pessoa?", "ru": "Я человек?", "ti": "ሰብ ድየ?", "vi": "Tôi có phải là một người không?", "ar": "هل أنا شخص؟", "tr": "Ben bir kişi miyim?", "uk": "Я людина?"}, {"de": "Bin ich eine Organisation oder ein Amt?", "es": "¿Soy una organización u oficina pública?", "pt": "Sou uma organização ou um serviço público?", "ru": "Я организация или ведомство?", "ti": "ትካል ወይ ቤት ጽሕፈት መንግስቲ ድየ?", "vi": "Tôi là một tổ chức hay cơ quan nhà nước?", "ar": "هل أنا منظمة أو جهة حكومية؟", "tr": "Bir kuruluş ya da resmi daire miyim?", "uk": "Я організація чи установа?"}, {"de": "Arbeite ich im Betrieb?", "es": "¿Trabajo en la empresa?", "pt": "Trabalho na empresa?", "ru": "Я работаю на предприятии?", "ti": "ኣብ ትካል ድየ ዝሰርሕ?", "vi": "Tôi có làm việc trong doanh nghiệp không?", "ar": "هل أعمل في الشركة؟", "tr": "İşletmede mi çalışıyorum?", "uk": "Я працюю на підприємстві?"}, {"de": "Werde ich gewählt?", "es": "¿Me eligen?", "pt": "Sou eleito?", "ru": "Меня выбирают?", "ti": "ይምረጽ ድየ?", "vi": "Tôi có được bầu ra không?", "ar": "هل يتم انتخابي؟", "tr": "Seçimle mi geliyorum?", "uk": "Мене обирають?"}, {"de": "Habe ich mit Prüfungen zu tun?", "es": "¿Tengo que ver con exámenes?", "pt": "Tenho a ver com exames?", "ru": "Я связан с экзаменами?", "ti": "ምስ ፈተናታት ርክብ ኣለኒ ዶ?", "vi": "Tôi có liên quan đến kỳ thi không?", "ar": "هل لي علاقة بالامتحانات؟", "tr": "Sınavlarla ilgim var mı?", "uk": "Я пов’язаний з іспитами?"}, {"de": "Geht es bei mir um Geld?", "es": "¿Tengo que ver con dinero?", "pt": "Tem a ver com dinheiro?", "ru": "Речь идёт о деньгах?", "ti": "ጉዳየይ ብዛዕባ ገንዘብ ድዩ?", "vi": "Tôi có liên quan đến tiền không?", "ar": "هل الأمر عندي يتعلق بالمال؟", "tr": "Benimle ilgili konu para mı?", "uk": "Мова про гроші?"}, {"de": "Helfe ich bei Streit?", "es": "¿Ayudo cuando hay un conflicto?", "pt": "Ajudo quando há conflito?", "ru": "Я помогаю при спорах?", "ti": "ኣብ ባእሲ እሕግዝ ዶ?", "vi": "Tôi có giúp khi có tranh chấp không?", "ar": "هل أساعد عند النزاع؟", "tr": "Anlaşmazlıkta yardım ediyor muyum?", "uk": "Я допомагаю під час суперечок?"}, {"de": "Kontrolliere ich etwas?", "es": "¿Controlo algo?", "pt": "Controlo alguma coisa?", "ru": "Я что-то проверяю?", "ti": "ገለ ነገር እቆጻጸር ዶ?", "vi": "Tôi có kiểm tra điều gì không?", "ar": "هل أراقب شيئاً؟", "tr": "Bir şeyi denetliyor muyum?", "uk": "Я щось контролюю?"}], "rollen": [{"n": {"de": "Auszubildende/r (Azubi)", "es": "aprendiz", "pt": "aprendiz (formando)", "ru": "ученик на производственном обучении", "ti": "ተማሃራይ ሞያ", "vi": "học viên học nghề", "ar": "المتدرّب", "tr": "çırak (meslek öğrencisi)", "uk": "учень на виробничому навчанні"}, "h": {"de": "Ich lerne im Betrieb und in der Berufsschule.", "es": "Aprendo en la empresa y en la escuela profesional.", "pt": "Aprendo na empresa e na escola profissional.", "ru": "Я учусь на предприятии и в профессиональном училище.", "ti": "ኣብ ትካልን ኣብ ቤት ትምህርቲ ሞያን እመሃር።", "vi": "Tôi học ở doanh nghiệp và ở trường nghề.", "ar": "أتعلّم في الشركة وفي المدرسة المهنية.", "tr": "İşletmede ve meslek okulunda öğreniyorum.", "uk": "Я навчаюся на підприємстві та в професійній школі."}, "ic": "🧑‍🎓"}, {"n": {"de": "Ausbilder/in", "es": "formador/a", "pt": "formador/a", "ru": "наставник на производстве", "ti": "ኣሰልጣኒ ሞያ", "vi": "người hướng dẫn nghề", "ar": "المدرّب المهني", "tr": "eğitmen (usta öğretici)", "uk": "наставник на підприємстві"}, "h": {"de": "Ich zeige dir im Betrieb, wie die Arbeit geht.", "es": "Te enseño en la empresa cómo se hace el trabajo.", "pt": "Mostro-te na empresa como se faz o trabalho.", "ru": "Я показываю тебе на предприятии, как выполнять работу.", "ti": "ኣብ ትካል ስራሕ ብኸመይ ከም ዝስራሕ የርእየካ።", "vi": "Tôi chỉ cho bạn cách làm việc ở doanh nghiệp.", "ar": "أُريك في الشركة كيف يتم العمل.", "tr": "Sana işletmede işin nasıl yapıldığını gösteririm.", "uk": "Я показую тобі на підприємстві, як виконувати роботу."}, "ic": "👩‍🏫"}, {"n": {"de": "Betriebsrat", "es": "comité de empresa", "pt": "comissão de trabalhadores", "ru": "совет работников предприятия", "ti": "ባይቶ ሰራሕተኛታት", "vi": "hội đồng nhân viên", "ar": "مجلس العمال", "tr": "işyeri temsilciliği", "uk": "рада працівників"}, "h": {"de": "Die Mitarbeiter wählen mich. Ich vertrete ihre Interessen.", "es": "Los empleados me eligen. Represento sus intereses.", "pt": "Os trabalhadores elegem-me. Represento os seus interesses.", "ru": "Сотрудники выбирают меня. Я представляю их интересы.", "ti": "ሰራሕተኛታት ይመርጹኒ። ረብሓታቶም እውክል።", "vi": "Nhân viên bầu tôi. Tôi đại diện cho quyền lợi của họ.", "ar": "ينتخبني الموظفون. أمثّل مصالحهم.", "tr": "Çalışanlar beni seçer. Onların çıkarlarını temsil ederim.", "uk": "Працівники обирають мене. Я представляю їхні інтереси."}, "ic": "🗳️"}, {"n": {"de": "Jugend- und Auszubildendenvertretung (JAV)", "es": "representación de jóvenes y aprendices", "pt": "representação dos jovens e aprendizes", "ru": "представительство молодёжи и учеников", "ti": "ወኪል መንእሰያትን ተማሃሮ ሞያን", "vi": "đại diện thanh niên và học viên", "ar": "ممثلية الشباب والمتدربين", "tr": "genç ve çırak temsilciliği", "uk": "представництво молоді та учнів"}, "h": {"de": "Ich vertrete die jungen Leute und die Azubis im Betrieb.", "es": "Represento a los jóvenes y a los aprendices en la empresa.", "pt": "Represento os jovens e os aprendizes na empresa.", "ru": "Я представляю молодёжь и учеников на предприятии.", "ti": "ኣብ ትካል ንመንእሰያትን ተማሃሮ ሞያን እውክል።", "vi": "Tôi đại diện cho người trẻ và học viên trong doanh nghiệp.", "ar": "أمثّل الشباب والمتدربين في الشركة.", "tr": "İşletmedeki gençleri ve çırakları temsil ederim.", "uk": "Я представляю молодь та учнів на підприємстві."}, "ic": "🙋"}, {"n": {"de": "IHK (Industrie- und Handelskammer)", "es": "Cámara de Comercio e Industria", "pt": "Câmara de Comércio e Indústria", "ru": "Торгово-промышленная палата", "ti": "ቤት ምኽሪ ንግድን ኢንዱስትሪን", "vi": "Phòng Công nghiệp và Thương mại", "ar": "غرفة الصناعة والتجارة", "tr": "Sanayi ve Ticaret Odası", "uk": "Торгово-промислова палата"}, "h": {"de": "Ich mache die Prüfungen und kontrolliere die Ausbildung.", "es": "Organizo los exámenes y controlo la formación.", "pt": "Organizo os exames e controlo a formação.", "ru": "Я провожу экзамены и контролирую обучение.", "ti": "ፈተናታት የካይድን ስልጠና እቆጻጸርን።", "vi": "Tôi tổ chức kỳ thi và giám sát việc đào tạo.", "ar": "أنظّم الامتحانات وأراقب التدريب.", "tr": "Sınavları yaparım ve eğitimi denetlerim.", "uk": "Я проводжу іспити і контролюю навчання."}, "ic": "📜"}, {"n": {"de": "Berufsschule", "es": "escuela de formación profesional", "pt": "escola profissional", "ru": "профессиональное училище", "ti": "ቤት ትምህርቲ ሞያ", "vi": "trường dạy nghề", "ar": "المدرسة المهنية", "tr": "meslek okulu", "uk": "професійна школа"}, "h": {"de": "Hier lernst du an ein bis zwei Tagen pro Woche die Theorie.", "es": "Aquí aprendes la teoría uno o dos días por semana.", "pt": "Aqui aprendes a teoria um ou dois dias por semana.", "ru": "Здесь ты учишь теорию один-два дня в неделю.", "ti": "ኣብዚ ኣብ ሰሙን ሓደ ወይ ክልተ መዓልቲ ቲዮሪ ትመሃር።", "vi": "Ở đây bạn học lý thuyết một đến hai ngày mỗi tuần.", "ar": "هنا تتعلم النظرية يوماً أو يومين في الأسبوع.", "tr": "Burada haftada bir iki gün teori öğrenirsin.", "uk": "Тут ти вивчаєш теорію один-два дні на тиждень."}, "ic": "🏫"}, {"n": {"de": "Gewerkschaft", "es": "sindicato", "pt": "sindicato", "ru": "профсоюз", "ti": "ማሕበር ሰራሕተኛታት", "vi": "công đoàn", "ar": "النقابة", "tr": "sendika", "uk": "профспілка"}, "h": {"de": "Ich verhandle mit den Arbeitgebern über Lohn und Urlaub.", "es": "Negocio con los empresarios el salario y las vacaciones.", "pt": "Negoceio com os empregadores o salário e as férias.", "ru": "Я веду переговоры с работодателями о зарплате и отпуске.", "ti": "ምስ ኣስራሕቲ ብዛዕባ ደሞዝን ዕረፍትን እዘራረብ።", "vi": "Tôi đàm phán với giới chủ về lương và ngày nghỉ.", "ar": "أتفاوض مع أصحاب العمل على الأجر والإجازة.", "tr": "İşverenlerle ücret ve izin konusunda pazarlık yaparım.", "uk": "Я веду переговори з роботодавцями про зарплату та відпустку."}, "ic": "✊"}, {"n": {"de": "Arbeitgeberverband", "es": "asociación de empresarios", "pt": "associação patronal", "ru": "союз работодателей", "ti": "ማሕበር ኣስራሕቲ", "vi": "hiệp hội người sử dụng lao động", "ar": "اتحاد أصحاب العمل", "tr": "işveren sendikası", "uk": "спілка роботодавців"}, "h": {"de": "Ich bin ein Zusammenschluss von Firmen. Ich verhandle mit der Gewerkschaft.", "es": "Soy una unión de empresas. Negocio con el sindicato.", "pt": "Sou uma união de empresas. Negoceio com o sindicato.", "ru": "Я объединение фирм. Я веду переговоры с профсоюзом.", "ti": "ሕብረት ትካላት እየ። ምስ ማሕበር ሰራሕተኛታት እዘራረብ።", "vi": "Tôi là liên minh của các công ty. Tôi đàm phán với công đoàn.", "ar": "أنا اتحاد للشركات. أتفاوض مع النقابة.", "tr": "Firmaların birliğiyim. Sendikayla pazarlık yaparım.", "uk": "Я об’єднання фірм. Я веду переговори з профспілкою."}, "ic": "🏢"}, {"n": {"de": "Agentur für Arbeit", "es": "Agencia de Empleo", "pt": "Agência de Emprego", "ru": "Агентство по труду", "ti": "ቤት ጽሕፈት ስራሕ", "vi": "Cơ quan việc làm", "ar": "وكالة العمل", "tr": "İş Ajansı", "uk": "Агентство з праці"}, "h": {"de": "Ich helfe bei der Suche nach Arbeit und zahle Arbeitslosengeld.", "es": "Ayudo a buscar trabajo y pago la prestación por desempleo.", "pt": "Ajudo a procurar trabalho e pago o subsídio de desemprego.", "ru": "Я помогаю искать работу и плачу пособие по безработице.", "ti": "ስራሕ ንምድላይ እሕግዝ፡ ገንዘብ ስኢን ስራሕ ድማ እኸፍል።", "vi": "Tôi giúp tìm việc và trả trợ cấp thất nghiệp.", "ar": "أساعد في البحث عن عمل وأدفع إعانة البطالة.", "tr": "İş aramaya yardım ederim ve işsizlik parası öderim.", "uk": "Я допомагаю шукати роботу і виплачую допомогу з безробіття."}, "ic": "🔎"}, {"n": {"de": "Krankenkasse", "es": "seguro médico", "pt": "seguro de saúde", "ru": "больничная касса (медстраховка)", "ti": "ኢንሹራንስ ሕክምና", "vi": "quỹ bảo hiểm y tế", "ar": "صندوق التأمين الصحي", "tr": "sağlık sigortası", "uk": "лікарняна каса (медстрахування)"}, "h": {"de": "Ich bezahle den Arzt, wenn du krank bist.", "es": "Pago al médico cuando estás enfermo.", "pt": "Pago o médico quando estás doente.", "ru": "Я оплачиваю врача, когда ты болеешь.", "ti": "ምስ ሓመምካ ንሓኪም እኸፍል።", "vi": "Tôi trả tiền bác sĩ khi bạn bị ốm.", "ar": "أدفع للطبيب عندما تمرض.", "tr": "Hasta olduğunda doktoru ben öderim.", "uk": "Я оплачую лікаря, коли ти хворієш."}, "ic": "🏥"}, {"n": {"de": "Gewerbeaufsicht", "es": "inspección de trabajo", "pt": "inspeção do trabalho", "ru": "инспекция по охране труда", "ti": "ተቖጻጻሪ ድሕነት ስራሕ", "vi": "thanh tra lao động", "ar": "مفتشية العمل", "tr": "iş müfettişliği", "uk": "інспекція праці"}, "h": {"de": "Ich kontrolliere, ob der Betrieb die Regeln zum Arbeitsschutz einhält.", "es": "Controlo si la empresa cumple las normas de seguridad laboral.", "pt": "Controlo se a empresa cumpre as regras de segurança no trabalho.", "ru": "Я проверяю, соблюдает ли предприятие правила охраны труда.", "ti": "ትካል ሕግታት ድሕነት ስራሕ ይሕሉ እንተሎ እቆጻጸር።", "vi": "Tôi kiểm tra doanh nghiệp có tuân thủ quy định an toàn lao động không.", "ar": "أتحقق مما إذا كانت الشركة تلتزم بقواعد السلامة المهنية.", "tr": "İşletmenin iş güvenliği kurallarına uyup uymadığını denetlerim.", "uk": "Я перевіряю, чи дотримується підприємство правил охорони праці."}, "ic": "🦺"}, {"n": {"de": "Arbeitsgericht", "es": "tribunal laboral", "pt": "tribunal do trabalho", "ru": "суд по трудовым спорам", "ti": "ቤት ፍርዲ ስራሕ", "vi": "tòa án lao động", "ar": "محكمة العمل", "tr": "iş mahkemesi", "uk": "трудовий суд"}, "h": {"de": "Hier wird entschieden, wenn Arbeitnehmer und Arbeitgeber streiten.", "es": "Aquí se decide cuando trabajadores y empresarios tienen un conflicto.", "pt": "Aqui decide-se quando trabalhadores e empregadores estão em conflito.", "ru": "Здесь принимают решение, когда работники и работодатели спорят.", "ti": "ሰራሕተኛታትን ኣስራሕትን ክባኣሱ ከለዉ ኣብዚ ይውሰን።", "vi": "Nơi đây phân xử khi người lao động và chủ tranh chấp.", "ar": "هنا يُحكم عندما يتنازع العمال وأصحاب العمل.", "tr": "Çalışanlar ve işverenler anlaşmazlığa düştüğünde burada karar verilir.", "uk": "Тут вирішують, коли працівники й роботодавці сперечаються."}, "ic": "⚖️"}], "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır", "uk": "Як грати"}}};
+const GAME='Wer-bin-ich_WiSo.html';
+const LANGS=[['de','🇩🇪 Deutsch',''],['es','🇪🇸 ES','V26/1'],['pt','🇵🇹 PT','V26/1'],['ru','🇷🇺 RU','V26/1'],['ti','🇪🇷 TI','V26/1'],['vi','🇻🇳 VI','V26/2'],['ar','🇸🇦 AR','V26/2'],['tr','🇹🇷 TR','V26/2'],['uk','🇺🇦 UK','weitere']];
+const KEY='klassenspiele:lang';
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(!LANGS.some(l=>l[0]===lang))lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const S={deck:shuffle(DATA.rollen.map((_,i)=>i)),i:0,ok:0,sk:0,show:false,solved:null};
+function renderGame(){
+ $('#game').innerHTML=`
+ <div class="row"><button class="btn" id="go">📱 Rolle ziehen (Handy an die Stirn)</button>
+  <span class="tag">erraten: ${S.ok}</span><span class="tag" style="background:#8a93a3">übersprungen: ${S.sk}</span></div>
+ ${S.solved!=null?`<div class="big"><div style="font-size:2.2em">${DATA.rollen[S.solved].ic}</div><div class="term" style="font-size:1.9em">${esc(DATA.rollen[S.solved].n.de)}</div>${U(DATA.rollen[S.solved].n)}
+  <p style="font-size:1.15em">${esc(DATA.rollen[S.solved].h.de)}${U(DATA.rollen[S.solved].h)}</p></div>`:''}
+ <div class="box"><h3>❓ Fragen-Hilfe für die ratende Person</h3><ol>${DATA.fragen.map(f=>'<li style="margin:5px 0">'+B(f)+'</li>').join('')}</ol></div>
+ <div class="box"><h3>🗂️ Alle Rollen im Spiel</h3><div class="help">${DATA.rollen.map(r=>'<span>'+r.ic+' '+esc(r.n.de)+'</span>').join('')}</div></div>
+ ${S.show?over():''}`;
+ $('#go').onclick=()=>{S.show=true;renderGame();};
+ if(S.show){
+  $('#ja').onclick=()=>{S.ok++;S.solved=cur();S.i++;S.show=false;renderGame();};
+  $('#nein').onclick=()=>{S.sk++;S.solved=cur();S.i++;S.show=false;renderGame();};
+  $('#zu').onclick=()=>{S.show=false;renderGame();};
+ }
+}
+function cur(){return S.deck[S.i%S.deck.length];}
+function over(){const r=DATA.rollen[cur()];
+ return `<div class="over"><div class="ic">${r.ic}</div><div class="term">${esc(r.n.de)}</div>${U(r.n)}
+  <p style="font-size:1.2em;max-width:700px;opacity:.9">Tipp für die anderen: ${esc(r.h.de)}</p>
+  <div class="row"><button class="btn ok" id="ja">✓ Erraten</button><button class="btn" id="nein">↷ Aufgeben</button><button class="btn" id="zu">✕</button></div></div>`;}
+function buildPrint(){
+ $('#print').innerHTML='<div class="pcards">'+DATA.rollen.map(r=>`<div class="pc"><div class="lf">Wer bin ich? · WiSo · Stirnkarte (oben knicken)</div><div style="font-size:28pt">${r.ic}</div>
+  <div class="term" style="font-size:19pt">${esc(r.n.de)}</div>${U(r.n)}<div class="verb" style="font-size:10.5pt;color:#444">${esc(r.h.de)}${U(r.h)}</div></div>`).join('')+'</div>'
+  +'<div class="psheet pbreak"><h2>Fragen-Hilfe</h2><ol>'+DATA.fragen.map(f=>'<li style="margin:8px 0">'+B(f)+'</li>').join('')+'</ol></div>';
+ $('#pinfo').textContent=DATA.rollen.length+' Stirnkarten + Fragen-Hilfe';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../tafel_zoom.js"></script>
+</body>
+</html>

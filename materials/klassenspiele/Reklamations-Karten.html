@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reklamations-Karten</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#7a3fb0;--acc2:#5d2e88;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.6cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;border-right:2px dashed #000;font-size:12pt}
+.pstone .b{flex:1 1 0;text-align:center;font-size:17pt;font-weight:800}
+.pstone .u{font-size:10.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.psheet h2{margin:.2em 0}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🎭</div>
+  <div><h1>Reklamations-Karten</h1><p class="sub">Kunden- und Ereigniskarte ziehen und das Reklamationsgespräch spielen.</p>
+   <div><span class="chip">LF 10</span><span class="chip">LF 2</span><span class="chip">Rollenspiel</span><span class="chip">6 + 8 Karten</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 30 Minuten)</h3><table>
+<tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr>
+<tr><td>5 min</td><td>Sätze üben</td><td>Die Sätze für den Verkäufer laut im Chor sprechen, in der eigenen Sprache nachlesen.</td></tr>
+<tr><td>3 × 7 min</td><td>Rollenspiel-Runden</td><td>Dreiergruppen: Kunde, Verkäufer, Beobachter. Karten ziehen, 3 min spielen, 2 min Feedback mit der Checkliste, Rollen tauschen.</td></tr>
+<tr><td>5 min</td><td>Auswertung</td><td>Ein Paar spielt vor. Klasse klärt mit dem Lösungshinweis: Mangel – ja oder nein? Welches Recht hat der Kunde?</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul>
+<li><b>DaZ:</b> Satzliste in der eigenen Sprache neben sich legen; zuerst die Kundin „mit wenig Deutsch“ spielen lassen.</li>
+<li><b>Stark / Verkürzer:</b> „Der Besserwisser“ + Gewährleistungsfall (Schuhe, Pullover) – Rechtslage korrekt erklären (§ 437, § 477 BGB).</li></ul></div><div class="box"><h3>💡 Lösungshinweise zu den Ereigniskarten</h3><table><tr><th>Ereignis</th><th>Hinweis</th></tr><tr><td>👖 Die Naht der neuen Jeans ist nach einer Woche aufgerissen.</td><td>Mangel → Gewährleistung. Zuerst Nacherfüllung: Reparatur oder neue Ware (Kunde wählt).</td></tr><tr><td>🫖 Der Wasserkocher geht seit dem ersten Tag nicht an.</td><td>Mangel von Anfang an → Nacherfüllung (Ersatz oder Reparatur). Klappt das nicht: Rücktritt oder Minderung.</td></tr><tr><td>👕 Das T-Shirt gefällt nicht mehr. Es ist nicht kaputt.</td><td>Kein Mangel → kein Recht auf Umtausch. Umtausch nur aus Kulanz (meist mit Kassenbon, ungetragen, Frist).</td></tr><tr><td>🥛 Der Joghurt war schon beim Kauf abgelaufen.</td><td>Mangel beim Kauf → Ersatz oder Geld zurück. Entschuldigen und das Regal kontrollieren (MHD-Kontrolle).</td></tr><tr><td>🧾 Die Kundin hat keinen Kassenbon mehr.</td><td>Kassenbon ist keine Pflicht: Kauf kann auch anders nachgewiesen werden (Kontoauszug, Kundenkarte, Zeuge). Freundlich nachfragen.</td></tr><tr><td>👟 Die Schuhe sind nach 8 Monaten kaputt. Die Sohle löst sich.</td><td>Innerhalb von 2 Jahren → Gewährleistung. In den ersten 12 Monaten wird vermutet, dass der Mangel schon beim Kauf da war.</td></tr><tr><td>🧶 Der Pullover war billiger, weil er einen Fleck hat. Jetzt will der Kunde reklamieren.</td><td>Mangel war beim Kauf bekannt → keine Gewährleistung für den Fleck. Freundlich und klar erklären.</td></tr><tr><td>☕ Im Paket mit 6 Kaffeetassen fehlt eine Tasse.</td><td>Mengenfehler = Mangel → fehlende Tasse nachliefern oder ganzes Set tauschen.</td></tr></table></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Zieht eine Kundenkarte und eine Ereigniskarte.", "es": "Sacad una carta de cliente y una carta de situación.", "pt": "Tirem uma carta de cliente e uma carta de situação.", "ru": "Возьмите карточку покупателя и карточку ситуации.", "ti": "ሓንቲ ካርድ ዓሚልን ሓንቲ ካርድ ፍጻመን ኣልዕሉ።", "vi": "Rút một thẻ khách hàng và một thẻ tình huống.", "ar": "اسحبوا بطاقة زبون وبطاقة موقف.", "tr": "Bir müşteri kartı ve bir olay kartı çekin.", "uk": "Витягніть картку покупця і картку ситуації."}, {"de": "Eine Person spielt den Kunden, eine den Verkäufer. 3 Minuten.", "es": "Una persona hace de cliente, otra de vendedor. 3 minutos.", "pt": "Uma pessoa faz de cliente, outra de vendedor. 3 minutos.", "ru": "Один играет покупателя, другой – продавца. 3 минуты.", "ti": "ሓደ ሰብ ዓሚል፡ ካልእ ድማ ሸያጢ ይኸውን። 3 ደቒቕ።", "vi": "Một người đóng vai khách, một người đóng vai người bán. 3 phút.", "ar": "شخص يمثّل دور الزبون وآخر دور البائع. 3 دقائق.", "tr": "Bir kişi müşteriyi, bir kişi satıcıyı oynar. 3 dakika.", "uk": "Одна людина грає покупця, інша – продавця. 3 хвилини."}, {"de": "Die anderen beobachten mit der Checkliste und geben Feedback.", "es": "Los demás observan con la lista y dan su opinión.", "pt": "Os outros observam com a lista e dão feedback.", "ru": "Остальные наблюдают по чек-листу и дают обратную связь.", "ti": "ካልኦት ብዝርዝር ምርመራ ይዕዘቡን ርእይቶ ይህቡን።", "vi": "Những người khác quan sát theo danh sách và nhận xét.", "ar": "يراقب الآخرون بقائمة التحقق ويقدّمون ملاحظاتهم.", "tr": "Diğerleri kontrol listesiyle izler ve geri bildirim verir.", "uk": "Інші спостерігають за чек-листом і дають відгук."}], "saetze": [{"de": "Guten Tag! Wie kann ich Ihnen helfen?", "es": "¡Buenos días! ¿En qué puedo ayudarle?", "pt": "Bom dia! Em que posso ajudar?", "ru": "Здравствуйте! Чем могу помочь?", "ti": "ሰላም! ብኸመይ ክሕግዘኩም?", "vi": "Xin chào! Tôi có thể giúp gì cho anh/chị?", "ar": "مرحباً! كيف يمكنني مساعدتك؟", "tr": "İyi günler! Size nasıl yardımcı olabilirim?", "uk": "Добрий день! Чим можу допомогти?"}, {"de": "Das tut mir leid. Ich verstehe Ihren Ärger.", "es": "Lo siento. Entiendo su enfado.", "pt": "Lamento. Compreendo o seu incómodo.", "ru": "Мне очень жаль. Я понимаю ваше недовольство.", "ti": "ይቕሬታ። ሕርቃንኩም ይርድኣኒ እዩ።", "vi": "Tôi rất tiếc. Tôi hiểu sự bực mình của anh/chị.", "ar": "أنا آسف. أفهم انزعاجك.", "tr": "Çok üzgünüm. Kızgınlığınızı anlıyorum.", "uk": "Мені шкода. Я розумію ваше невдоволення."}, {"de": "Darf ich mir die Ware einmal ansehen?", "es": "¿Puedo ver el producto?", "pt": "Posso ver o artigo?", "ru": "Можно мне посмотреть товар?", "ti": "ነቲ ንብረት ክርእዮ ይፍቀደለይ ዶ?", "vi": "Tôi có thể xem món hàng một chút không?", "ar": "هل يمكنني أن ألقي نظرة على السلعة؟", "tr": "Ürüne bir bakabilir miyim?", "uk": "Можна мені подивитися на товар?"}, {"de": "Haben Sie den Kassenbon dabei?", "es": "¿Tiene el tique de compra?", "pt": "Tem o talão consigo?", "ru": "У вас есть с собой чек?", "ti": "ቅብሊት ሒዝኩም ዶ?", "vi": "Anh/chị có mang hóa đơn không?", "ar": "هل معك إيصال الشراء؟", "tr": "Kasa fişi yanınızda mı?", "uk": "У вас є з собою чек?"}, {"de": "Ich kann Ihnen eine Reparatur oder eine neue Ware anbieten.", "es": "Le puedo ofrecer una reparación o un producto nuevo.", "pt": "Posso oferecer-lhe uma reparação ou um artigo novo.", "ru": "Я могу предложить вам ремонт или новый товар.", "ti": "ምጽጋን ወይ ሓድሽ ንብረት ክህበኩም እኽእል እየ።", "vi": "Tôi có thể đề nghị sửa chữa hoặc đổi hàng mới.", "ar": "يمكنني أن أعرض عليك إصلاحاً أو سلعة جديدة.", "tr": "Size onarım veya yeni bir ürün önerebilirim.", "uk": "Я можу запропонувати вам ремонт або новий товар."}, {"de": "Ist das für Sie in Ordnung?", "es": "¿Le parece bien?", "pt": "Está bem para si?", "ru": "Вас это устраивает?", "ti": "እዚ ይሰማማዓኩም ዶ?", "vi": "Như vậy có được không ạ?", "ar": "هل هذا مناسب لك؟", "tr": "Bu sizin için uygun mu?", "uk": "Вас це влаштовує?"}, {"de": "Vielen Dank für Ihr Verständnis. Auf Wiedersehen!", "es": "Muchas gracias por su comprensión. ¡Adiós!", "pt": "Muito obrigado pela compreensão. Adeus!", "ru": "Спасибо за понимание. До свидания!", "ti": "ስለ ምርድዳእኩም የቐንየለይ። ደሓን ኩኑ!", "vi": "Cảm ơn anh/chị đã thông cảm. Tạm biệt!", "ar": "شكراً لتفهمك. مع السلامة!", "tr": "Anlayışınız için teşekkürler. Hoşça kalın!", "uk": "Дякую за розуміння. До побачення!"}], "check": [{"de": "Freundlich begrüßen", "es": "Saludar con amabilidad", "pt": "Cumprimentar com simpatia", "ru": "Вежливо поздороваться", "ti": "ብሕያውነት ሰላም ምባል", "vi": "Chào hỏi thân thiện", "ar": "الترحيب بلطف", "tr": "Nazikçe selamlamak", "uk": "Привітно привітатися"}, {"de": "Zuhören und Verständnis zeigen", "es": "Escuchar y mostrar comprensión", "pt": "Ouvir e mostrar compreensão", "ru": "Выслушать и проявить понимание", "ti": "ምስማዕን ምርዳእ ምርኣይን", "vi": "Lắng nghe và thể hiện sự thông cảm", "ar": "الاستماع وإظهار التفهّم", "tr": "Dinlemek ve anlayış göstermek", "uk": "Вислухати і проявити розуміння"}, {"de": "Fragen stellen (Problem, Kassenbon)", "es": "Hacer preguntas (problema, tique)", "pt": "Fazer perguntas (problema, talão)", "ru": "Задать вопросы (проблема, чек)", "ti": "ሕቶታት ምሕታት (ጸገም፡ ቅብሊት)", "vi": "Đặt câu hỏi (vấn đề, hóa đơn)", "ar": "طرح الأسئلة (المشكلة، الإيصال)", "tr": "Soru sormak (sorun, fiş)", "uk": "Поставити запитання (проблема, чек)"}, {"de": "Eine passende Lösung anbieten", "es": "Ofrecer una solución adecuada", "pt": "Oferecer uma solução adequada", "ru": "Предложить подходящее решение", "ti": "ዝሰማማዕ መፍትሒ ምቕራብ", "vi": "Đưa ra giải pháp phù hợp", "ar": "تقديم حل مناسب", "tr": "Uygun bir çözüm sunmak", "uk": "Запропонувати відповідне рішення"}, {"de": "Freundlich verabschieden", "es": "Despedirse con amabilidad", "pt": "Despedir-se com simpatia", "ru": "Вежливо попрощаться", "ti": "ብሕያውነት ምፍናው", "vi": "Chào tạm biệt thân thiện", "ar": "التوديع بلطف", "tr": "Nazikçe vedalaşmak", "uk": "Привітно попрощатися"}], "kunden": [{"n": {"de": "Die eilige Kundin", "es": "La clienta con prisa", "pt": "A cliente apressada", "ru": "Спешащая покупательница", "ti": "ዝተሃወኸት ዓሚል", "vi": "Khách hàng vội vàng", "ar": "الزبونة المستعجلة", "tr": "Acelesi olan müşteri", "uk": "Покупниця, що поспішає"}, "t": {"de": "Sie hat keine Zeit und will schnell eine Lösung.", "es": "No tiene tiempo y quiere una solución rápida.", "pt": "Não tem tempo e quer uma solução rápida.", "ru": "У неё нет времени, она хочет быстрое решение.", "ti": "ግዜ የብላን፡ ቅልጡፍ መፍትሒ ትደሊ።", "vi": "Cô ấy không có thời gian và muốn giải quyết nhanh.", "ar": "ليس لديها وقت وتريد حلاً سريعاً.", "tr": "Vakti yok, hızlı bir çözüm istiyor.", "uk": "У неї немає часу, вона хоче швидке рішення."}, "ic": "⏱️"}, {"n": {"de": "Der verärgerte Kunde", "es": "El cliente enfadado", "pt": "O cliente irritado", "ru": "Раздражённый покупатель", "ti": "ዝተቖጥዐ ዓሚል", "vi": "Khách hàng bực tức", "ar": "الزبون الغاضب", "tr": "Sinirli müşteri", "uk": "Роздратований покупець"}, "t": {"de": "Er ist laut und sehr wütend.", "es": "Habla alto y está muy enojado.", "pt": "Fala alto e está muito zangado.", "ru": "Он говорит громко и очень злится.", "ti": "ዓው ኢሉ ይዛረብ፡ ኣዝዩ ተቖጢዑ ኣሎ።", "vi": "Anh ấy nói to và rất tức giận.", "ar": "يتكلم بصوت عالٍ وهو غاضب جداً.", "tr": "Yüksek sesle konuşuyor ve çok kızgın.", "uk": "Він говорить голосно і дуже злиться."}, "ic": "😠"}, {"n": {"de": "Die unsichere Kundin", "es": "La clienta insegura", "pt": "A cliente insegura", "ru": "Неуверенная покупательница", "ti": "ዘይርግጽቲ ዓሚል", "vi": "Khách hàng thiếu tự tin", "ar": "الزبونة المترددة", "tr": "Kararsız müşteri", "uk": "Невпевнена покупниця"}, "t": {"de": "Sie weiß nicht, ob sie überhaupt reklamieren darf.", "es": "No sabe si puede reclamar.", "pt": "Não sabe se pode reclamar.", "ru": "Она не знает, можно ли ей вообще жаловаться.", "ti": "ቅሬታ ከተቕርብ ይፍቀደላ እንተኾይኑ ኣይትፈልጥን።", "vi": "Cô ấy không biết mình có được khiếu nại không.", "ar": "لا تعرف إن كان يحق لها تقديم شكوى.", "tr": "Şikâyet etmeye hakkı olup olmadığını bilmiyor.", "uk": "Вона не знає, чи може взагалі поскаржитися."}, "ic": "😟"}, {"n": {"de": "Der Stammkunde", "es": "El cliente habitual", "pt": "O cliente habitual", "ru": "Постоянный покупатель", "ti": "ቀዋሚ ዓሚል", "vi": "Khách quen", "ar": "الزبون الدائم", "tr": "Daimi müşteri", "uk": "Постійний покупець"}, "t": {"de": "Er kauft jede Woche hier ein und ist enttäuscht.", "es": "Compra aquí cada semana y está decepcionado.", "pt": "Compra aqui todas as semanas e está desiludido.", "ru": "Он покупает здесь каждую неделю и разочарован.", "ti": "ኩሉ ሰሙን ኣብዚ ይዕድግ፡ ተስፋ ቆሪጹ ኣሎ።", "vi": "Anh ấy mua ở đây mỗi tuần và thấy thất vọng.", "ar": "يشتري هنا كل أسبوع وهو خائب الأمل.", "tr": "Her hafta buradan alışveriş yapıyor ve hayal kırıklığına uğramış.", "uk": "Він купує тут щотижня і розчарований."}, "ic": "🛒"}, {"n": {"de": "Die Kundin mit wenig Deutsch", "es": "La clienta que habla poco alemán", "pt": "A cliente que fala pouco alemão", "ru": "Покупательница, которая плохо говорит по-немецки", "ti": "ቁሩብ ጀርመን እትዛረብ ዓሚል", "vi": "Khách hàng nói ít tiếng Đức", "ar": "زبونة لغتها الألمانية ضعيفة", "tr": "Az Almanca bilen müşteri", "uk": "Покупниця, яка погано говорить німецькою"}, "t": {"de": "Sie spricht langsam und braucht einfache Sätze.", "es": "Habla despacio y necesita frases sencillas.", "pt": "Fala devagar e precisa de frases simples.", "ru": "Она говорит медленно, ей нужны простые фразы.", "ti": "ቀስ ኢላ ትዛረብ፡ ቀለልቲ ሓረጋት የድልያ።", "vi": "Cô ấy nói chậm và cần câu đơn giản.", "ar": "تتكلم ببطء وتحتاج جملاً بسيطة.", "tr": "Yavaş konuşuyor ve basit cümlelere ihtiyacı var.", "uk": "Вона говорить повільно і потребує простих речень."}, "ic": "💬"}, {"n": {"de": "Der Besserwisser", "es": "El sabelotodo", "pt": "O sabichão", "ru": "Всезнайка", "ti": "ኩሉ ይፈልጥ እየ ዝብል", "vi": "Người tỏ ra biết tuốt", "ar": "الزبون المتعالم", "tr": "Her şeyi bilen müşteri", "uk": "Всезнайко"}, "t": {"de": "Er sagt, er kennt alle Gesetze, und will sein Geld zurück.", "es": "Dice que conoce todas las leyes y quiere su dinero.", "pt": "Diz que conhece todas as leis e quer o dinheiro de volta.", "ru": "Утверждает, что знает все законы, и требует деньги назад.", "ti": "ኩሉ ሕግታት ከም ዝፈልጥ ይዛረብ፡ ገንዘቡ ክምለሶ ይደሊ።", "vi": "Anh ấy nói mình biết hết luật và muốn lấy lại tiền.", "ar": "يدّعي أنه يعرف كل القوانين ويريد استرداد ماله.", "tr": "Bütün yasaları bildiğini söylüyor ve parasını geri istiyor.", "uk": "Каже, що знає всі закони, і хоче гроші назад."}, "ic": "📚"}], "ereignisse": [{"t": {"de": "Die Naht der neuen Jeans ist nach einer Woche aufgerissen.", "es": "La costura de los vaqueros nuevos se rompió después de una semana.", "pt": "A costura das calças de ganga novas rasgou-se depois de uma semana.", "ru": "Шов на новых джинсах разошёлся через неделю.", "ti": "ስፌት ሓድሽ ጂንስ ድሕሪ ሓደ ሰሙን ተቐዲዱ።", "vi": "Đường may của chiếc quần jean mới bị bung sau một tuần.", "ar": "تمزقت خياطة بنطال الجينز الجديد بعد أسبوع.", "tr": "Yeni kot pantolonun dikişi bir hafta sonra söküldü.", "uk": "Шов на нових джинсах розійшовся через тиждень."}, "h": "Mangel → Gewährleistung. Zuerst Nacherfüllung: Reparatur oder neue Ware (Kunde wählt).", "ic": "👖"}, {"t": {"de": "Der Wasserkocher geht seit dem ersten Tag nicht an.", "es": "El hervidor de agua no funciona desde el primer día.", "pt": "A chaleira elétrica não liga desde o primeiro dia.", "ru": "Электрочайник не включается с первого дня.", "ti": "ናይ ማይ መፍልሒ ካብ ቀዳማይ መዓልቲ ኣይሰርሕን።", "vi": "Ấm đun nước không bật được ngay từ ngày đầu.", "ar": "الغلاية لا تعمل منذ اليوم الأول.", "tr": "Su ısıtıcısı ilk günden beri çalışmıyor.", "uk": "Електрочайник не вмикається з першого дня."}, "h": "Mangel von Anfang an → Nacherfüllung (Ersatz oder Reparatur). Klappt das nicht: Rücktritt oder Minderung.", "ic": "🫖"}, {"t": {"de": "Das T-Shirt gefällt nicht mehr. Es ist nicht kaputt.", "es": "La camiseta ya no le gusta. No está rota.", "pt": "A t-shirt já não agrada. Não está estragada.", "ru": "Футболка больше не нравится. Она не испорчена.", "ti": "እቲ ቲሸርት ደጊም ኣይፈተዎን። ኣይተበላሸወን።", "vi": "Không còn thích chiếc áo thun nữa. Áo không bị hỏng.", "ar": "لم يعد القميص يعجبه. القميص ليس تالفاً.", "tr": "Tişört artık hoşuna gitmiyor. Bozuk değil.", "uk": "Футболка більше не подобається. Вона не пошкоджена."}, "h": "Kein Mangel → kein Recht auf Umtausch. Umtausch nur aus Kulanz (meist mit Kassenbon, ungetragen, Frist).", "ic": "👕"}, {"t": {"de": "Der Joghurt war schon beim Kauf abgelaufen.", "es": "El yogur ya estaba caducado al comprarlo.", "pt": "O iogurte já estava fora do prazo na compra.", "ru": "Йогурт был просрочен уже при покупке.", "ti": "እቲ ዮጉርት ክዕደግ ከሎ ግዜኡ ሓሊፉ ነይሩ።", "vi": "Hộp sữa chua đã hết hạn ngay khi mua.", "ar": "كان الزبادي منتهي الصلاحية عند الشراء.", "tr": "Yoğurdun tarihi satın alırken zaten geçmişti.", "uk": "Йогурт був прострочений уже під час покупки."}, "h": "Mangel beim Kauf → Ersatz oder Geld zurück. Entschuldigen und das Regal kontrollieren (MHD-Kontrolle).", "ic": "🥛"}, {"t": {"de": "Die Kundin hat keinen Kassenbon mehr.", "es": "La clienta ya no tiene el tique de compra.", "pt": "A cliente já não tem o talão.", "ru": "У покупательницы больше нет кассового чека.", "ti": "ዓሚል ቅብሊት የብላን።", "vi": "Khách hàng không còn hóa đơn.", "ar": "لم يعد لدى الزبونة إيصال الشراء.", "tr": "Müşterinin artık kasa fişi yok.", "uk": "У покупниці більше немає касового чека."}, "h": "Kassenbon ist keine Pflicht: Kauf kann auch anders nachgewiesen werden (Kontoauszug, Kundenkarte, Zeuge). Freundlich nachfragen.", "ic": "🧾"}, {"t": {"de": "Die Schuhe sind nach 8 Monaten kaputt. Die Sohle löst sich.", "es": "Los zapatos se rompieron a los 8 meses. La suela se despega.", "pt": "Os sapatos estragaram-se após 8 meses. A sola está a descolar.", "ru": "Обувь сломалась через 8 месяцев. Подошва отклеивается.", "ti": "እቲ ጫማ ድሕሪ 8 ኣዋርሕ ተበላሽዩ። እቲ ሶል ይፍለ ኣሎ።", "vi": "Đôi giày hỏng sau 8 tháng. Đế giày bị bong ra.", "ar": "تلف الحذاء بعد 8 أشهر. النعل ينفصل.", "tr": "Ayakkabılar 8 ay sonra bozuldu. Taban ayrılıyor.", "uk": "Взуття зламалося через 8 місяців. Підошва відклеюється."}, "h": "Innerhalb von 2 Jahren → Gewährleistung. In den ersten 12 Monaten wird vermutet, dass der Mangel schon beim Kauf da war.", "ic": "👟"}, {"t": {"de": "Der Pullover war billiger, weil er einen Fleck hat. Jetzt will der Kunde reklamieren.", "es": "El jersey estaba rebajado porque tenía una mancha. Ahora el cliente quiere reclamar.", "pt": "A camisola estava mais barata porque tinha uma mancha. Agora o cliente quer reclamar.", "ru": "Свитер был дешевле, потому что на нём пятно. Теперь покупатель хочет пожаловаться.", "ti": "እቲ ሹራብ ርስሓት ስለ ዝነበሮ ሕሱር ነይሩ። ሕጂ ዓሚል ቅሬታ ከቕርብ ይደሊ።", "vi": "Chiếc áo len rẻ hơn vì có vết bẩn. Bây giờ khách muốn khiếu nại.", "ar": "كانت الكنزة أرخص لأن فيها بقعة. الآن يريد الزبون تقديم شكوى.", "tr": "Kazak lekeli olduğu için daha ucuzdu. Şimdi müşteri şikâyet etmek istiyor.", "uk": "Светр був дешевшим, бо на ньому пляма. Тепер покупець хоче поскаржитися."}, "h": "Mangel war beim Kauf bekannt → keine Gewährleistung für den Fleck. Freundlich und klar erklären.", "ic": "🧶"}, {"t": {"de": "Im Paket mit 6 Kaffeetassen fehlt eine Tasse.", "es": "En el paquete de 6 tazas de café falta una taza.", "pt": "No pacote de 6 chávenas de café falta uma chávena.", "ru": "В упаковке из 6 кофейных чашек не хватает одной.", "ti": "ኣብቲ 6 ናይ ቡን ኩባያታት ዘለዎ ፓኬት ሓንቲ ኩባያ ጎዲላ።", "vi": "Trong hộp 6 tách cà phê bị thiếu một chiếc.", "ar": "ينقص فنجان واحد في علبة من 6 فناجين قهوة.", "tr": "6'lı kahve fincanı paketinde bir fincan eksik.", "uk": "В упаковці з 6 кавових чашок бракує однієї."}, "h": "Mengenfehler = Mangel → fehlende Tasse nachliefern oder ganzes Set tauschen.", "ic": "☕"}], "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır", "uk": "Як грати"}}};
+const GAME='Reklamations-Karten.html';
+const LANGS=[['de','🇩🇪 Deutsch',''],['es','🇪🇸 ES','V26/1'],['pt','🇵🇹 PT','V26/1'],['ru','🇷🇺 RU','V26/1'],['ti','🇪🇷 TI','V26/1'],['vi','🇻🇳 VI','V26/2'],['ar','🇸🇦 AR','V26/2'],['tr','🇹🇷 TR','V26/2'],['uk','🇺🇦 UK','weitere']];
+const KEY='klassenspiele:lang';
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(!LANGS.some(l=>l[0]===lang))lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const S={k:null,e:null,hint:false};
+function draw(){S.k=Math.floor(Math.random()*DATA.kunden.length);S.e=Math.floor(Math.random()*DATA.ereignisse.length);S.hint=false;}
+function renderGame(){
+ const k=S.k!=null?DATA.kunden[S.k]:null,e=S.e!=null?DATA.ereignisse[S.e]:null;
+ $('#game').innerHTML=`
+ <div class="row"><button class="btn" id="draw">🎴 Karten ziehen</button>
+  <div class="timer" id="tm">3:00</div><button class="btn grey" id="go" ${k?'':'disabled'}>▶ 3 Minuten</button></div>
+ ${k?`<div class="cards2" style="margin-top:14px">
+  <div class="kcard k"><div class="lbl">Kundenkarte</div><div class="ic">${k.ic}</div><h4>${esc(k.n.de)}</h4>${U(k.n)}<p>${esc(k.t.de)}${U(k.t)}</p></div>
+  <div class="kcard e"><div class="lbl">Ereigniskarte</div><div class="ic">${e.ic}</div><h4 style="font-size:1.2em">${esc(e.t.de)}</h4>${U(e.t)}</div>
+ </div>
+ <div class="row" style="margin-top:8px"><button class="btn grey" id="hb">💡 Lösungshinweis ${S.hint?'ausblenden':'zeigen'}</button></div>
+ ${S.hint?`<div class="hint">${esc(e.h)}</div>`:''}`:`<div class="big" style="color:var(--mut)">Klicke auf „Karten ziehen“.</div>`}
+ <div class="cards2" style="margin-top:14px">
+  <div class="box phr"><h3>🗣️ Sätze für den Verkäufer</h3><ul>${DATA.saetze.map(s=>'<li>'+B(s)+'</li>').join('')}</ul></div>
+  <div class="box check"><h3>👀 Checkliste für die Beobachter</h3>${DATA.check.map(c=>'<label><input type="checkbox"><span>'+B(c)+'</span></label>').join('')}</div>
+ </div>`;
+ $('#draw').onclick=()=>{stopTimer();draw();renderGame();};
+ $('#go').onclick=()=>startTimer(180);
+ showT();
+ const hb=$('#hb');if(hb)hb.onclick=()=>{S.hint=!S.hint;stopTimer();renderGame();};
+}
+function buildPrint(){
+ let h='<div class="pcards">'+DATA.kunden.map(k=>`<div class="pc k"><div class="lf">Reklamations-Karten · Kundenkarte</div><div style="font-size:26pt">${k.ic}</div><div class="term" style="font-size:18pt">${esc(k.n.de)}</div>${U(k.n)}<div class="verb">${esc(k.t.de)}${U(k.t)}</div></div>`).join('')+'</div>';
+ h+='<div class="pcards pbreak">'+DATA.ereignisse.map(e=>`<div class="pc e"><div class="lf">Reklamations-Karten · Ereigniskarte</div><div style="font-size:26pt">${e.ic}</div><div class="term" style="font-size:15pt">${esc(e.t.de)}</div>${U(e.t)}</div>`).join('')+'</div>';
+ h+='<div class="psheet pbreak"><h2>Sätze für den Verkäufer</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>Checkliste für die Beobachter</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
+ $('#print').innerHTML=h;$('#pinfo').textContent=DATA.kunden.length+' Kundenkarten · '+DATA.ereignisse.length+' Ereigniskarten · Satz- und Checkliste';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../tafel_zoom.js"></script>
+</body>
+</html>
