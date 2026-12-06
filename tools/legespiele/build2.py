@@ -322,7 +322,7 @@ def loes_liste(rows):
 
 
 DAZ2 = '<li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (VI · AR · TR), auch im Druck.</li>'
-DAZ4 = '<li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (ES · PT · RU · TI · VI · AR · TR), auch im Druck.</li>'
+DAZ4 = '<li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (ES · PT · RU · VI · AR · TR), auch im Druck.</li>'
 
 LK = {}
 LK['puzzle'] = box('⏱️ Ablauf (ca. 20 Minuten)', ablauf([
@@ -527,7 +527,7 @@ SPIELE = [
              ('3 min', 'Formeln wiederholen', 'Prozentwert = Grundwert · Prozentsatz : 100 · Prozentsatz = Prozentwert · 100 : Grundwert · Grundwert = Prozentwert · 100 : Prozentsatz'),
              ('10 min', 'Loop', '16 Karten verteilen (bei weniger Personen: einige bekommen zwei). Zeit stoppen – zweite Runde schneller?'),
              ('2 min', 'Sicherung', 'Welche Karte war schwer? Rechenweg an der Tafel.')])) +
-            box('🎚️ Differenzierung', '<ul><li><b>Taschenrechner</b> erlaubt.</li><li><b>Digital:</b> allein am Handy – nach jeder Karte erscheint der Rechenweg.</li><li><b>Sprachen:</b> Fragen in 8 Sprachen (Sprache oben wählen).</li></ul>') + VERTIEFUNG,
+            box('🎚️ Differenzierung', '<ul><li><b>Taschenrechner</b> erlaubt.</li><li><b>Digital:</b> allein am Handy – nach jeder Karte erscheint der Rechenweg.</li><li><b>Sprachen:</b> Fragen in 7 Sprachen (Sprache oben wählen).</li></ul>') + VERTIEFUNG,
          data=dict(regeln=D.PROZ_REGELN, karten=None, ui=dict(habe=D.PROZ_UI['habe']))),
     dict(datei='PRUEF/Pruefungs-Trimino.html', titel='Prüfungs-Trimino „Fit für die Zwischenprüfung“', ico='🔺', acc='#e08a00', acc2='#b36e00',
          sub='16 Dreiecke, 18 Kanten aus Verkauf, Warenwirtschaft und WiSo – selbst formuliert im Prüfungsstil.', chips=['Prüfung', 'LF 1–10 + WiSo', 'Legespiel'],
