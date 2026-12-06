@@ -36,8 +36,19 @@ input[type=text]{font-size:16px;padding:8px;width:150px;border:2px solid #999;bo
 .back{background:linear-gradient(135deg,#1F4E79,#4a86b8);color:#fff;font-size:34px;border:2px solid #14375a}
 .front{transform:rotateY(180deg);background:#fff;border:3px solid var(--blau);font-size:13px;line-height:1.25;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
 .front .t{font-size:16px;font-weight:bold}
-@media(max-width:620px){.front .t{font-size:13px}.front .t[style]{font-size:12px!important}.front small{font-size:11px}.card,.card .in{min-height:118px}}
+@media(max-width:620px){.front .t{font-size:13px}.front .t[style]{font-size:12px!important}.front small{font-size:11px}.card,.card .in{min-height:132px}}
 .front .sw{width:46px;height:30px;border-radius:6px;border:2px solid #444;margin-bottom:4px}
+.card,.card .in{min-height:150px}
+.front.ph{padding:0;justify-content:flex-end;background:#333 center/cover no-repeat}
+.front.ph .lab{width:100%;background:rgba(255,255,255,.93);padding:5px 4px 6px;display:flex;align-items:center;gap:6px;justify-content:center}
+.front.ph .lab .sw{width:24px;height:24px;border-radius:50%;margin:0;flex:none}
+.front.ph.kalt::before{content:"";position:absolute;inset:0;background:rgba(70,140,255,.42);mix-blend-mode:multiply}
+.front.ph .lab{position:relative}
+.front .big{width:72px;height:72px;border-radius:50%;border:3px solid #444;margin-bottom:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#satz .foto{width:100%;height:190px;border-radius:10px;background:#333 center/cover no-repeat;position:relative;margin:8px 0}
+#satz .foto.kalt::before{content:"";position:absolute;inset:0;border-radius:10px;background:rgba(70,140,255,.42);mix-blend-mode:multiply}
+.credit{font-size:12px;color:#666;margin-top:24px;line-height:1.5}
+.credit a{color:#666}
 .front .ic{font-size:28px}
 .front small{display:block;color:#444;margin-top:2px;font-size:12px}
 .card.won .front{border-color:var(--gruen);background:#E2EFDA}
@@ -62,7 +73,7 @@ summary{cursor:pointer;font-weight:bold}
 <main>
 
 <section id="start">
-<div class="box"><b>So geht es:</b> Decke zwei Karten auf. Eine Karte zeigt eine Farbe oder ein Licht. Die andere Karte zeigt die passende Wirkung. Passen die zwei Karten zusammen, sagst du einen Satz. Wer die meisten Paare hat, gewinnt.</div>
+<div class="box"><b>So geht es:</b> Decke zwei Karten auf. Eine Karte zeigt ein Foto mit einer Farbe oder einem Licht. Die andere Karte zeigt die passende Wirkung (oder – in der leichten Spielart – das passende Bild). Passen die zwei Karten zusammen, sagst du einen Satz. Wer die meisten Paare hat, gewinnt.</div>
 
 <h2>1. Wie spielt ihr?</h2>
 <div class="opt" id="modus">
@@ -81,7 +92,14 @@ summary{cursor:pointer;font-weight:bold}
  <p class="box">Die Teams sind abwechselnd dran. Ein Paar gefunden und den Satz gesagt? Dann darf das Team noch einmal. Das Gerät kommt an die Tafel (Beamer) oder wandert von Team zu Team.</p>
 </div>
 
-<h2>2. Wie viele Paare?</h2>
+<h2>2. Welche Karten?</h2>
+<div class="opt" id="art">
+ <label class="on">
+<input type="radio" name="art" value="wirkung" checked>📷 Bild + Farbe ↔ Wirkung</label>
+ <label>
+<input type="radio" name="art" value="bild">🎨 Farbe ↔ Bild (leichter)</label>
+</div>
+<h2>3. Wie viele Paare?</h2>
 <div class="opt" id="stufe">
  <label><input type="radio" name="stufe" value="6">Leicht: 6 Paare</label>
  <label class="on"><input type="radio" name="stufe" value="9" checked>Mittel: 9 Paare</label>
@@ -110,10 +128,12 @@ summary{cursor:pointer;font-weight:bold}
  <p><button class="big" id="nochmal">Noch einmal spielen</button></p>
 </section>
 
+<p class="credit" id="credit"></p>
 </main>
 
 <div id="satz" role="dialog" aria-modal="true"><div class="p">
  <div style="font-size:30px">🎉 Paar gefunden!</div>
+ <div class="foto" id="satzfoto"></div>
  <div class="s" id="satztext"></div>
  <div class="w">Wortspeicher: aktivieren · die Signalwirkung · beruhigen · appetitlich · naturgetreu · die Akzentbeleuchtung · die Grundbeleuchtung</div>
  <div id="satzhinweis"></div>
@@ -124,24 +144,24 @@ summary{cursor:pointer;font-weight:bold}
 (function(){
 // Paare: a = Farbe / Licht, b = Wirkung, s = Beispielsatz
 var P=[
- {id:'rot',a:'Rot',c:'#D32F2F',b:'aktiviert, Signal, Kraft',b2:'Sonderangebote, Preisschilder im Angebot',s:'Rot wirkt aktivierend, deshalb nutzt man es für Sonderangebote und Preisschilder im Angebot.'},
- {id:'orange',a:'Orange',c:'#F57C00',b:'hell, heiter, warm – fällt auf',b2:'Aktionsflächen, Kinderabteilung',s:'Orange wirkt hell und heiter, deshalb nutzt man es für Aktionsflächen und die Kinderabteilung.'},
- {id:'gelb',a:'Gelb',c:'#FDD835',b:'anregend, warm, freundlich',b2:'Backwarentheke',s:'Gelb wirkt anregend und freundlich, deshalb nutzt man es an der Backwarentheke.'},
- {id:'blau',a:'Blau',c:'#1976D2',b:'kühl, ruhig, Vertrauen',b2:'Beratungsecke für teure Matratzen',s:'Blau wirkt kühl und beruhigend, deshalb nutzt man es für die Beratungsecke für teure Matratzen.'},
- {id:'gruen',a:'Grün',c:'#388E3C',b:'natürlich, frisch, entspannend',b2:'Obst und Gemüse, Bio',s:'Grün wirkt natürlich und frisch, deshalb nutzt man es für Obst und Gemüse und für Bio-Produkte.'},
- {id:'weiss',a:'Weiß',c:'#FFFFFF',b:'sauber, frisch, festlich',b2:'Drogerie, Brautmode',s:'Weiß wirkt sauber und festlich, deshalb nutzt man es in der Drogerie und bei Brautmode.'},
- {id:'schwarz',a:'Schwarz',c:'#212121',b:'feierlich, elegant',b2:'Juwelier (mit Gold oder Weiß)',s:'Schwarz wirkt feierlich und elegant, deshalb nutzt man es beim Juwelier, zum Beispiel mit Gold oder Weiß.'},
- {id:'warm',a:'Warmes Licht',i:'💡',b:'lässt Brot, Fleisch und Obst appetitlich wirken',b2:'',s:'Unter warmem Licht wirken Brot, Fleisch und Obst appetitlich.'},
- {id:'natur',a:'Naturgetreues Licht',i:'☀️',b:'Textilien: Die Farbe sieht zu Hause genauso aus wie im Laden',b2:'',s:'Bei Textilien nutzt man naturgetreues Licht, denn die Farbe sieht zu Hause genauso aus wie im Laden.'},
- {id:'akzent',a:'Akzentbeleuchtung',i:'🔦',b:'ein Spot hebt einzelne Ware hervor',b2:'',s:'Die Akzentbeleuchtung ist ein Spot und hebt einzelne Ware hervor.'},
- {id:'grund',a:'Grundbeleuchtung',i:'🏬',b:'gleichmäßige Helligkeit im ganzen Verkaufsraum',b2:'',s:'Die Grundbeleuchtung sorgt für gleichmäßige Helligkeit im ganzen Verkaufsraum.'},
- {id:'kalt',a:'Kaltes, bläuliches Licht an der Fleischtheke',i:'🥶',b:'Fehler! Fleisch wirkt grau und unappetitlich',b2:'',s:'Unter kaltem, bläulichem Licht wirkt Fleisch grau und unappetitlich. Das ist ein Fehler!'}
+ {id:'rot',ph:'photo-1532795986-dbef1643a596',by:'Justin Lim',a:'Rot',c:'#D32F2F',b:'aktiviert, Signal, Kraft',b2:'Sonderangebote, Preisschilder im Angebot',s:'Rot wirkt aktivierend, deshalb nutzt man es für Sonderangebote und Preisschilder im Angebot.'},
+ {id:'orange',ph:'photo-1555448049-8affc0fd79f3',by:'Vanessa Bucceri',a:'Orange',c:'#F57C00',b:'hell, heiter, warm – fällt auf',b2:'Aktionsflächen, Kinderabteilung',s:'Orange wirkt hell und heiter, deshalb nutzt man es für Aktionsflächen und die Kinderabteilung.'},
+ {id:'gelb',ph:'photo-1711672284661-bd70e38f31b2',by:'Elisha Terada',a:'Gelb',c:'#FDD835',b:'anregend, warm, freundlich',b2:'Backwarentheke',s:'Gelb wirkt anregend und freundlich, deshalb nutzt man es an der Backwarentheke.'},
+ {id:'blau',ph:'photo-1720582611615-71c0ff518ba5',by:'Clay Banks',a:'Blau',c:'#1976D2',b:'kühl, ruhig, Vertrauen',b2:'Beratungsecke für teure Matratzen',s:'Blau wirkt kühl und beruhigend, deshalb nutzt man es für die Beratungsecke für teure Matratzen.'},
+ {id:'gruen',ph:'photo-1542838132-92c53300491e',by:'nrd',a:'Grün',c:'#388E3C',b:'natürlich, frisch, entspannend',b2:'Obst und Gemüse, Bio',s:'Grün wirkt natürlich und frisch, deshalb nutzt man es für Obst und Gemüse und für Bio-Produkte.'},
+ {id:'weiss',ph:'photo-1781269199194-500fa51986d2',by:'Lucas T Photography',a:'Weiß',c:'#FFFFFF',b:'sauber, frisch, festlich',b2:'Drogerie, Brautmode',s:'Weiß wirkt sauber und festlich, deshalb nutzt man es in der Drogerie und bei Brautmode.'},
+ {id:'schwarz',ph:'photo-1651160670627-2896ddf7822f',by:'Subham Hait',a:'Schwarz',c:'#212121',b:'feierlich, elegant',b2:'Juwelier (mit Gold oder Weiß)',s:'Schwarz wirkt feierlich und elegant, deshalb nutzt man es beim Juwelier, zum Beispiel mit Gold oder Weiß.'},
+ {id:'warm',ph:'photo-1556471013-0001958d2f12',by:'Mae Mu',a:'Warmes Licht',c:'radial-gradient(circle at 50% 35%,#fff3c4,#ffb347 55%,#c76a12)',b:'lässt Brot, Fleisch und Obst appetitlich wirken',b2:'',w:'Bäckerei, Obst, Fleisch',s:'Unter warmem Licht wirken Brot, Fleisch und Obst appetitlich.'},
+ {id:'natur',ph:'photo-1567958451986-2de427a4a0be',by:'Alexander Faé',a:'Naturgetreues Licht',c:'linear-gradient(135deg,#ffffff,#f4f8ff 60%,#dfe9f7)',b:'Textilien: Die Farbe sieht zu Hause genauso aus wie im Laden',b2:'',w:'Mode und Textilien',s:'Bei Textilien nutzt man naturgetreues Licht, denn die Farbe sieht zu Hause genauso aus wie im Laden.'},
+ {id:'akzent',ph:'photo-1598305762558-328f599df683',by:'Phil Hearing',a:'Akzentbeleuchtung',c:'radial-gradient(circle at 50% 40%,#fffbe0 0 18%,#ffd76a 26%,#2b2b2b 55%,#111)',b:'ein Spot hebt einzelne Ware hervor',b2:'',w:'einzelne Ware im Spot',s:'Die Akzentbeleuchtung ist ein Spot und hebt einzelne Ware hervor.'},
+ {id:'grund',ph:'photo-1770392171407-28f7de0aa258',by:'JEaLiFe Pictures',a:'Grundbeleuchtung',c:'linear-gradient(#fafafa,#e9e9e9)',b:'gleichmäßige Helligkeit im ganzen Verkaufsraum',b2:'',w:'der ganze Verkaufsraum',s:'Die Grundbeleuchtung sorgt für gleichmäßige Helligkeit im ganzen Verkaufsraum.'},
+ {id:'kalt',ph:'photo-1597417321971-45e034f7a993',by:'Kyle Mackie',a:'Kaltes, bläuliches Licht an der Fleischtheke',c:'radial-gradient(circle at 50% 35%,#e6f3ff,#7fb6ff 55%,#2d5fa8)',b:'Fehler! Fleisch wirkt grau und unappetitlich',b2:'',w:'Fleischtheke',s:'Unter kaltem, bläulichem Licht wirkt Fleisch grau und unappetitlich. Das ist ein Fehler!'}
 ];
 var $=function(i){return document.getElementById(i)};
-var mode='solo',nTeams=3,nPairs=9,cards=[],open=[],lock=false,found=0,moves=0,t0=0,tick=null,teams=[],cur=0,pending=null;
+var art='wirkung',mode='solo',nTeams=3,nPairs=9,cards=[],open=[],lock=false,found=0,moves=0,t0=0,tick=null,teams=[],cur=0,pending=null;
 
 function radio(name){var r=document.querySelector('input[name='+name+']:checked');return r?r.value:null}
-function markOn(){['modus','anz','stufe'].forEach(function(g){var box=$(g);box.querySelectorAll('label').forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)})})}
+function markOn(){['modus','anz','stufe','art'].forEach(function(g){var box=$(g);box.querySelectorAll('label').forEach(function(l){l.classList.toggle('on',l.querySelector('input').checked)})})}
 function namenFelder(){
  var n=+radio('anz'),h='';
  for(var i=1;i<=n;i++)h+='<input type="text" maxlength="14" id="tn'+i+'" value="Team '+i+'" aria-label="Team '+i+'">';
@@ -159,7 +179,7 @@ function fmt(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 function start(){
- mode=radio('modus');nPairs=+radio('stufe');nTeams=+radio('anz');
+ mode=radio('modus');art=radio('art');nPairs=+radio('stufe');nTeams=+radio('anz');
  var pick=mischen(P.slice()).slice(0,nPairs);
  cards=[];
  pick.forEach(function(p){cards.push({p:p,k:'a'});cards.push({p:p,k:'b'})});
@@ -172,10 +192,8 @@ function start(){
  b.innerHTML='';
  cards.forEach(function(c,i){
   var e=document.createElement('button');e.className='card';e.type='button';
-  var f=c.k==='a'?('<div class="t">'+esc(c.p.a)+'</div>'):('<div class="t" style="font-size:14px">'+esc(c.p.b)+'</div>'+(c.p.b2?'<small>'+esc(c.p.b2)+'</small>':''));
-  var top='';
-  if(c.k==='a'){top=c.p.c?'<div class="sw" style="background:'+c.p.c+'"></div>':'<div class="ic">'+c.p.i+'</div>'}
-  e.innerHTML='<div class="in"><div class="face back">?</div><div class="face front">'+top+f+'</div></div>';
+  var front=kartenGesicht(c);
+  e.innerHTML='<div class="in"><div class="face back">🎨</div>'+front+'</div>';
   e.addEventListener('click',function(){klick(i,e)});
   c.el=e;b.appendChild(e);
  });
@@ -183,6 +201,18 @@ function start(){
  anzeige();
  clearInterval(tick);t0=Date.now();
  if(mode==='solo')tick=setInterval(anzeige,1000);
+}
+
+function bildUrl(p,w){return 'https://images.unsplash.com/'+p.ph+'?auto=format&fit=crop&w='+(w||400)+'&h='+Math.round((w||400)*.75)+'&q=70';}
+function kurz(p){return p.b2||p.w||'';}
+function kartenGesicht(c){
+ var p=c.p,sw='<span class="sw" style="background:'+p.c+'"></span>',kl=p.id==='kalt'?' kalt':'';
+ if(art==='wirkung'){
+  if(c.k==='a')return '<div class="face front ph'+kl+'" style="background-image:url(\''+bildUrl(p)+'\')"><div class="lab">'+sw+'<span class="t" style="font-size:14px">'+esc(p.a)+'</span></div></div>';
+  return '<div class="face front"><div class="t" style="font-size:14px">'+esc(p.b)+'</div>'+(p.b2?'<small>z. B. '+esc(p.b2)+'</small>':'')+'</div>';
+ }
+ if(c.k==='a')return '<div class="face front"><div class="big" style="background:'+p.c+'"></div><div class="t">'+esc(p.a)+'</div></div>';
+ return '<div class="face front ph'+kl+'" style="background-image:url(\''+bildUrl(p)+'\')"><div class="lab"><span style="font-size:13px;font-weight:bold">'+esc(kurz(p))+'</span></div></div>';
 }
 
 function anzeige(){
@@ -221,10 +251,13 @@ function klick(i,e){
 
 function zeigeSatz(p){
  $('satztext').textContent=p.s;
+ var sf=$('satzfoto');sf.style.backgroundImage='url(\''+bildUrl(p,800)+'\')';sf.className='foto'+(p.id==='kalt'?' kalt':'');
  $('satzhinweis').textContent=mode==='team'?'Sagt den Satz laut. Dann tippt auf „Satz gesagt“. Das Team darf noch einmal.':'Lies den Satz laut.';
  $('satzok').textContent=mode==='team'?'Satz gesagt – Paar behalten':'Weiter';
  $('satz').style.display='flex';$('satzok').focus();
 }
+$('credit').innerHTML='Fotos: Unsplash ('+P.map(function(p){return esc(p.by)}).filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+'). Beim Foto „Kaltes Licht“ ist die bläuliche Färbung nachträglich eingefärbt, damit man den Fehler sieht.';
+P.forEach(function(p){var im=new Image();im.src=bildUrl(p);});
 $('satzok').addEventListener('click',function(){
  $('satz').style.display='none';
  open.forEach(function(j){cards[j].el.classList.remove('up');cards[j].el.classList.add('won')});
