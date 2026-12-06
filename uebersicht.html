@@ -109,6 +109,8 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .kc{border:2px dashed var(--mut);background:transparent;border-radius:10px;padding:4px 8px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--mut);white-space:nowrap;line-height:1.2}
 .kc:hover{border-color:var(--pri);color:var(--pri)}
 .kc.on{border:2px solid var(--ok);background:var(--okbg);color:var(--ok)}
+.matrow .klrow{max-width:none;align-items:center;justify-content:flex-start}
+.matrow .kc{padding:3px 7px;font-size:12px}
 .kc small{display:block;font-weight:600;font-size:11px}
 .klbox{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 14px;margin:10px 0}
 .klbox h3{margin:0 0 6px;font-size:16px}
@@ -261,6 +263,12 @@ function klChips(g,s,m){
   return '<div class="klrow">'+kls.map(function(kl){var d=klGet(kl,k);
     return '<button class="kc'+(d?' on':'')+'" data-act="kl" data-kl="'+esc(kl)+'" data-k="'+esc(k)+'" title="'+(d?'Bearbeitet am '+esc(dmy(d))+' – tippen zum Ändern':'Als bearbeitet markieren (heute)')+'">'+(d?'✓ ':'')+esc(kl)+(d?'<small>'+esc(dmy(d))+'</small>':'')+'</button>';}).join('')+'</div>';
 }
+function klDocKey(g,s,m,x){return 'D|'+g.id+'|'+s.id+'|'+(m?m.id:'x')+'|'+x.u;}
+function klDocChips(g,s,m,x,lab){
+  var kls=klFor(g.id);if(!kls.length)return '';var k=klDocKey(g,s,m,x);
+  return '<div class="klrow">'+kls.map(function(kl){var d=klGet(kl,k);
+    return '<button class="kc'+(d?' on':'')+'" data-act="kl" data-kl="'+esc(kl)+'" data-k="'+esc(k)+'" data-lab="'+esc(g.tag+' · '+lab)+'" title="'+(d?'Bearbeitet am '+esc(dmy(d))+' – tippen zum Ändern':'Dokument als bearbeitet markieren (heute)')+'">'+(d?'✓ ':'')+esc(kl)+(d?'<small>'+esc(dmy(d))+'</small>':'')+'</button>';}).join('')+'</div>';
+}
 function klStat(g){
   var kls=klFor(g.id);if(!kls.length)return '';
   return '<div class="klstat">'+kls.map(function(kl){var p=klProg(g,kl);return '<span>👩‍🏫 <b>'+esc(kl)+'</b>: '+p.n+' von '+p.all+' bearbeitet'+(p.last?' · zuletzt '+esc(p.last.m.label)+' am '+esc(dmy(p.last.d)):'')+'</span>';}).join('')+'</div>';
@@ -409,7 +417,7 @@ function viewModule(gid,sid,mid){
         var title=c==='weiteres'?x.label:t('c_'+c);
         if(c==='weiteres')sub='';
         else if(sub&&sub.toLowerCase()===title.toLowerCase())sub='';
-        return '<div><div class="matrow">'+matRow(x,CI[c],title,sub)+mlLinks(x)+'</div></div>';
+        return '<div><div class="matrow">'+matRow(x,CI[c],title,sub)+mlLinks(x)+klDocChips(g,s,m,x,m.label+' · '+(sub||title))+'</div></div>';
       }).join('')+'</div>';
   });
   if(!shown)out+='<div class="empty">'+esc(m.mats.length?t('noneInLang'):t('noMat'))+'</div>';
@@ -429,7 +437,7 @@ function viewExtras(gid,sid){
       var row=matRow(x,KI[kd],x.label,'');
       var belongs='<div class="chips"><span class="small">'+esc(t('belongs'))+':</span> '+rangeChips(g,s,x.mods)+'</div>';
       var sol=x.sol?'<a class="sol'+(isMulti(x)?' mu':'')+'" href="'+x.sol+'" target="_blank" rel="noopener">✅ '+esc(t('solution'))+(newish(x.solmt)?' <span class="pill new">'+esc(t('isNew'))+'</span>':'')+'</a>':'';
-      return '<div><div class="matrow">'+row+mlLinks(x)+sol+'</div>'+belongs+'</div>';
+      return '<div><div class="matrow">'+row+mlLinks(x)+sol+klDocChips(g,s,null,x,x.label)+'</div>'+belongs+'</div>';
     }).join('')+'</div>';
   });
   if(!any)out+='<div class="empty">'+esc(onlyLang&&lang!=='de'?t('noneInLang'):t('noMat'))+'</div>';
@@ -490,7 +498,7 @@ app.addEventListener('click',function(e){
   else if(act==='fav'){favs[k]=!favs[k];if(!favs[k])delete favs[k];store.set('ueb_fav_v1',favs);render(true);}
   else if(act==='qr'){showQR();}
   else if(act==='kl'){var kl=a.getAttribute('data-kl');var mm=k.split('|'),sx=S[mm[0]+'/'+mm[1]],mo=sx&&sx.modules.filter(function(x){return x.id===mm[2];})[0];
-    if(klGet(kl,k))klEdit(kl,k,(G[mm[0]].tag)+' · '+(mo?mo.label:''));else{klSet(kl,k,heute());render(true);}}
+    if(klGet(kl,k))klEdit(kl,k,a.getAttribute('data-lab')||((G[mm[0]].tag)+' · '+(mo?mo.label:'')));else{klSet(kl,k,heute());render(true);}}
 });
 
 function showQR(){
