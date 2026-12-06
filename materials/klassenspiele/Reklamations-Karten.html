@@ -90,19 +90,24 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
 #print{display:none}
 .pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
-.pc .term{font-size:22pt;font-weight:800}
+.pc .term{font-size:22pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pcards.c3{grid-template-columns:1fr 1fr 1fr}
+.pc.sm{min-height:4.25cm;padding:7px 9px}
+.pc.sm .term{font-size:16pt}.pc.sm .u{font-size:10pt}.pc.sm .verb{font-size:10pt;margin-top:5px}
+.pdom{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
 .pc .u{font-size:12pt;color:#333}
 .pc .lf{font-size:9pt;color:#666;text-align:left}
 .pc .verb{margin-top:8px;font-size:12pt}
 .pc .verb b{color:#9b1c1c}
 .pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
-.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.6cm;break-inside:avoid;page-break-inside:avoid}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.4cm;break-inside:avoid;page-break-inside:avoid}
 .pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
-.pstone .e{flex:1.6 1 0;border-right:2px dashed #000;font-size:12pt}
-.pstone .b{flex:1 1 0;text-align:center;font-size:17pt;font-weight:800}
-.pstone .u{font-size:10.5pt;font-weight:400}
+.pstone .e{flex:1.6 1 0;min-width:0;border-right:2px dashed #000;font-size:10.5pt}
+.pstone .b{flex:1 1 0;min-width:0;text-align:center;font-size:14pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pstone .u{font-size:9.5pt;font-weight:400}
 .pbreak{break-before:page;page-break-before:always}
-.psheet h2{margin:.2em 0}
+.pgap{margin-top:10px}
+.psheet h2{margin:.2em 0;break-after:avoid;page-break-after:avoid}
 @media print{
  @page{size:A4;margin:1cm}
  body{background:#fff;font-size:12pt}
@@ -192,9 +197,8 @@ function renderGame(){
  const hb=$('#hb');if(hb)hb.onclick=()=>{S.hint=!S.hint;stopTimer();renderGame();};
 }
 function buildPrint(){
- let h='<div class="pcards">'+DATA.kunden.map(k=>`<div class="pc k"><div class="lf">Reklamations-Karten · Kundenkarte</div><div style="font-size:26pt">${k.ic}</div><div class="term" style="font-size:18pt">${esc(k.n.de)}</div>${U(k.n)}<div class="verb">${esc(k.t.de)}${U(k.t)}</div></div>`).join('')+'</div>';
- h+='<div class="pcards pbreak">'+DATA.ereignisse.map(e=>`<div class="pc e"><div class="lf">Reklamations-Karten · Ereigniskarte</div><div style="font-size:26pt">${e.ic}</div><div class="term" style="font-size:15pt">${esc(e.t.de)}</div>${U(e.t)}</div>`).join('')+'</div>';
- h+='<div class="psheet pbreak"><h2>Sätze für den Verkäufer</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>Checkliste für die Beobachter</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
+ let h='<div class="pcards c3">'+DATA.kunden.map(k=>`<div class="pc sm k"><div class="lf">Reklamations-Karten · Kundenkarte</div><div style="font-size:20pt">${k.ic}</div><div class="term" style="font-size:15pt">${esc(k.n.de)}</div>${U(k.n)}<div class="verb">${esc(k.t.de)}${U(k.t)}</div></div>`).join('')+DATA.ereignisse.map(e=>`<div class="pc sm e"><div class="lf">Reklamations-Karten · Ereigniskarte</div><div style="font-size:20pt">${e.ic}</div><div class="term" style="font-size:13pt">${esc(e.t.de)}</div>${U(e.t)}</div>`).join('')+'</div>';
+ h+='<div class="psheet pgap"><h2>Sätze für den Verkäufer</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>Checkliste für die Beobachter</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
  $('#print').innerHTML=h;$('#pinfo').textContent=DATA.kunden.length+' Kundenkarten · '+DATA.ereignisse.length+' Ereigniskarten · Satz- und Checkliste';
 }
 

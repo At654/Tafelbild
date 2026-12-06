@@ -40,21 +40,22 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto
 .qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
 .qgroups .g b{display:block;margin-bottom:4px}
 .pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
-.pqc{border:1.5px dashed #888;min-height:8.6cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pq.c4{grid-template-columns:1fr 1fr 1fr 1fr}.pq.c4 .tx{font-size:11pt}
+.pqc{border:1.5px dashed #888;min-height:6.5cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
 .pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
 .pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
-.pqc .ic{font-size:26pt}
-.pqc .tx{font-size:13pt;font-weight:800}
+.pqc .ic{font-size:20pt}
+.pqc .tx{font-size:12pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
 .pqc .u{font-size:9.5pt}
 .pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
 .pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
 .pqc li.me{font-weight:800}
 .ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
-.pl{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.plc{border:1.5px dashed #888;min-height:5.2cm;padding:8px 12px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
-.plc .hab{font-size:15pt;font-weight:800}
-.plc .wer{border-top:2px solid #333;padding-top:6px;font-size:11.5pt}
+.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:4.3cm;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:13pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:5px;font-size:10.5pt}
 .plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
 .loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
 .loopcard .hab{font-size:1.6em;font-weight:800}
@@ -89,8 +90,8 @@ function renderGame(){
 function buildPrint(){
  const ue=$('#pue')&&$('#pue').checked;
  const order=shuffle(DATA.steine.map((_,i)=>i));
- $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – ausschneiden und mischen</h3>'+order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
-  return `<div class="pstone"><div class="e">${esc(a.e.de)}${ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}).join('');
+ $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – ausschneiden und mischen</h3><div class="pdom">'+order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
+  return `<div class="pstone"><div class="e">${esc(a.e.de)}${ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}).join('')+'</div>';
  $('#pinfo').textContent=N+' Steine (gemischt)';
 }
 '''
@@ -119,33 +120,36 @@ function renderGame(){
   if(+b.dataset.g===gi){S.got[gi].push(ki);S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
- let h='<div class="pq">';
+ const nk=G.length*4;let h='<div class="pq'+(nk<=16?' c4':'')+'">';
  G.forEach((g,gi)=>g.k.forEach((c,ki)=>{h+=`<div class="pqc"><div class="hd" style="background:${g.col}"><span>${g.ic} ${esc(g.n.de)}</span><span>${BUCH[gi]}${ki+1}</span></div>
   <div class="bd">${c.lb?`<div class="lb">${esc(c.lb)}</div>`:''}<div class="ic">${c.ic||g.ic}</div><div class="tx">${esc(c.t.de)}</div>${U(c.t)}${lang!=='de'?'<div class="u" style="font-size:8pt">'+U(g.n)+'</div>':''}</div>
   <ul>${g.k.map((x,j)=>`<li class="${j===ki?'me':''}">${BUCH[gi]}${j+1} ${esc(x.t.de)}</li>`).join('')}</ul></div>`;}));
  $('#print').innerHTML=h+'</div>';
- $('#pinfo').textContent=G.length*4+' Karten · 9 pro Seite';
+ $('#pinfo').textContent=nk+' Karten · '+(nk<=16?16:12)+' pro Seite';
 }
 '''
 
 JS_TRIMINO = r'''
 /* Geometrie: großes Dreieck aus 9 kleinen (Seitenlänge 3). Innere Kanten tragen Begriff | Gegenstück, äußere ★. */
-function geom(Sz){const h=Sz*Math.sqrt(3)/2,W=3*Sz,T=[];
- for(let r=0;r<3;r++)for(let i=0;i<=r;i++){const ax=W/2+(i-r/2)*Sz;T.push([[ax,r*h],[ax-Sz/2,(r+1)*h],[ax+Sz/2,(r+1)*h]]);}
- for(let r=1;r<3;r++)for(let j=0;j<r;j++){const x=W/2+(j-r/2)*Sz;T.push([[x,r*h],[x+Sz/2,(r+1)*h],[x+Sz,r*h]]);}
+function geom(Sz){const T=[];
+ if(DATA.form==='sq'){const g=DATA.n||3;for(let r=0;r<g;r++)for(let c=0;c<g;c++)T.push([[c*Sz,r*Sz],[c*Sz,(r+1)*Sz],[(c+1)*Sz,(r+1)*Sz],[(c+1)*Sz,r*Sz]]);return T;}
+ const n=DATA.n||3,h=Sz*Math.sqrt(3)/2,W=n*Sz;
+ for(let r=0;r<n;r++)for(let i=0;i<=r;i++){const ax=W/2+(i-r/2)*Sz;T.push([[ax,r*h],[ax-Sz/2,(r+1)*h],[ax+Sz/2,(r+1)*h]]);}
+ for(let r=1;r<n;r++)for(let j=0;j<r;j++){const x=W/2+(j-r/2)*Sz;T.push([[x,r*h],[x+Sz/2,(r+1)*h],[x+Sz,r*h]]);}
  return T;}
+function gsize(Sz){const n=DATA.n||3;return DATA.form==='sq'?[n*Sz,n*Sz]:[n*Sz,n*Sz*Math.sqrt(3)/2];}
 const KEY_=(p,q)=>{const a=p.map(v=>v.toFixed(1)).join(','),b=q.map(v=>v.toFixed(1)).join(',');return a<b?a+'|'+b:b+'|'+a;};
 function texte(){const T=geom(100),E={};
- T.forEach((P,ti)=>[0,1,2].forEach(e=>{const k=KEY_(P[e],P[(e+1)%3]);(E[k]=E[k]||[]).push([ti,e]);}));
+ T.forEach((P,ti)=>P.forEach((_,e)=>{const k=KEY_(P[e],P[(e+1)%P.length]);(E[k]=E[k]||[]).push([ti,e]);}));
  const inner=Object.keys(E).filter(k=>E[k].length===2).sort();
- const tx=T.map(()=>[null,null,null]);
+ const tx=T.map(P=>P.map(()=>null));
  inner.forEach((k,n)=>{const kp=DATA.kanten[n],p=DATA.paare[kp.p];const[x,y]=E[k];
   tx[x[0]][x[1]]=kp.f?p.b:p.a;tx[y[0]][y[1]]=kp.f?p.a:p.b;});
  return {T,tx};}
 function wrap(s,n){const w=String(s).split(' '),L=[];let c='';w.forEach(x=>{if(c&&(c+' '+x).length>n){L.push(c);c=x;}else c=c?c+' '+x:x;});if(c)L.push(c);return L;}
-function triSvg(P,tx,o){o=o||{};const fs=o.fs||12,C=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+function triSvg(P,tx,o){o=o||{};const fs=o.fs||12,K=P.length,C=[P.reduce((a,p)=>a+p[0],0)/K,P.reduce((a,p)=>a+p[1],0)/K];
  let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${o.fill||'#fff'}" stroke="#222" stroke-width="${o.sw||1.5}" ${o.dash?'stroke-dasharray="6 4"':''}/>`;
- for(let e=0;e<3;e++){const A=P[e],B=P[(e+1)%3],len=Math.hypot(B[0]-A[0],B[1]-A[1]),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+ for(let e=0;e<K;e++){const A=P[e],B=P[(e+1)%K],len=Math.hypot(B[0]-A[0],B[1]-A[1]),M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
   let n=[M[0]-C[0],M[1]-C[1]];const nl=Math.hypot(n[0],n[1]);n=[n[0]/nl,n[1]/nl];
   const deg=Math.atan2(-n[0],n[1])*180/Math.PI;const t=tx[e];
   if(!t){s+=`<text transform="translate(${M[0]-n[0]*fs*1.1},${M[1]-n[1]*fs*1.1}) rotate(${deg})" text-anchor="middle" font-size="${fs*1.3}" fill="#bbb">★</text>`;continue;}
@@ -156,16 +160,16 @@ function triSvg(P,tx,o){o=o||{};const fs=o.fs||12,C=[(P[0][0]+P[1][0]+P[2][0])/3
   for(let i=lines.length-1;i>=0;i--){out.unshift([lines[i],y]);y-=lines[i][1]*1.15;}
   s+=`<g transform="translate(${M[0]},${M[1]}) rotate(${deg})">`+out.map(([l,yy])=>`<text x="0" y="${yy.toFixed(1)}" text-anchor="middle" font-size="${l[1].toFixed(1)}" font-weight="${l[3]}" fill="${l[2]}"${o.lang==='ar'&&l[4]?' direction="rtl"':''}>${esc(l[0])}</text>`).join('')+'</g>';}
  return s;}
-function loesungSvg(Sz,fs){const lg='de';const T=geom(Sz),{tx}=texte();const h=Sz*Math.sqrt(3)/2;
- return `<svg viewBox="-4 -4 ${3*Sz+8} ${3*h+8}" xmlns="http://www.w3.org/2000/svg">${T.map((P,i)=>triSvg(P,tx[i],{fs:fs,lang:lg})).join('')}</svg>`;}
+function loesungSvg(Sz,fs){const lg='de';const T=geom(Sz),{tx}=texte();const [gw,gh]=gsize(Sz);
+ return `<svg viewBox="-4 -4 ${gw+8} ${gh+8}" xmlns="http://www.w3.org/2000/svg">${T.map((P,i)=>triSvg(P,tx[i],{fs:fs,lang:lg})).join('')}</svg>`;}
 const S={ord:shuffle(DATA.paare.map((_,i)=>i)),i:0,fehler:0,zeig:false};
 function renderGame(){
  const fertig=S.i>=S.ord.length;const p=fertig?null:DATA.paare[S.ord[S.i]];
  const rest=shuffle(S.ord.slice(S.i));
  $('#game').innerHTML=`
- <div class="box"><b>Digital üben:</b> Wähle zu jedem Begriff das passende Gegenstück – so wie die Kanten beim Trimino zusammenpassen. Danach siehst du das fertige Großdreieck.</div>
+ <div class="box"><b>Digital üben:</b> Wähle zu jedem Begriff das passende Gegenstück – so wie die Kanten beim Trimino zusammenpassen. Danach siehst du das fertige Lösungsbild.</div>
  <div class="row"><span class="tag">${S.i} / ${S.ord.length} Kanten</span><span>Fehler: <b id="fz">${S.fehler}</b></span>
-  <button class="btn grey" id="zg" style="margin-left:auto">🔺 Lösungsbild ${S.zeig?'ausblenden':'zeigen'}</button><button class="btn grey" id="neu">↺ Neu</button></div>
+  <button class="btn grey" id="zg" style="margin-left:auto">🧩 Lösungsbild ${S.zeig?'ausblenden':'zeigen'}</button><button class="btn grey" id="neu">↺ Neu</button></div>
  ${fertig?`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Alle Kanten passen!</b> Fehler: ${S.fehler}</div>`:`
  <div class="box" style="text-align:center"><div class="need">${esc(p.a.de)}</div>${U(p.a)}</div>
  <div class="opts">${rest.map(k=>`<button class="opt" data-k="${k}">${esc(DATA.paare[k].b.de)}${U(DATA.paare[k].b)}</button>`).join('')}</div>`}
@@ -174,13 +178,24 @@ function renderGame(){
  $('#neu').onclick=()=>{S.ord=shuffle(S.ord);S.i=0;S.fehler=0;renderGame();};
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.k===S.ord[S.i]){S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
+function layout(N,sq,W,H){let best=null;
+ for(let c=2;c<=12;c++){const r=Math.ceil(N/c);const s=sq?Math.min(W/c,H/r):Math.min(W/((c+1)/2),H/(r*Math.sqrt(3)/2));if(!best||s>best.s+1e-9)best={c,r,s};}
+ return best;}
 function buildPrint(){
- const {T,tx}=texte();const Sz=300,h=Sz*Math.sqrt(3)/2;const A=[[Sz/2,6],[6,h+6],[Sz-6,h+6]];
- const karten=shuffle(T.map((_,i)=>i)).map(i=>{const r=DATA.drehung[i];const t=[0,1,2].map(e=>tx[i][(e+r)%3]);
-  return `<svg viewBox="0 0 ${Sz} ${h+12}" xmlns="http://www.w3.org/2000/svg">${triSvg(A,t,{fs:10.5,lang:lang,dash:true,sw:1.2})}</svg>`;});
- $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – 9 Dreiecke ausschneiden</h3><div class="ptri">'+karten.join('')+'</div>'
-  +'<div class="pbreak tri-wrap"><h3>Lösung (für die Lehrkraft)</h3>'+loesungSvg(300,11)+'</div>';
- $('#pinfo').textContent='9 Dreiecke + Lösungsbild';
+ const {T,tx}=texte();const sq=DATA.form==='sq',N=T.length;
+ const L=layout(N,sq,27.4,17.6);const Sz=300,h=sq?Sz:Sz*Math.sqrt(3)/2;
+ const fs=10.5*Math.min(1.3,9.3/L.s);
+ const ord=shuffle(T.map((_,i)=>i));let svg='';
+ ord.forEach((i,k)=>{const row=Math.floor(k/L.c),col=k%L.c,y=row*h;let P;
+  if(sq){const x=col*Sz;P=[[x,y],[x,y+Sz],[x+Sz,y+Sz],[x+Sz,y]];}
+  else{const x=col*Sz/2;P=(col+row)%2===0?[[x+Sz/2,y],[x,y+h],[x+Sz,y+h]]:[[x,y],[x+Sz/2,y+h],[x+Sz,y]];}
+  const K=P.length,r=DATA.drehung[i]%K;svg+=triSvg(P,P.map((_,e)=>tx[i][(e+r)%K]),{fs:fs,lang:lang,sw:1.6});});
+ const vw=sq?L.c*Sz:(L.c+1)*Sz/2,vh=L.r*h;
+ const loes=$('#ploes')?$('#ploes').checked:true;
+ $('#print').innerHTML='<style>@page{size:A4 landscape;margin:0.8cm}</style><h3 style="margin:0 0 4px;font-size:11pt">'+esc(DATA.titel)+' – entlang der Linien ausschneiden ('+N+' Teile)</h3>'
+  +`<svg style="width:${(vw/Sz*L.s).toFixed(2)}cm;height:${(vh/Sz*L.s).toFixed(2)}cm;display:block" viewBox="-3 -3 ${vw+6} ${vh+6}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`
+  +(loes?'<div class="pbreak tri-wrap"><h3 style="margin:0">Lösung (für die Lehrkraft)</h3><div style="height:16.8cm">'+loesungSvg(300,11).replace('<svg ','<svg style="height:100%;width:auto" ')+'</div></div>':'')+(window.extraPrint?extraPrint():'');
+ $('#pinfo').textContent=N+(sq?' Quadrate':' Dreiecke')+' auf 1 Seite (Querformat)'+(loes?' + Lösungsblatt':'');
 }
 '''
 
@@ -207,8 +222,8 @@ function renderGame(){
 function buildPrint(){
  const a=shuffle(P.map((_,i)=>i)),b=shuffle(P.map((_,i)=>i));
  $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – Phasen-Karten (blau) und Satz-Karten (gelb)</h3><div class="pcards">'
-  +a.map(i=>`<div class="pc" style="min-height:3.4cm;border-left:10px solid #2c5aa0"><div class="lf">Phase</div><div class="term" style="font-size:16pt">${esc(P[i].p.de)}</div>${U(P[i].p)}</div>`).join('')+'</div>'
-  +'<div class="pcards pbreak">'+b.map(i=>`<div class="pc" style="min-height:3.4cm;border-left:10px solid #e0a800"><div class="lf">Satz aus dem Gespräch</div><div style="font-size:13pt;font-style:italic">${esc(P[i].s.de)}</div>${U(P[i].s)}</div>`).join('')+'</div>';
+  +a.map(i=>`<div class="pc" style="min-height:2.9cm;padding:6px 10px;border-left:10px solid #2c5aa0"><div class="lf">Phase</div><div class="term" style="font-size:16pt">${esc(P[i].p.de)}</div>${U(P[i].p)}</div>`).join('')+'</div>'
+  +'<div class="pcards pgap">'+b.map(i=>`<div class="pc" style="min-height:2.9cm;padding:6px 10px;border-left:10px solid #e0a800"><div class="lf">Satz aus dem Gespräch</div><div style="font-size:13pt;font-style:italic">${esc(P[i].s.de)}</div>${U(P[i].s)}</div>`).join('')+'</div>';
  $('#pinfo').textContent='8 Phasen-Karten + 8 Satz-Karten';
 }
 '''
@@ -236,7 +251,7 @@ function renderGame(){
   if(j===S.i){S.last=S.i;S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
- $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – 16 Karten ausschneiden</h3><div class="pl">'+K.map((c,k)=>`<div class="plc">
+ $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – '+N+' Karten ausschneiden</h3><div class="pl">'+K.map((c,k)=>`<div class="plc">
   <div>${k===0?'<span class="st">START</span><br>':''}<span class="hab">${esc(UI.habe.de)}: ${esc(K[(k-1+N)%N].ans)}</span>${k===0?'<div style="font-size:9pt;color:#666">(am Ende: „… – Ende!“)</div>':''}</div>
   <div class="wer">${frageHtml(k)}</div></div>`).join('')+'</div>';
  $('#pinfo').textContent=N+' Karten';
@@ -327,6 +342,9 @@ KANTEN = [dict(p=perm[n], f=rng.randint(0, 1)) for n in range(9)]
 DREHUNG = [rng.randint(0, 2) for _ in range(9)]
 
 
+PO_LOES = '<p><label><input type="checkbox" id="ploes" checked> Lösungsblatt mitdrucken (1 Seite extra – für Schülersätze abwählen)</label></p>'
+
+
 def grp(gruppen):
     return [dict(n=n, col=col, ic=ic, k=[dict(t=t, ic=(x if len(x) <= 3 else None), lb=(x if len(x) > 3 else None)) for t, x in ks]) for n, col, ic, ks in gruppen]
 
@@ -334,7 +352,7 @@ def grp(gruppen):
 SPIELE = [
     dict(datei='LF_02/LF2_M06_Legespiel_Trimino_Fragetechnik.html', titel='Trimino „Fragetechnik“', ico='🔺', acc='#2c5aa0', acc2='#20437a',
          sub='9 Dreiecke mit passenden Kanten zu einem Großdreieck legen: Frageart ↔ Beispiel.', chips=['LF 2', 'Modul 6', 'Legespiel'],
-         langs=D.L2, js=JS_TRIMINO, lk=LK['trimino'], printopts='',
+         langs=D.L2, js=JS_TRIMINO, lk=LK['trimino'], printopts=PO_LOES,
          data=dict(regeln=D.TRIMINO_REGELN, paare=[dict(a=a, b=b) for a, b in D.TRIMINO], kanten=KANTEN, drehung=DREHUNG)),
     dict(datei='LF_02/LF2_M04_Legespiel_Treppe_Gespraechsphasen.html', titel='Lege-Kette „Treppe des Verkaufsgesprächs“', ico='🪜', acc='#1f7a6d', acc2='#165a50',
          sub='Die 8 Phasen als Treppe legen und jedem Schritt den passenden Satz zuordnen.', chips=['LF 2', 'Modul 4–15', 'Legespiel'],
@@ -359,20 +377,25 @@ SPIELE = [
          data=dict(regeln=D.LOOP_REGELN, karten=LOOPK, ui=D.LOOP_UI)),
 ]
 
-for sp in SPIELE:
-    data = dict(sp['data'], ui_titel=None)
-    data['titel'] = sp['titel']
-    data.setdefault('ui', {})
-    if isinstance(data['ui'], dict) and 'regeln' not in data['ui']:
-        data['ui'] = dict(data['ui'], regeln=D.REGELN_TITEL)
-    del data['ui_titel']
-    css = (CSS + EXTRA_CSS).replace('__ACC__', sp['acc']).replace('__ACC2__', sp['acc2'])
-    out = (TPL.replace('__CSS__', css).replace('__TITLE__', esc(sp['titel'])).replace('__ICO__', sp['ico'])
-           .replace('__SUB__', esc(sp['sub'])).replace('__CHIPS__', ''.join('<span class="chip">%s</span>' % esc(c) for c in sp['chips']))
-           .replace('__PRINTOPTS__', sp['printopts']).replace('__LK__', sp['lk']).replace('__GAME__', os.path.basename(sp['datei']))
-           .replace('__JS__', sp['js']).replace('__LANGS__', langs_js(sp['langs'])).replace('__DATA__', json.dumps(data, ensure_ascii=False))
-           .replace('../../tafel_zoom.js', '../../../tafel_zoom.js'))
-    assert '__' not in out.replace('__tzBar', ''), sp['datei']
-    ziel = os.path.join(ROOT, 'materials', 'bastelboegen', sp['datei'])
-    open(ziel, 'w', encoding='utf-8').write(out)
-    print('gebaut:', sp['datei'], len(out) // 1024, 'KB')
+def bauen(SPIELE):
+    for sp in SPIELE:
+        data = dict(sp['data'], ui_titel=None)
+        data['titel'] = sp['titel']
+        data.setdefault('ui', {})
+        if isinstance(data['ui'], dict) and 'regeln' not in data['ui']:
+            data['ui'] = dict(data['ui'], regeln=D.REGELN_TITEL)
+        del data['ui_titel']
+        css = (CSS + EXTRA_CSS).replace('__ACC__', sp['acc']).replace('__ACC2__', sp['acc2'])
+        out = (TPL.replace('__CSS__', css).replace('__TITLE__', esc(sp['titel'])).replace('__ICO__', sp['ico'])
+               .replace('__SUB__', esc(sp['sub'])).replace('__CHIPS__', ''.join('<span class="chip">%s</span>' % esc(c) for c in sp['chips']))
+               .replace('__PRINTOPTS__', sp['printopts']).replace('__LK__', sp['lk']).replace('__GAME__', os.path.basename(sp['datei']))
+               .replace('__JS__', sp['js']).replace('__LANGS__', langs_js(sp['langs'])).replace('__DATA__', json.dumps(data, ensure_ascii=False))
+               .replace('../../tafel_zoom.js', '../../../tafel_zoom.js'))
+        assert '__' not in out.replace('__tzBar', ''), sp['datei']
+        ziel = os.path.join(ROOT, 'materials', 'bastelboegen', sp['datei'])
+        open(ziel, 'w', encoding='utf-8').write(out)
+        print('gebaut:', sp['datei'], len(out) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    bauen(SPIELE)

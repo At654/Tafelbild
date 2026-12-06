@@ -57,10 +57,10 @@ function renderGame(){
  showT();
 }
 function buildPrint(){
- $('#print').innerHTML='<div class="pcards">'+DATA.karten.map(c=>`<div class="pc"><div class="lf">Fachbegriff-Tabu · ${esc(c.lf)}</div>
+ $('#print').innerHTML='<div class="pcards c3">'+DATA.karten.map(c=>`<div class="pc sm"><div class="lf">Fachbegriff-Tabu · ${esc(c.lf)}</div>
   <div class="term">${esc(c.b.de)}</div>${U(c.b)}
   <div class="verb"><b>Verboten:</b> ${c.v.map(esc).join(' · ')}</div></div>`).join('')+'</div>';
- $('#pinfo').textContent=DATA.karten.length+' Karten · 8 pro Seite';
+ $('#pinfo').textContent=DATA.karten.length+' Karten · 18 pro Seite';
 }
 '''
 
@@ -91,8 +91,8 @@ function renderGame(){
 function buildPrint(){
  const ue=$('#pue')&&$('#pue').checked;
  const order=shuffle(DATA.steine.map((_,i)=>i));
- $('#print').innerHTML='<h3 style="margin:0 0 6px">Begriffs-Domino „Rund um die Kasse“ – ausschneiden und mischen</h3>'+order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
-  return `<div class="pstone"><div class="e">${esc(a.e.de)}${ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}).join('');
+ $('#print').innerHTML='<h3 style="margin:0 0 6px">Begriffs-Domino „Rund um die Kasse“ – ausschneiden und mischen</h3><div class="pdom">'+order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
+  return `<div class="pstone"><div class="e">${esc(a.e.de)}${ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}).join('')+'</div>';
  $('#pinfo').textContent=N+' Steine (gemischt)';
 }
 '''
@@ -121,9 +121,8 @@ function renderGame(){
  const hb=$('#hb');if(hb)hb.onclick=()=>{S.hint=!S.hint;stopTimer();renderGame();};
 }
 function buildPrint(){
- let h='<div class="pcards">'+DATA.kunden.map(k=>`<div class="pc k"><div class="lf">Reklamations-Karten · Kundenkarte</div><div style="font-size:26pt">${k.ic}</div><div class="term" style="font-size:18pt">${esc(k.n.de)}</div>${U(k.n)}<div class="verb">${esc(k.t.de)}${U(k.t)}</div></div>`).join('')+'</div>';
- h+='<div class="pcards pbreak">'+DATA.ereignisse.map(e=>`<div class="pc e"><div class="lf">Reklamations-Karten · Ereigniskarte</div><div style="font-size:26pt">${e.ic}</div><div class="term" style="font-size:15pt">${esc(e.t.de)}</div>${U(e.t)}</div>`).join('')+'</div>';
- h+='<div class="psheet pbreak"><h2>Sätze für den Verkäufer</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>Checkliste für die Beobachter</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
+ let h='<div class="pcards c3">'+DATA.kunden.map(k=>`<div class="pc sm k"><div class="lf">Reklamations-Karten · Kundenkarte</div><div style="font-size:20pt">${k.ic}</div><div class="term" style="font-size:15pt">${esc(k.n.de)}</div>${U(k.n)}<div class="verb">${esc(k.t.de)}${U(k.t)}</div></div>`).join('')+DATA.ereignisse.map(e=>`<div class="pc sm e"><div class="lf">Reklamations-Karten · Ereigniskarte</div><div style="font-size:20pt">${e.ic}</div><div class="term" style="font-size:13pt">${esc(e.t.de)}</div>${U(e.t)}</div>`).join('')+'</div>';
+ h+='<div class="psheet pgap"><h2>Sätze für den Verkäufer</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>Checkliste für die Beobachter</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
  $('#print').innerHTML=h;$('#pinfo').textContent=DATA.kunden.length+' Kundenkarten · '+DATA.ereignisse.length+' Ereigniskarten · Satz- und Checkliste';
 }
 '''
@@ -154,7 +153,7 @@ function over(){const r=DATA.rollen[cur()];
 function buildPrint(){
  $('#print').innerHTML='<div class="pcards">'+DATA.rollen.map(r=>`<div class="pc"><div class="lf">Wer bin ich? · WiSo · Stirnkarte (oben knicken)</div><div style="font-size:28pt">${r.ic}</div>
   <div class="term" style="font-size:19pt">${esc(r.n.de)}</div>${U(r.n)}<div class="verb" style="font-size:10.5pt;color:#444">${esc(r.h.de)}${U(r.h)}</div></div>`).join('')+'</div>'
-  +'<div class="psheet pbreak"><h2>Fragen-Hilfe</h2><ol>'+DATA.fragen.map(f=>'<li style="margin:8px 0">'+B(f)+'</li>').join('')+'</ol></div>';
+  +'<div class="psheet pgap"><h2>Fragen-Hilfe</h2><ol>'+DATA.fragen.map(f=>'<li style="margin:8px 0">'+B(f)+'</li>').join('')+'</ol></div>';
  $('#pinfo').textContent=DATA.rollen.length+' Stirnkarten + Fragen-Hilfe';
 }
 '''
