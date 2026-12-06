@@ -288,6 +288,12 @@ window.UEB_TR={
   "Verbraucherschutz": "Tüketici koruma",
   "Behörden": "Resmi kurumlar",
   "Projektarbeit": "Proje çalışması",
-  "Gesundheit und Betriebsklima": "Sağlık ve çalışma ortamı"
+  "Gesundheit und Betriebsklima": "Sağlık ve çalışma ortamı",
+  "Klassenspiele": "Sınıf oyunları",
+  "Fachbegriff-Tabu": "Mesleki terim tabusu",
+  "Begriffs-Domino „Rund um die Kasse“": "Kavram domino „Kasa etrafında“",
+  "Reklamations-Karten": "Şikâyet kartları",
+  "Wer bin ich? – Rollen in der Ausbildung": "Ben kimim? – Meslek eğitiminde roller",
+  "Spiele für die ganze Klasse: Fachbegriffe erklären, Domino legen, Reklamationen spielen, Rollen erraten. Mehrsprachig, zum Spielen am Beamer oder Handy und zum Ausdrucken.": "Tüm sınıf için oyunlar: kavram anlatmak, domino, şikâyet canlandırmak, rol tahmin etmek. Çok dilli, projeksiyonda veya telefonda ve yazdırmak için."
  }
 };

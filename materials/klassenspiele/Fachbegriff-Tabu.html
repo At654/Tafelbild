@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fachbegriff-Tabu</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#c0392b;--acc2:#962d22;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.6cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;border-right:2px dashed #000;font-size:12pt}
+.pstone .b{flex:1 1 0;text-align:center;font-size:17pt;font-weight:800}
+.pstone .u{font-size:10.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.psheet h2{margin:.2em 0}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">🚫</div>
+  <div><h1>Fachbegriff-Tabu</h1><p class="sub">Fachbegriffe erklären, ohne die verbotenen Wörter zu sagen – Sprachförderung für alle Lernfelder.</p>
+   <div><span class="chip">Alle LF</span><span class="chip">Sprachförderung</span><span class="chip">16 Karten</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⏱️ Ablauf (ca. 20 Minuten)</h3><table>
+<tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr>
+<tr><td>3 min</td><td>Regeln, Teams bilden</td><td>2 Teams. Die Satzanfänge an die Tafel – sie sind das Wortgeländer.</td></tr>
+<tr><td>12 min</td><td>Spielrunden à 60 s</td><td>Erklärende Person steht mit dem Rücken zur Tafel oder nutzt das Handy. Teams wechseln automatisch nach Ablauf der Zeit.</td></tr>
+<tr><td>5 min</td><td>Sicherung</td><td>Drei schwierige Begriffe gemeinsam als Satz an die Tafel: „Ein … ist …, wenn …“.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul>
+<li><b>Einstieg / DaZ:</b> Sprache wählen – die Übersetzung steht klein unter dem Begriff. Die erklärende Person darf die Übersetzung lesen, muss aber auf Deutsch erklären.</li>
+<li><b>Stark / Verkürzer:</b> ohne Übersetzung und zusätzlich mit der Regel „kein Satz unter 6 Wörtern“ oder Fachbegriff mit Beispiel aus dem eigenen Betrieb erklären.</li>
+<li><b>Ruhige Variante:</b> Zweierteams ziehen gedruckte Karten am Tisch.</li></ul></div><div class="box"><h3>📚 Begriffe in diesem Satz</h3><p>Kassenbon (LF 3) · Reklamation (LF 10) · Umtausch (LF 10) · Sonderangebot (LF 5) · Inventur (LF 8) · Gewährleistung (LF 10) · Wechselgeld (LF 3) · Lieferschein (LF 7) · Mindesthaltbarkeitsdatum (LF 7) · Regal (LF 4) · Verkaufsgespräch (LF 2) · Ausbildungsvertrag (WiSo) · Rabatt (LF 9) · Lieferant (LF 6) · Betriebsrat (WiSo) · Barzahlung (LF 3)</p></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Eine Person erklärt den Begriff. Das eigene Team rät.", "es": "Una persona explica la palabra. Su equipo adivina.", "pt": "Uma pessoa explica a palavra. A sua equipa adivinha.", "ru": "Один человек объясняет слово. Его команда угадывает.", "ti": "ሓደ ሰብ ነቲ ቃል የብርሆ። ጉጅልኡ ይግምት።", "vi": "Một người giải thích từ. Đội của mình đoán.", "ar": "شخص واحد يشرح الكلمة. فريقه يخمّن.", "tr": "Bir kişi kavramı anlatır. Kendi takımı tahmin eder.", "uk": "Одна людина пояснює слово. Її команда вгадує."}, {"de": "Die verbotenen Wörter darf man nicht sagen. Auch nicht zeigen!", "es": "No se pueden decir las palabras prohibidas. ¡Tampoco señalar!", "pt": "Não se podem dizer as palavras proibidas. Nem apontar!", "ru": "Запрещённые слова говорить нельзя. Показывать тоже нельзя!", "ti": "እቶም ክልኩላት ቃላት ክትብሎም ኣይፍቀድን። ብኢድ ምርኣይ'ውን ኣይፍቀድን!", "vi": "Không được nói các từ cấm. Cũng không được chỉ tay!", "ar": "لا يجوز قول الكلمات الممنوعة. ولا الإشارة إليها!", "tr": "Yasaklı kelimeler söylenmez. Göstermek de yasak!", "uk": "Заборонені слова казати не можна. Показувати теж не можна!"}, {"de": "60 Sekunden pro Runde. Jeder erratene Begriff = 1 Punkt.", "es": "60 segundos por ronda. Cada palabra adivinada = 1 punto.", "pt": "60 segundos por ronda. Cada palavra adivinhada = 1 ponto.", "ru": "60 секунд на раунд. Каждое угаданное слово = 1 очко.", "ti": "60 ካልኢት ንሓደ ዙር። ዝተገመተ ቃል = 1 ነጥቢ።", "vi": "60 giây mỗi lượt. Mỗi từ đoán đúng = 1 điểm.", "ar": "60 ثانية لكل جولة. كل كلمة صحيحة = نقطة واحدة.", "tr": "Her tur 60 saniye. Bilinen her kavram = 1 puan.", "uk": "60 секунд на раунд. Кожне вгадане слово = 1 бал."}], "satz": ["Das ist ein/eine …", "Man braucht das, wenn …", "Im Laden sieht man das …", "Der Kunde / Die Kundin …", "Das Gegenteil ist …", "Es fängt mit … an."], "karten": [{"b": {"de": "Kassenbon", "es": "tique de compra", "pt": "talão de compra", "ru": "кассовый чек", "ti": "ቅብሊት ክፍሊት", "vi": "hóa đơn thanh toán", "ar": "إيصال الشراء", "tr": "kasa fişi", "uk": "касовий чек"}, "v": ["Kasse", "Zettel", "bezahlen", "Papier"], "lf": "LF 3"}, {"b": {"de": "Reklamation", "es": "reclamación", "pt": "reclamação", "ru": "претензия (жалоба на товар)", "ti": "ቅሬታ ብዛዕባ ንብረት", "vi": "khiếu nại", "ar": "شكوى على سلعة", "tr": "şikâyet (reklamasyon)", "uk": "рекламація"}, "v": ["Beschwerde", "kaputt", "Fehler", "zurück"], "lf": "LF 10"}, {"b": {"de": "Umtausch", "es": "cambio de producto", "pt": "troca", "ru": "обмен товара", "ti": "ምቕያር ንብረት", "vi": "đổi hàng", "ar": "استبدال السلعة", "tr": "değişim", "uk": "обмін товару"}, "v": ["tauschen", "zurückgeben", "andere", "Größe"], "lf": "LF 10"}, {"b": {"de": "Sonderangebot", "es": "oferta especial", "pt": "promoção", "ru": "специальное предложение", "ti": "ፍሉይ ቅናሽ", "vi": "hàng khuyến mãi", "ar": "عرض خاص", "tr": "özel teklif", "uk": "спеціальна пропозиція"}, "v": ["billig", "Preis", "Werbung", "Woche"], "lf": "LF 5"}, {"b": {"de": "Inventur", "es": "inventario", "pt": "inventário", "ru": "инвентаризация", "ti": "ቆጸራ ንብረት", "vi": "kiểm kê", "ar": "الجرد", "tr": "envanter sayımı", "uk": "інвентаризація"}, "v": ["zählen", "Lager", "Jahr", "Bestand"], "lf": "LF 8"}, {"b": {"de": "Gewährleistung", "es": "garantía legal", "pt": "garantia legal", "ru": "гарантия по закону", "ti": "ሕጋዊ ዋሕስ", "vi": "bảo hành theo luật", "ar": "الضمان القانوني", "tr": "yasal garanti", "uk": "гарантія за законом"}, "v": ["Garantie", "Mangel", "zwei Jahre", "Gesetz"], "lf": "LF 10"}, {"b": {"de": "Wechselgeld", "es": "el cambio (dinero)", "pt": "o troco", "ru": "сдача", "ti": "ምልሶ ገንዘብ", "vi": "tiền thối lại", "ar": "الباقي (الفكّة)", "tr": "para üstü", "uk": "решта"}, "v": ["Geld", "zurück", "Münzen", "Kasse"], "lf": "LF 3"}, {"b": {"de": "Lieferschein", "es": "albarán", "pt": "guia de remessa", "ru": "накладная", "ti": "ወረቐት ምብጻሕ ንብረት", "vi": "phiếu giao hàng", "ar": "إشعار التسليم", "tr": "irsaliye", "uk": "накладна"}, "v": ["Lieferung", "Papier", "Ware", "LKW"], "lf": "LF 7"}, {"b": {"de": "Mindesthaltbarkeitsdatum", "es": "fecha de consumo preferente", "pt": "data de validade", "ru": "срок годности", "ti": "ዕለት ምውዳእ ግዜ", "vi": "hạn sử dụng", "ar": "تاريخ الصلاحية", "tr": "son tüketim tarihi", "uk": "термін придатності"}, "v": ["Datum", "Lebensmittel", "essen", "ablaufen"], "lf": "LF 7"}, {"b": {"de": "Regal", "es": "estantería", "pt": "prateleira", "ru": "полка (стеллаж)", "ti": "መደርደሪያ", "vi": "kệ hàng", "ar": "رفّ", "tr": "raf", "uk": "полиця"}, "v": ["Ware", "stellen", "Brett", "Laden"], "lf": "LF 4"}, {"b": {"de": "Verkaufsgespräch", "es": "conversación de venta", "pt": "conversa de venda", "ru": "разговор с покупателем", "ti": "ዘተ መሸጣ", "vi": "cuộc trò chuyện bán hàng", "ar": "محادثة البيع", "tr": "satış görüşmesi", "uk": "розмова з покупцем"}, "v": ["Kunde", "reden", "verkaufen", "beraten"], "lf": "LF 2"}, {"b": {"de": "Ausbildungsvertrag", "es": "contrato de formación", "pt": "contrato de formação", "ru": "договор об обучении", "ti": "ውዕል ስልጠና ሞያ", "vi": "hợp đồng học nghề", "ar": "عقد التدريب المهني", "tr": "mesleki eğitim sözleşmesi", "uk": "договір про навчання"}, "v": ["Ausbildung", "unterschreiben", "Betrieb", "Papier"], "lf": "WiSo"}, {"b": {"de": "Rabatt", "es": "descuento", "pt": "desconto", "ru": "скидка", "ti": "ቅናሽ", "vi": "giảm giá", "ar": "خصم", "tr": "indirim", "uk": "знижка"}, "v": ["Prozent", "billiger", "Preis", "weniger"], "lf": "LF 9"}, {"b": {"de": "Lieferant", "es": "proveedor", "pt": "fornecedor", "ru": "поставщик", "ti": "ኣቕራቢ", "vi": "nhà cung cấp", "ar": "المورّد", "tr": "tedarikçi", "uk": "постачальник"}, "v": ["liefern", "Ware", "Firma", "bestellen"], "lf": "LF 6"}, {"b": {"de": "Betriebsrat", "es": "comité de empresa", "pt": "comissão de trabalhadores", "ru": "совет работников предприятия", "ti": "ባይቶ ሰራሕተኛታት", "vi": "hội đồng nhân viên", "ar": "مجلس العمال", "tr": "işyeri temsilciliği", "uk": "рада працівників"}, "v": ["Mitarbeiter", "wählen", "Chef", "Rechte"], "lf": "WiSo"}, {"b": {"de": "Barzahlung", "es": "pago en efectivo", "pt": "pagamento em dinheiro", "ru": "оплата наличными", "ti": "ብጥረ ገንዘብ ምኽፋል", "vi": "thanh toán tiền mặt", "ar": "الدفع نقداً", "tr": "nakit ödeme", "uk": "оплата готівкою"}, "v": ["bar", "Geld", "Scheine", "Karte"], "lf": "LF 3"}], "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır", "uk": "Як грати"}}};
+const GAME='Fachbegriff-Tabu.html';
+const LANGS=[['de','🇩🇪 Deutsch',''],['es','🇪🇸 ES','V26/1'],['pt','🇵🇹 PT','V26/1'],['ru','🇷🇺 RU','V26/1'],['ti','🇪🇷 TI','V26/1'],['vi','🇻🇳 VI','V26/2'],['ar','🇸🇦 AR','V26/2'],['tr','🇹🇷 TR','V26/2'],['uk','🇺🇦 UK','weitere']];
+const KEY='klassenspiele:lang';
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(!LANGS.some(l=>l[0]===lang))lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const S={teams:[{n:'Team A',p:0},{n:'Team B',p:0}],cur:0,deck:shuffle(DATA.karten.map((_,i)=>i)),i:0,run:false,sh:false};
+function card(){return DATA.karten[S.deck[S.i%S.deck.length]];}
+function renderGame(){
+ const c=card();
+ $('#game').innerHTML=`
+ <div class="score">${S.teams.map((t,k)=>`<div class="t ${k===S.cur?'cur':''}"><span>${t.n}</span><b>${t.p}</b></div>`).join('')}</div>
+ <div class="row" style="margin-top:12px">
+  <div class="timer" id="tm">1:00</div>
+  <button class="btn" id="go" ${S.run?'disabled':''}>▶ Runde starten (60 s)</button>
+  <span style="color:var(--mut)">dran: <b>${S.teams[S.cur].n}</b></span>
+ </div>
+ <div class="big" id="card">${S.run||S.sh?`
+   <span class="tag">${esc(c.lf)}</span>
+   <div class="term" style="margin-top:8px">${esc(c.b.de)}</div>${U(c.b)}
+   <div class="tabu">${c.v.map(w=>'<span>'+esc(w)+'</span>').join('')}</div>`
+  :`<div style="font-size:1.3em;color:var(--mut)">Karte verdeckt – nur die erklärende Person schaut hin.<br><br><button class="btn grey" id="peek">👁 Karte zeigen (ohne Zeit)</button></div>`}
+ </div>
+ <div class="row" style="justify-content:center">
+  <button class="btn ok" id="ok" ${S.run?'':'disabled'}>✓ Erraten (+1)</button>
+  <button class="btn bad" id="tb" ${S.run?'':'disabled'}>✗ Tabu-Wort gesagt</button>
+  <button class="btn grey" id="sk" ${S.run||S.sh?'':'disabled'}>↷ Überspringen</button>
+ </div>
+ <div class="box" style="margin-top:16px"><h3>🧱 Satzanfänge (Wortgeländer)</h3><div class="help">${DATA.satz.map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>
+ <div class="row"><button class="btn grey" id="rs">↺ Punkte zurücksetzen</button>
+  <label>Team-Namen: <input id="n0" value="${esc(S.teams[0].n)}" size="10"> <input id="n1" value="${esc(S.teams[1].n)}" size="10"></label></div>`;
+ const next=()=>{S.i++;S.sh=false;renderGame();};
+ $('#go').onclick=()=>{S.run=true;S.sh=false;renderGame();startTimer(60,()=>{S.run=false;S.cur=1-S.cur;S.i++;renderGame();});};
+ $('#ok').onclick=()=>{S.teams[S.cur].p++;next();};
+ $('#tb').onclick=()=>{next();};
+ $('#sk').onclick=()=>{next();};
+ const pk=$('#peek');if(pk)pk.onclick=()=>{S.sh=true;renderGame();};
+ $('#rs').onclick=()=>{S.teams.forEach(t=>t.p=0);renderGame();};
+ $('#n0').onchange=e=>{S.teams[0].n=e.target.value||'Team A';renderGame();};
+ $('#n1').onchange=e=>{S.teams[1].n=e.target.value||'Team B';renderGame();};
+ showT();
+}
+function buildPrint(){
+ $('#print').innerHTML='<div class="pcards">'+DATA.karten.map(c=>`<div class="pc"><div class="lf">Fachbegriff-Tabu · ${esc(c.lf)}</div>
+  <div class="term">${esc(c.b.de)}</div>${U(c.b)}
+  <div class="verb"><b>Verboten:</b> ${c.v.map(esc).join(' · ')}</div></div>`).join('')+'</div>';
+ $('#pinfo').textContent=DATA.karten.length+' Karten · 8 pro Seite';
+}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../tafel_zoom.js"></script>
+</body>
+</html>
