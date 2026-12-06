@@ -216,3 +216,10 @@ Jedes Quiz ist direkt beim Modul verlinkt (Kategorie „Lernspiel“, Übersicht
 Die Startseite der Quiz-Arena zeigt unter „Fertige Quizze“ alle Dateien aus `Quizze/liste.json` (nach Lernfeld gruppiert). Nach neuen Quizzen `python3 tools/quizarena/liste.py` ausführen.
 
 `tools/matmap/build.js` behält Links mit `?quiz=` beim Neubau (geprüft wird die Datei vor dem `?`).
+
+## Neu (06.12.2026)
+- **Startseite und Lobby mit Foto** (Unsplash, Vitaly Gariev). In der Lobby stehen die Lehrer-Einstellungen klein unten auf dem Foto.
+- **Kein Spielcode und keine Internetadresse mehr auf der Tafel:** Die Schüler kommen nur über den QR-Code ins Spiel (der Code steckt im QR-Code). „QR groß“ zeigt nur noch den QR-Code.
+- **Avatare:** 20 Tiere, 12 Farben und 12 Accessoires (Brille, Sonnenbrille, Krone, Zylinder, Partyhut, Schleife, Kopfhörer, Mütze, Blume, Fliege, Basecap, Schnurrbart).
+- **Zufallsnamen:** 50 Eigenschaften × 60 Namen (z. B. „KühnerFuchs54“).
+- **Sieger-Effekt am Ende:** per Zufall Goldregen, Konfettiregen, Feuerwerk, Luftballons oder Sternenregen – auf der Tafel und auf den Handys. Knopf „🎉 Nochmal feiern“ startet einen neuen Zufallseffekt.
