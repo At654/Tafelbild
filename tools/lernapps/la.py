@@ -43,3 +43,7 @@ def Q(frage,opts,richtig,erkl,profi=None):
 def App(id,titel,lf,modul,merk,aufgaben,datei=None):
     APPS.append({'id':id,'titel':{'de':titel},'lf':lf,'modul':modul,'sprachen':LANGS[:],'profi':True,
                  'merksatz':t(merk),'aufgaben':aufgaben,'__datei':datei})
+FF='Zwei Sätze sind falsch. Finde sie.|Два речення хибні. Знайди їх.|Два предложения неверны. Найди их.|Dos frases son falsas. Encuéntralas.|Duas frases estão erradas. Encontra-as.|İki cümle yanlış. Bul.|جملتان خاطئتان. جِدهما.|Có hai câu sai. Hãy tìm.'
+PZ='Was gehört zusammen?|Що до чого належить?|Что к чему относится?|¿Qué va junto?|O que combina?|Hangisi hangisiyle eşleşir?|ما الذي يتطابق؟|Cái nào đi với cái nào?'
+MS='Ergänze den Merksatz.|Доповни правило.|Дополни правило.|Completa la regla.|Completa a regra.|Kuralı tamamla.|أكمل القاعدة.|Hoàn thành câu ghi nhớ.'
+RF='Bring die Schritte in die richtige Reihenfolge.|Розстав кроки в правильному порядку.|Расставь шаги в правильном порядке.|Ordena los pasos.|Ordena os passos.|Adımları doğru sıraya koy.|رتّب الخطوات بالترتيب الصحيح.|Sắp xếp các bước theo đúng thứ tự.'
