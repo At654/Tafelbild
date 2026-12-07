@@ -8,7 +8,7 @@ mit QR-Login, eigenem Tempo und Podium auf dem Smartboard.
 - `Apps/` – eine `.json` je Lern-App. Neue Apps hier ablegen.
 - `Apps/katalog.json` – Liste der Apps, die in der Bibliothek erscheinen.
 
-## Die sieben Bausteine
+## Die acht Bausteine
 | Typ | Was die Schüler tun |
 |---|---|
 | `info` | Merkkarte lesen |
@@ -17,6 +17,7 @@ mit QR-Login, eigenem Tempo und Podium auf dem Smartboard.
 | `fehler` | alle falschen Aussagen antippen (Falsch-Finder) |
 | `reihenfolge` | Schritte in die richtige Reihenfolge bringen |
 | `luecke` | Lückentext mit Wortpool füllen |
+| `bild` | Zuordnung auf Bild: Beschriftungen den Buchstaben (A, B, C …) in einer Zeichnung zuordnen |
 | `quiz` | Multiple Choice, auch mehrere richtige Antworten |
 
 Bilder: statt eines Emojis kann jede Karte `"g":"<name>"` bekommen – dann wird eine eigene
@@ -25,6 +26,14 @@ geschenk, kaffee, kaese, palette, preisplakat, neonlicht, deckenlicht, spot, lic
 schuhwand, kasse, einkaufswagen, sofa, gartenmoebel, verkaeuferin, gang, musik, durchsage, duft,
 parfuem, wein, stoff, teppich, bildschirm, dekoinsel, farbe, laden, handtasche, kaffeemaschine,
 broetchen, sprechblase).
+
+Szenen für `bild` (gezeichnet, 400 × 260, Punkte als `{"x":…,"y":…,"text":{…}}`):
+kassenplatz, kassenbon, geldschein, regal, grundriss, preisschild, verpackung, schaufenster,
+koerper, angebot, lager. Neue Szenen stehen in `index.html` unter `const SZENE`.
+
+Im Ordner `tools/lernapps/` hängt `src_zz_mehr.py` (Hilfen `B()` und `ADD()` in `la.py`)
+Bild-, Reihenfolge- und Lückentext-Aufgaben **hinten** an vorhandene Apps an – so bleiben
+gespeicherte Einstellungen wie `aus=2,4` gültig. Bauen: `python3 tools/lernapps/build.py`.
 
 Jede Aufgabe kann eine `profi`-Frage haben: Die kommt nur, wenn der Schüler
 am Anfang „Profi" wählt (Basis = ohne Begründungsfragen).

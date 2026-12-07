@@ -36,6 +36,17 @@ def L(frage,satz,loes,abl,warum=None):
     a={'typ':'luecke','frage':t(frage),'satz':t(satz),'loesungen':[{'de':w} for w in loes],'ablenker':[{'de':w} for w in abl]}
     if warum:a['warum']=t(warum)
     return a
+def B(frage,szene,punkte,warum=None,profi=None):
+    """Zuordnung auf Bild: punkte = [(x,y,'Beschriftung|…'), …] auf 400×260 (siehe SZENE in index.html)"""
+    a={'typ':'bild','frage':t(frage),'szene':szene,'punkte':[{'x':x,'y':y,'text':t(s)} for x,y,s in punkte]}
+    if warum:a['warum']=t(warum)
+    if profi:a['profi']=profi
+    return a
+def ADD(id,*aufgaben):
+    """hängt Aufgaben hinten an eine vorhandene App an (Nummern der alten Aufgaben bleiben gleich)"""
+    for a in APPS:
+        if a['id']==id: a['aufgaben'].extend(aufgaben); return
+    raise KeyError(id)
 def Q(frage,opts,richtig,erkl,profi=None):
     a={'typ':'quiz','frage':t(frage),'optionen':[t(o) for o in opts],'richtig':richtig,'erklaerung':t(erkl)}
     if profi:a['profi']=profi
@@ -46,5 +57,6 @@ def App(id,titel,lf,modul,merk,aufgaben,datei=None):
 FF='Zwei Sätze sind falsch. Finde sie.|Два речення хибні. Знайди їх.|Два предложения неверны. Найди их.|Dos frases son falsas. Encuéntralas.|Duas frases estão erradas. Encontra-as.|İki cümle yanlış. Bul.|جملتان خاطئتان. جِدهما.|Có hai câu sai. Hãy tìm.'
 PZ='Was gehört zusammen?|Що до чого належить?|Что к чему относится?|¿Qué va junto?|O que combina?|Hangisi hangisiyle eşleşir?|ما الذي يتطابق؟|Cái nào đi với cái nào?'
 MS='Ergänze den Merksatz.|Доповни правило.|Дополни правило.|Completa la regla.|Completa a regra.|Kuralı tamamla.|أكمل القاعدة.|Hoàn thành câu ghi nhớ.'
+BT='Was ist wo? Ordne die Begriffe dem Bild zu.|Що де? Признач поняття до малюнка.|Что где? Соотнеси понятия с картинкой.|¿Qué está dónde? Asigna los términos a la imagen.|O que está onde? Liga os termos à imagem.|Ne nerede? Kavramları resimle eşleştir.|ما مكان كل شيء؟ اربط المفاهيم بالصورة.|Cái gì ở đâu? Gắn các khái niệm vào hình.'
 RF='Bring die Schritte in die richtige Reihenfolge.|Розстав кроки в правильному порядку.|Расставь шаги в правильном порядке.|Ordena los pasos.|Ordena os passos.|Adımları doğru sıraya koy.|رتّب الخطوات بالترتيب الصحيح.|Sắp xếp các bước theo đúng thứ tự.'
 def N(s): return '|'.join([s]*8)

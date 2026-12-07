@@ -307,6 +307,24 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .gap.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
 .pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .pool button{border-radius:999px;padding:.5em 1em;font-weight:700}
+.szwrap{margin-top:10px;position:sticky;top:6px;z-index:3}
+.szene{display:block;width:100%;height:auto;border-radius:14px;border:2px solid var(--line);background:#e3ebf5;touch-action:manipulation}
+.szene text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.szene .pin{cursor:pointer}
+.szene .pin circle{fill:#1f5fa8;stroke:#fff;stroke-width:3.5;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.szene .pin text{fill:#fff;font-size:17px;font-weight:800;pointer-events:none}
+.szene .pin.sel circle{fill:#e8a900}
+.szene .pin.ok circle{fill:#1f8a4c}
+.szene .pin.bad circle{fill:#c9263d}
+.szpool{margin-top:12px}
+.szpool button{border-radius:14px;text-align:left;line-height:1.25}
+.szpool button .tr{font-size:.85rem;font-weight:400}
+.szpool button.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 18%,var(--surface))}
+.szpool button.bad{animation:shake .4s;border-color:var(--bad)}
+.szleg{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.szrow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.szrow b{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:50%;background:var(--ok);color:#fff}
+.szrow .tr{font-size:.85rem}
 .pool button.used{opacity:.35}
 .fb{border-radius:14px;padding:12px 14px;margin-top:14px;font-weight:700}
 .fb.ok{background:color-mix(in srgb,var(--ok) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line))}
@@ -1853,9 +1871,21 @@ vi:{skip:"Bỏ qua (không có điểm)",skipped:"đã bỏ qua"},
 ti:{skip:"ሕለፍ (ነጥቢ የለን)",skipped:"ዝሓለፈ"}
 };
 for(const l of Object.keys(UI3)){UI[l]=Object.assign(UI[l]||{},UI3[l]);}
+const UI4={
+de:{bildTxt:"Tippe eine Beschriftung an – dann den passenden Buchstaben im Bild."},
+ru:{bildTxt:"Нажми на подпись – потом на нужную букву на картинке."},
+uk:{bildTxt:"Натисни на підпис – потім на потрібну літеру на малюнку."},
+pt:{bildTxt:"Toca numa legenda – depois na letra certa na imagem."},
+es:{bildTxt:"Toca una etiqueta y después la letra correcta en la imagen."},
+ar:{bildTxt:"المس عنوانًا ثم الحرف المناسب في الصورة."},
+tr:{bildTxt:"Bir etikete dokun – sonra resimdeki doğru harfe."},
+vi:{bildTxt:"Chạm vào một nhãn – rồi chạm vào chữ cái đúng trong hình."},
+ti:{bildTxt:"ሓደ ጽሑፍ ጠውቕ – ድሕሪኡ ነቲ ዝሰማማዕ ፊደል ኣብቲ ስእሊ ጠውቕ።"}
+};
+for(const l of Object.keys(UI4)){UI[l]=Object.assign(UI[l]||{},UI4[l]);}
 const RTL=["ar"];
 const FLAG={de:"🇩🇪",ru:"🇷🇺",uk:"🇺🇦",pt:"🇵🇹",es:"🇪🇸",ar:"🇸🇦",tr:"🇹🇷",vi:"🇻🇳",ti:"🇪🇷"};
-const TYPNAME={sortier:"Ecken-Sortierer",paare:"Paare finden",fehler:"Falsch-Finder",reihenfolge:"Reihenfolge",luecke:"Lückentext",quiz:"Quiz",info:"Merkkarte"};
+const TYPNAME={sortier:"Ecken-Sortierer",paare:"Paare finden",fehler:"Falsch-Finder",reihenfolge:"Reihenfolge",luecke:"Lückentext",bild:"Zuordnung auf Bild",quiz:"Quiz",info:"Merkkarte"};
 
 /* Text in Sprache l, darunter die Übersetzung (wenn l nicht Deutsch) */
 function tt(o,l,cls){
@@ -2317,6 +2347,182 @@ TYP.quiz=function(a,c){
   }
 };
 
+/* =========================================================
+   Szenen für „Zuordnung auf Bild“ (Typ bild) – 400 × 260
+   in der App-Datei: "szene":"kassenplatz", "punkte":[{"x":..,"y":..,"text":{..}}]
+   ========================================================= */
+const SZ_T=(x,y,s,txt,f,w,a)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f||GB.ln}" font-weight="${w||400}"${a?` text-anchor="${a}"`:""}>${txt}</text>`;
+const SZ_STRICH=(x,y,w,hh)=>{let s="";const b=[2,1,1,3,1,2,2,1,3,1,1,2,1,1,3,2,1,2,1,1,2,3,1,1,2,1];let p=x,k=0;while(p<x+w-3){const d=b[k%b.length];if(k%2===0)s+=`<rect x="${p}" y="${y}" width="${d}" height="${hh}" fill="${GB.ln}"/>`;p+=d+1;k++;}return s;};
+const SZENE={
+kassenplatz:`<rect width="400" height="260" fill="#e3ebf5"/><rect y="186" width="400" height="74" fill="#d4dde8"/>
+<rect x="196" y="40" width="6" height="120" fill="#5d6b7c"/><rect x="168" y="26" width="62" height="30" rx="4" fill="${GB.ln}"/>${SZ_T(199,47,15,"12,47 €","#7CFC9A",700,"middle")}
+<rect x="262" y="112" width="8" height="50" fill="#5d6b7c"/><rect x="232" y="66" width="72" height="50" rx="5" fill="${GB.ln}"/><rect x="237" y="71" width="62" height="40" fill="#8fc2ff"/><path d="M242 80 H290 M242 88 H280 M242 96 H286" stroke="${GB.br}" stroke-width="3"/>
+<rect x="8" y="160" width="384" height="16" rx="4" fill="#7d8da1"/><rect x="8" y="176" width="384" height="74" fill="#9aa8b8"/>
+<rect x="16" y="162" width="160" height="12" rx="6" fill="#2b3644"/><path d="M30 163V173M46 163V173M62 163V173M78 163V173M94 163V173M110 163V173M126 163V173M142 163V173M158 163V173" stroke="#4a596c" stroke-width="2"/>
+<rect x="22" y="126" width="22" height="36" rx="2" fill="${GB.hell}" stroke="${GB.grau}"/><rect x="22" y="138" width="22" height="10" fill="${GB.br}"/><circle cx="62" cy="151" r="11" fill="${GB.ro}"/><rect x="132" y="138" width="40" height="24" rx="2" fill="${GB.ge}"/><rect x="80" y="155" width="16" height="7" rx="2" fill="${GB.gn}"/>
+<rect x="180" y="146" width="60" height="30" rx="4" fill="#2b3644"/><rect x="186" y="151" width="48" height="16" rx="2" fill="#5b2330"/><path d="M190 159 H230" stroke="#ff4d4d" stroke-width="2.5"/>
+<rect x="312" y="104" width="10" height="20" fill="${GB.hell}" stroke="${GB.grau}"/><rect x="304" y="122" width="40" height="34" rx="4" fill="#3b4656"/><rect x="310" y="104" width="24" height="22" fill="${GB.hell}" stroke="${GB.grau}"/><path d="M314 110 H330 M314 115 H326 M314 120 H330" stroke="${GB.grau}" stroke-width="2"/>
+<rect x="354" y="116" width="30" height="44" rx="5" fill="${GB.ln}"/><rect x="358" y="120" width="22" height="12" rx="1" fill="#8fc2ff"/><g fill="${GB.grau}"><circle cx="362" cy="139" r="2.4"/><circle cx="369" cy="139" r="2.4"/><circle cx="376" cy="139" r="2.4"/><circle cx="362" cy="146" r="2.4"/><circle cx="369" cy="146" r="2.4"/><circle cx="376" cy="146" r="2.4"/></g><circle cx="376" cy="153" r="2.6" fill="${GB.gn}"/>
+<rect x="250" y="194" width="120" height="38" rx="3" fill="#8796a8" stroke="#5d6b7c" stroke-width="2"/><rect x="292" y="207" width="36" height="8" rx="4" fill="#3b4656"/>
+<rect x="20" y="194" width="120" height="38" rx="3" fill="#8796a8" stroke="#5d6b7c" stroke-width="2"/>`,
+
+geldschein:`<rect width="400" height="260" fill="#e3ebf5"/>
+<rect x="20" y="34" width="360" height="192" rx="10" fill="#f6c27a" stroke="#c98a3a" stroke-width="3"/>
+<rect x="30" y="44" width="340" height="172" rx="6" fill="none" stroke="#e0a253" stroke-width="2"/>
+<ellipse cx="78" cy="118" rx="36" ry="46" fill="#fbe3bd" stroke="#e8b46c" stroke-width="2"/><ellipse cx="78" cy="106" rx="13" ry="16" fill="#f0cf9c"/><path d="M56 150 Q78 124 100 150" fill="#f0cf9c"/>
+<path d="M150 40 V220" stroke="#3b4656" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M196 70 Q240 40 284 70 L284 180 Q240 205 196 180 Z" fill="#e89a3c" opacity=".55"/>${SZ_T(240,140,40,"50","#a35a12",800,"middle")}
+<rect x="300" y="38" width="30" height="184" fill="url(#szHolo)"/>
+<defs><linearGradient id="szHolo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e2ec"/><stop offset=".3" stop-color="#b8f0e0"/><stop offset=".55" stop-color="#e3c8f5"/><stop offset=".8" stop-color="#c8ddff"/><stop offset="1" stop-color="#d9e2ec"/></linearGradient></defs>
+${SZ_T(64,206,30,"50","#1f8a4c",800,"middle")}${SZ_T(352,80,24,"50","#a35a12",800,"middle")}
+<path d="M348 150 l10 -8 M348 160 l10 -8 M348 170 l10 -8 M348 180 l10 -8 M348 190 l10 -8" stroke="#a35a12" stroke-width="3" stroke-linecap="round"/>
+${SZ_T(178,62,12,"EURO · EYPΩ","#a35a12",700)}`,
+
+regal:`<rect width="400" height="260" fill="#e3ebf5"/><rect y="240" width="400" height="20" fill="#c3cfdd"/>
+<path d="M60 240 V40" stroke="${GB.grau}" stroke-width="2"/>
+${[[240,"0 m"],[170,"0,70 m"],[120,"1,20 m"],[70,"1,70 m"]].map(([y,t])=>`<path d="M54 ${y} H66" stroke="${GB.ln}" stroke-width="2"/>${SZ_T(50,y+4,11,t,GB.ln,700,"end")}`).join("")}
+<path d="M66 170 H150 M66 120 H150 M66 70 H150" stroke="${GB.grau}" stroke-width="1.5" stroke-dasharray="4 4"/>
+<circle cx="104" cy="82" r="11" fill="${GB.haut}"/><path d="M93 78 A11 11 0 0 1 115 78 L115 74 A11 11 0 0 0 93 74Z" fill="${GB.ln}"/><path d="M90 160 Q90 96 104 96 Q118 96 118 160 Z" fill="${GB.br}"/><rect x="94" y="158" width="8" height="82" fill="#33475e"/><rect x="106" y="158" width="8" height="82" fill="#33475e"/>
+<rect x="160" y="30" width="200" height="210" fill="#f4f7fb" stroke="${GB.ln}" stroke-width="3"/>
+<path d="M160 70 H360 M160 120 H360 M160 170 H360" stroke="${GB.ln}" stroke-width="4"/>
+<g><rect x="172" y="42" width="24" height="26" fill="${GB.grau}"/><rect x="202" y="48" width="24" height="20" fill="${GB.grau}"/><rect x="300" y="44" width="40" height="24" fill="${GB.grau}"/></g>
+<g><rect x="172" y="84" width="22" height="34" rx="3" fill="${GB.ro}"/><rect x="200" y="84" width="22" height="34" rx="3" fill="${GB.ro}"/><rect x="300" y="84" width="22" height="34" rx="3" fill="${GB.vi}"/><rect x="328" y="84" width="22" height="34" rx="3" fill="${GB.vi}"/></g>
+<g><rect x="172" y="134" width="26" height="34" rx="3" fill="${GB.gn}"/><rect x="204" y="134" width="26" height="34" rx="3" fill="${GB.gn}"/><rect x="300" y="134" width="22" height="34" rx="3" fill="${GB.ge}"/><rect x="328" y="134" width="22" height="34" rx="3" fill="${GB.ge}"/></g>
+<g><rect x="172" y="196" width="44" height="42" rx="2" fill="${GB.ho}"/><rect x="222" y="206" width="30" height="32" rx="2" fill="${GB.ho}"/><rect x="300" y="200" width="48" height="38" rx="2" fill="#8a5f2c"/></g>`,
+
+grundriss:`<rect width="400" height="260" fill="#e3ebf5"/>
+<rect x="20" y="16" width="360" height="226" fill="#fdfdfd" stroke="${GB.ln}" stroke-width="5"/>
+<path d="M40 242 H110" stroke="#fdfdfd" stroke-width="8"/><path d="M40 238 V250 M110 238 V250" stroke="${GB.ln}" stroke-width="3"/>${SZ_T(75,256,10,"Eingang",GB.ln,700,"middle")}
+<rect x="26" y="22" width="348" height="22" fill="#cfe4ff" stroke="${GB.br}" stroke-width="2"/>${SZ_T(200,37,11,"Kühlregal: Milch · Butter · Joghurt",GB.br,700,"middle")}
+<rect x="352" y="50" width="20" height="150" fill="${GB.ge}" opacity=".55"/>
+${[110,170,230,290].map(x=>`<rect x="${x}" y="70" width="22" height="110" fill="${GB.grau}"/><rect x="${x}" y="64" width="22" height="8" fill="${GB.ro}"/>`).join("")}
+<rect x="140" y="204" width="42" height="18" rx="3" fill="${GB.br}"/><rect x="212" y="204" width="42" height="18" rx="3" fill="${GB.br}"/><rect x="146" y="196" width="10" height="8" fill="${GB.ln}"/><rect x="218" y="196" width="10" height="8" fill="${GB.ln}"/>
+<rect x="26" y="50" width="14" height="14" fill="${GB.grau}" opacity=".5"/>
+<path d="M75 226 Q90 200 140 192 Q300 190 330 150 Q340 80 260 56 Q140 50 80 90" stroke="${GB.gn}" stroke-width="3" fill="none" stroke-dasharray="7 6"/><path d="M84 82 L78 92 L90 94" fill="none" stroke="${GB.gn}" stroke-width="3"/>`,
+
+preisschild:`<rect width="400" height="260" fill="#e3ebf5"/><rect x="10" y="28" width="380" height="18" fill="#9aa8b8"/>
+<rect x="30" y="46" width="340" height="190" rx="8" fill="#fff8d6" stroke="${GB.ge}" stroke-width="3"/>
+${SZ_T(48,80,22,"Apfelschorle",GB.ln,800)}${SZ_T(48,104,15,"naturtrüb · PET-Flasche",GB.ln)}
+${SZ_T(48,138,18,"1,5 l",GB.br,800)}
+${SZ_T(352,150,46,"1,29 €",GB.ro,800,"end")}
+${SZ_T(350,180,15,"zzgl. 0,25 € Pfand",GB.ln,700,"end")}
+${SZ_T(48,176,14,"1 l = 0,86 €",GB.ln,400)}
+${SZ_STRICH(48,192,110,30)}${SZ_T(48,232,9,"4 012345 678901",GB.ln)}`,
+
+verpackung:`<rect width="400" height="260" fill="#e3ebf5"/>
+<rect x="24" y="12" width="352" height="238" rx="6" fill="#fbf3e4" stroke="${GB.ho}" stroke-width="3"/>
+<rect x="24" y="12" width="352" height="34" rx="6" fill="${GB.ho}"/>${SZ_T(40,36,19,"Haferkekse mit Schokolade","#fff",800)}
+${SZ_T(36,66,11,"Zutaten:",GB.ln,800)}${SZ_T(36,86,11,"Haferflocken 40 %, WEIZENMEHL,",GB.ln)}${SZ_T(36,100,11,"Zucker, Schokolade 15 %,",GB.ln)}${SZ_T(36,114,11,"Butter (MILCH), Salz",GB.ln)}
+<rect x="36" y="122" width="160" height="80" fill="#fff" stroke="${GB.ln}"/>${SZ_T(42,135,10,"Nährwerte je 100 g",GB.ln,800)}
+${[["Energie","2010 kJ"],["Fett","21 g"],["Zucker","24 g"],["Eiweiß","7 g"],["Salz","0,6 g"]].map(([a,b],k)=>`<path d="M36 ${139+k*12.5} H196" stroke="${GB.grau}"/>${SZ_T(42,149+k*12.5,9.5,a)}${SZ_T(190,149+k*12.5,9.5,b,GB.ln,400,"end")}`).join("")}
+${SZ_T(36,220,11,"Hersteller: Nordkeks GmbH,",GB.ln)}${SZ_T(36,234,11,"Hafenstr. 3, 27568 Bremerhaven",GB.ln)}
+<rect x="254" y="56" width="110" height="50" rx="4" fill="#fff" stroke="${GB.ro}" stroke-width="2"/>${SZ_T(309,70,9,"mindestens",GB.ln,400,"middle")}${SZ_T(309,81,9,"haltbar bis:",GB.ln,400,"middle")}${SZ_T(309,99,15,"12.05.2027",GB.ro,800,"middle")}
+${SZ_T(364,140,26,"250 g ℮",GB.ln,800,"end")}
+${SZ_STRICH(258,182,104,34)}${SZ_T(258,228,9,"4 006789 012345",GB.ln)}`,
+
+schaufenster:`<rect width="400" height="260" fill="#cfd8e3"/>
+<rect x="14" y="14" width="372" height="30" fill="${GB.br}"/>${SZ_T(200,36,17,"MODE HANSEN","#fff",800,"middle")}
+<rect x="24" y="52" width="352" height="196" fill="#24364f" stroke="${GB.ln}" stroke-width="6"/>
+<rect x="30" y="58" width="340" height="12" fill="#3a4b63"/>
+<rect x="70" y="58" width="16" height="10" fill="${GB.ln}"/><path d="M78 68 L46 210 H128 Z" fill="${GB.ge}" opacity=".22"/>
+<rect x="262" y="58" width="16" height="10" fill="${GB.ln}"/><path d="M270 68 L232 210 H318 Z" fill="${GB.ge}" opacity=".22"/>
+<path d="M330 214 L352 150 L374 214 Z" fill="${GB.gn}"/><path d="M336 190 L352 130 L368 190 Z" fill="#26a35c"/><circle cx="352" cy="128" r="5" fill="${GB.ge}"/><circle cx="344" cy="176" r="3" fill="${GB.ro}"/><circle cx="360" cy="196" r="3" fill="${GB.ro}"/>
+<rect x="44" y="208" width="80" height="34" fill="#e7ecf3"/><rect x="92" y="196" width="40" height="46" fill="#d5dde8"/>
+<circle cx="88" cy="96" r="12" fill="#e7ecf3"/><rect x="84" y="106" width="8" height="8" fill="#e7ecf3"/><path d="M66 118 H110 L116 172 H60 Z" fill="${GB.ro}"/><path d="M74 172 L70 208 M102 172 L106 208" stroke="#e7ecf3" stroke-width="5"/>
+<rect x="200" y="214" width="110" height="28" fill="#e7ecf3"/>
+<path d="M222 214 L218 176 Q236 166 252 176 L254 214 Z" fill="${GB.vi}"/><rect x="262" y="186" width="34" height="28" rx="4" fill="${GB.ho}"/><path d="M266 186 A13 10 0 0 1 292 186" stroke="${GB.ln}" stroke-width="3" fill="none"/>
+<rect x="134" y="140" width="44" height="28" rx="3" fill="#fff"/>${SZ_T(156,159,13,"79,95 €",GB.ro,800,"middle")}<path d="M134 154 L118 150" stroke="#fff" stroke-width="1.5"/>`,
+
+koerper:`<rect width="400" height="260" fill="#e3ebf5"/><rect y="236" width="400" height="24" fill="#c3cfdd"/>
+<circle cx="120" cy="62" r="24" fill="${GB.haut}"/><path d="M96 58 A24 24 0 0 1 144 58 L144 48 A24 24 0 0 0 96 48 Z" fill="${GB.ln}"/><circle cx="112" cy="62" r="3" fill="${GB.ln}"/><circle cx="130" cy="62" r="3" fill="${GB.ln}"/><path d="M110 72 Q121 80 132 72" stroke="${GB.ln}" stroke-width="3" fill="none"/>
+<path d="M92 160 Q90 96 120 94 Q150 96 148 160 Z" fill="${GB.br}"/><rect x="104" y="158" width="14" height="78" fill="#33475e"/><rect x="122" y="158" width="14" height="78" fill="#33475e"/>
+<path d="M146 104 L190 128" stroke="${GB.br}" stroke-width="14" stroke-linecap="round"/><path d="M186 120 q14 -2 16 10 q-8 6 -16 4 z" fill="${GB.haut}"/>
+<path d="M94 104 L82 150" stroke="${GB.br}" stroke-width="14" stroke-linecap="round"/><circle cx="81" cy="156" r="7" fill="${GB.haut}"/>
+<circle cx="300" cy="66" r="22" fill="${GB.haut}"/><path d="M278 62 A22 22 0 0 1 322 62 L322 54 A22 22 0 0 0 278 54 Z" fill="#7a4a22"/><circle cx="293" cy="66" r="3" fill="${GB.ln}"/><circle cx="309" cy="66" r="3" fill="${GB.ln}"/><path d="M293 76 Q301 81 309 76" stroke="${GB.ln}" stroke-width="3" fill="none"/>
+<path d="M274 160 Q272 98 300 96 Q328 98 326 160 Z" fill="${GB.gn}"/><rect x="284" y="158" width="14" height="78" fill="#4a4a4a"/><rect x="302" y="158" width="14" height="78" fill="#4a4a4a"/><path d="M278 106 L268 150 M322 106 L332 150" stroke="${GB.gn}" stroke-width="13" stroke-linecap="round"/>
+<path d="M150 214 H262" stroke="${GB.ro}" stroke-width="3"/><path d="M150 214 l10 -6 v12 z M262 214 l-10 -6 v12 z" fill="${GB.ro}"/>${SZ_T(206,206,14,"ca. 1 m",GB.ro,800,"middle")}
+${SZ_T(120,252,13,"Verkäuferin",GB.ln,700,"middle")}${SZ_T(300,252,13,"Kunde",GB.ln,700,"middle")}`,
+
+angebot:`<rect width="400" height="260" fill="#e3ebf5"/>
+<rect x="18" y="6" width="364" height="250" rx="4" fill="#fff" stroke="${GB.grau}" stroke-width="2"/>
+<rect x="18" y="6" width="364" height="30" rx="4" fill="${GB.br}"/>${SZ_T(30,26,14,"Textil Meyer GmbH · Großhandel","#fff",800)}
+${SZ_T(30,52,10,"Boutique Lina",GB.ln)}${SZ_T(30,64,10,"Hafenstr. 8, Bremerhaven",GB.ln)}${SZ_T(370,52,10,"Hamburg, 07.12.2026",GB.ln,400,"end")}
+${SZ_T(30,86,14,"Angebot",GB.ln,800)}
+<rect x="30" y="94" width="340" height="18" fill="${GB.bg}"/>${SZ_T(36,107,10,"Artikel",GB.ln,800)}${SZ_T(236,107,10,"Menge",GB.ln,800)}${SZ_T(364,107,10,"Preis je Stück",GB.ln,800,"end")}
+${SZ_T(36,126,11,"Winterjacke „Nord“",GB.ln)}${SZ_T(236,126,11,"50 Stück",GB.ln)}${SZ_T(364,126,12,"45,00 €",GB.ln,800,"end")}
+<path d="M30 134 H370" stroke="${GB.grau}"/>
+${SZ_T(36,154,11,"Ab 50 Stück: 10 % Mengenrabatt",GB.ln)}
+${SZ_T(36,178,11,"Zahlung: innerhalb 10 Tagen 2 % Skonto,",GB.ln)}${SZ_T(36,191,11,"30 Tage netto",GB.ln)}
+${SZ_T(36,220,11,"Lieferung: frei Haus, in 5 Werktagen",GB.ln)}
+${SZ_T(36,244,10,"Mit freundlichen Grüßen – K. Meyer",GB.ln)}`,
+
+lager:`<rect width="400" height="260" fill="#e3ebf5"/><rect y="220" width="400" height="40" fill="#b9c4d1"/>
+<rect x="160" y="40" width="150" height="180" fill="none" stroke="${GB.ln}" stroke-width="3"/><path d="M160 100 H310 M160 160 H310" stroke="${GB.ln}" stroke-width="3"/>
+<rect x="168" y="66" width="40" height="32" fill="${GB.ho}"/><rect x="214" y="72" width="34" height="26" fill="${GB.ho}"/><rect x="256" y="62" width="46" height="36" fill="#8a5f2c"/><rect x="170" y="124" width="54" height="34" fill="${GB.ho}"/><rect x="236" y="130" width="40" height="28" fill="${GB.ho}"/><rect x="170" y="184" width="46" height="34" fill="#8a5f2c"/><rect x="226" y="190" width="70" height="28" fill="${GB.ho}"/>
+<rect x="330" y="96" width="54" height="124" fill="#9aa8b8" stroke="${GB.ln}" stroke-width="2"/><circle cx="374" cy="160" r="3" fill="${GB.ln}"/>
+<rect x="330" y="62" width="54" height="26" rx="2" fill="${GB.gn}"/><circle cx="345" cy="70" r="3" fill="#fff"/><path d="M345 74 L342 82 M345 74 L351 80 M344 76 L338 76 M343 82 L349 84" stroke="#fff" stroke-width="2"/><path d="M356 75 H378 M372 70 L378 75 L372 80" stroke="#fff" stroke-width="2.5" fill="none"/>
+<rect x="26" y="70" width="40" height="34" rx="3" fill="${GB.ro}"/>${SZ_T(46,92,9,"FEUER","#fff",800,"middle")}${SZ_T(46,101,7,"LÖSCHER","#fff",700,"middle")}
+<rect x="36" y="140" width="20" height="56" rx="8" fill="${GB.ro}"/><rect x="40" y="130" width="12" height="12" fill="${GB.ln}"/><path d="M52 134 Q66 140 60 160" stroke="${GB.ln}" stroke-width="3" fill="none"/>
+<rect x="88" y="140" width="36" height="28" rx="3" fill="${GB.gn}"/><path d="M106 146 V162 M98 154 H114" stroke="#fff" stroke-width="5"/>
+<path d="M98 222 L120 186 L142 222 Z" fill="${GB.ge}" stroke="${GB.ln}" stroke-width="2"/>${SZ_T(120,216,20,"!",GB.ln,800,"middle")}
+<circle cx="100" cy="26" r="16" fill="${GB.br}"/><path d="M91 31 L91 22 Q98 19 102 26 L111 30 Z" fill="#fff"/>`,
+
+kassenbon:`<rect width="400" height="260" fill="#e3ebf5"/>
+<path d="M110 4 H290 V250 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 l-10 6 l-10 -6 Z" fill="#fff" stroke="${GB.grau}"/>
+${SZ_T(200,22,13,"FRISCHMARKT KRAUSE",GB.ln,800,"middle")}${SZ_T(200,35,9,"Hafenstr. 9 · Bremerhaven",GB.ln,400,"middle")}
+${SZ_T(122,56,10,"Vollmilch 1 l",GB.ln)}${SZ_T(278,56,10,"1,19 A",GB.ln,400,"end")}
+${SZ_T(122,69,10,"Äpfel 1 kg",GB.ln)}${SZ_T(278,69,10,"2,49 A",GB.ln,400,"end")}
+${SZ_T(122,82,10,"Spülmittel",GB.ln)}${SZ_T(278,82,10,"1,79 B",GB.ln,400,"end")}
+<path d="M118 90 H282" stroke="${GB.ln}" stroke-dasharray="3 2"/>
+${SZ_T(122,106,13,"SUMME EUR",GB.ln,800)}${SZ_T(278,106,13,"5,47",GB.ln,800,"end")}
+${SZ_T(122,122,10,"Bar",GB.ln)}${SZ_T(278,122,10,"10,00",GB.ln,400,"end")}${SZ_T(122,135,10,"Rückgeld",GB.ln)}${SZ_T(278,135,10,"4,53",GB.ln,400,"end")}
+<path d="M118 143 H282" stroke="${GB.ln}" stroke-dasharray="3 2"/>
+${SZ_T(122,157,9,"A  7 % USt   0,24   Netto 3,44",GB.ln)}${SZ_T(122,169,9,"B 19 % USt   0,29   Netto 1,50",GB.ln)}
+<path d="M118 177 H282" stroke="${GB.ln}" stroke-dasharray="3 2"/>
+${SZ_T(122,192,10,"07.12.2026   14:32   Kasse 2",GB.ln)}
+${SZ_T(122,210,8,"TSE-Signatur: k8Fz…Q2w=",GB.ln)}${SZ_T(122,221,8,"TSE-Start: 14:31:57",GB.ln)}
+${SZ_T(200,240,10,"Vielen Dank für Ihren Einkauf!",GB.ln,700,"middle")}`
+};
+
+TYP.bild=function(a,c){
+  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${h(T(c.L,"bildTxt"))}</div>`);
+  const pk=a.punkte||[],BU="ABCDEFGHIJ";
+  const wrap=document.createElement("div");wrap.className="szwrap";
+  wrap.innerHTML=`<svg class="szene" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">${SZENE[a.szene]||""}${pk.map((p,n)=>
+    `<g class="pin" data-n="${n}" transform="translate(${p.x} ${p.y})"><circle r="17"/><text y="6" text-anchor="middle">${BU[n]}</text></g>`).join("")}</svg>`;
+  c.body.appendChild(wrap);
+  const pool=document.createElement("div");pool.className="pool szpool";c.body.appendChild(pool);
+  const leg=document.createElement("div");leg.className="szleg";c.body.appendChild(leg);
+  const fbBox=document.createElement("div");c.body.appendChild(fbBox);
+  const pins=[...wrap.querySelectorAll(".pin")];
+  let selK=null,selP=null,offen=pk.length;const erst={},chips=[];
+  function auswahl(){chips.forEach((b,n)=>b.classList.toggle("sel",n===selK));pins.forEach((g,n)=>g.classList.toggle("sel",n===selP));}
+  function pruef(){
+    if(selK===null||selP===null){auswahl();return;}
+    const k=selK,p=selP;selK=selP=null;auswahl();
+    fbBox.innerHTML="";
+    if(k===p){
+      piep(true);c.punkt(!erst[k]);offen--;
+      pins[p].classList.add("ok");chips[k].remove();
+      leg.insertAdjacentHTML("beforeend",`<div class="szrow"><b>${BU[p]}</b><span>${ttInline(pk[p].text,c.L)}</span></div>`);
+      const rows=[...leg.children].sort((x,y)=>x.firstChild.textContent.localeCompare(y.firstChild.textContent));rows.forEach(r=>leg.appendChild(r));
+      if(pk[p].warum)c.fb(fbBox,true,"richtig",pk[p].warum);
+      if(offen===0){fbBox.innerHTML="";c.fb(fbBox,true,"richtig",a.warum);setTimeout(()=>c.fertig(),a.warum?1500:800);}
+    }else{
+      piep(false);if(!erst[k]){erst[k]=1;c.merkFehler();}
+      pins[p].classList.add("bad");chips[k].classList.add("bad");
+      setTimeout(()=>{pins[p].classList.remove("bad");chips[k].classList.remove("bad");},500);
+      c.fb(fbBox,false,"falsch",null);
+    }
+  }
+  pins.forEach((g,n)=>{g.addEventListener("click",()=>{if(g.classList.contains("ok"))return;selP=(selP===n?null:n);pruef();});});
+  shuffle(pk.map((p,n)=>n)).forEach(n=>{
+    const b=document.createElement("button");b.innerHTML=ttInline(pk[n].text,c.L);chips[n]=b;
+    b.onclick=()=>{selK=(selK===n?null:n);pruef();};
+    pool.appendChild(b);
+  });
+};
+
 </script>
 <script>
 /* =========================================================
@@ -2443,7 +2649,8 @@ Klasse(n): V26/1 (Sprachen de, ti, ru, pt, es) / V26/2 (de, ar, vi, tr) / V26/4 
 Länge: __ Aufgaben (3-4 kurz, 7 ganzes Modul, 10-12 Wiederholung)
 
 Format: eine JSON-Datei nach dem Schema der Lern-Apps
-(typen: sortier, paare, fehler, reihenfolge, luecke, quiz, info;
+(typen: sortier, paare, fehler, reihenfolge, luecke, bild, quiz, info;
+ bild = Zuordnung auf Bild: "szene" + "punkte" [{x,y,text}] auf 400×260;
  jeder Text als {"de":"…","ar":"…"} usw.; "g" fuer eine eigene Grafik;
  profi-Frage je Aufgabe; merksatz am Ende).`;
   const ov=dialog(`<h3>Neue App bauen lassen</h3>
