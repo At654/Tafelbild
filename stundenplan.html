@@ -253,7 +253,7 @@ function defaultChain(klasse,fach){
 }
 function defaultState(){
  const chains={};KLASSEN.forEach(k=>FAECHER[k.typ].forEach(f=>chains[k.id+'|'+f]=defaultChain(k.id,f)));
- return {version:7,settings:{refA:'2026-10-26',skipHolidayWeeks:false,planStart:'2026-08-17',stichtag:'',periods:PERIODS,klassenEnde:{'V25/1':'2027-05-28','V25/3':'2027-05-28'},hoverLangs:{'V26/1':['uk','ti','pt','es','ru','tr'],'V26/2':['ar','vi','ru','tr']}},slots:presetSlots(),wechsel:{},chains,mat:{},customDays:[],absences:[],exams:[],exkursionen:[],inserts:[],texts:{},trainer:kvNorm(null,KV_DEFAULT)};
+ return {version:7,settings:{refA:'2026-10-26',skipHolidayWeeks:false,planStart:'2026-08-17',stichtag:'',periods:PERIODS,klassenEnde:{'V25/1':'2027-05-28','V25/3':'2027-05-28'},hoverLangs:{'V26/1':['uk','ti','pt','es','ru','tr'],'V26/2':['ar','vi','ru','tr']},einstieg:'papier',einstiegMod:{}},slots:presetSlots(),wechsel:{},chains,mat:{},customDays:[],absences:[],exams:[],exkursionen:[],inserts:[],texts:{},trainer:kvNorm(null,KV_DEFAULT)};
 }
 function repairChain(c){
  if(!c||typeof c!=='object')return;
@@ -278,6 +278,8 @@ function normalize(j){
  if(!o.mat||typeof o.mat!=='object')o.mat={};
  if(!Array.isArray(o.settings.periods)||o.settings.periods.length<4)o.settings.periods=b.settings.periods;
  if(!o.settings.klassenEnde||typeof o.settings.klassenEnde!=='object')o.settings.klassenEnde=b.settings.klassenEnde;
+ if(!o.settings.einstiegMod||typeof o.settings.einstiegMod!=='object'||Array.isArray(o.settings.einstiegMod))o.settings.einstiegMod={};
+ if(o.settings.einstieg!=='digital')o.settings.einstieg='papier';
  const ver=j.version||1;
  if(ver<4){ /* neues Modell: Katalog + Themenkette; Stundenplan, Fehltage, Klausuren und freie Tage bleiben erhalten */
   o.chains=b.chains;o.texts={};o.mat={};
@@ -704,9 +706,35 @@ function matCls(l){
  if(/einstieg|live|popcorn|sockensortierer|verd[äa]e?chtigen|ladenwert|jahres-kassenbon/i.test(l))return 'c-pk';
  return 'c-gr';
 }
-function matButtons(u,lim,id){
- const pl=pdfLink(u),all=digLinks(u),isL=x=>/lehrerhandreichung/i.test(x.l||''),lh=all.filter(isL),dl=all.filter(x=>!isL(x)),sh=(lim?dl.slice(0,lim):dl).concat(lh);
- return (pl?`<a class="btn sm c-gr" href="${esc(pl)}" target="_blank" rel="noopener" title="Arbeitsblatt (PDF)">${kt('material')}</a>`:'')+
+/* Einstieg Papier/Digital: einstieg_varianten.json (erzeugt mit tools/einstiegsbezug/build.py) nennt je Modul die Arbeitsblätter,
+   deren Einstiegsaufgabe es auch passend zum digitalen Einstieg (Live-App) gibt. Wahl: Admin → Einstellungen (Standard) und je Klasse
+   und Modul über den Knopf „Einstieg: …“ an der Stunde. Die Schüleransicht übernimmt die Wahl aus stundenplan_backup.json. */
+let EV=null,EVF={};
+async function loadEV(){try{const r=await fetch('einstieg_varianten.json',{cache:'no-store'});if(!r.ok)return;EV=await r.json();EVF={};Object.keys(EV).forEach(m=>Object.entries(EV[m].dateien||{}).forEach(([o,v])=>{EVF[o]={m,v};}));}catch(e){EV=null;}}
+const evBase=f=>{f=(f||'').trim().replace(/^\.\//,'').replace(/^materials\//i,'').split(/[?#]/)[0];try{f=decodeURIComponent(f);}catch(e){}return f;};
+function evMod(u){
+ if(!EV)return null;
+ const fs=[pdfLink(u)].concat(matOf(u.key).links.map(x=>x.u));
+ for(const f of fs){const e=EVF[evBase(f)];if(e)return e.m;}
+ const g=u.item&&u.part&&u.part.file&&u.item.lab?`${u.part.file}_${slug(u.item.lab)}`:'';
+ return g&&EV[g]?g:null;
+}
+const evKey=(kl,u)=>(kl?kl+'|':'')+u.key;
+function evMode(u,kl){const M=state.settings.einstiegMod||{};return M[evKey(kl,u)]||M[u.key]||state.settings.einstieg||'papier';}
+function evFile(u,kl,f){
+ if(!f||evMode(u,kl)!=='digital')return f;
+ const e=EVF[evBase(f)],m=evMod(u);
+ return e&&e.m===m?e.v:f;
+}
+function evToggle(u,kl){
+ const m=evMod(u);if(!m||STUDENT)return '';
+ const d=evMode(u,kl)==='digital',E=EV[m];
+ return `<button class="btn sm ghost" data-act="evTog" data-key="${esc(evKey(kl,u))}" data-cur="${d?'digital':'papier'}" title="${d?'Arbeitsblätter passen zum digitalen Einstieg ('+esc(E.digital)+'). Klicken: Fassung für den Papier-Einstieg verwenden.':'Arbeitsblätter passen zum Papier-Einstieg. Klicken: Fassung für den digitalen Einstieg ('+esc(E.digital)+') verwenden.'}${kl?' Gilt für '+esc(kl)+'.':''}">${d?'🖥️ Einstieg digital':'📄 Einstieg Papier'}</button>`+
+  (d&&E.einstieg&&!matOf(u.key).links.some(x=>evBase(x.u)===E.einstieg)?`<a class="btn sm c-pk" href="${esc(E.einstieg)}" target="_blank" rel="noopener">${esc(E.digital)}</a>`:'');
+}
+function matButtons(u,lim,id,kl){
+ const pl=evFile(u,kl,pdfLink(u)),all=digLinks(u).map(x=>({l:x.l,u:evFile(u,kl,x.u)})),isL=x=>/lehrerhandreichung/i.test(x.l||''),lh=all.filter(isL),dl=all.filter(x=>!isL(x)),sh=(lim?dl.slice(0,lim):dl).concat(lh);
+ return evToggle(u,kl)+(pl?`<a class="btn sm c-gr" href="${esc(pl)}" target="_blank" rel="noopener" title="Arbeitsblatt (PDF)">${kt('material')}</a>`:'')+
   sh.map(x=>`<a class="btn sm ${matCls(x.l)}" href="${esc(stuHref(x.u))}" target="_blank" rel="noopener">${esc(x.l||'Link')}</a>`).join('')+
   (lim&&dl.length>lim?`<button class="btn sm ghost" data-act="entry" data-id="${esc(id)}" title="Weitere Materialien im Eintrag">+${dl.length-lim} mehr</button>`:'');
 }
@@ -898,7 +926,7 @@ function lessonCard(o){
   const multi=o.segs.length>1;
   if(o.segs.some(g=>g.unit&&isLeistung(g.unit)))cls=' lk';
   body=o.segs.map(g=>segHtml(g,o,multi)).join('')+kvBox(o)+
-  `<div class="acts">${o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,multi?2:3,o.id)).join('')}
+  `<div class="acts">${o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,multi?2:3,o.id,o.klasse)).join('')}
   ${STUDENT?'':`<button class="btn sm c-bl" data-act="tplan" data-id="${esc(o.id)}" title="Tagesplan für das Smartboard: Material anklicken, Leitfrage, QR-Codes, Key Learning Points, Link zum Verschicken">🖥️ Tagesplan</button>`}${cp}${ent}</div>`;
  }else if(o.status==='klausur'){
   body=`<div class="topic">${kt('klausur')}</div><div class="sub">${kt('keinStoff')}</div>${kvBox(o)}<div class="acts">${cp}${ent}</div>`;
@@ -976,7 +1004,7 @@ function renderVerlauf(){
   if(o.status==='unterricht'){
    const hd=o.segs.map(g=>g.unit?`<b>${esc(unitTag(g.unit))}${g.unit.item.lab?': '+trSpan(g.unit.item.name,o.klasse):' – '+trSpan(g.unit.item.name,o.klasse)}</b>${g.unit.total>1?' · DS '+g.unit.dsNo+'/'+g.unit.total:''}${o.segs.length>1?' · '+g.n*45+' min':''}`:`<b>${esc(g.ins.name)}</b>${o.segs.length>1?' · '+g.n*45+' min':''}`).join(' + ');
    inner=`${hd}<br>${trEntryHtml(o,entryText(o))}`;
-   acts=cp+o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit)).join('');
+   acts=cp+o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,0,'',o.klasse||c.klasse)).join('');
   }else if(o.status==='klausur'){inner=kt('klausurKein')+kvBox(o)+`<br>${trEntryHtml(o,entryText(o))}`;acts=cp;}
   else if(o.status==='exkursion'){inner=`<b>🚌 ${kt('exkursion')}: ${esc(o.ex.ziel||'')}</b><br>${trEntryHtml(o,entryText(o))}`;acts=cp;}
   else if(o.status==='puffer')inner=kt('puffer')+' – '+kt('wdh');
@@ -1125,6 +1153,10 @@ if(ui.adminSec==='fehl'){
   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" ${bind('settings.skipHolidayWeeks','data-t="b"')} ${S.skipHolidayWeeks?'checked':''}> Komplett unterrichtsfreie Wochen zählen nicht für den A/B-Wechsel</label>
   <h3>Bezeichnung der Doppelstunden</h3><div class="row">${[0,1,2,3].map(i=>`<input type="text" ${bind('settings.periods.'+i)} value="${esc(S.periods[i])}" style="width:130px">`).join('')}</div>
   <p class="small">Nach Änderungen an Referenzwoche oder Planstart die Seite per Wechsel des Tabs neu laden lassen – die Berechnung aktualisiert sich automatisch.</p></div>
+  <div class="card"><h2>Einstieg: Papier oder digital</h2><p class="small">In vielen Modulen bezieht sich eine Aufgabe des Arbeitsblatts auf den Einstieg. Es gibt dafür zwei Fassungen: passend zum <b>Papier-Einstieg</b> (Karten, Stationen, Tafel) oder zum <b>digitalen Einstieg</b> (Live-App per QR-Code). Die Wahl tauscht das PDF und die digitalen/interaktiven Arbeitsblätter gegen die passende Fassung aus – auch in der Schüleransicht (nach dem Export der Planungsdaten). Lösungen und Punkte bleiben gleich.</p>
+  <div class="row"><div><label>Standard für alle Klassen und Module</label><select ${bind('settings.einstieg')}><option value="papier" ${S.einstieg!=='digital'?'selected':''}>📄 Papier-Einstieg</option><option value="digital" ${S.einstieg==='digital'?'selected':''}>🖥️ Digitaler Einstieg</option></select></div></div>
+  <p class="small">Abweichend davon kannst du an jeder Stunde mit dem Knopf <b>„📄 Einstieg Papier“ / „🖥️ Einstieg digital“</b> je Klasse und Modul umschalten.${EV?` Module mit zwei Fassungen: ${Object.keys(EV).length}.`:' (Die Datei <code>einstieg_varianten.json</code> wurde nicht gefunden.)'} Einzelwahlen gespeichert: ${Object.keys(S.einstiegMod||{}).length}.</p>
+  ${Object.keys(S.einstiegMod||{}).length?'<button class="btn sm" data-act="evReset">Einzelwahlen löschen</button>':''}</div>
   <div class="card"><h2>Hover-Übersetzung in der Schüleransicht</h2><p class="small">Welche Sprachen sehen die Schüler einer Klasse, wenn sie auf Modulnamen, Themen und Klassenbuch-Einträge zeigen (am Handy: antippen)? Die Texte stehen in der Datei <code>stundenplan_uebersetzungen.js</code> (neben der <code>index.html</code>; derzeit Lernfelder 1–5). Die Übersetzungen sind maschinell erstellt – bitte vor dem Einsatz gegenlesen lassen.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th>Klasse</th>${TRLANGS.map(l=>`<th>${TR_INFO[l][0]} ${esc(TR_INFO[l][1])}</th>`).join('')}</tr></thead><tbody>${KLASSEN.map(k=>`<tr><td>${esc(k.id)}</td>${TRLANGS.map(l=>`<td><input type="checkbox" data-hl="${esc(k.id)}|${l}" ${((S.hoverLangs||{})[k.id]||[]).includes(l)?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2>Schüler-Links</h2><p class="small">Die Schüleransicht liest die Datei <code>stundenplan_backup.json</code> aus dem GitHub-Repository (neben der <code>index.html</code>). Nach Planänderungen: „Planungsdaten exportieren“ und die Datei im Repository ersetzen. Schüler können dort Einträge mit einem Klick kopieren; Admin, Ampel und Notizen sind ausgeblendet.</p>
@@ -1142,7 +1174,7 @@ function renderModal(){
  o.segs.forEach(g=>{
   if(g.ins){mat+=`<p class="small" style="margin:4px 0"><b>${esc(g.ins.name)}</b> · eingeplant · ${g.n===1?'1 Stunde':'Doppelstunde'}</p>`;return;}
   const u=g.unit,pm=matOf(u.part.id).links.filter(x=>isLink(x.u)&&!(STUDENT&&/lehrerhandreichung|l[öo]e?sung/i.test(x.l||'')));
-  const btns=matButtons(u)+pm.map(x=>`<a class="btn sm ${matCls(x.l)}" href="${esc(stuHref(x.u))}" target="_blank" rel="noopener">${esc(x.l||'Link')} (${esc(u.part.tag)})</a>`).join('');
+  const btns=matButtons(u,0,'',o.klasse)+pm.map(x=>`<a class="btn sm ${matCls(x.l)}" href="${esc(stuHref(x.u))}" target="_blank" rel="noopener">${esc(x.l||'Link')} (${esc(u.part.tag)})</a>`).join('');
   mat+=`<p class="small" style="margin:4px 0"><b>${esc(unitTag(u))}</b>${u.item.lab?': '+esc(u.item.name):''} · Doppelstunde ${u.dsNo}/${u.total}${o.segs.length>1?' · '+g.n*45+' min':''}</p>${btns?`<div class="acts" style="margin:0 0 8px">${btns}</div>`:''}`;
  });
  const txt=entryText(o);
@@ -1225,6 +1257,8 @@ document.addEventListener('click',e=>{
  switch(a){
   case 'tab':ui.tab=t.dataset.v;renderAll();break;
   case 'sec':ui.adminSec=t.dataset.v;renderAll();break;
+  case 'evTog':{const M=state.settings.einstiegMod=state.settings.einstiegMod||{},nv=t.dataset.cur==='digital'?'papier':'digital';if(nv===(state.settings.einstieg||'papier'))delete M[t.dataset.key];else M[t.dataset.key]=nv;save();refresh();toast(nv==='digital'?'Arbeitsblätter passend zum digitalen Einstieg':'Arbeitsblätter passend zum Papier-Einstieg');break;}
+  case 'evReset':{if(!confirm('Alle Einzelwahlen (je Klasse und Modul) löschen? Dann gilt überall der Standard.'))break;state.settings.einstiegMod={};save();refresh();toast('Einzelwahlen gelöscht');break;}
   case 'wprev':ui.week=addDays(ui.week,-7);renderAll();break;
   case 'wnext':ui.week=addDays(ui.week,7);renderAll();break;
   case 'wtoday':{let d=todayStr();if(wd(d)>4)d=addDays(d,7);ui.week=mondayOf(d);renderAll();break;}
@@ -1309,7 +1343,7 @@ document.addEventListener('change',e=>{
   const last=p[p.length-1];
   o[last]=t.dataset.t==='b'?t.checked:t.dataset.t==='n'?Math.max(1,parseInt(t.value)||1):t.dataset.t==='d'?snapDS(t.value,1):t.value;
   if(!o[last]&&t.dataset.t!=='b'&&t.dataset.t!=='n'&&t.dataset.t!=='d'&&p[0]==='settings'&&p[1]==='klassenEnde')delete o[last];
-  save();if(t.dataset.t==='d'){refresh();return;}compute();renderHeader();return;
+  save();if(t.dataset.t==='d'||t.dataset.bind==='settings.einstieg'){refresh();return;}compute();renderHeader();return;
  }
  const cell=t.closest('[data-slot]');
  if(cell){
@@ -1401,7 +1435,7 @@ async function init(){
   if(!state){try{state=await fetchJson();save();}catch(e){state=defaultState();}}
   try{if(!localStorage.getItem('ueb_bearbeitet_v1')&&state.bearbeitet)localStorage.setItem('ueb_bearbeitet_v1',JSON.stringify(state.bearbeitet));}catch(e){}
  }
- await syncMat(state);if(!STUDENT)save();
+ await Promise.all([syncMat(state),loadEV()]);if(!STUDENT)save();
  let d=todayStr();if(wd(d)>4)d=addDays(d,7);
  ui.week=mondayOf(d);
  refresh();
