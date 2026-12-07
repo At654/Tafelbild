@@ -586,7 +586,9 @@ const matLink=o=>pdfLink(o.unit);
 /* Lernsituationen: in der Schüleransicht mit ?mode=schueler öffnen (dann nur Deutsch, keine Lehrer-Übersetzung, kein QR-Code) */
 const stuHref=u=>{u=(u||'').trim();return STUDENT&&/Lernsituation/i.test(u)&&!/^https?:/i.test(u)?u+(u.includes('?')?'&':'?')+'mode=schueler':u;};
 const isLink=s=>{s=(s||'').trim();return /^(https?:\/\/|materials\/)/i.test(s)||/^[^<>"'\\]+\.(pdf|html?|docx?|pptx?|xlsx?|png|jpe?g)([?#]\S*)?$/i.test(s);};
-const digLinks=u=>matOf(u.key).links.filter(x=>isLink(x.u)&&!(STUDENT&&/lehrerhandreichung|l[öo]e?sung/i.test(x.l||'')));
+/* Nur für die Lehrkraft: Lehrerhandreichungen, Lösungen, Tafel-Links (Quiz-Arena, Lern-App starten, Glücksrad) – in der Schüleransicht ausgeblendet */
+const TEACHER_ONLY=x=>/handreichung|\bl[öo]e?sung|musterl|\btafel\)|\(lehrkraft\)/i.test(x.l||'')||/handreichung/i.test((x.u||'').split('?')[0]);
+const digLinks=u=>matOf(u.key).links.filter(x=>isLink(x.u)&&!(STUDENT&&TEACHER_ONLY(x)));
 const periodLabel=p=>state.settings.periods[p]||('DS '+(p+1));
 
 /* ================= AUSGABE ================= */
@@ -1173,7 +1175,7 @@ function renderModal(){
  let mat='',plan='';
  o.segs.forEach(g=>{
   if(g.ins){mat+=`<p class="small" style="margin:4px 0"><b>${esc(g.ins.name)}</b> · eingeplant · ${g.n===1?'1 Stunde':'Doppelstunde'}</p>`;return;}
-  const u=g.unit,pm=matOf(u.part.id).links.filter(x=>isLink(x.u)&&!(STUDENT&&/lehrerhandreichung|l[öo]e?sung/i.test(x.l||'')));
+  const u=g.unit,pm=matOf(u.part.id).links.filter(x=>isLink(x.u)&&!(STUDENT&&TEACHER_ONLY(x)));
   const btns=matButtons(u,0,'',o.klasse)+pm.map(x=>`<a class="btn sm ${matCls(x.l)}" href="${esc(stuHref(x.u))}" target="_blank" rel="noopener">${esc(x.l||'Link')} (${esc(u.part.tag)})</a>`).join('');
   mat+=`<p class="small" style="margin:4px 0"><b>${esc(unitTag(u))}</b>${u.item.lab?': '+esc(u.item.name):''} · Doppelstunde ${u.dsNo}/${u.total}${o.segs.length>1?' · '+g.n*45+' min':''}</p>${btns?`<div class="acts" style="margin:0 0 8px">${btns}</div>`:''}`;
  });
@@ -1394,7 +1396,7 @@ async function syncMat(st){
  Object.keys(st.mat).forEach(k=>{
   const e=st.mat[k];if(!e)return;
   e.pdf=fixPath(e.pdf);
-  e.links=(e.links||[]).map(l=>({l:l.l,u:fixPath(l.u)})).filter(l=>!/KLA-Quiz-Arena\/index\.html\?quiz=/.test(l.u||'')); /* Quiz-Arena nur unter „Nützliches“, nicht bei den Modulen */
+  e.links=(e.links||[]).map(l=>({l:l.l,u:fixPath(l.u)})); /* Quiz-Arena („Kahoot“), Lern-Apps und Glücksrad stehen wieder bei den Modulen (Auswahl für den Tagesplan) */
  });
  const matSig=(()=>{const t=String(M.built)+'|'+JSON.stringify(M.mat);let h1=5381,h2=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0;}return M.built+'#'+h1.toString(36)+h2.toString(36);})();
  if(st.matBuilt!==matSig){
@@ -1410,7 +1412,7 @@ async function syncMat(st){
  }
  /* Dateien, die weder in der Liste stehen noch Web-Adressen sind: im Netz prüfen und bei „nicht gefunden“ entfernen */
  const unk=new Set();
- Object.values(st.mat).forEach(e=>{[e.pdf].concat((e.links||[]).map(l=>l.u)).forEach(u=>{u=(u||'').trim();if(u&&!/^https?:/i.test(u)&&!MAT_FILES.has(u))unk.add(u);});});
+ Object.values(st.mat).forEach(e=>{[e.pdf].concat((e.links||[]).map(l=>l.u)).forEach(u=>{u=(u||'').trim();if(u&&!/^https?:/i.test(u)&&!MAT_FILES.has(u)&&!MAT_FILES.has(u.split('?')[0]))unk.add(u);});});
  for(const u of [...unk].slice(0,60)){
   try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});if(r.status===404)dead.push(u);}catch(e){}
  }
