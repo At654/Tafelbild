@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wahr oder falsch? – Prüfungswiederholung</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3ec;--ink:#1d2433;--mut:#5b6474;--acc:#e08a00;--acc2:#b36e00;--card:#fff;--ok:#1f9d55;--bad:#d64545}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+header{background:var(--acc);color:#fff;padding:18px 22px 14px}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .ico{font-size:2.6em;line-height:1}
+header h1{margin:0;font-size:1.7em;line-height:1.15}
+header .sub{opacity:.9;margin:2px 0 0}
+header .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px;font-size:.8em;margin-right:6px}
+.langbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.langbar .grp{font-size:.75em;opacity:.85;margin:0 2px 0 8px}
+.langbar button{border:0;border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.88em;cursor:pointer}
+.langbar button.on{background:#fff;color:var(--acc);font-weight:700}
+nav{display:flex;gap:4px;padding:0 16px;background:var(--acc2)}
+nav button{border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:11px 14px;cursor:pointer;opacity:.75;border-bottom:3px solid transparent}
+nav button.on{opacity:1;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+.pane{display:none}.pane.on{display:block}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:1.05em}
+.u{display:block;color:var(--mut);font-size:.88em;margin-top:2px}
+.u:empty{display:none}
+[dir=rtl].u{text-align:right}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin:4px 0}
+.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.grey{background:#8a93a3}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score .t{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:8px 14px;border:3px solid transparent;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.score .t.cur{border-color:var(--acc)}
+.score .t b{font-size:1.7em}
+.timer{font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.timer.low{color:var(--bad)}
+.big{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);margin:14px 0}
+.big .term{font-size:2.6em;font-weight:800;line-height:1.1;word-break:break-word;hyphens:auto}
+.big .u{font-size:1.25em;margin-top:6px}
+.tabu{margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.tabu span{background:#fde8e8;color:#9b1c1c;border-radius:8px;padding:5px 16px;font-weight:700;font-size:1.2em;text-decoration:line-through;text-decoration-thickness:2px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:700}
+.hide{display:none!important}
+.help{display:flex;flex-wrap:wrap;gap:6px}.help span{background:#eef1f6;border-radius:8px;padding:4px 10px}
+/* Domino */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stone{display:flex;border:3px solid var(--ink);border-radius:12px;background:#fff;min-height:96px;width:340px;max-width:100%;overflow:hidden}
+.stone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.stone .e{flex:1.5 1 0;min-width:0;border-right:3px dashed var(--ink);font-size:.92em}
+.stone .b{flex:1 1 0;min-width:0;font-weight:800;font-size:1.15em;text-align:center;background:#fff7e0}
+.stone .b .u{font-weight:400;font-size:.75em}
+.stone.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid #d5dae3;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit}
+.opt:hover{border-color:var(--acc)}
+.opt.wrong{animation:shake .35s;border-color:var(--bad);background:#fff1f1}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.need{font-size:1.4em;font-weight:800}
+/* Reklamation */
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.cards2{grid-template-columns:1fr}}
+.kcard{border-radius:16px;padding:18px;color:#fff;min-height:170px}
+.kcard .ic{font-size:2.4em}
+.kcard h4{margin:4px 0;font-size:1.4em}
+.kcard .u{color:rgba(255,255,255,.88)}
+.kcard.k{background:#2f6fb3}.kcard.e{background:#d9822b}
+.kcard .lbl{font-size:.75em;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #eee;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px}
+.phr li{margin:6px 0}
+.hint{background:#fff7e0;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-top:10px}
+/* Wer bin ich */
+.over{position:fixed;inset:0;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50}
+.over .ic{font-size:5em}
+.over .term{font-size:3.2em;font-weight:900;line-height:1.1}
+.over .u{color:rgba(255,255,255,.9);font-size:1.5em}
+.over .row{margin-top:24px;justify-content:center}
+.over .btn{font-size:1.2em;padding:16px 26px;background:#fff;color:var(--acc)}
+.over .btn.ok{background:var(--ok);color:#fff}
+/* Lehrkraft */
+.lk table{border-collapse:collapse;width:100%}.lk td,.lk th{border:1px solid #dde;padding:6px 8px;vertical-align:top;text-align:left}
+.lk th{background:#f0f2f6}
+/* Druck */
+#print{display:none}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pc{border:1.5px dashed #888;padding:12px 14px;min-height:6.4cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pc .term{font-size:22pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pcards.c3{grid-template-columns:1fr 1fr 1fr}
+.pc.sm{min-height:4.25cm;padding:7px 9px}
+.pc.sm .term{font-size:16pt}.pc.sm .u{font-size:10pt}.pc.sm .verb{font-size:10pt;margin-top:5px}
+.pdom{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.pc .u{font-size:12pt;color:#333}
+.pc .lf{font-size:9pt;color:#666;text-align:left}
+.pc .verb{margin-top:8px;font-size:12pt}
+.pc .verb b{color:#9b1c1c}
+.pc.k{border-left:10px solid #2f6fb3}.pc.e{border-left:10px solid #d9822b}
+.pstone{display:flex;border:2px solid #000;border-radius:8px;margin:0 0 6px;min-height:3.4cm;break-inside:avoid;page-break-inside:avoid}
+.pstone>div{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.pstone .e{flex:1.6 1 0;min-width:0;border-right:2px dashed #000;font-size:10.5pt}
+.pstone .b{flex:1 1 0;min-width:0;text-align:center;font-size:14pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pstone .u{font-size:9.5pt;font-weight:400}
+.pbreak{break-before:page;page-break-before:always}
+.pgap{margin-top:10px}
+.psheet h2{margin:.2em 0;break-after:avoid;page-break-after:avoid}
+@media print{
+ @page{size:A4;margin:1cm}
+ body{background:#fff;font-size:12pt}
+ header,nav,main,#tzLeiste,#tzMini,.over{display:none!important}
+ #print{display:block}
+}
+
+.tri-wrap{text-align:center}
+.tri-wrap svg{max-width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Ethiopic","Noto Sans Arabic",sans-serif}
+.stairs{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.stair{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;max-width:640px}
+.stair .nr{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;width:1.8em;text-align:center;font-weight:800;margin-right:6px}
+.stair .s{display:block;margin-top:4px;padding:6px 8px;background:#fff7e0;border-radius:8px;font-style:italic}
+.stair.cur{border-style:dashed;opacity:.8}
+.qcard{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:420px;margin:12px auto}
+.qcard .hd{color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.qcard .bd{padding:14px;text-align:center}
+.qcard .ic{font-size:3em}
+.qcard .tx{font-size:1.5em;font-weight:800}
+.qcard .lb{font-size:.75em;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.qbtns button{border:0;border-radius:12px;padding:12px;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.qbtns button.wrong{animation:shake .35s}
+.qgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.qgroups .g{background:#fff;border-radius:12px;border-top:6px solid;padding:8px 10px;font-size:.9em;min-height:80px}
+.qgroups .g b{display:block;margin-bottom:4px}
+.pq{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pq.c4{grid-template-columns:1fr 1fr 1fr 1fr}.pq.c4 .tx{font-size:11pt}
+.pqc{border:1.5px dashed #888;min-height:6.5cm;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column}
+.pqc .hd{color:#fff;padding:4px 8px;font-size:9pt;font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.pqc .bd{flex:1;padding:6px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.pqc .ic{font-size:20pt}
+.pqc .tx{font-size:12pt;font-weight:800;hyphens:auto;overflow-wrap:anywhere}
+.pqc .u{font-size:9.5pt}
+.pqc .lb{font-size:8pt;color:#666;text-transform:uppercase}
+.pqc ul{margin:0;padding:4px 8px 6px 20px;font-size:7.5pt;text-align:left;border-top:1px solid #ddd}
+.pqc li.me{font-weight:800}
+.ptri{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ptri svg{width:100%;height:auto;break-inside:avoid;page-break-inside:avoid}
+.pl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.plc{border:1.5px dashed #888;min-height:4.3cm;padding:6px 9px;break-inside:avoid;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between}
+.plc .hab{font-size:13pt;font-weight:800}
+.plc .wer{border-top:2px solid #333;padding-top:5px;font-size:10.5pt}
+.plc .st{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:1px 8px;font-size:9pt;font-weight:700;margin-bottom:4px}
+.loopcard{background:#fff;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:18px;margin:12px 0}
+.loopcard .hab{font-size:1.6em;font-weight:800}
+.loopcard .wer{border-top:3px solid var(--acc);margin-top:10px;padding-top:10px;font-size:1.3em}
+.rech{background:#eef7f0;border-radius:10px;padding:8px 12px;margin-top:8px}
+
+.sent{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:#fff;border-radius:14px;padding:12px;border:3px dashed #c9d0dc;margin:10px 0}
+.chunk{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sent .chunk{background:#e6f4ea;border-color:var(--ok);cursor:default}
+.chunk.wrong{animation:shake .35s;border-color:var(--bad)}
+.tabs2{display:flex;gap:8px;margin-bottom:10px}.tabs2 .btn{flex:1}.tabs2 .btn.off{background:#c9d0dc;color:#333}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mc{min-height:120px;border-radius:12px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:2em;font-weight:800;cursor:pointer;padding:6px;border:3px solid transparent;user-select:none}
+.mc.up{background:#fff;color:var(--ink);font-size:1em;cursor:default;border-color:#d5dae3}
+.mc.up.b{background:#fff7e0}
+.mc.found{border-color:var(--ok);opacity:.75}
+.mc .mic{font-size:2em;line-height:1.1}.mc .mt{font-weight:800}
+.mc img{max-width:100%;max-height:140px;border-radius:8px}
+.board{position:relative;width:100%;min-width:760px;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bwrap{overflow-x:auto;margin:10px 0}
+.board svg.ln{position:absolute;inset:0;width:100%;height:100%}
+.fld{position:absolute;overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed #8a93a3;border-radius:10px;background:#f7f8fb;padding:2px 4px;overflow:hidden;line-height:1.15;cursor:pointer}
+.fld.ok{border:2px solid var(--ok);background:#e6f4ea;font-weight:700;cursor:default}
+.fld.fix{border:3px solid var(--ink);background:#fff;font-weight:800;cursor:default}
+.fld .u{font-size:.85em;margin:0}
+.fld.wrong{animation:shake .35s;border-color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool .opt{flex:0 1 230px}.pool .opt.sel{border-color:var(--acc);background:#eef3fb;box-shadow:0 0 0 3px var(--acc)}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:10px auto}
+.bcell{background:#fff;border:2px solid #d5dae3;border-radius:10px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;font-weight:700;font-size:.95em}
+.bcell.x{background:var(--acc);color:#fff;border-color:var(--acc)}.bcell.x .u{color:#fff}
+.bcall{font-size:1.5em;font-weight:800;text-align:center;padding:18px}
+.ws input[type=text]{font:inherit;padding:6px 8px;border:1px solid #c9d0dc;border-radius:8px;width:100%}
+.ws table{width:100%;border-collapse:collapse}.ws td{padding:3px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.foto{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.foto img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+/* Druck */
+.pmem{display:grid;grid-template-columns:repeat(4,1fr)}
+.pmc{border:1.5px dashed #888;min-height:4.3cm;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}
+.pmc .mic{font-size:24pt}.pmc .mt{font-size:12pt;font-weight:800}.pmc .u{font-size:9.5pt}
+.pmc img{max-width:100%;max-height:3.8cm}
+.pmc.b{background:#fffaf0}
+.pstrip{display:flex;margin:0 0 5px;break-inside:avoid}
+.pstrip span{border:1.5px dashed #555;padding:7px 8px;font-size:12pt;font-weight:700;flex:1 1 auto;text-align:center}
+.pstrip i{font-style:normal;font-size:8pt;color:#777;display:block;font-weight:400}
+.pbrd{position:relative;width:27cm;height:15.1cm;font-size:.378cm;border:1px solid #bbb}
+.pbrd .fld{background:#fff}
+.pkarten{display:grid;grid-template-columns:repeat(5,1fr)}
+.pkarten div{border:1.5px dashed #888;min-height:2.5cm;padding:5px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11pt;break-inside:avoid}
+.pkarten .u{font-weight:400;font-size:9pt}
+.pbingo{break-inside:avoid;margin-bottom:.5cm}
+.pbingo table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pbingo td{border:2px solid #222;height:2.75cm;text-align:center;vertical-align:middle;padding:3px;font-weight:800;font-size:12pt}
+.pbingo td .u{font-weight:400;font-size:9pt}
+.pbingo h3{margin:0 0 3px;font-size:13pt}
+
+.stufe{display:grid;grid-template-columns:1fr 160px 60px;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:6px 10px;margin:5px 0;border-left:6px solid var(--acc)}
+.stufe input{font:inherit;font-size:1.1em;padding:6px;border:2px solid #c9d0dc;border-radius:8px;width:100%;text-align:right}
+.stufe input.ok{border-color:var(--ok);background:#e6f4ea}.stufe input.bad{border-color:var(--bad);background:#fff1f1}
+.wf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.wf button{font-size:1.6em;padding:22px}
+.scene{max-width:1000px;margin:0 auto;display:block;width:100%;height:auto;background:#fff;border-radius:14px;cursor:crosshair}
+.dice{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.die{border-radius:18px;color:#fff;padding:16px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.die .lb{font-size:.8em;opacity:.9;text-transform:uppercase}.die .v{font-size:1.5em;font-weight:800}.die .u{color:rgba(255,255,255,.9)}
+.die.roll{animation:roll .5s}@keyframes roll{0%{transform:rotate(0) scale(.8)}50%{transform:rotate(180deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+@media(max-width:700px){.dice{grid-template-columns:1fr}}
+.bons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.bon{background:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.15);font-size:.9em}
+.bon .z{display:flex;justify-content:space-between;padding:3px 4px;border-radius:4px;cursor:pointer}.bon .z:hover{background:#eef3fb}
+.bon .z.bad{background:#fde8e8;text-decoration:line-through}.bon .z.wrong{animation:shake .35s}
+.bon .kopf{text-align:center;border-bottom:1px dashed #999;margin-bottom:6px;padding-bottom:4px}
+.bon.done{outline:3px solid var(--ok)}
+.kw{border-collapse:collapse;margin:8px auto}.kw td{width:30px;height:30px;border:1px solid #333;text-align:center;font-weight:800;position:relative;padding:0}
+.kw td.x{border:0;background:none}.kw td sup{position:absolute;top:1px;left:2px;font-size:9px;font-weight:400}
+.pal{display:grid;gap:1px;background:#bbb;border:3px solid #8a5a2b;max-width:600px;margin:10px auto;touch-action:manipulation}
+.pal div{background:#f3e3c9;aspect-ratio:1;cursor:pointer}
+.lepo{display:flex;gap:10px;overflow-x:auto;padding:6px 2px}
+.lp{flex:0 0 220px;background:#fff;border-radius:12px;padding:12px;border-top:6px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.lp .nr{font-weight:800;color:var(--acc)}.lp .v{font-size:1.25em;font-weight:800;margin:6px 0}
+.flip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.fc{background:#fff;border-radius:12px;min-height:120px;padding:12px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;border:2px solid #d5dae3}
+.fc.auf{background:#fff7e0;border-color:#e0a800}
+.mini{position:relative;background:#fff;border:6px solid #444;margin:10px auto;max-width:900px;aspect-ratio:20/14;background-image:linear-gradient(#e5e8ee 1px,transparent 1px),linear-gradient(90deg,#e5e8ee 1px,transparent 1px);background-size:5% 7.142857%;touch-action:none}
+.mini .tl{position:absolute;border:2px solid #333;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.72em;font-weight:700;cursor:grab;overflow:hidden;line-height:1.05;user-select:none}
+.etik{background:#fff;border:2px solid #222;border-radius:6px;padding:8px 10px;width:260px;font-family:system-ui,sans-serif}
+.etik .a{font-weight:800}.etik .m{font-size:.85em;color:#444}.etik .p{font-size:2.2em;font-weight:900;text-align:right}.etik .g{font-size:.85em;border-top:1px solid #999;margin-top:4px;padding-top:3px}
+.kartei{max-width:520px;margin:10px auto}.kk{background:#fff;border-radius:16px;min-height:200px;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.1);cursor:pointer}
+.faecher{display:flex;gap:6px;justify-content:center;margin:8px 0}.faecher span{background:#fff;border-radius:8px;padding:6px 12px;border:2px solid #d5dae3}.faecher span.on{border-color:var(--acc);font-weight:800}
+/* Druck */
+.pfo div{overflow-wrap:anywhere;hyphens:auto}
+.pwf{display:grid;grid-template-columns:repeat(3,1fr)}
+.pwf>div{border:1.5px dashed #888;min-height:4.2cm;padding:8px 10px;position:relative;display:flex;flex-direction:column;justify-content:center;text-align:center;break-inside:avoid}
+.pwf .s{font-size:11.5pt;font-weight:700}.pwf .u{font-size:9pt}.pwf .lsg{position:absolute;right:4px;bottom:2px;font-size:7pt;color:#999;transform:rotate(180deg)}
+.pbon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pbon .bon{box-shadow:none;border:1px solid #999;font-size:9.5pt;break-inside:avoid}
+.plepo{display:grid;grid-template-columns:repeat(4,6.7cm) .8cm;grid-auto-rows:8.9cm}
+.plepo .p{border:1.5px dashed #666;padding:8px 9px;display:flex;flex-direction:column;overflow:hidden}
+.plepo .p .nr{font-size:20pt;font-weight:900;color:#bbb}.plepo .p .t{font-size:13pt;font-weight:800}.plepo .p .v{font-size:13pt;font-weight:700;margin:6px 0;font-style:italic}
+.plepo .p .u{font-size:9pt}.plepo .p .lin{margin-top:auto;border-top:1px solid #999;padding-top:2px;font-size:8pt;color:#777;height:1.4cm}
+.plepo .tab{background:repeating-linear-gradient(45deg,#eee,#eee 4px,#ccc 4px,#ccc 8px);border:1.5px dashed #666;font-size:7pt;writing-mode:vertical-rl;text-align:center}
+.pklapp{display:grid;grid-template-columns:repeat(3,1fr);column-gap:.3cm;row-gap:.25cm}
+.pklapp .k{border:1.5px solid #333;break-inside:avoid}
+.pklapp .lei{height:.7cm;background:repeating-linear-gradient(45deg,#eee,#eee 4px,#ccc 4px,#ccc 8px);font-size:7pt;text-align:center;line-height:.7cm;border-bottom:1px dashed #333}
+.pklapp .v,.pklapp .h{height:2.75cm;padding:5px 7px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}
+.pklapp .v{font-size:13pt;font-weight:800;border-bottom:1.5px dashed #333}.pklapp .h{font-size:9.5pt}.pklapp .u{font-size:8.5pt}
+.ppal{display:grid;grid-template-columns:1fr 1fr;gap:.6cm}
+.pkart{display:grid;grid-template-columns:repeat(3,6.3cm);grid-auto-rows:6.6cm;justify-content:center}
+.pkart div{border:1px dashed #888;padding:8px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}
+.pkart .a{font-size:14pt;font-weight:800}.pkart .b{font-size:11pt}.pkart .u{font-size:9pt}.pkart .nr{font-size:7pt;color:#999}
+.pps{display:grid;grid-template-columns:repeat(3,1fr);gap:.3cm}.pps .etik{width:auto;break-inside:avoid}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="ico">⚖️</div>
+  <div><h1>Wahr oder falsch? – Prüfungswiederholung</h1><p class="sub">18 Behauptungen aus Verkauf, Warenwirtschaft und WiSo – Klasse stellt sich auf WAHR oder FALSCH.</p>
+   <div><span class="chip">Prüfung</span><span class="chip">LF 1–10 + WiSo</span><span class="chip">Spiel</span></div></div></div>
+ <div class="langbar" id="langbar"></div>
+</header>
+<nav id="nav">
+ <button data-p="spiel" class="on">▶ Spielen</button>
+ <button data-p="druck">🖨️ Karten drucken</button>
+ <button data-p="lk">👩‍🏫 Für die Lehrkraft</button>
+</nav>
+<main>
+ <section class="pane on" id="p-spiel">
+  <div class="box rules"><h3 id="rh"></h3><ol id="rules"></ol></div>
+  <div id="game"></div>
+ </section>
+ <section class="pane" id="p-druck">
+  <div class="box">
+   <h3>Karten drucken</h3>
+   <p>Gedruckt wird in der oben gewählten Sprache (Deutsch + Übersetzung). Für eine gemischte Klasse: einen Satz pro Sprache drucken oder „Deutsch“ wählen.</p>
+   
+   <div class="row"><button class="btn" onclick="buildPrint();window.print()">🖨️ Jetzt drucken</button><span id="pinfo" style="color:var(--mut)"></span></div>
+  </div>
+ </section>
+ <section class="pane lk" id="p-lk"><div class="box"><h3>⚠️ Hinweis</h3><p>Alle Behauptungen sind <b>selbst formuliert</b> (Lehrbuchwissen) – keine originalen IHK-Prüfungsfragen.</p></div><div class="box"><h3>⏱️ Ablauf (ca. 15 Minuten)</h3><table><tr><th>Zeit</th><th>Phase</th><th>Hinweis</th></tr><tr><td>1 min</td><td>Raum teilen</td><td>Die zwei Schilder (Druck) an gegenüberliegende Wände hängen.</td></tr><tr><td>12 min</td><td>Spielen</td><td>Behauptung am Beamer zeigen. Alle stellen sich auf eine Seite. Eine Person begründet, dann aufdecken.</td></tr><tr><td>2 min</td><td>Sicherung</td><td>Welche Behauptung war am schwierigsten? Ins Heft schreiben.</td></tr></table></div><div class="box"><h3>🎚️ Differenzierung</h3><ul><li><b>DaZ:</b> Sprache oben wählen – Übersetzung erscheint klein unter dem deutschen Text (ES · PT · RU · VI · AR · TR), auch im Druck.</li><li><b>Stark:</b> Zu jeder falschen Behauptung die richtige Aussage formulieren.</li><li>Gedruckte Karten: Lösung steht klein und kopfüber in der Ecke – gut für Partnerarbeit.</li></ul></div></section>
+</main>
+<div id="print"></div>
+<script>
+const DATA={"regeln": [{"de": "Die Lehrkraft zeigt eine Behauptung.", "es": "El profesor muestra una afirmación.", "pt": "O professor mostra uma afirmação.", "ru": "Учитель показывает утверждение.", "vi": "Giáo viên đưa ra một nhận định.", "ar": "يعرض المعلم عبارة.", "tr": "Öğretmen bir iddia gösterir."}, {"de": "Alle stellen sich auf die Seite WAHR oder FALSCH (oder tippen am Handy).", "es": "Todos se colocan en el lado VERDADERO o FALSO (o tocan en el móvil).", "pt": "Todos vão para o lado VERDADEIRO ou FALSO (ou tocam no telemóvel).", "ru": "Все встают на сторону ВЕРНО или НЕВЕРНО (или нажимают в телефоне).", "vi": "Mọi người đứng về phía ĐÚNG hoặc SAI (hoặc chạm trên điện thoại).", "ar": "يقف الجميع في جهة صحيح أو خطأ (أو يضغطون على الهاتف).", "tr": "Herkes DOĞRU ya da YANLIŞ tarafına geçer (veya telefonda dokunur)."}, {"de": "Wer richtig steht, bekommt einen Punkt. Eine Person begründet die Antwort.", "es": "Quien acierta gana un punto. Una persona justifica la respuesta.", "pt": "Quem acerta ganha um ponto. Uma pessoa justifica a resposta.", "ru": "Кто стоит правильно, получает очко. Один человек объясняет ответ.", "vi": "Ai đúng được một điểm. Một người giải thích câu trả lời.", "ar": "من يقف في المكان الصحيح يحصل على نقطة. شخص واحد يعلّل الإجابة.", "tr": "Doğru tarafta olan bir puan alır. Bir kişi cevabı gerekçelendirir."}], "wui": {"wahr": {"de": "WAHR", "es": "VERDADERO", "pt": "VERDADEIRO", "ru": "ВЕРНО", "vi": "ĐÚNG", "ar": "صحيح", "tr": "DOĞRU"}, "falsch": {"de": "FALSCH", "es": "FALSO", "pt": "FALSO", "ru": "НЕВЕРНО", "vi": "SAI", "ar": "خطأ", "tr": "YANLIŞ"}}, "karten": [{"w": 0, "s": {"de": "Die Probezeit in der Ausbildung dauert immer 6 Monate.", "es": "El período de prueba en la formación dura siempre 6 meses.", "pt": "O período experimental na formação dura sempre 6 meses.", "ru": "Испытательный срок в обучении всегда длится 6 месяцев.", "vi": "Thời gian thử việc khi học nghề luôn là 6 tháng.", "ar": "فترة التجربة في التدريب المهني تستمر دائماً 6 أشهر.", "tr": "Meslek eğitiminde deneme süresi her zaman 6 aydır."}, "e": {"de": "Falsch: 1 bis 4 Monate.", "es": "Falso: de 1 a 4 meses.", "pt": "Falso: de 1 a 4 meses.", "ru": "Неверно: от 1 до 4 месяцев.", "vi": "Sai: từ 1 đến 4 tháng.", "ar": "خطأ: من شهر إلى 4 أشهر.", "tr": "Yanlış: 1 ila 4 ay."}}, {"w": 1, "s": {"de": "Der Grundpreis wird je 1 kg oder je 1 l angegeben.", "es": "El precio por unidad se indica por 1 kg o 1 l.", "pt": "O preço por unidade indica-se por 1 kg ou 1 l.", "ru": "Цена за единицу указывается за 1 кг или 1 л.", "vi": "Giá cơ sở được ghi cho 1 kg hoặc 1 l.", "ar": "يُذكر السعر الأساسي لكل 1 كغ أو 1 لتر.", "tr": "Birim fiyat 1 kg veya 1 l için belirtilir."}, "e": {"de": "Wahr: seit 2022 einheitlich je kg oder l.", "es": "Verdadero: desde 2022 siempre por kg o l.", "pt": "Verdadeiro: desde 2022 sempre por kg ou l.", "ru": "Верно: с 2022 года всегда за кг или л.", "vi": "Đúng: từ 2022 thống nhất theo kg hoặc l.", "ar": "صحيح: منذ 2022 دائماً لكل كغ أو لتر.", "tr": "Doğru: 2022'den beri hep kg veya l başına."}}, {"w": 0, "s": {"de": "Skonto wird vom Listeneinkaufspreis berechnet.", "es": "El descuento por pronto pago se calcula sobre el precio de lista.", "pt": "O desconto de pronto pagamento calcula-se sobre o preço de tabela.", "ru": "Скидка за быструю оплату считается от прейскурантной цены.", "vi": "Chiết khấu thanh toán tính trên giá niêm yết.", "ar": "خصم الدفع المبكر يُحسب من سعر القائمة.", "tr": "İskonto liste fiyatından hesaplanır."}, "e": {"de": "Falsch: Skonto vom Zieleinkaufspreis, Rabatt vom Listeneinkaufspreis.", "es": "Falso: el pronto pago sobre el precio tras rebaja; la rebaja sobre el de lista.", "pt": "Falso: o pronto pagamento sobre o preço após desconto; o desconto sobre o de tabela.", "ru": "Неверно: скидка за оплату – от цены после рабатта, рабатт – от прейскурантной.", "vi": "Sai: chiết khấu thanh toán tính trên giá trả chậm, chiết khấu thương mại tính trên giá niêm yết.", "ar": "خطأ: خصم الدفع من السعر الآجل، والخصم التجاري من سعر القائمة.", "tr": "Yanlış: iskonto vadeli fiyattan, indirim liste fiyatından."}}, {"w": 1, "s": {"de": "Bei einem Mangel darf der Kunde zuerst Nacherfüllung verlangen.", "es": "Ante un defecto, el cliente puede exigir primero reparación o sustitución.", "pt": "Perante um defeito, o cliente pode exigir primeiro reparação ou substituição.", "ru": "При дефекте покупатель сначала может требовать ремонт или замену.", "vi": "Khi hàng lỗi, khách được yêu cầu sửa chữa hoặc đổi hàng trước tiên.", "ar": "عند وجود عيب يحق للزبون أولاً طلب الإصلاح أو الاستبدال.", "tr": "Kusur olduğunda müşteri önce onarım veya değişim isteyebilir."}, "e": {"de": "Wahr: Reparatur oder neue Ware kommt zuerst.", "es": "Verdadero: primero reparación o producto nuevo.", "pt": "Verdadeiro: primeiro reparação ou produto novo.", "ru": "Верно: сначала ремонт или новый товар.", "vi": "Đúng: sửa chữa hoặc hàng mới trước tiên.", "ar": "صحيح: الإصلاح أو بضاعة جديدة أولاً.", "tr": "Doğru: önce onarım veya yeni mal."}}, {"w": 0, "s": {"de": "Umtausch ohne Mangel ist ein gesetzliches Recht des Kunden.", "es": "El cambio sin defecto es un derecho legal del cliente.", "pt": "A troca sem defeito é um direito legal do cliente.", "ru": "Обмен без дефекта – законное право покупателя.", "vi": "Đổi hàng không lỗi là quyền theo luật của khách.", "ar": "استبدال البضاعة بدون عيب حق قانوني للزبون.", "tr": "Kusursuz malı değiştirmek müşterinin yasal hakkıdır."}, "e": {"de": "Falsch: Das ist Kulanz – freiwillig vom Geschäft.", "es": "Falso: es cortesía voluntaria de la tienda.", "pt": "Falso: é cortesia voluntária da loja.", "ru": "Неверно: это добрая воля магазина.", "vi": "Sai: đó là thiện chí tự nguyện của cửa hàng.", "ar": "خطأ: هذا تسامح طوعي من المتجر.", "tr": "Yanlış: Bu mağazanın gönüllü iyi niyetidir."}}, {"w": 1, "s": {"de": "Jugendliche unter 16 dürfen kein Bier kaufen.", "es": "Los menores de 16 no pueden comprar cerveza.", "pt": "Menores de 16 não podem comprar cerveja.", "ru": "Подросткам до 16 лет нельзя покупать пиво.", "vi": "Thanh thiếu niên dưới 16 tuổi không được mua bia.", "ar": "لا يجوز لمن هم دون 16 سنة شراء البيرة.", "tr": "16 yaş altı gençler bira satın alamaz."}, "e": {"de": "Wahr: Bier, Wein, Sekt erst ab 16, Schnaps erst ab 18.", "es": "Verdadero: cerveza y vino desde 16, licores desde 18.", "pt": "Verdadeiro: cerveja e vinho a partir dos 16, bebidas destiladas a partir dos 18.", "ru": "Верно: пиво и вино с 16, крепкие напитки с 18.", "vi": "Đúng: bia, rượu vang từ 16, rượu mạnh từ 18.", "ar": "صحيح: البيرة والنبيذ من 16، والمشروبات الروحية من 18.", "tr": "Doğru: bira ve şarap 16, sert içki 18 yaşından itibaren."}}, {"w": 0, "s": {"de": "Der Betriebsrat wird vom Chef bestimmt.", "es": "El comité de empresa lo elige el jefe.", "pt": "A comissão de trabalhadores é escolhida pelo chefe.", "ru": "Производственный совет назначает начальник.", "vi": "Hội đồng lao động do giám đốc chỉ định.", "ar": "مجلس العمال يعيّنه المدير.", "tr": "İşyeri konseyini patron belirler."}, "e": {"de": "Falsch: Die Beschäftigten wählen ihn.", "es": "Falso: lo eligen los trabajadores.", "pt": "Falso: os trabalhadores elegem-na.", "ru": "Неверно: его выбирают работники.", "vi": "Sai: nhân viên bầu ra.", "ar": "خطأ: ينتخبه العاملون.", "tr": "Yanlış: Çalışanlar seçer."}}, {"w": 1, "s": {"de": "Die Unfallversicherung zahlt allein der Arbeitgeber.", "es": "El seguro de accidentes lo paga solo el empleador.", "pt": "O seguro de acidentes é pago apenas pelo empregador.", "ru": "Страхование от несчастных случаев платит только работодатель.", "vi": "Bảo hiểm tai nạn chỉ do người sử dụng lao động trả.", "ar": "التأمين ضد الحوادث يدفعه صاحب العمل وحده.", "tr": "Kaza sigortasını sadece işveren öder."}, "e": {"de": "Wahr: über die Berufsgenossenschaft.", "es": "Verdadero: a través de la mutua profesional.", "pt": "Verdadeiro: através da associação profissional.", "ru": "Верно: через профессиональное объединение.", "vi": "Đúng: qua hiệp hội nghề nghiệp.", "ar": "صحيح: عن طريق الجمعية المهنية.", "tr": "Doğru: meslek birliği üzerinden."}}, {"w": 0, "s": {"de": "Eine offene Frage kann man mit Ja oder Nein beantworten.", "es": "Una pregunta abierta se responde con sí o no.", "pt": "Uma pergunta aberta responde-se com sim ou não.", "ru": "На открытый вопрос можно ответить да или нет.", "vi": "Câu hỏi mở có thể trả lời bằng có hoặc không.", "ar": "يمكن الإجابة على السؤال المفتوح بنعم أو لا.", "tr": "Açık soru evet ya da hayır ile cevaplanır."}, "e": {"de": "Falsch: Das ist eine geschlossene Frage.", "es": "Falso: eso es una pregunta cerrada.", "pt": "Falso: isso é uma pergunta fechada.", "ru": "Неверно: это закрытый вопрос.", "vi": "Sai: đó là câu hỏi đóng.", "ar": "خطأ: هذا سؤال مغلق.", "tr": "Yanlış: Bu kapalı sorudur."}}, {"w": 1, "s": {"de": "Die Greifzone liegt etwa zwischen Hüfte und Brust.", "es": "La zona de alcance está entre la cadera y el pecho.", "pt": "A zona de alcance fica entre a anca e o peito.", "ru": "Зона досягаемости – примерно между бедром и грудью.", "vi": "Vùng với tay nằm khoảng giữa hông và ngực.", "ar": "منطقة التناول تقع تقريباً بين الورك والصدر.", "tr": "Uzanma bölgesi kalça ile göğüs arasındadır."}, "e": {"de": "Wahr: Hier greifen Kunden am leichtesten zu.", "es": "Verdadero: aquí los clientes cogen más fácil.", "pt": "Verdadeiro: aqui os clientes pegam mais facilmente.", "ru": "Верно: здесь покупателям легче всего брать товар.", "vi": "Đúng: ở đây khách lấy hàng dễ nhất.", "ar": "صحيح: هنا يتناول الزبائن البضاعة بأسهل شكل.", "tr": "Doğru: Müşteriler buradan en kolay alır."}}, {"w": 0, "s": {"de": "Ein Kaufvertrag braucht immer eine Unterschrift.", "es": "Un contrato de compraventa siempre necesita una firma.", "pt": "Um contrato de compra e venda precisa sempre de assinatura.", "ru": "Договору купли-продажи всегда нужна подпись.", "vi": "Hợp đồng mua bán luôn cần chữ ký.", "ar": "عقد البيع يحتاج دائماً إلى توقيع.", "tr": "Satış sözleşmesi her zaman imza gerektirir."}, "e": {"de": "Falsch: An der Kasse reicht Antrag + Annahme, auch ohne Worte.", "es": "Falso: en la caja basta oferta + aceptación, incluso sin palabras.", "pt": "Falso: na caixa basta proposta + aceitação, mesmo sem palavras.", "ru": "Неверно: на кассе достаточно предложения и принятия, даже без слов.", "vi": "Sai: ở quầy thu ngân chỉ cần đề nghị + chấp nhận, kể cả không nói.", "ar": "خطأ: عند الصندوق يكفي الإيجاب والقبول حتى بدون كلام.", "tr": "Yanlış: Kasada teklif + kabul yeter, söz olmasa bile."}}, {"w": 1, "s": {"de": "Lebensmittel haben meist 7 % Umsatzsteuer.", "es": "Los alimentos suelen tener un 7 % de IVA.", "pt": "Os alimentos têm normalmente 7 % de IVA.", "ru": "На продукты обычно 7 % НДС.", "vi": "Thực phẩm thường chịu thuế 7 %.", "ar": "المواد الغذائية عليها غالباً 7 % ضريبة.", "tr": "Gıdalarda genelde %7 KDV vardır."}, "e": {"de": "Wahr: ermäßigter Steuersatz.", "es": "Verdadero: tipo reducido.", "pt": "Verdadeiro: taxa reduzida.", "ru": "Верно: льготная ставка.", "vi": "Đúng: thuế suất ưu đãi.", "ar": "صحيح: نسبة مخفّضة.", "tr": "Doğru: indirimli oran."}}, {"w": 0, "s": {"de": "Das Mindesthaltbarkeitsdatum ist ein Wegwerf-Datum.", "es": "La fecha de consumo preferente es una fecha para tirar.", "pt": "A data de durabilidade mínima é uma data para deitar fora.", "ru": "Срок годности (минимальный) – это дата, когда надо выбросить.", "vi": "Hạn sử dụng tốt nhất là ngày phải vứt bỏ.", "ar": "تاريخ الصلاحية الأدنى هو تاريخ للرمي.", "tr": "Son tüketim tarihi atma tarihidir."}, "e": {"de": "Falsch: Danach ist Ware oft noch gut – prüfen statt wegwerfen.", "es": "Falso: después suele estar bien – revisar en lugar de tirar.", "pt": "Falso: depois muitas vezes ainda está bom – verificar em vez de deitar fora.", "ru": "Неверно: после него товар часто ещё хороший – проверить, а не выбросить.", "vi": "Sai: sau đó hàng thường vẫn tốt – kiểm tra thay vì vứt.", "ar": "خطأ: بعده تكون البضاعة غالباً جيدة – افحص بدل أن ترمي.", "tr": "Yanlış: Sonrasında ürün çoğu zaman iyidir – atmadan önce kontrol et."}}, {"w": 1, "s": {"de": "Bei der Inventur wird gezählt, gemessen und gewogen.", "es": "En el inventario se cuenta, se mide y se pesa.", "pt": "No inventário conta-se, mede-se e pesa-se.", "ru": "При инвентаризации считают, измеряют и взвешивают.", "vi": "Khi kiểm kê, người ta đếm, đo và cân.", "ar": "في الجرد يتم العدّ والقياس والوزن.", "tr": "Envanterde sayılır, ölçülür ve tartılır."}, "e": {"de": "Wahr: körperliche Bestandsaufnahme.", "es": "Verdadero: recuento físico.", "pt": "Verdadeiro: contagem física.", "ru": "Верно: физический учёт.", "vi": "Đúng: kiểm kê thực tế.", "ar": "صحيح: جرد فعلي.", "tr": "Doğru: fiziksel sayım."}}, {"w": 0, "s": {"de": "Rabatt und Skonto sind dasselbe.", "es": "La rebaja y el descuento por pronto pago son lo mismo.", "pt": "O desconto e o desconto de pronto pagamento são a mesma coisa.", "ru": "Рабатт и скидка за оплату – одно и то же.", "vi": "Chiết khấu và chiết khấu thanh toán là một.", "ar": "الخصم التجاري وخصم الدفع المبكر شيء واحد.", "tr": "İndirim ve iskonto aynı şeydir."}, "e": {"de": "Falsch: Rabatt z. B. für Menge, Skonto für schnelle Zahlung.", "es": "Falso: la rebaja p. ej. por cantidad, el otro por pagar rápido.", "pt": "Falso: o desconto p. ex. por quantidade, o outro por pagar depressa.", "ru": "Неверно: рабатт – например за количество, скидка – за быструю оплату.", "vi": "Sai: chiết khấu cho số lượng, chiết khấu thanh toán cho trả nhanh.", "ar": "خطأ: الخصم التجاري مثلاً للكمية، وخصم الدفع للسداد السريع.", "tr": "Yanlış: indirim örn. miktar için, iskonto hızlı ödeme için."}}, {"w": 1, "s": {"de": "Ein Tarifvertrag wird zwischen Gewerkschaft und Arbeitgeberverband geschlossen.", "es": "Un convenio colectivo se firma entre sindicato y patronal.", "pt": "Um contrato coletivo é celebrado entre sindicato e associação patronal.", "ru": "Тарифный договор заключают профсоюз и союз работодателей.", "vi": "Thỏa ước tập thể được ký giữa công đoàn và hiệp hội chủ lao động.", "ar": "تُبرم الاتفاقية الجماعية بين النقابة واتحاد أصحاب العمل.", "tr": "Toplu sözleşme sendika ile işveren sendikası arasında yapılır."}, "e": {"de": "Wahr: die Tarifparteien.", "es": "Verdadero: las partes sociales.", "pt": "Verdadeiro: os parceiros sociais.", "ru": "Верно: тарифные стороны.", "vi": "Đúng: các bên thương lượng.", "ar": "صحيح: أطراف التفاوض.", "tr": "Doğru: toplu sözleşme tarafları."}}], "titel": "Wahr oder falsch? – Prüfungswiederholung", "ui": {"regeln": {"de": "So geht's", "es": "Así se juega", "pt": "Como se joga", "ru": "Как играть", "ti": "ከመይ ይጽወት", "vi": "Cách chơi", "ar": "طريقة اللعب", "tr": "Nasıl oynanır"}}};
+const GAME='Wahr-oder-falsch.html';
+const LANGS=[["de", "🇩🇪 Deutsch", ""], ["es", "🇪🇸 ES", "V26/1"], ["pt", "🇵🇹 PT", "V26/1"], ["ru", "🇷🇺 RU", "V26/1"], ["vi", "🇻🇳 VI", "V26/2"], ["ar", "🇸🇦 AR", "V26/2"], ["tr", "🇹🇷 TR", "V26/2"]];
+const KEY='klassenspiele:lang';
+const SPR=LANGS.map(l=>l[0]);
+let lang=new URLSearchParams(location.search).get('lang')||(function(){try{return localStorage.getItem(KEY)}catch(e){return null}})()||'de';
+if(SPR.indexOf(lang)<0)lang='de';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* zweisprachige Ausgabe: Deutsch + (falls gewählt) Übersetzung darunter */
+function U(o){if(!o||lang==='de')return '';return '<span class="u" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+function B(o,tag){tag=tag||'span';return '<'+tag+' class="de">'+esc(o.de)+'</'+tag+'>'+U(o);}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function langbar(){let h='',g='';LANGS.forEach(l=>{if(l[2]&&l[2]!==g){g=l[2];h+='<span class="grp">'+g+'</span>';}h+='<button data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>';});
+ $('#langbar').innerHTML=h;$('#langbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+function rules(){$('#rh').innerHTML=B(DATA.ui.regeln);$('#rules').innerHTML=DATA.regeln.map(r=>'<li>'+B(r)+'</li>').join('');}
+let timerId=null,TT=null;
+function showT(){const el=$('#tm');if(!el||TT==null)return;el.textContent=TT<=0?'Stopp!':Math.floor(TT/60)+':'+('0'+TT%60).slice(-2);el.classList.toggle('low',TT<=10);}
+function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
+ timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
+function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
+
+const S={ord:shuffle(DATA.karten.map((_,i)=>i)),i:0,antw:null,p:0};
+function renderGame(){const fertig=S.i>=S.ord.length;const k=fertig?null:DATA.karten[S.ord[S.i]];
+ $('#game').innerHTML=`<div class="row"><span class="tag">${Math.min(S.i+1,S.ord.length)} / ${S.ord.length}</span><span>Richtig: <b>${S.p}</b></span><button class="btn grey" id="neu" style="margin-left:auto">↺ Neu</button></div>
+ ${fertig?`<div class="box" style="text-align:center;font-size:1.4em">🎉 <b>${S.p} von ${S.ord.length} richtig!</b></div>`:`
+ <div class="big"><div class="term" style="font-size:1.7em">${esc(k.s.de)}</div>${U(k.s)}</div>
+ ${S.antw==null?`<div class="wf"><button class="btn ok" data-a="1">✔ ${esc(DATA.wui.wahr.de)}${U(DATA.wui.wahr)}</button><button class="btn bad" data-a="0">✘ ${esc(DATA.wui.falsch.de)}${U(DATA.wui.falsch)}</button></div>`
+ :`<div class="box" style="border-left:8px solid ${S.antw===k.w?'var(--ok)':'var(--bad)'}"><b>${S.antw===k.w?'✅ Richtig!':'❌ Leider nicht.'}</b> ${esc(k.e.de)}${U(k.e)}<div class="row" style="margin-top:8px"><button class="btn" id="wt">Weiter ➜</button></div></div>`}`}`;
+ $('#neu').onclick=()=>{S.ord=shuffle(S.ord);S.i=0;S.antw=null;S.p=0;renderGame();};
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.antw=+b.dataset.a;if(S.antw===k.w)S.p++;renderGame();});
+ const wt=$('#wt');if(wt)wt.onclick=()=>{S.i++;S.antw=null;renderGame();};
+}
+function buildPrint(){$('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – '+DATA.karten.length+' Behauptungskarten (Lösung klein in der Ecke)</h3><div class="pwf">'
+ +shuffle(DATA.karten.map((_,i)=>i)).map(i=>{const k=DATA.karten[i];return `<div><div class="s">${esc(k.s.de)}</div>${U(k.s)}<div class="lsg">${k.w?'wahr':'falsch'} – ${esc(k.e.de)}</div></div>`;}).join('')+'</div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.4cm;margin-top:.4cm;break-inside:avoid">'+['wahr','falsch'].map((w,j)=>`<div style="border:3px solid ${j?'#d64545':'#1f9d55'};border-radius:10px;text-align:center;padding:.5cm;font-size:30pt;font-weight:900;color:${j?'#d64545':'#1f9d55'}">${j?'✘ FALSCH':'✔ WAHR'}<div style="font-size:12pt;color:#555">${esc((j?DATA.wui.falsch:DATA.wui.wahr)[lang]||'')}</div></div>`).join('')+'</div>';
+ $('#pinfo').textContent=DATA.karten.length+' Karten + 2 Schilder für die Seiten im Raum';}
+
+function render(){rules();renderGame();}
+langbar();render();
+</script>
+<script src="../../../tafel_zoom.js"></script>
+</body>
+</html>
