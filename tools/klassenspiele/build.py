@@ -46,11 +46,18 @@ PRINT_CSS = r'''
 .tabu-k .vw .u{font-size:.82em;color:#5b2222}
 .dom-k{flex-direction:row!important;padding:0!important}
 .dom-k>div{display:flex;flex-direction:column;justify-content:center;padding:.2cm .3cm}
-.dom-k .e{flex:1.55 1 0;min-width:0;border-right:3px solid #000;font-size:1em;text-align:left}
+.dom-k .e{flex:1.55 1 0;min-width:0;border-right:2.5px dotted #888;font-size:1em;text-align:left}
 .dom-k .b{flex:1 1 0;min-width:0;background:#fff7e0;align-items:center}
 .dom-k .b .pic{font-size:1.8em}
 .dom-k .bt{font-size:1.36em;font-weight:800;line-height:1.1;hyphens:auto;overflow-wrap:anywhere}
 .dom-k .b .u{font-size:.9em}
+.dom-k .e .u{font-size:.92em;margin-top:3px}
+/* randlos: ganze A4-Seite, Schnittlinien = schwarze Fugen zwischen den Karten */
+.seite.voll{width:210mm;height:296.5mm;overflow:hidden}
+.blatt.voll{width:210mm;height:296.5mm;border:0;background:#000;gap:.7mm}
+.blatt.voll>.k{border:0;background:#fff}
+.blatt.voll .dom-k .e{padding-left:.65cm}
+.blatt.voll .dom-k .b{padding-right:.65cm;background:#fff7e0}
 .rk.ku{border-left:12px solid #2f6fb3!important}.rk.er{border-left:12px solid #d9822b!important}
 .wer-k .knick{border-bottom:1.5px dotted #888;padding-bottom:4px;font-size:.82em;color:#666;margin-bottom:auto}
 .wer-k .knick .ui{display:inline}
@@ -158,9 +165,9 @@ function renderGame(){
 function buildPrint(){
  const order=shuffle(DATA.steine.map((_,i)=>i));
  const K=order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
-  return `<div class="k dom-k"><div class="e">${esc(a.e.de)}${PU(a.e)}</div><div class="b"><span class="pic">${b.ic}</span><div class="bt">${esc(b.b.de)}</div>${U(b.b)}</div></div>`;});
- $('#print').innerHTML=blaetter(K,2,6,'Begriffs-Domino „Rund um die Kasse“',DATA.ui.mischen);fitPrint();
- $('#pinfo').textContent=N+' Steine (gemischt) · 1 Seite';
+  return `<div class="k dom-k"><div class="e">${esc(a.e.de)}${U(a.e)}</div><div class="b"><span class="pic">${b.ic}</span><div class="bt">${esc(b.b.de)}</div>${U(b.b)}</div></div>`;});
+ $('#print').innerHTML='<div class="seite voll"><div class="blatt voll" style="grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))">'+K.join('')+'</div></div>';fitPrint();
+ $('#pinfo').textContent=N+' Steine (gemischt) · 1 volle Seite ohne Rand – an den schwarzen Linien ausschneiden';
 }
 '''
 
@@ -252,7 +259,7 @@ LK_DOMINO = lk_box('⏱️ Ablauf (ca. 15–20 Minuten)', '''<table>
 <tr><td>10 min</td><td>Kette legen</td><td>Jede Erklärung wird vorgelesen, bevor der Stein liegt (Sprechanlass!).</td></tr>
 <tr><td>5 min</td><td>Kontrolle</td><td>Die Kette ist richtig, wenn sie sich zum Kreis schließt. Gruppen lesen sich die Kette gegenseitig vor.</td></tr></table>''') + \
  lk_box('🎚️ Differenzierung', '''<ul>
-<li><b>Zweisprachig:</b> Begriffe stehen immer mit Übersetzung. Für schwächere Lernende beim Druck „Erklärungen übersetzen“ anhaken.</li>
+<li><b>Zweisprachig:</b> Begriffe stehen immer mit Übersetzung. Beim Druck sind auch die Erklärungen übersetzt, sobald eine Sprache gewählt ist.</li>
 <li><b>Stark / Verkürzer:</b> Nach dem Legen zu drei Begriffen einen Kundendialog an der Kasse schreiben.</li>
 <li><b>Wettbewerb:</b> Welche Gruppe schließt den Kreis zuerst mit den wenigsten Fehlern?</li></ul>''') + \
  lk_box('✅ Lösung (Kette)', '<ol>' + ''.join('<li><b>%s</b> – %s</li>' % (esc(b['de']), esc(e['de'])) for b, e in D.DOMINO) + '</ol>')
@@ -291,7 +298,7 @@ SPIELE = [
     dict(datei='Begriffs-Domino_Kasse.html', titel='Begriffs-Domino „Rund um die Kasse“', ico='🁫', acc='#1f7a6d', acc2='#165a50',
          sub='Begriff passt an Erklärung – zweisprachig. Die Kette schließt sich zum Kreis.',
          chips=['LF 3', 'Wiederholung', 'DaZ', '12 Steine'], js=JS_DOMINO, lk=LK_DOMINO,
-         printopts=PRINTOPTS % ('', 'Erklärungen und alle weiteren Texte übersetzen (leichtere Fassung)'),
+         printopts='<div class="row" style="margin:8px 0 12px"><label>🌍 Sprache: <select id="plang" style="font:inherit;padding:4px 8px"></select></label></div><p style="color:var(--mut)">Begriffe <b>und</b> Erklärungen werden in der gewählten Sprache mitgedruckt. Die Seite wird randlos gedruckt (im Druckdialog ggf. „Ränder: keine“ wählen).</p>', css='@media print{@page{size:A4;margin:0}}',
          data=dict(regeln=D.DOMINO_REGELN, steine=[dict(b=b, e=e, ic=D.DOMINO_IC[b['de']]) for b, e in D.DOMINO])),
     dict(datei='Reklamations-Karten.html', titel='Reklamations-Karten', ico='🎭', acc='#7a3fb0', acc2='#5d2e88',
          sub='Kunden- und Ereigniskarte ziehen und das Reklamationsgespräch spielen.',
@@ -308,7 +315,7 @@ SPIELE = [
 
 for sp in SPIELE:
     sp['data']['ui'] = D.UI
-    css = (CSS + PRINT_CSS).replace('__ACC__', sp['acc']).replace('__ACC2__', sp['acc2'])
+    css = (CSS + PRINT_CSS + sp.get('css', '')).replace('__ACC__', sp['acc']).replace('__ACC2__', sp['acc2'])
     out = (TPL.replace('__CSS__', css).replace('__TITLE__', esc(sp['titel'])).replace('__ICO__', sp['ico'])
            .replace('__SUB__', esc(sp['sub'])).replace('__CHIPS__', ''.join('<span class="chip">%s</span>' % esc(c) for c in sp['chips']))
            .replace('__PRINTOPTS__', sp['printopts']).replace('__LK__', sp['lk']).replace('__GAME__', sp['datei'])
