@@ -338,6 +338,14 @@ var BILD=(function(){
     return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   }
   var L=[
+    {id:"c1",k:"winter",t:"Alter Hafen im Schnee",u:"Titelbilder/winter_alter_hafen.jpg",ki:1},
+    {id:"c2",k:"winter",t:"Weihnachtsmarkt am Hafen",u:"Titelbilder/advent_weihnachtsmarkt.jpg",ki:1,adv:1},
+    {id:"c3",k:"fruehling",t:"Frühling am Weserdeich",u:"Titelbilder/fruehling_weserdeich.jpg",ki:1},
+    {id:"c4",k:"sommer",t:"Sommer am Weserstrand",u:"Titelbilder/sommer_weserstrand.jpg",ki:1},
+    {id:"c5",k:"herbst",t:"Herbst an der Hafenpromenade",u:"Titelbilder/herbst_hafenpromenade.jpg",ki:1},
+    {id:"c6",k:"bremerhaven",t:"Containerterminal bei Sonnenaufgang",u:"Titelbilder/bremerhaven_containerterminal.jpg",ki:1},
+    {id:"c7",k:"kla",t:"Live-Quiz im Klassenraum",u:"Titelbilder/kla_klassenraum_quiz.jpg",ki:1},
+    {id:"c8",k:"kla",t:"Azubis im Verkauf",u:"Titelbilder/kla_verkauf.jpg",ki:1},
     {id:"w1",k:"winter",t:"Brücke im Winter",u:U("1765469067945-5e6240079653"),cr:"Wolfgang Weiser"},
     {id:"w2",k:"winter",t:"Schnee am Hafen (Hamburg)",u:U("1612194859164-71f974bb5488"),cr:"Julia Solonina"},
     {id:"w3",k:"winter",t:"Boote im Winter",u:U("1644095431317-5b5936a4d2b0"),cr:"Marvin Radke"},
@@ -385,7 +393,7 @@ var BILD=(function(){
     try{var t=JSON.parse(sessionStorage.getItem(SKEY)||"null");if(t&&t.m===c.m&&byId(t.id))return cur=byId(t.id);}catch(e){}
     cur=pick(c.m);try{sessionStorage.setItem(SKEY,JSON.stringify({m:c.m,id:cur.id}));}catch(e){}return cur;}
   function apply(){var b=current();document.documentElement.style.setProperty("--heroImg",'url("'+b.u.replace(/"/g,"%22")+'")');
-    var t=b.cr?"Foto: "+b.cr+" / Unsplash":"Zeichnung: KLA Quiz-Arena";
+    var t=b.cr?"Foto: "+b.cr+" / Unsplash":b.ki?"Bild: mit Canva erstellt (KI)":"Zeichnung: KLA Quiz-Arena";
     Array.prototype.forEach.call(document.querySelectorAll(".phcr"),function(e){if(e.textContent!==t)e.textContent=t;});}
   function setCur(b,m){cur=b;try{sessionStorage.setItem(SKEY,JSON.stringify({m:m,id:b.id}));}catch(e){}apply();}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -399,8 +407,8 @@ var BILD=(function(){
       '<button data-bn="1">🎲 Jetzt neues Zufallsbild</button></div>'+
       '<div class="bwTabs">'+KAT.map(function(k){return '<button data-bt="'+k[0]+'" class="'+(tab===k[0]?"on":"")+'">'+k[1]+(k[0]===saison()?" ·&nbsp;jetzt":"")+'</button>';}).join("")+'</div>'+
       '<div class="bwGrid">'+L.filter(function(x){return x.k===tab;}).map(function(x){var u=x.sz?x.u:x.u.replace("w=1800","w=480");
-        return '<button data-bi="'+x.id+'" class="'+(x.id===b.id?"on":"")+'"><span style="background-image:url(&quot;'+esc(u)+'&quot;)"></span><b>'+esc(x.t)+'</b><small>'+(x.cr?"Foto: "+esc(x.cr):"Zeichnung")+'</small></button>';}).join("")+'</div>'+
-      '<p class="bwHinw">Bild antippen = sofort übernehmen und als festes Bild merken. Fotos von Unsplash (freie Lizenz).</p></div>';
+        return '<button data-bi="'+x.id+'" class="'+(x.id===b.id?"on":"")+'"><span style="background-image:url(&quot;'+esc(u)+'&quot;)"></span><b>'+esc(x.t)+'</b><small>'+(x.cr?"Foto: "+esc(x.cr):x.ki?"Canva (KI-Bild)":"Zeichnung")+'</small></button>';}).join("")+'</div>'+
+      '<p class="bwHinw">Bild antippen = sofort übernehmen und als festes Bild merken. Fotos von Unsplash (freie Lizenz), KI-Bilder mit Canva erstellt.</p></div>';
   }
   document.addEventListener("click",function(e){
     var t=e.target.closest&&e.target.closest("[data-bild],[data-bm],[data-bt],[data-bi],[data-bn],[data-bx],#bildWahl");if(!t)return;
