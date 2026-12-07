@@ -2554,11 +2554,12 @@ ${GEN.text.trim()?`<<<\n${GEN.text.trim().slice(0,40000)}\n>>>`:"Siehe angehäng
       const qz=sanitizeQuiz(j);if(!qz.id)qz.id="quiz-"+rnd(5);
       lib=lib.filter(x=>x.id!==qz.id);lib.push(qz);saveLib();
       try{history.replaceState(null,"",location.pathname);}catch(e){}
+      if(G&&G.qid===qz.id){render();return;} /* dasselbe Quiz läuft schon: weiterspielen */
       newGame(qz);
     }).catch(err=>window.alert("Das Quiz konnte nicht geladen werden: "+err.message+"\nTipp: Die Datei muss im selben Ordner-Aufbau liegen (Quizze/…json). Beim Öffnen direkt von der Festplatte geht das nicht, bitte über die Webseite öffnen."));}
   window.__klaLoadFolder=loadFolderQuiz;
   const qUrl=params.get("quiz");
-  if(qUrl&&!G)loadFolderQuiz(qUrl);
+  if(qUrl)loadFolderQuiz(qUrl); /* auch wenn noch ein altes Spiel offen ist: Direktlink aus Stundenplan/Tagesplan öffnet das gewählte Quiz */
   /* Alle fertigen Quizze aus dem Ordner Quizze/ (Liste: Quizze/liste.json) auf der Startseite zeigen */
   fetch("Quizze/liste.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.quizze)){FOLDER=j.quizze;if(view==="home"||!G)render();}}).catch(()=>{});
   window.__klaq={get G(){return G;},get Q(){return Q;}};

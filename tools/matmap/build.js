@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /* Baut stundenplan_material.json: Dateiliste + Material-Zuordnung (Modul -> Arbeitsblatt-PDF und Links) für stundenplan.html.
    Quelle: die vom Stundenplan bereits eingetragenen Links (nur wenn die Datei existiert) + alle Materialien aus uebersicht_daten.js.
+   Zusätzlich automatisch: Modul-Dateien aus dem Hauptordner (LFx_M_y_…, WiSo1_M_…, WPF-…_M_…), die Spiele der Modul-Wiederholung
+   (materials/nützliches/12-Modul-Wiederholung), Quiz-Arena-Quizze („Kahoot“), KLA-Lern-Apps und das Glücksrad je Modul sowie
+   übrige Dateien eines Lernfelds/Bereichs (Übungsklausuren, Spiele …) beim ganzen Teil.
    Aufruf:  node tools/matmap/build.js        (nach neuen Materialien oder neuer uebersicht_daten.js erneut ausführen)
-   Voraussetzung: lokaler Webserver auf Port 8765 im Repo-Ordner (python3 -m http.server 8765) und Playwright. */
+   Voraussetzung: Playwright (die Dateien werden direkt aus dem Repo-Ordner geliefert, kein Webserver nötig). */
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const AUTO = require('./auto.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const EXT = /\.(html?|pdf|pptx?|docx?|xlsx?)$/i;
 function walk(dir, rel, out) {
@@ -19,8 +23,14 @@ function walk(dir, rel, out) {
   const files = []; walk(ROOT, '', files); files.sort();
   const has = new Set(files);
   const b = await chromium.launch(); const pg = await b.newPage();
-  await pg.route('**/stundenplan_material.json', r => r.abort());
-  await pg.goto('http://localhost:8765/stundenplan.html', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1200);
+  await pg.route(/^https?:\/\/(?!local\.test\/)/, r => r.abort());
+  await pg.route('http://local.test/**', r => {
+    const u = new URL(r.request().url()), f = path.join(ROOT, decodeURIComponent(u.pathname));
+    if (/stundenplan_material\.json$/.test(f) || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    const ct = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream';
+    return r.fulfill({ status: 200, headers: { 'content-type': ct }, body: fs.readFileSync(f) });
+  });
+  await pg.goto('http://local.test/stundenplan.html', { waitUntil: 'load' }); await pg.waitForTimeout(2000);
   const cur = await pg.evaluate(() => JSON.parse(JSON.stringify(state.mat)));
   const keys = await pg.evaluate(() => { const k = []; Object.keys(CAT).forEach(p => CAT[p].items.forEach(i => k.push(p + '.' + i.id))); return k; });
   await b.close();
@@ -49,6 +59,7 @@ function walk(dir, rel, out) {
   /* Zusatz-Zuordnungen für Schlüssel ohne eigenes Modul in der Übersicht */
   const EXTRA = { 'WISO2.X1': [['Kärtchen Modul 1 „Wer zahlt?“ (TR · VI · AR)', 'WiSo2_M_1_Kaertchen_VI-AR-TR.pdf']] };
   Object.keys(EXTRA).forEach(k => { const e = mat[k] || (mat[k] = { pdf: '', links: [] }); EXTRA[k].forEach(([l, u]) => { if (has.has(u) && !e.links.some(x => x.u === u)) e.links.push({ l, u }); }); });
+  AUTO(files, has, keys, mat);
   /* Lösungen und Lehrerhandreichungen ans Ende */
   Object.values(mat).forEach(e => { const t = /l[öo]e?sung|lehrerhandreichung/i; e.links = e.links.filter(l => !t.test(l.l)).concat(e.links.filter(l => t.test(l.l))); });
   const out = { built: new Date().toISOString().slice(0, 10) + '.' + Date.now().toString(36), files, mat };

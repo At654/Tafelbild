@@ -214,7 +214,10 @@ function transLine(){ /* übersetzter Modultitel unter der Leitfrage */
  if(LANG==='de')return '';
  return KP.map(x=>x.d.tt&&x.d.tt[LANG]).filter(Boolean).join(' · ');
 }
+/* Tafel-Links (Kahoot-Quiz in der Quiz-Arena, Lern-App starten, Glücksrad) startet die Lehrkraft am Smartboard – ohne QR-Code, die Schüler kommen über den QR-Code der App */
+const TAFEL_ONLY=it=>/\btafel\)/i.test(String(it[0]||''))||/[?&]tafel=1|KLA-Quiz-Arena\/index\.html\?quiz=|Gluecksrad_/i.test(String(it[1]||''));
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
+ items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
  if(items.length){
   const pg=el('div','prog');const pb=el('div','pb');pb.appendChild(document.createElement('i'));pg.append(el('span','pt'),pb,el('small'));s.appendChild(pg);
@@ -222,7 +225,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
   const tS=tState();
   items.forEach((it,idx)=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
-   if(u){const a=el('a','lab',it[0]);a.href=u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(drawQr(cv,u))li.appendChild(cv);}
+   if(u){const a=el('a','lab',it[0]);a.href=u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
    else li.appendChild(el('span','lab',it[0]));
    const k=(open?'o|':kind==='rep'?'r|':'')+itemKey(it),cb=el('button','chk','✓');cb.type='button';cb.setAttribute('role','checkbox');cb.title=T('done');cb.setAttribute('aria-label',T('done')+': '+it[0]);
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};

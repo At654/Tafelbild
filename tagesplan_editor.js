@@ -7,7 +7,7 @@ if(window.TPE)return;
 const $=id=>document.getElementById(id);
 const E=window.TPE={};
 let ED=null,KAT=null,FILES=[];
-const SRC_DIRS={modul:['Modulübergreifend/','Modulübergreifend (Ordner)'],nuetz:['materials/nützliches/','Nützliches (Ordner)']};
+const SRC_DIRS={modul:['Modulübergreifend/','Modulübergreifend (Ordner)'],nuetz:['materials/nützliches/','Nützliches (Ordner)'],bastel:['materials/bastelboegen/','Bastelbögen und Druckspiele (Ordner)'],kspiel:['materials/klassenspiele/','Klassenspiele (Ordner)']};
 const TEACHER=/lehrerhandreichung|l[öo]e?sung|musterl/i;
 const e2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -79,6 +79,7 @@ function cands(){
  if(s.indexOf('mod:')===0)L=linksOfKey(s.slice(4));
  else if(s.indexOf('part:')===0)L=linksOfKey(s.slice(5));
  else if(s.indexOf('dir:')===0)L=dirFiles(s.slice(4));
+ L=L.filter(x=>!/handreichung/i.test(x.l+' '+x.u)); /* Lehrerhandreichungen gehören nicht auf die Schüler-/Smartboard-Seite */
  const f=(ED.filter||'').toLowerCase().trim();
  if(f)L=L.filter(x=>(x.l+' '+x.u).toLowerCase().includes(f));
  const seen=new Set();L=L.filter(x=>!seen.has(x.u)&&seen.add(x.u));
@@ -92,7 +93,7 @@ const RANKS=[
  [/^lesen:/i,0.2],[/^arbeitsheft:/i,0.6],
  [/selbsttest/i,9],[/l[öo]e?sung|musterl/i,4.1],[/lehrerhandreichung/i,4.2],[/einstiegsmaterial|einstiegs-material/i,1],
  [/einstieg|live-app|gta auftakt|auftakt/i,0],[/bastel|leporello|k[äa]e?rtchen/i,6],[/digitales arbeitsblatt|interaktives arbeitsblatt|digitale arbeitsbl/i,5],
- [/spiel|escape|adventure|abenteuer|story|trainer|quiz|arena|imperium|phantom|countdown|ladenmacher|rettet|wett-/i,7],[/online/i,3],[/arbeitsblatt/i,2]
+ [/spiel|escape|adventure|abenteuer|story|trainer|quiz|arena|lern-app|glücksrad|imperium|phantom|countdown|ladenmacher|rettet|wett-/i,7],[/online/i,3],[/arbeitsblatt/i,2]
 ];
 function rank(x){
  for(const src of [x.l||'',(x.u||'').split('/').pop().replace(/[_-]+/g,' ')]){

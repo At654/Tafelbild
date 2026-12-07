@@ -28,8 +28,8 @@ Neue `.json`-Dateien einfach in `Quizze/` legen und im Stundenplan als weiteren 
 - Keine Schülerdaten werden gespeichert; die Live-Verbindung läuft über öffentliche MQTT-Broker (hivemq, emqx).
 - Die Datei `index.html` nicht umbenennen und nicht in mehrere Dateien aufteilen.
 
-## Quizze in den Modulen (Stand 06.12.2026)
-Die Quiz-Arena wird **nicht mehr bei den einzelnen Modulen** verlinkt, sondern nur noch unter „Nützliches“. Dort auf der Startseite der Arena das gewünschte Quiz wählen. Die Tabelle unten zeigt, welche Quiz-Dateien es gibt.
+## Quizze in den Modulen (Stand 07.12.2026)
+Jedes Quiz steht wieder **beim passenden Modul im Stundenplan** („Kahoot-Quiz: … (Quiz-Arena, Tafel)“) und kann so für den Tagesplan ausgewählt werden. Die Links trägt `tools/matmap/build.js` automatisch ein (neue Datei in `Quizze/` ablegen, dann `node tools/matmap/build.js`). In der Schüleransicht des Stundenplans sind die Quiz-Links ausgeblendet, im Tagesplan erscheinen sie ohne QR-Code (die Schüler kommen über den QR-Code der Arena). Ein Direktlink öffnet das gewählte Quiz auch dann, wenn im Browser noch ein altes Spiel offen war. Die Tabelle unten zeigt, welche Quiz-Dateien es gibt.
 
 | Modul | Datei in `Quizze/` | Sprachen |
 |---|---|---|
