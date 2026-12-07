@@ -712,6 +712,8 @@ function matCls(l){
    deren Einstiegsaufgabe es auch passend zum digitalen Einstieg (Live-App) gibt. Wahl: Admin → Einstellungen (Standard) und je Klasse
    und Modul über den Knopf „Einstieg: …“ an der Stunde. Die Schüleransicht übernimmt die Wahl aus stundenplan_backup.json. */
 let EV=null,EVF={};
+/* Zugriff für den eingebetteten Reiter „Verkäufer“ (uebersicht.html im iframe) */
+window.SP_EINSTIEG={get:()=>state,save:()=>{save();},student:()=>STUDENT};
 async function loadEV(){try{const r=await fetch('einstieg_varianten.json',{cache:'no-store'});if(!r.ok)return;EV=await r.json();EVF={};Object.keys(EV).forEach(m=>Object.entries(EV[m].dateien||{}).forEach(([o,v])=>{EVF[o]={m,v};}));}catch(e){EV=null;}}
 const evBase=f=>{f=(f||'').trim().replace(/^\.\//,'').replace(/^materials\//i,'').split(/[?#]/)[0];try{f=decodeURIComponent(f);}catch(e){}return f;};
 function evMod(u){

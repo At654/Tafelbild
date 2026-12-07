@@ -84,6 +84,10 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .catg{margin:18px 0 6px;font-weight:700;display:flex;gap:8px;align-items:center}
 .mats{display:grid;gap:8px}
 .matrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.evbox{background:var(--card);border-radius:16px;padding:10px 14px;margin:10px 0;box-shadow:var(--sh);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.evbox .evr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.evbox button{border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:5px 10px;font:inherit;font-size:14px;cursor:pointer}
+.evbox button[aria-pressed="true"]{border-color:#2563eb;background:#dbeafe;font-weight:700}
 .mat{flex:1 1 280px;display:flex;align-items:center;gap:12px;text-decoration:none;border-radius:14px;padding:10px 12px;border:2px solid;min-height:56px;box-shadow:var(--sh)}
 .mat.de{background:var(--de-bg);border-color:var(--de-line);color:var(--de-ink)}
 .mat.mu{background:var(--mu-bg);border-color:var(--mu-line);color:var(--mu-ink)}
@@ -297,6 +301,60 @@ function newish(mt){return mt&&(Date.now()/1000-mt)<7*86400;}
 function visible(m){ if(!onlyLang||lang==='de')return true; return (m.lang||[]).indexOf(lang)>-1; }
 function isMulti(m){return (m.lang||[]).length>0;}
 
+
+/* ---------- Einstieg Papier / digital ----------
+   einstieg_varianten.json nennt je Modul die Arbeitsblätter (PDF, digital, interaktiv, online), die es auch passend zum
+   digitalen Einstieg gibt (*_Einstieg-digital). Die Wahl steht im Stundenplan (settings.einstieg, settings.einstiegMod
+   je „Klasse|Modul“ oder „Modul“). Eingebettet wird der Stundenplan direkt gelesen/geschrieben; allein geöffnet liest die
+   Schülerversion stundenplan_backup.json, die Lehreransicht den im Browser gespeicherten Stundenplan. */
+var EV=null,EVF={},EVK={},SPST=null;
+function evBase(u){u=String(u||'').split(/[?#]/)[0].replace(/^\.\//,'');try{u=decodeURIComponent(u);}catch(e){}return u;}
+function spHook(){try{if(window.parent!==window&&window.parent.SP_EINSTIEG)return window.parent.SP_EINSTIEG;}catch(e){}return null;}
+function spState(){var h=spHook();if(h){try{return h.get();}catch(e){}}return SPST;}
+function evSettings(){var st=spState();return (st&&st.settings)||{};}
+function evMode(key){var S=evSettings(),M=S.einstiegMod||{};return M[(KL_Q?KL_Q+'|':'')+key]||M[key]||S.einstieg||'papier';}
+function evModeKl(key,kl){var S=evSettings(),M=S.einstiegMod||{};return M[(kl?kl+'|':'')+key]||M[key]||S.einstieg||'papier';}
+function evView(key,gid){ /* Lehreransicht ohne Klassenfilter: Klassen mit unterschiedlicher Wahl → beide Fassungen */
+  if(STU||KL_Q)return evMode(key);
+  var kls=klFor(gid);if(!kls.length)return evMode(key);
+  var ms=kls.map(function(kl){return evModeKl(key,kl);});
+  return ms.every(function(x){return x===ms[0];})?ms[0]:'beide';
+}
+var EV_GID='';
+function evUrl(u){var e=EVF[evBase(u)];if(!e||!EVK[e.m])return u;return evView(EVK[e.m],EV_GID)==='digital'?e.v:u;}
+function evExpand(list,key,gid){
+  if(evView(key,gid)!=='beide')return list;
+  var out=[];list.forEach(function(x){var e=EVF[evBase(x.u)];if(!e){out.push(x);return;}out.push(Object.assign({},x,{_ev:'p'}));out.push(Object.assign({},x,{u:e.v,_ev:'d'}));});
+  return out;
+}
+function evOf(s,m){var r=null;m.mats.forEach(function(x){var e=EVF[evBase(x.u)];if(e&&!r)r=e.m;});return r;}
+function evSet(key,kl,val){
+  var h=spHook(),st=spState();if(!st){if(STU)return;st={settings:{}};}
+  var S=st.settings=st.settings||{},M=S.einstiegMod=S.einstiegMod||{},k=(kl?kl+'|':'')+key;
+  if(val===(kl?(M[key]||S.einstieg||'papier'):(S.einstieg||'papier')))delete M[k];else M[k]=val;
+  if(h){try{h.save();}catch(e){}}
+  else{try{var raw=JSON.parse(localStorage.getItem('stundenplan_dashboard_v1')||'null');if(raw){raw.settings=raw.settings||{};raw.settings.einstiegMod=M;localStorage.setItem('stundenplan_dashboard_v1',JSON.stringify(raw));}}catch(e){}}
+}
+function evBox(g,s,m){
+  var em=evOf(s,m);if(!em||!EV[em])return '';
+  var key=s.id+'.'+m.id,E=EV[em];
+  if(STU){return evMode(key)==='digital'?'<div class="evbox"><span>🖥️</span><span class="small">Die Arbeitsblätter passen zum digitalen Einstieg ('+esc(E.digital)+').</span></div>':'';}
+  var kls=klFor(g.id),rows=(kls.length?kls:['']).map(function(kl){
+    var d=evModeKl(key,kl)==='digital';
+    return '<span class="evr">'+(kl?'<b>'+esc(kl)+'</b>':'')+'<button data-act="ev" data-k="'+esc(key)+'" data-kl="'+esc(kl)+'" data-v="papier" aria-pressed="'+(!d)+'">📄 Papier-Einstieg</button><button data-act="ev" data-k="'+esc(key)+'" data-kl="'+esc(kl)+'" data-v="digital" aria-pressed="'+d+'">🖥️ Digitaler Einstieg</button></span>';
+  }).join('');
+  return '<div class="evbox"><b>Einstieg:</b>'+rows+'<span class="small" style="flex-basis:100%">Arbeitsblatt, digitales und interaktives Arbeitsblatt passen dann zum gewählten Einstieg (digital: '+esc(E.digital)+'). Die Schülerversion zeigt nur die passende Fassung – nach dem Export der Planungsdaten.</span></div>';
+}
+function evLoad(){
+  var done1=fetch('einstieg_varianten.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j)return;EV=j;EVF={};EVK={};
+    Object.keys(j).forEach(function(m){Object.keys(j[m].dateien||{}).forEach(function(o){EVF[o]={m:m,v:j[m].dateien[o]};});});
+    D.groups.forEach(function(g){g.sections.forEach(function(s){s.modules.forEach(function(m){var e=evOf(s,m);if(e)EVK[e]=s.id+'.'+m.id;});});});
+  }).catch(function(){});
+  var done2=spHook()?Promise.resolve():STU?fetch('stundenplan_backup.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){SPST=j;}).catch(function(){}):
+    Promise.resolve().then(function(){try{SPST=JSON.parse(localStorage.getItem('stundenplan_dashboard_v1')||'null');}catch(e){}});
+  Promise.all([done1,done2]).then(function(){if(EV)render(true);});
+}
 /* ---------- Bausteine ---------- */
 var GENERIC=/^(aufgaben|lösungen|lösung|einstiegsmaterial|selbsttest|einstieg|live|digital|übersetzt|mehrsprachig|online-fassung|arbeitsblatt|online|digitales|live-app|pt|es|pt\/es|portugiesisch|de|ar|vi|uk|ti|-|–|·|:)$/i;
 function subLabel(m){
@@ -310,13 +368,13 @@ function langChips(m){
 function matRow(m,icon,title,sub){
   var mu=isMulti(m);
   var badges=(newish(m.mt)?'<span class="pill new">'+esc(t('isNew'))+'</span>':'')+langChips(m)+'<span class="pill">'+(m.t==='pdf'?'PDF':m.t==='ppt'?'PPT':esc(t('web')))+'</span>';
-  return '<a class="mat '+(mu?'mu':'de')+'" href="'+m.u+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
+  return '<a class="mat '+(mu?'mu':'de')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
 }
 var ML_NAMES={tr:'Türkçe',vi:'Tiếng Việt',ar:'العربية',ti:'ትግርኛ',ru:'Русский',es:'Español',pt:'Português'};
 function mlLinks(m){ /* Sprach-Buttons TR · VI · AR zu den mehrsprachigen Fassungen (Daten: uebersicht_mehrsprachig.js) */
   var e=window.UEB_ML&&window.UEB_ML[m.u]; if(!e)return '';
   return '<span class="mlx" role="group" aria-label="Mehrsprachige Fassung"><span aria-hidden="true">🌐</span>'+['tr','vi','ar','ti','ru','es','pt'].filter(function(c){return e[c];}).map(function(c){
-    return '<a class="mlb" lang="'+c+'" href="'+e[c]+'" target="_blank" rel="noopener" title="'+esc(ML_NAMES[c])+'" aria-label="'+esc(m.label)+' – '+esc(ML_NAMES[c])+'">'+c.toUpperCase()+'</a>';}).join('')+'</span>';
+    return '<a class="mlb" lang="'+c+'" href="'+evUrl(e[c])+'" target="_blank" rel="noopener" title="'+esc(ML_NAMES[c])+'" aria-label="'+esc(m.label)+' – '+esc(ML_NAMES[c])+'">'+c.toUpperCase()+'</a>';}).join('')+'</span>';
 }
 function sortMats(list){
   return list.slice().sort(function(a,b){
@@ -399,16 +457,18 @@ function viewGroup(gid){
 function viewModule(gid,sid,mid){
   var g=G[gid],s=S[gid+'/'+sid],m=s&&s.modules.filter(function(x){return x.id===mid;})[0];
   if(!m)return viewHome();
+  EV_GID=gid;
   var k=mkey(g,s,m),dn=!!done[k],fv=!!favs[k];
   var out=crumbs([{h:'#/',t:'🏠'},{h:'#/g/'+g.id,t:esc(g.tag)},{t:esc(m.label)}]);
   out+='<div class="hero" style="--h:'+g.h+'"><span class="bub" aria-hidden="true" style="font-size:20px;font-weight:800">'+esc(m.label)+'</span><div style="flex:1;min-width:0"><div class="tag">'+esc(g.tag)+(g.sections.length>1?' · '+esc(tr(s.name)):'')+'</div><h2>'+esc(tr(m.title))+'</h2>'+(lang!=='de'&&tr(m.title)!==m.title?'<p class="small">'+esc(m.title)+'</p>':'')+
     '<div class="chips">'+(klFor(g.id).length?'':'<button class="iconbtn" data-act="done" data-k="'+esc(k)+'" aria-pressed="'+dn+'" style="'+(dn?'background:var(--okbg);border-color:var(--ok)':'')+'">'+(dn?'✅':'⬜')+' '+esc(t('done'))+'</button>')+'<button class="iconbtn" data-act="fav" data-k="'+esc(k)+'" aria-pressed="'+fv+'">'+(fv?'⭐':'☆')+' '+esc(t('fav'))+'</button></div></div></div>';
   out+=klBox(g,s,m);
+  out+=evBox(g,s,m);
   if(m.blurb)out+='<div class="card"><b>'+esc(t('content'))+'</b> <span class="small">'+esc(t('inGerman'))+'</span><p style="margin:6px 0 0">'+esc(m.blurb)+'</p></div>';
   out+=legend(true);
   var shown=0;
   CATS.forEach(function(c){
-    var list=sortMats(m.mats.filter(function(x){return x.c===c&&visible(x);}));
+    var list=evExpand(sortMats(m.mats.filter(function(x){return x.c===c&&visible(x);})),s.id+'.'+m.id,g.id);
     if(!list.length)return;
     shown+=list.length;
     out+='<div class="catg"><span aria-hidden="true" style="font-size:22px">'+CI[c]+'</span> '+esc(t('c_'+c))+'</div><div class="mats">'+
@@ -416,6 +476,7 @@ function viewModule(gid,sid,mid){
         var sub=subLabel(x);
         var title=c==='weiteres'?x.label:t('c_'+c);
         if(c==='weiteres')sub='';
+        if(x._ev)sub=(sub?sub+' · ':'')+(x._ev==='d'?'🖥️ zum digitalen Einstieg':'📄 zum Papier-Einstieg');
         else if(sub&&sub.toLowerCase()===title.toLowerCase())sub='';
         return '<div><div class="matrow">'+matRow(x,CI[c],title,sub)+mlLinks(x)+klDocChips(g,s,m,x,m.label+' · '+(sub||title))+'</div></div>';
       }).join('')+'</div>';
@@ -471,6 +532,7 @@ function render(keepScroll){
   var focusQ=document.activeElement&&document.activeElement.id==='q';
   var pos=document.activeElement&&document.activeElement.selectionStart;
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  EV_GID='';
   var body=q.trim().length>=2?viewSearch():route();
   app.innerHTML=top()+'<main>'+body+'</main><div class="foot"><span>'+(lang!=='de'?'🌐 '+esc(t('mt')):'')+'</span><span>'+esc(D.built||'')+'</span></div>';
   if(focusQ){var el=document.getElementById('q');if(el){el.focus();try{el.setSelectionRange(pos,pos);}catch(e){}}}
@@ -494,6 +556,7 @@ app.addEventListener('click',function(e){
   if(!a)return;
   if(a.hasAttribute('data-clear')){q='';setTimeout(function(){render(false);},0);return;}
   var act=a.getAttribute('data-act'),k=a.getAttribute('data-k');
+  if(act==='ev'){evSet(k,a.getAttribute('data-kl'),a.getAttribute('data-v'));render(true);return;}
   if(act==='done'){done[k]=!done[k];if(!done[k])delete done[k];store.set('ueb_done_v1',done);render(true);}
   else if(act==='fav'){favs[k]=!favs[k];if(!favs[k])delete favs[k];store.set('ueb_fav_v1',favs);render(true);}
   else if(act==='qr'){showQR();}
@@ -524,6 +587,7 @@ function showQR(){
 }
 
 render(false);
+evLoad();
 })();
 </script>
 </body>
