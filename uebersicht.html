@@ -71,6 +71,7 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 @media(prefers-color-scheme:dark){.ml{background:hsl(var(--h) 35% 26%);color:#fff}}
 .mtt{min-width:0}
 .mtt b{display:block;line-height:1.25}
+.mtt .fit{display:block;margin:3px 0 2px;line-height:1.3;color:#166534}
 .cats{display:flex;gap:3px;flex-wrap:wrap;font-size:14px;margin-top:2px;opacity:.95}
 .sq{width:44px;height:44px;flex:none;border:0;background:transparent;border-radius:12px;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center}
 .sq:hover{background:var(--line)}
@@ -431,7 +432,7 @@ function modCard(g,s,m){
   var cats={};m.mats.forEach(function(x){cats[x.c]=(cats[x.c]||0)+1;});
   var icons=CATS.filter(function(c){return cats[c];}).map(function(c){return '<span title="'+esc(t('c_'+c))+'">'+CI[c]+'</span>';}).join('');
   var orig=lang!=='de'&&tr(m.title)!==m.title?'':'';
-  return '<div class="mod'+(dn?' isdone':'')+'" style="--h:'+g.h+'"><a class="main" href="#/m/'+g.id+'/'+s.id+'/'+m.id+'"><span class="ml">'+esc(m.label)+'</span><span class="mtt"><b>'+esc(tr(m.title))+'</b><span class="cats">'+(icons||'<span class="small">–</span>')+'</span></span></a>'+
+  return '<div class="mod'+(dn?' isdone':'')+'" style="--h:'+g.h+'"><a class="main" href="#/m/'+g.id+'/'+s.id+'/'+m.id+'"><span class="ml">'+esc(m.label)+'</span><span class="mtt"><b>'+esc(tr(m.title))+'</b>'+(m.fit?'<span class="small fit">🎯 Passt zu: '+esc(m.fit)+'</span>':'')+'<span class="cats">'+(icons||'<span class="small">–</span>')+'</span></span></a>'+
     klChips(g,s,m)+'<button class="sq" data-act="fav" data-k="'+esc(k)+'" aria-pressed="'+fv+'" aria-label="'+esc(t('fav'))+'">'+(fv?'⭐':'☆')+'</button>'+(klFor(g.id).length?'':
     '<button class="sq on'+(dn?'':'')+' chk" data-act="done" data-k="'+esc(k)+'" aria-pressed="'+dn+'" aria-label="'+esc(t('done'))+'" style="'+(dn?'':'')+'"><span class="box">'+(dn?'✓':'')+'</span></button>')+'</div>';
 }
@@ -464,6 +465,7 @@ function viewModule(gid,sid,mid){
     '<div class="chips">'+(klFor(g.id).length?'':'<button class="iconbtn" data-act="done" data-k="'+esc(k)+'" aria-pressed="'+dn+'" style="'+(dn?'background:var(--okbg);border-color:var(--ok)':'')+'">'+(dn?'✅':'⬜')+' '+esc(t('done'))+'</button>')+'<button class="iconbtn" data-act="fav" data-k="'+esc(k)+'" aria-pressed="'+fv+'">'+(fv?'⭐':'☆')+' '+esc(t('fav'))+'</button></div></div></div>';
   out+=klBox(g,s,m);
   out+=evBox(g,s,m);
+  if(m.fit)out+='<div class="card" style="border-left:5px solid #16a34a"><b>🎯 Passt zu diesen Lernfeldern und Modulen</b><p style="margin:6px 0 0">'+esc(m.fit)+'</p></div>';
   if(m.blurb)out+='<div class="card"><b>'+esc(t('content'))+'</b> <span class="small">'+esc(t('inGerman'))+'</span><p style="margin:6px 0 0">'+esc(m.blurb)+'</p></div>';
   out+=legend(true);
   var shown=0;
@@ -508,7 +510,7 @@ function viewSearch(){
   var needle=q.trim().toLowerCase(),res=[];
   D.groups.forEach(function(g){g.sections.forEach(function(s){
     s.modules.forEach(function(m){
-      var hay=(m.title+' '+tr(m.title)+' '+m.label+' '+(m.blurb||'')+' '+g.tag+' '+g.name).toLowerCase();
+      var hay=(m.title+' '+tr(m.title)+' '+m.label+' '+(m.blurb||'')+' '+(m.fit||'')+' '+g.tag+' '+g.name).toLowerCase();
       if(hay.indexOf(needle)>-1)res.push({i:'📘',t:tr(m.title),c:g.tag+' · '+m.label,h:'#/m/'+g.id+'/'+s.id+'/'+m.id,hue:g.h});
     });
     (s.extras||[]).forEach(function(x){
