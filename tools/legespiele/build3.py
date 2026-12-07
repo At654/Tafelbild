@@ -617,7 +617,7 @@ SPIELE = [
             box('🎚️ Differenzierung', '<ul>' + DAZ2 + '<li><b>Stark:</b> Rückwärts rechnen – vom Bruttoverkaufspreis zum Bezugspreis.</li><li>Passt zum Leporello „Kalkulation“ (gleiches Modul).</li></ul>'),
          data=dict(regeln=D.KALK_REGELN, stufen=D.KALK_STUFEN, waren=[[w, u] for w, u in D.KALK_WAREN], kui=D.KALK_UI)),
     dict(datei='PRUEF/Wahr-oder-falsch.html', titel='Wahr oder falsch? – Prüfungswiederholung', ico='⚖️', acc='#e08a00', acc2='#b36e00',
-         sub='18 Behauptungen aus Verkauf, Warenwirtschaft und WiSo – Klasse stellt sich auf WAHR oder FALSCH.', chips=['Prüfung', 'LF 1–10 + WiSo', 'Spiel'],
+         sub='16 Behauptungen aus Verkauf, Warenwirtschaft und WiSo – Klasse stellt sich auf WAHR oder FALSCH.', chips=['Prüfung', 'LF 1–10 + WiSo', 'Spiel'],
          langs=L6, js=JS_WF, printopts='',
          lk=box('⚠️ Hinweis', '<p>Alle Behauptungen sind <b>selbst formuliert</b> (Lehrbuchwissen) – keine originalen IHK-Prüfungsfragen.</p>') +
             box('⏱️ Ablauf (ca. 15 Minuten)', ablauf([('1 min', 'Raum teilen', 'Die zwei Schilder (Druck) an gegenüberliegende Wände hängen.'),
