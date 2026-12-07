@@ -13,6 +13,9 @@ for a in la.APPS:
     for x in a['aufgaben']:
         if x['typ']=='luecke':
             n=len(re.findall(r'\{\d+\}',x['satz']['de']));assert n==len(x['loesungen']),a['id']
+        if x['typ']=='bild':
+            assert x['szene'] and 2<=len(x['punkte'])<=10,a['id']
+            for q in x['punkte']: assert 0<=q['x']<=400 and 0<=q['y']<=260,a['id']
         if x['typ']=='quiz':
             r=x['richtig'] if isinstance(x['richtig'],list) else [x['richtig']]
             assert max(r)<len(x['optionen']),a['id']
