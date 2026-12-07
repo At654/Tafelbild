@@ -561,3 +561,106 @@ FRAGEN = [
     T("Kontrolliere ich etwas?", "¿Controlo algo?", "Controlo alguma coisa?", "Я что-то проверяю?",
       "ገለ ነገር እቆጻጸር ዶ?", "Tôi có kiểm tra điều gì không?", "هل أراقب شيئاً؟", "Bir şeyi denetliyor muyum?", "Я щось контролюю?"),
 ]
+
+
+# ---------------------------------------------------------------- Ergänzungen für die Druckvorlagen (12/2026)
+# Neue Übersetzungen ohne Tigrinya (TI wird nicht mehr gebraucht). Reihenfolge: es, pt, ru, vi, ar, tr, uk
+L7 = ['es', 'pt', 'ru', 'vi', 'ar', 'tr', 'uk']
+
+
+def T7(de, *tr):
+    assert len(tr) == 7, de
+    d = {'de': de, 'ti': ''}
+    d.update(dict(zip(L7, tr)))
+    return d
+
+
+# Beschriftungen auf den Druckkarten
+UI.update({
+    'verboten': T7("Verboten", "Prohibido", "Proibido", "Запрещено", "Cấm", "ممنوع", "Yasak", "Заборонено"),
+    'kunde': T7("Kundenkarte", "Tarjeta de cliente", "Cartão de cliente", "Карта покупателя", "Thẻ khách hàng", "بطاقة الزبون", "Müşteri kartı", "Картка покупця"),
+    'ereignis': T7("Ereigniskarte", "Tarjeta de situación", "Cartão de situação", "Карта ситуации", "Thẻ tình huống", "بطاقة الحالة", "Olay kartı", "Картка ситуації"),
+    'stirn': T7("Stirnkarte – hier knicken", "Tarjeta de frente – doblar aquí", "Cartão de testa – dobrar aqui", "Карта на лоб – согнуть здесь", "Thẻ đeo trán – gấp ở đây", "بطاقة الجبهة – اطوِ هنا", "Alın kartı – buradan katla", "Картка на лоб – зігнути тут"),
+    'tipp': T7("Tipp", "Pista", "Dica", "Подсказка", "Gợi ý", "تلميح", "İpucu", "Підказка"),
+    'saetze': T7("Sätze für den Verkäufer", "Frases para el vendedor", "Frases para o vendedor", "Фразы для продавца", "Câu nói cho người bán hàng", "جمل للبائع", "Satıcı için cümleler", "Фрази для продавця"),
+    'check': T7("Checkliste für die Beobachter", "Lista de control para los observadores", "Lista de verificação para os observadores", "Чек-лист для наблюдателей", "Danh sách kiểm tra cho người quan sát", "قائمة تحقق للمراقبين", "Gözlemciler için kontrol listesi", "Чек-лист для спостерігачів"),
+    'fragen': T7("Fragen-Hilfe", "Ayuda para preguntar", "Ajuda para perguntar", "Помощь с вопросами", "Gợi ý câu hỏi", "مساعدة في الأسئلة", "Soru yardımı", "Допомога з питаннями"),
+    'schneiden': T7("An den gestrichelten Linien ausschneiden", "Recortar por las líneas discontinuas", "Recortar pelas linhas tracejadas", "Вырезать по пунктирным линиям", "Cắt theo đường nét đứt", "قصّ على طول الخطوط المتقطعة", "Kesikli çizgilerden kes", "Вирізати по пунктирних лініях"),
+    'mischen': T7("Steine ausschneiden und mischen", "Recortar las fichas y mezclarlas", "Recortar as peças e misturá-las", "Вырезать камни и перемешать", "Cắt các quân rồi trộn lên", "قصّ القطع واخلطها", "Taşları kes ve karıştır", "Вирізати камінці й перемішати"),
+})
+
+# Piktogramme
+TABU_IC = {"Kassenbon": "🧾", "Reklamation": "😠", "Umtausch": "🔄", "Sonderangebot": "⭐", "Inventur": "📋",
+           "Gewährleistung": "🛡️", "Wechselgeld": "🪙", "Lieferschein": "📄", "Mindesthaltbarkeitsdatum": "📅",
+           "Regal": "🗄️", "Verkaufsgespräch": "💬", "Ausbildungsvertrag": "✍️", "Rabatt": "🏷️", "Lieferant": "🚚",
+           "Betriebsrat": "🤝", "Barzahlung": "💶"}
+DOMINO_IC = {"Barzahlung": "💶", "Wechselgeld": "🪙", "Kassenbon": "🧾", "Girocard": "🏦", "PIN": "🔢",
+             "kontaktlos bezahlen": "📶", "Gutschein": "🎁", "Falschgeld": "🕵️", "Kassenabrechnung": "📊",
+             "Storno": "❌", "Kreditkarte": "💳", "Kassendifferenz": "⚖️"}
+
+# Übersetzungen der verbotenen Tabu-Wörter
+_W = {
+    "Kasse": ("caja", "caixa", "касса", "quầy thu ngân", "الصندوق", "kasa", "каса"),
+    "Zettel": ("papelito", "papelinho", "бумажка", "mảnh giấy", "ورقة صغيرة", "kâğıt parçası", "папірець"),
+    "bezahlen": ("pagar", "pagar", "платить", "trả tiền", "يدفع", "ödemek", "платити"),
+    "Papier": ("papel", "papel", "бумага", "giấy", "ورق", "kâğıt", "папір"),
+    "Beschwerde": ("queja", "queixa", "жалоба", "lời phàn nàn", "شكوى", "şikâyet", "скарга"),
+    "kaputt": ("roto", "estragado", "сломанный", "bị hỏng", "معطّل", "bozuk", "зламаний"),
+    "Fehler": ("defecto", "defeito", "ошибка", "lỗi", "خطأ", "hata", "помилка"),
+    "zurück": ("de vuelta", "de volta", "назад", "trở lại", "إرجاع", "geri", "назад"),
+    "tauschen": ("cambiar", "trocar", "обменять", "đổi", "يبدّل", "değiştirmek", "обміняти"),
+    "zurückgeben": ("devolver", "devolver", "вернуть", "trả lại", "يُرجِع", "iade etmek", "повернути"),
+    "andere": ("otro", "outro", "другой", "cái khác", "آخر", "başka", "інший"),
+    "Größe": ("talla", "tamanho", "размер", "kích cỡ", "المقاس", "beden", "розмір"),
+    "billig": ("barato", "barato", "дешёвый", "rẻ", "رخيص", "ucuz", "дешевий"),
+    "Preis": ("precio", "preço", "цена", "giá", "السعر", "fiyat", "ціна"),
+    "Werbung": ("publicidad", "publicidade", "реклама", "quảng cáo", "إعلان", "reklam", "реклама"),
+    "Woche": ("semana", "semana", "неделя", "tuần", "أسبوع", "hafta", "тиждень"),
+    "zählen": ("contar", "contar", "считать", "đếm", "يعدّ", "saymak", "рахувати"),
+    "Lager": ("almacén", "armazém", "склад", "kho", "المخزن", "depo", "склад"),
+    "Jahr": ("año", "ano", "год", "năm", "سنة", "yıl", "рік"),
+    "Bestand": ("existencias", "stock", "запас", "hàng tồn", "المخزون", "stok", "запас"),
+    "Garantie": ("garantía", "garantia", "гарантия", "bảo hành", "ضمان", "garanti", "гарантія"),
+    "Mangel": ("defecto", "defeito", "дефект", "khuyết tật", "عيب", "kusur", "дефект"),
+    "zwei Jahre": ("dos años", "dois anos", "два года", "hai năm", "سنتان", "iki yıl", "два роки"),
+    "Gesetz": ("ley", "lei", "закон", "luật", "قانون", "kanun", "закон"),
+    "Geld": ("dinero", "dinheiro", "деньги", "tiền", "مال", "para", "гроші"),
+    "Münzen": ("monedas", "moedas", "монеты", "tiền xu", "عملات معدنية", "bozuk para", "монети"),
+    "Lieferung": ("entrega", "entrega", "поставка", "việc giao hàng", "التسليم", "teslimat", "доставка"),
+    "Ware": ("mercancía", "mercadoria", "товар", "hàng hóa", "البضاعة", "mal", "товар"),
+    "LKW": ("camión", "camião", "грузовик", "xe tải", "شاحنة", "kamyon", "вантажівка"),
+    "Datum": ("fecha", "data", "дата", "ngày tháng", "التاريخ", "tarih", "дата"),
+    "Lebensmittel": ("alimentos", "alimentos", "продукты питания", "thực phẩm", "مواد غذائية", "gıda", "продукти харчування"),
+    "essen": ("comer", "comer", "есть", "ăn", "يأكل", "yemek", "їсти"),
+    "ablaufen": ("caducar", "expirar", "истекать", "hết hạn", "تنتهي صلاحيته", "süresi dolmak", "спливати (термін)"),
+    "stellen": ("colocar", "colocar", "ставить", "đặt", "يضع", "koymak", "ставити"),
+    "Brett": ("tabla", "tábua", "доска", "tấm ván", "لوح", "tahta", "дошка"),
+    "Laden": ("tienda", "loja", "магазин", "cửa hàng", "المتجر", "mağaza", "магазин"),
+    "Kunde": ("cliente", "cliente", "покупатель", "khách hàng", "الزبون", "müşteri", "покупець"),
+    "reden": ("hablar", "falar", "говорить", "nói chuyện", "يتحدث", "konuşmak", "розмовляти"),
+    "verkaufen": ("vender", "vender", "продавать", "bán", "يبيع", "satmak", "продавати"),
+    "beraten": ("asesorar", "aconselhar", "консультировать", "tư vấn", "ينصح", "danışmanlık yapmak", "консультувати"),
+    "Ausbildung": ("formación profesional", "formação profissional", "профобучение", "học nghề", "التدريب المهني", "mesleki eğitim", "профнавчання"),
+    "unterschreiben": ("firmar", "assinar", "подписывать", "ký tên", "يوقّع", "imzalamak", "підписувати"),
+    "Betrieb": ("empresa", "empresa", "предприятие", "doanh nghiệp", "الشركة", "işletme", "підприємство"),
+    "Prozent": ("por ciento", "por cento", "процент", "phần trăm", "نسبة مئوية", "yüzde", "відсоток"),
+    "billiger": ("más barato", "mais barato", "дешевле", "rẻ hơn", "أرخص", "daha ucuz", "дешевше"),
+    "weniger": ("menos", "menos", "меньше", "ít hơn", "أقل", "daha az", "менше"),
+    "liefern": ("suministrar", "fornecer", "поставлять", "giao hàng", "يورّد", "teslim etmek", "постачати"),
+    "Firma": ("empresa", "empresa", "фирма", "công ty", "شركة", "firma", "фірма"),
+    "bestellen": ("pedir", "encomendar", "заказывать", "đặt hàng", "يطلب", "sipariş vermek", "замовляти"),
+    "Mitarbeiter": ("empleados", "funcionários", "сотрудники", "nhân viên", "الموظفون", "çalışanlar", "працівники"),
+    "wählen": ("elegir", "eleger", "выбирать", "bầu chọn", "ينتخب", "seçmek", "обирати"),
+    "Chef": ("jefe", "chefe", "начальник", "sếp", "المدير", "patron", "начальник"),
+    "Rechte": ("derechos", "direitos", "права", "quyền lợi", "حقوق", "haklar", "права"),
+    "bar": ("en efectivo", "em dinheiro", "наличными", "tiền mặt", "نقداً", "nakit", "готівкою"),
+    "Scheine": ("billetes", "notas", "купюры", "tiền giấy", "أوراق نقدية", "banknotlar", "купюри"),
+    "Karte": ("tarjeta", "cartão", "карта", "thẻ", "بطاقة", "kart", "картка"),
+}
+WOERTER = {w: T7(w, *t) for w, t in _W.items()}
+for _b, _v, _lf in TABU:
+    assert _b['de'] in TABU_IC, _b['de']
+    for _w in _v:
+        assert _w in WOERTER, _w
+for _b, _e in DOMINO:
+    assert _b['de'] in DOMINO_IC, _b['de']
