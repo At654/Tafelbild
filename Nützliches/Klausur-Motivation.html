@@ -60,7 +60,15 @@
   .chip:hover{background:rgba(255,255,255,.16)}
   .chip.an{background:#4f6cff;border-color:#8ea0ff}
   .liste{display:flex;flex-direction:column;gap:6px}
-  .liste .chip{border-radius:12px;text-align:left}
+  .liste .chip{border-radius:12px;text-align:left;flex:1}
+  .zeile{display:flex;gap:6px;align-items:stretch}
+  .hak{font:inherit;font-size:13px;min-width:92px;color:rgba(255,255,255,.55);background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.25);border-radius:12px;cursor:pointer;padding:0 8px}
+  .hak.ja{color:#d6ffe0;background:rgba(40,160,90,.35);border:1px solid #5fd08a}
+  .zeile.ja .chip:not(.an){opacity:.55}
+  .bild .bh{position:absolute;top:5px;right:5px;font-size:11px;padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.55);border:1px dashed rgba(255,255,255,.4);color:rgba(255,255,255,.7)}
+  .bild .bh.ja{background:rgba(40,160,90,.85);border:1px solid #9ff0bd;color:#fff}
+  .bild.ja canvas{opacity:.5}
+  .klein.gruen{background:rgba(40,160,90,.4);border-color:#5fd08a}
   .bilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
   .bild{border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;background:#111;position:relative}
   .bild canvas{width:100%;aspect-ratio:16/10;display:block}
@@ -93,13 +101,14 @@
   <button id="bPrev" title="Voriges Bild (←)">◀ Bild</button>
   <button id="bNext" title="Nächstes Bild (→)">Bild ▶</button>
   <button id="bMsg" title="Nächster Spruch (Leertaste)">💬 Spruch</button>
+  <button id="bMark" title="Spruch + Bild für diese Klasse als genutzt markieren (M)">✓ genutzt</button>
   <button id="bSet" title="Einstellungen (E)">⚙ Einstellungen</button>
   <button id="bFull" title="Vollbild (F)">⛶ Vollbild</button>
 </div>
 
 <aside id="panel">
   <h2>Klausur-Motivation <button id="bClose" title="Schließen">✕</button></h2>
-  <div class="hint">Für die Tafel: Spruch in allen Sprachen der Klasse, ruhige Hintergründe. Tasten: ← → Bild · Leertaste Spruch · F Vollbild · E Einstellungen.</div>
+  <div class="hint">Für die Tafel: Spruch in allen Sprachen der Klasse, ruhige Hintergründe. Tasten: ← → Bild · Leertaste Spruch · M als genutzt markieren · F Vollbild · E Einstellungen.</div>
 
   <h3>1 · Klasse</h3>
   <div class="chips" id="klassen"></div>
@@ -109,7 +118,13 @@
   <div class="chips" id="sprachen"></div>
   <div class="hint">Deutsch steht immer groß oben. Die Auswahl wird pro Klasse gespeichert.</div>
 
-  <h3>3 · Spruch</h3>
+  <h3>3 · Schon genutzt in dieser Klasse?</h3>
+  <div class="reihe"><button class="klein gruen" id="gMark">✓ Aktuellen Spruch + Bild als genutzt markieren</button></div>
+  <div class="reihe"><button class="klein" id="gNeu">↻ Ungenutzten Spruch + Bild wählen</button><button class="klein" id="gReset">Markierungen dieser Klasse löschen</button></div>
+  <div class="hint" id="gInfo"></div>
+  <div class="hint">Einzeln markieren: auf das ✓-Kästchen beim Spruch oder Bild tippen. Markierungen gelten nur für die gewählte Klasse.</div>
+
+  <h3>3b · Spruch</h3>
   <div class="liste" id="sprueche"></div>
   <div class="reihe"><input type="text" id="eigen" placeholder="Eigener Spruch (nur Deutsch) – z. B. Viel Erfolg, V26/2!"><button class="klein" id="eigenOk">Zeigen</button></div>
   <div class="reihe"><label><input type="checkbox" id="autoMsg"> Sprüche automatisch wechseln</label>
@@ -144,31 +159,32 @@
 const LANGS={
   en:{n:'English'}, es:{n:'Español'}, pt:{n:'Português'}, ru:{n:'Русский'}, uk:{n:'Українська'},
   vi:{n:'Tiếng Việt'}, ar:{n:'العربية',rtl:1}, tr:{n:'Türkçe'}, fa:{n:'دری / فارسی',rtl:1},
-  pl:{n:'Polski'}, ro:{n:'Română'}
+  pl:{n:'Polski'}, ro:{n:'Română'}, bs:{n:'Bosanski'}
 };
-const LORDER=['es','pt','ru','uk','vi','ar','tr','fa','en','pl','ro'];
-const LDE={en:'Englisch',es:'Spanisch',pt:'Portugiesisch',ru:'Russisch',uk:'Ukrainisch',vi:'Vietnamesisch',ar:'Arabisch',tr:'Türkisch',fa:'Dari/Persisch',pl:'Polnisch',ro:'Rumänisch'};
+const LORDER=['es','pt','ru','uk','vi','ar','tr','fa','en','pl','bs','ro'];
+const LDE={en:'Englisch',es:'Spanisch',pt:'Portugiesisch',ru:'Russisch',uk:'Ukrainisch',vi:'Vietnamesisch',ar:'Arabisch',tr:'Türkisch',fa:'Dari/Persisch',pl:'Polnisch',bs:'Bosnisch',ro:'Rumänisch'};
 
 const MSGS=[
- {de:'Viel Erfolg!',en:'Good luck!',es:'¡Mucho éxito!',pt:'Muito sucesso!',ru:'Желаем успеха!',uk:'Бажаємо успіху!',vi:'Chúc thành công!',ar:'بالتوفيق والنجاح!',tr:'Başarılar!',fa:'موفق باشید!',pl:'Powodzenia!',ro:'Mult succes!'},
- {de:'Du schaffst das!',en:'You can do it!',es:'¡Tú puedes!',pt:'Você consegue!',ru:'У тебя всё получится!',uk:'У тебе все вийде!',vi:'Bạn làm được mà!',ar:'أنت قادر على ذلك!',tr:'Sen yapabilirsin!',fa:'تو می‌توانی!',pl:'Dasz radę!',ro:'Poți reuși!'},
- {de:'Ganz ruhig – du bist gut vorbereitet.',en:'Stay calm – you are well prepared.',es:'Con calma: te has preparado bien.',pt:'Calma – você se preparou bem.',ru:'Спокойно – ты хорошо подготовлен(а).',uk:'Спокійно – ти добре підготовлений(-а).',vi:'Bình tĩnh – bạn đã chuẩn bị kỹ rồi.',ar:'اهدأ – لقد استعددت جيدًا.',tr:'Sakin ol – iyi hazırlandın.',fa:'آرام باش – تو خوب آماده شده‌ای.',pl:'Spokojnie – jesteś dobrze przygotowany/-a.',ro:'Calm – ești bine pregătit(ă).'},
- {de:'Glaub an dich!',en:'Believe in yourself!',es:'¡Cree en ti!',pt:'Acredite em você!',ru:'Верь в себя!',uk:'Вір у себе!',vi:'Hãy tin vào bản thân!',ar:'ثق بنفسك!',tr:'Kendine inan!',fa:'به خودت باور داشته باش!',pl:'Uwierz w siebie!',ro:'Crede în tine!'},
- {de:'Tief durchatmen.',en:'Take a deep breath.',es:'Respira hondo.',pt:'Respire fundo.',ru:'Сделай глубокий вдох.',uk:'Зроби глибокий вдих.',vi:'Hít thở thật sâu.',ar:'خذ نفسًا عميقًا.',tr:'Derin bir nefes al.',fa:'یک نفس عمیق بکش.',pl:'Weź głęboki oddech.',ro:'Respiră adânc.'},
- {de:'Schritt für Schritt.',en:'Step by step.',es:'Paso a paso.',pt:'Passo a passo.',ru:'Шаг за шагом.',uk:'Крок за кроком.',vi:'Từng bước một.',ar:'خطوة بخطوة.',tr:'Adım adım.',fa:'قدم به قدم.',pl:'Krok po kroku.',ro:'Pas cu pas.'},
- {de:'Lies jede Aufgabe genau.',en:'Read every task carefully.',es:'Lee cada tarea con atención.',pt:'Leia cada tarefa com atenção.',ru:'Внимательно читай каждое задание.',uk:'Уважно читай кожне завдання.',vi:'Hãy đọc kỹ từng câu hỏi.',ar:'اقرأ كل سؤال بعناية.',tr:'Her soruyu dikkatlice oku.',fa:'هر سؤال را با دقت بخوان.',pl:'Czytaj uważnie każde zadanie.',ro:'Citește atent fiecare sarcină.'},
- {de:'Lass dir Zeit.',en:'Take your time.',es:'Tómate tu tiempo.',pt:'Não tenha pressa.',ru:'Не торопись.',uk:'Не поспішай.',vi:'Cứ từ từ, đừng vội.',ar:'لا تستعجل.',tr:'Acele etme.',fa:'عجله نکن.',pl:'Nie spiesz się.',ro:'Nu te grăbi.'},
- {de:'Viel Glück bei der Klausur!',en:'Good luck with your exam!',es:'¡Mucha suerte en el examen!',pt:'Boa sorte na prova!',ru:'Удачи на контрольной!',uk:'Удачі на контрольній!',vi:'Chúc may mắn trong bài kiểm tra!',ar:'حظًا موفقًا في الامتحان!',tr:'Sınavda bol şans!',fa:'در امتحان موفق باشید!',pl:'Powodzenia na sprawdzianie!',ro:'Baftă la lucrare!'},
- {de:'Gib dein Bestes!',en:'Do your best!',es:'¡Da lo mejor de ti!',pt:'Dê o seu melhor!',ru:'Старайся изо всех сил!',uk:'Старайся з усіх сил!',vi:'Hãy cố gắng hết sức!',ar:'ابذل قصارى جهدك!',tr:'Elinden gelenin en iyisini yap!',fa:'تمام تلاشت را بکن!',pl:'Daj z siebie wszystko!',ro:'Dă tot ce ai mai bun!'},
- {de:'Wir glauben an euch!',en:'We believe in you!',es:'¡Creemos en vosotros!',pt:'Acreditamos em vocês!',ru:'Мы верим в вас!',uk:'Ми віримо у вас!',vi:'Chúng tôi tin vào các bạn!',ar:'نحن نؤمن بكم!',tr:'Size inanıyoruz!',fa:'ما به شما باور داریم!',pl:'Wierzymy w was!',ro:'Credem în voi!'},
- {de:'Handys aus – Konzentration!',en:'Phones off – focus!',es:'Móviles apagados – ¡concentración!',pt:'Celulares desligados – concentração!',ru:'Телефоны выключены – сосредоточься!',uk:'Телефони вимкнено – зосередься!',vi:'Tắt điện thoại – tập trung!',ar:'أغلقوا الهواتف – ركّزوا!',tr:'Telefonlar kapalı – odaklan!',fa:'گوشی‌ها خاموش – تمرکز کنید!',pl:'Telefony wyłączone – skup się!',ro:'Telefoanele închise – concentrare!'},
- {de:'Geschafft! Super gemacht!',en:'Done! Great job!',es:'¡Terminado! ¡Muy bien hecho!',pt:'Terminou! Muito bem!',ru:'Готово! Отличная работа!',uk:'Готово! Чудова робота!',vi:'Xong rồi! Làm tốt lắm!',ar:'انتهيتم! أحسنتم!',tr:'Bitti! Harika iş çıkardınız!',fa:'تمام شد! آفرین!',pl:'Koniec! Świetna robota!',ro:'Gata! Foarte bine!'}
+ {de:'Viel Erfolg!',en:'Good luck!',es:'¡Mucho éxito!',pt:'Muito sucesso!',ru:'Желаем успеха!',uk:'Бажаємо успіху!',vi:'Chúc thành công!',ar:'بالتوفيق والنجاح!',tr:'Başarılar!',fa:'موفق باشید!',pl:'Powodzenia!',ro:'Mult succes!',bs:'Puno uspjeha!'},
+ {de:'Du schaffst das!',en:'You can do it!',es:'¡Tú puedes!',pt:'Você consegue!',ru:'У тебя всё получится!',uk:'У тебе все вийде!',vi:'Bạn làm được mà!',ar:'أنت قادر على ذلك!',tr:'Sen yapabilirsin!',fa:'تو می‌توانی!',pl:'Dasz radę!',ro:'Poți reuși!',bs:'Ti to možeš!'},
+ {de:'Ganz ruhig – du bist gut vorbereitet.',en:'Stay calm – you are well prepared.',es:'Con calma: te has preparado bien.',pt:'Calma – você se preparou bem.',ru:'Спокойно – ты хорошо подготовлен(а).',uk:'Спокійно – ти добре підготовлений(-а).',vi:'Bình tĩnh – bạn đã chuẩn bị kỹ rồi.',ar:'اهدأ – لقد استعددت جيدًا.',tr:'Sakin ol – iyi hazırlandın.',fa:'آرام باش – تو خوب آماده شده‌ای.',pl:'Spokojnie – jesteś dobrze przygotowany/-a.',ro:'Calm – ești bine pregătit(ă).',bs:'Samo mirno – dobro si se pripremio/-la.'},
+ {de:'Glaub an dich!',en:'Believe in yourself!',es:'¡Cree en ti!',pt:'Acredite em você!',ru:'Верь в себя!',uk:'Вір у себе!',vi:'Hãy tin vào bản thân!',ar:'ثق بنفسك!',tr:'Kendine inan!',fa:'به خودت باور داشته باش!',pl:'Uwierz w siebie!',ro:'Crede în tine!',bs:'Vjeruj u sebe!'},
+ {de:'Tief durchatmen.',en:'Take a deep breath.',es:'Respira hondo.',pt:'Respire fundo.',ru:'Сделай глубокий вдох.',uk:'Зроби глибокий вдих.',vi:'Hít thở thật sâu.',ar:'خذ نفسًا عميقًا.',tr:'Derin bir nefes al.',fa:'یک نفس عمیق بکش.',pl:'Weź głęboki oddech.',ro:'Respiră adânc.',bs:'Duboko udahni.'},
+ {de:'Schritt für Schritt.',en:'Step by step.',es:'Paso a paso.',pt:'Passo a passo.',ru:'Шаг за шагом.',uk:'Крок за кроком.',vi:'Từng bước một.',ar:'خطوة بخطوة.',tr:'Adım adım.',fa:'قدم به قدم.',pl:'Krok po kroku.',ro:'Pas cu pas.',bs:'Korak po korak.'},
+ {de:'Lies jede Aufgabe genau.',en:'Read every task carefully.',es:'Lee cada tarea con atención.',pt:'Leia cada tarefa com atenção.',ru:'Внимательно читай каждое задание.',uk:'Уважно читай кожне завдання.',vi:'Hãy đọc kỹ từng câu hỏi.',ar:'اقرأ كل سؤال بعناية.',tr:'Her soruyu dikkatlice oku.',fa:'هر سؤال را با دقت بخوان.',pl:'Czytaj uważnie każde zadanie.',ro:'Citește atent fiecare sarcină.',bs:'Pažljivo pročitaj svaki zadatak.'},
+ {de:'Lass dir Zeit.',en:'Take your time.',es:'Tómate tu tiempo.',pt:'Não tenha pressa.',ru:'Не торопись.',uk:'Не поспішай.',vi:'Cứ từ từ, đừng vội.',ar:'لا تستعجل.',tr:'Acele etme.',fa:'عجله نکن.',pl:'Nie spiesz się.',ro:'Nu te grăbi.',bs:'Ne žuri.'},
+ {de:'Viel Glück bei der Klausur!',en:'Good luck with your exam!',es:'¡Mucha suerte en el examen!',pt:'Boa sorte na prova!',ru:'Удачи на контрольной!',uk:'Удачі на контрольній!',vi:'Chúc may mắn trong bài kiểm tra!',ar:'حظًا موفقًا في الامتحان!',tr:'Sınavda bol şans!',fa:'در امتحان موفق باشید!',pl:'Powodzenia na sprawdzianie!',ro:'Baftă la lucrare!',bs:'Sretno na testu!'},
+ {de:'Gib dein Bestes!',en:'Do your best!',es:'¡Da lo mejor de ti!',pt:'Dê o seu melhor!',ru:'Старайся изо всех сил!',uk:'Старайся з усіх сил!',vi:'Hãy cố gắng hết sức!',ar:'ابذل قصارى جهدك!',tr:'Elinden gelenin en iyisini yap!',fa:'تمام تلاشت را بکن!',pl:'Daj z siebie wszystko!',ro:'Dă tot ce ai mai bun!',bs:'Daj sve od sebe!'},
+ {de:'Wir glauben an euch!',en:'We believe in you!',es:'¡Creemos en vosotros!',pt:'Acreditamos em vocês!',ru:'Мы верим в вас!',uk:'Ми віримо у вас!',vi:'Chúng tôi tin vào các bạn!',ar:'نحن نؤمن بكم!',tr:'Size inanıyoruz!',fa:'ما به شما باور داریم!',pl:'Wierzymy w was!',ro:'Credem în voi!',bs:'Vjerujemo u vas!'},
+ {de:'Handys aus – Konzentration!',en:'Phones off – focus!',es:'Móviles apagados – ¡concentración!',pt:'Celulares desligados – concentração!',ru:'Телефоны выключены – сосредоточься!',uk:'Телефони вимкнено – зосередься!',vi:'Tắt điện thoại – tập trung!',ar:'أغلقوا الهواتف – ركّزوا!',tr:'Telefonlar kapalı – odaklan!',fa:'گوشی‌ها خاموش – تمرکز کنید!',pl:'Telefony wyłączone – skup się!',ro:'Telefoanele închise – concentrare!',bs:'Mobiteli isključeni – koncentracija!'},
+ {de:'Geschafft! Super gemacht!',en:'Done! Great job!',es:'¡Terminado! ¡Muy bien hecho!',pt:'Terminou! Muito bem!',ru:'Готово! Отличная работа!',uk:'Готово! Чудова робота!',vi:'Xong rồi! Làm tốt lắm!',ar:'انتهيتم! أحسنتم!',tr:'Bitti! Harika iş çıkardınız!',fa:'تمام شد! آفرین!',pl:'Koniec! Świetna robota!',ro:'Gata! Foarte bine!',bs:'Gotovo! Odlično urađeno!'}
 ];
 const GESCHAFFT=MSGS.length-1;
 
 /* Klassen mit ihren Sprachen (aus dem Material: V26/1 ES·PT·RU, V26/2 VI·AR·TR, V26/4 ES).
    Weitere Klassen: Sprachen einmal anhaken – wird im Browser gespeichert. */
-const KLASSEN_START={'V26/1':['es','pt','ru'],'V26/2':['vi','ar','tr'],'V26/4':['es'],'V25/1':[],'V25/3':[],'Fkl 26/1':[]};
+const KLASSEN_START={'V26/1':['es','pt','ru'],'V26/2':['vi','ar','tr'],'V26/4':['es'],'V25/1':['pl','bs'],'V25/3':['ru','en','pl'],'Fkl 26/1':['uk']};
+const DEF_VERSION=2; /* erhöhen, wenn neue Standard-Sprachen dazukommen: werden einmal zu gespeicherten Klassen ergänzt */
 
 /* =====================================================================
    Zustand (localStorage)
@@ -185,7 +201,12 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   if(p.get('spruch')){S.msg=Math.max(0,Math.min(MSGS.length-1,(+p.get('spruch')||1)-1));S.eigen=''}
   if(p.get('bild')){S.bg=Math.max(0,(+p.get('bild')||1)-1);}
 })();
+if((S.defV||1)<DEF_VERSION){Object.keys(KLASSEN_START).forEach(k=>{const a=S.klassen[k]||(S.klassen[k]=[]);KLASSEN_START[k].forEach(l=>{if(!a.includes(l))a.push(l)})});S.defV=DEF_VERSION;save()}
+if(!S.genutzt)S.genutzt={};
 if(!S.klassen[S.klasse])S.klasse=Object.keys(S.klassen)[0];
+/* Genutzt-Markierungen pro Klasse: {m:{Spruchnr:Datum}, b:{Bildnr:Datum}} */
+function G(){return S.genutzt[S.klasse]||(S.genutzt[S.klasse]={m:{},b:{}})}
+function heute(){return new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})}
 
 /* =====================================================================
    Hilfen fürs Zeichnen
@@ -405,7 +426,7 @@ function renderMsg(fade=true){const m=aktuell();const box=$('msg');
   if(fade){box.style.opacity=0;setTimeout(go,1500)}else go();
   $('klasseTag').textContent=S.klasse;
   document.documentElement.style.setProperty('--gross',S.gross+'vmin');
-  $('stage').className=S.pos;markSpruch()}
+  $("stage").className=S.pos;markSpruch();markBild()}
 /* Höhe der rotierenden Übersetzungen festlegen (höchste Zeile) */
 const ro=new ResizeObserver(()=>{const tr=$('tr');if(!tr.classList.contains('rot'))return;let h=0;for(const e of tr.children)h=Math.max(h,e.offsetHeight);tr.style.height=h+'px'});
 ro.observe($('tr'));
@@ -416,15 +437,23 @@ setInterval(fixRotHeight,1000);
    Einstellungen
    ===================================================================== */
 function chip(txt,on,fn,cls='chip'){const b=document.createElement('button');b.className=cls+(on?' an':'');b.textContent=txt;b.onclick=fn;return b}
-function renderKlassen(){const k=$('klassen');k.innerHTML='';Object.keys(S.klassen).forEach(n=>k.appendChild(chip(n,n===S.klasse,()=>{S.klasse=n;save();renderKlassen();renderMsg()})));renderSprachen()}
+function renderKlassen(){const k=$('klassen');k.innerHTML='';Object.keys(S.klassen).forEach(n=>k.appendChild(chip(n,n===S.klasse,()=>{S.klasse=n;save();renderKlassen();renderMsg();markBild()})));renderSprachen()}
 function renderSprachen(){const s=$('sprachen');s.innerHTML='';const cur=S.klassen[S.klasse];
   LORDER.forEach(l=>s.appendChild(chip(LDE[l]+' · '+LANGS[l].n,cur.includes(l),()=>{const i=cur.indexOf(l);if(i<0)cur.push(l);else cur.splice(i,1);cur.sort((a,b)=>LORDER.indexOf(a)-LORDER.indexOf(b));save();renderSprachen();renderMsg(false)})))}
-function markSpruch(){const s=$('sprueche');[...s.children].forEach((b,i)=>b.classList.toggle('an',!S.eigen&&i===S.msg))}
-function renderSprueche(){const s=$('sprueche');s.innerHTML='';MSGS.forEach((m,i)=>s.appendChild(chip(m.de,false,()=>{S.msg=i;S.eigen='';save();renderMsg()})));markSpruch()}
-function markBild(){[...$('bilder').children].forEach((b,i)=>b.classList.toggle('an',i===S.bg))}
+function markSpruch(){const s=$('sprueche'),g=G().m;[...s.children].forEach((z,i)=>{z.querySelector('.chip').classList.toggle('an',!S.eigen&&i===S.msg);z.classList.toggle('ja',!!g[i]);const h=z.querySelector('.hak');h.classList.toggle('ja',!!g[i]);h.textContent=g[i]?'✓ '+g[i]:'☐ genutzt'});gInfo()}
+function renderSprueche(){const s=$('sprueche');s.innerHTML='';MSGS.forEach((m,i)=>{const z=document.createElement('div');z.className='zeile';z.appendChild(chip(m.de,false,()=>{S.msg=i;S.eigen='';save();renderMsg()}));
+  const h=document.createElement('button');h.className='hak';h.title='für diese Klasse als genutzt markieren / Markierung aufheben';h.onclick=()=>{const g=G().m;if(g[i])delete g[i];else g[i]=heute();save();markSpruch()};z.appendChild(h);s.appendChild(z)});markSpruch()}
+function markBild(){const g=G().b;[...$('bilder').children].forEach((b,i)=>{b.classList.toggle('an',i===S.bg);b.classList.toggle('ja',!!g[i]);const h=b.querySelector('.bh');if(h){h.classList.toggle('ja',!!g[i]);h.textContent=g[i]?'✓ '+g[i]:'☐'}});gInfo()}
+function gInfo(){const e=$('gInfo');if(!e)return;const g=G();const nm=Object.keys(g.m).length,nb=Object.keys(g.b).length;e.textContent=S.klasse+': '+nm+' von '+MSGS.length+' Sprüchen und '+nb+' von '+SCENES.length+' Bildern schon genutzt.'+(nm>=MSGS.length-1&&nb>=SCENES.length?' Alles durch – Markierungen löschen und neu anfangen.':'')}
+function ungenutzt(){const g=G();const ms=MSGS.map((_,i)=>i).filter(i=>i!==GESCHAFFT&&!g.m[i]);const bs=SCENES.map((_,i)=>i).filter(i=>!g.b[i]);
+  if(ms.length){S.msg=ms[0];S.eigen=''}if(bs.length){showScene(bs[Math.floor(Math.random()*bs.length)]);resetBgTimer()}save();renderMsg()}
+function markiereAktuell(){const g=G();if(!S.eigen)g.m[S.msg]=heute();g.b[S.bg]=heute();save();markSpruch();markBild()}
 function renderBilder(){const B=$('bilder');B.innerHTML='';SCENES.forEach((sc,i)=>{const d=document.createElement('div');d.className='bild';const c=document.createElement('canvas');c.width=216;c.height=135;
-  try{sc.make(c.getContext('2d'),216,135)(12)}catch(e){}d.appendChild(c);const n=document.createElement('div');n.textContent=(i+1)+' · '+sc.n;d.appendChild(n);d.onclick=()=>{showScene(i);resetBgTimer()};B.appendChild(d)});markBild()}
+  try{sc.make(c.getContext('2d'),216,135)(12)}catch(e){}d.appendChild(c);const bh=document.createElement('span');bh.className='bh';bh.title='für diese Klasse als genutzt markieren / Markierung aufheben';bh.onclick=e=>{e.stopPropagation();const g=G().b;if(g[i])delete g[i];else g[i]=heute();save();markBild()};d.appendChild(bh);const n=document.createElement('div');n.textContent=(i+1)+' · '+sc.n;d.appendChild(n);d.onclick=()=>{showScene(i);resetBgTimer()};B.appendChild(d)});markBild()}
 
+$('gMark').onclick=markiereAktuell;$('gNeu').onclick=ungenutzt;
+$('gReset').onclick=()=>{if(!confirm('Alle Markierungen für „'+S.klasse+'“ löschen?'))return;S.genutzt[S.klasse]={m:{},b:{}};save();markSpruch();markBild()};
+$('bMark').onclick=()=>{markiereAktuell();const b=$('bMark');b.textContent='✓ markiert';setTimeout(()=>b.textContent='✓ genutzt',1800)};
 $('kNeu').onclick=()=>{const n=prompt('Name der Klasse (z. B. V27/1):');if(!n)return;if(!S.klassen[n])S.klassen[n]=[];S.klasse=n;save();renderKlassen();renderMsg()};
 $('kDel').onclick=()=>{if(Object.keys(S.klassen).length<2)return;if(!confirm('Klasse „'+S.klasse+'“ entfernen?'))return;delete S.klassen[S.klasse];S.klasse=Object.keys(S.klassen)[0];save();renderKlassen();renderMsg()};
 $('eigenOk').onclick=()=>{const v=$('eigen').value.trim();S.eigen=v;save();renderMsg()};
@@ -468,7 +497,7 @@ $('bFull').onclick=full;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
   if(e.key==='ArrowRight'){$('bNext').click()}else if(e.key==='ArrowLeft'){$('bPrev').click()}
   else if(e.key===' '){e.preventDefault();$('bMsg').click()}else if(e.key==='f'||e.key==='F')full();
-  else if(e.key==='e'||e.key==='E')panel.classList.toggle('offen');else if(e.key==='Escape')panel.classList.remove('offen')});
+  else if(e.key==='m'||e.key==='M')$('bMark').click();else if(e.key==='e'||e.key==='E')panel.classList.toggle('offen');else if(e.key==='Escape')panel.classList.remove('offen')});
 let idle=null;function wake(){document.body.classList.remove('ruhe');clearTimeout(idle);idle=setTimeout(()=>{if(!panel.classList.contains('offen'))document.body.classList.add('ruhe')},4000)}
 ['mousemove','pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
 
