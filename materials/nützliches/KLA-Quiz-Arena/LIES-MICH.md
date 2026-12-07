@@ -24,6 +24,13 @@ Dieser Ordner ist fertig zum Verlinken. Er enthält:
 ## Weitere Quizze
 Neue `.json`-Dateien einfach in `Quizze/` legen und im Stundenplan als weiteren Direktlink (`?quiz=Quizze/<Dateiname>`) eintragen. Namensschema: `LFx Modul y - Thema.json`.
 
+## Titelbild (Startseite und Lobby)
+- Oben rechts im Titelbild: „🎲 Neues Bild“ (anderes Zufallsbild) und „🖼️ Bild wählen“.
+- „Bild wählen“ zeigt alle Bilder nach Gruppen: Winter, Frühling, Sommer, Herbst, Bremerhaven, KLA (4 gezeichnete Bilder „KLA am Hafen“ je Jahreszeit + Fotos aus Einzelhandel und Unterricht).
+- Beim Öffnen: „Zufall passend zur Jahreszeit“ (Standard: Bilder der aktuellen Jahreszeit + Bremerhaven + KLA), „Zufall aus allen“ oder „Immer dieses Bild“. Die Wahl bleibt im Browser gespeichert.
+- Fotos kommen von Unsplash (freie Lizenz, Fotograf wird unten rechts genannt); die KLA-Zeichnungen sind in die Datei eingebaut und klappen auch ohne Internet.
+- Dazu 8 mit Canva erstellte KI-Bilder im Ordner `Titelbilder/` (Alter Hafen im Schnee, Weihnachtsmarkt am Hafen – nur im Dezember im Zufall, Frühling am Weserdeich, Sommer am Weserstrand, Herbst an der Hafenpromenade, Containerterminal, Live-Quiz im Klassenraum, Azubis im Verkauf). Der Ordner muss neben `index.html` liegen bleiben.
+
 ## Hinweise
 - Keine Schülerdaten werden gespeichert; die Live-Verbindung läuft über öffentliche MQTT-Broker (hivemq, emqx).
 - Die Datei `index.html` nicht umbenennen und nicht in mehrere Dateien aufteilen.

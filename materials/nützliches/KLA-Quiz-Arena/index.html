@@ -60,11 +60,29 @@ svg text{font-family:var(--body)}
 .pchip.t0{border-color:var(--c0)}.pchip.t1{border-color:var(--c1)}.pchip.t2{border-color:var(--c2)}.pchip.t3{border-color:var(--c3)}.pchip.t4{border-color:var(--c4)}.pchip.t5{border-color:var(--c5)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 /* Startseite und Lobby mit Foto */
-.hero{position:relative;border-radius:20px;overflow:hidden;min-height:230px;display:flex;align-items:flex-end;padding:22px 26px;margin-bottom:16px;color:#fff;background:linear-gradient(180deg,rgba(8,18,36,.05),rgba(8,18,36,.75)),url("https://images.unsplash.com/photo-1758270704286-83476deb3bd1?auto=format&fit=crop&w=1800&q=70") center 30%/cover #1f3b5c}
+.hero{position:relative;border-radius:20px;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;padding:22px 26px;margin-bottom:16px;color:#fff;background:linear-gradient(180deg,rgba(8,18,36,.05),rgba(8,18,36,.75)),var(--heroImg,url("https://images.unsplash.com/photo-1758270704286-83476deb3bd1?auto=format&fit=crop&w=1800&q=70")) center 55%/cover #1f3b5c}
 .hero h2{color:#fff;font-size:2.4rem;text-shadow:0 2px 10px rgba(0,0,0,.5);margin:0}
 .hero p{margin:.3em 0 0;font-size:1.15rem;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+/* Titelbild-Auswahl */
+.bildbtn{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:2}
+.bildbtn button{background:rgba(8,18,36,.55);color:#fff;border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:.4em .8em;font-size:.95rem;font-weight:700}
+.bildbtn button:hover{background:rgba(8,18,36,.8)}
+.lobby .bildbtn{top:auto;bottom:22px;right:auto;left:22px}
+#bildWahl{position:fixed;inset:0;z-index:2147482500;background:rgba(8,18,36,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+#bildWahl .bwBox{background:var(--surface);color:var(--ink);border-radius:18px;max-width:1100px;width:100%;max-height:92vh;overflow:auto;padding:16px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#bildWahl .bwKopf{display:flex;justify-content:space-between;align-items:center}
+#bildWahl .bwModus,#bildWahl .bwTabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+#bildWahl .bwModus span{font-weight:700;margin-right:4px}
+#bildWahl button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+#bildWahl .bwGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+#bildWahl .bwGrid button{padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;border-width:3px}
+#bildWahl .bwGrid button.on{outline:4px solid var(--gold);background:var(--surface);color:var(--ink)}
+#bildWahl .bwGrid span{display:block;aspect-ratio:16/9;background:#1f3b5c center/cover}
+#bildWahl .bwGrid b{padding:6px 10px 0;font-size:.95rem}
+#bildWahl .bwGrid small{padding:0 10px 8px;color:var(--muted)}
+#bildWahl .bwHinw{color:var(--muted);font-size:.85rem;margin:10px 0 0}
 .phcr{position:absolute;right:12px;bottom:6px;font-size:.7rem;opacity:.75;color:#fff}
-.lobby{position:relative;border-radius:22px;overflow:hidden;min-height:calc(100vh - 190px);display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:22px 22px 30px;color:#fff;background:linear-gradient(180deg,rgba(8,18,36,.62),rgba(8,18,36,.30) 45%,rgba(8,18,36,.82)),url("https://images.unsplash.com/photo-1758270704286-83476deb3bd1?auto=format&fit=crop&w=1800&q=70") center/cover #1f3b5c}
+.lobby{position:relative;border-radius:22px;overflow:hidden;min-height:calc(100vh - 190px);display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:22px 22px 30px;color:#fff;background:linear-gradient(180deg,rgba(8,18,36,.62),rgba(8,18,36,.30) 45%,rgba(8,18,36,.82)),var(--heroImg,url("https://images.unsplash.com/photo-1758270704286-83476deb3bd1?auto=format&fit=crop&w=1800&q=70")) center/cover #1f3b5c}
 .lobTop{display:grid;grid-template-columns:minmax(240px,380px) 1fr;gap:26px;align-items:start}
 .qrCard{background:#fff;border-radius:18px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .qrCard canvas{width:100%;aspect-ratio:1;display:block}
@@ -276,6 +294,138 @@ window.QRBIG=function(draw,url){drawF=draw;urlF=url;if(wired)return;var c=docume
  var b=document.createElement("button");b.type="button";b.className="qrbigBtn";b.textContent="📱 QR groß";b.onclick=toggle;
  if(c.parentNode)c.parentNode.insertBefore(b,c.nextSibling);
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("qrOver"))toggle();});};
+})();
+</script>
+<script>/*TITELBILD-AUSWAHL*/
+/* Titelbild für Startseite und Lobby: Fotos (Unsplash) und gezeichnete KLA-Bilder nach Jahreszeit, Bremerhaven, KLA.
+   Modus: "saison" = Zufall passend zur Jahreszeit (Standard), "zufall" = Zufall aus allen, "fest" = ein gewähltes Bild.
+   Einstellung bleibt im Browser (localStorage "kqaTitelbild"); das Zufallsbild bleibt im Tab gleich (sessionStorage). */
+var BILD=(function(){
+  var U=function(id){return "https://images.unsplash.com/photo-"+id+"?auto=format&fit=crop&w=1800&q=70";};
+  var KAT=[["winter","❄️ Winter"],["fruehling","🌸 Frühling"],["sommer","☀️ Sommer"],["herbst","🍂 Herbst"],["bremerhaven","⚓ Bremerhaven"],["kla","🏫 KLA"]];
+  /* gezeichnete KLA-Bilder: Schule am Hafen, je Jahreszeit */
+  function kla(s){
+    var sky={winter:["#9fb7d3","#e3ecf5"],fruehling:["#7cc4f0","#e6f6ff"],sommer:["#2f8fe0","#bfe6ff"],herbst:["#f0a35a","#fde3c4"]}[s];
+    var gr={winter:"#eef4fa",fruehling:"#7cc46a",sommer:"#6ab857",herbst:"#c98a3c"}[s];
+    var d="";
+    if(s==="winter"){for(var i=0;i<70;i++){var x=(i*137)%1600,y=(i*71)%640;d+='<circle cx="'+x+'" cy="'+y+'" r="'+(3+i%4)+'" fill="#fff" opacity=".85"/>';}}
+    if(s==="fruehling"){for(var j=0;j<40;j++){var a=(j*197)%1600,b=(j*89)%420;d+='<g transform="translate('+a+' '+b+') rotate('+(j*37)+')"><ellipse rx="9" ry="5" fill="#f7a8c4"/><ellipse rx="5" ry="9" fill="#fbc6d9"/></g>';}}
+    if(s==="sommer"){d+='<circle cx="1380" cy="130" r="80" fill="#ffd54a"/><circle cx="1380" cy="130" r="115" fill="#ffd54a" opacity=".25"/>';}
+    if(s==="herbst"){var c=["#d9531e","#e8a33a","#a8431c","#f0c24b"];for(var k=0;k<45;k++){var p=(k*151)%1600,q=(k*97)%520;d+='<path transform="translate('+p+' '+q+') rotate('+(k*53)+')" d="M0-12C9-6 9 6 0 12C-9 6-9-6 0-12Z" fill="'+c[k%4]+'"/>';}}
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice">'+
+    '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient>'+
+    '<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6fa8"/><stop offset="1" stop-color="#123a63"/></linearGradient></defs>'+
+    '<rect width="1600" height="700" fill="url(#s)"/>'+
+    /* Skyline hinten: Kräne, Sail City, Leuchtturm */
+    '<g fill="#5b7290" opacity=".55"><rect x="120" y="330" width="16" height="200"/><rect x="40" y="330" width="230" height="14"/><rect x="250" y="344" width="6" height="60"/>'+
+    '<rect x="300" y="360" width="14" height="170"/><rect x="230" y="360" width="200" height="12"/></g>'+
+    '<path d="M640 530 L640 250 Q700 180 735 120 Q760 250 760 530 Z" fill="#dfe8f2" stroke="#8aa0b8" stroke-width="4"/>'+
+    '<path d="M735 120 L735 105" stroke="#8aa0b8" stroke-width="5"/>'+
+    '<g><rect x="520" y="390" width="34" height="140" fill="#b5523b"/><rect x="514" y="372" width="46" height="22" fill="#8d3b2a"/><path d="M512 372 L537 335 L562 372 Z" fill="#2f4a3a"/><rect x="528" y="420" width="18" height="24" fill="#f3d27a"/></g>'+
+    /* Schule rechts */
+    '<g><rect x="1000" y="300" width="470" height="230" fill="#f4efe6" stroke="#c9bfae" stroke-width="4"/>'+
+    '<rect x="1000" y="286" width="470" height="20" fill="#1f5fa8"/>'+
+    function(){var w="";for(var r=0;r<3;r++)for(var cI=0;cI<7;cI++)w+='<rect x="'+(1022+cI*64)+'" y="'+(322+r*62)+'" width="42" height="40" rx="4" fill="#9cc3e6" stroke="#7a8ea3" stroke-width="2"/>';return w;}()+
+    '<rect x="1205" y="455" width="60" height="75" fill="#1f5fa8"/>'+
+    '<rect x="1110" y="225" width="250" height="56" rx="10" fill="#1f5fa8"/>'+
+    '<text x="1235" y="267" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="40" font-weight="900" fill="#fff" letter-spacing="6">KLA</text></g>'+
+    /* Boden, Kaje, Wasser, Schiff */
+    '<rect x="0" y="526" width="1600" height="14" fill="'+gr+'"/>'+
+    '<rect x="0" y="540" width="1600" height="160" fill="url(#w)"/>'+
+    '<g><path d="M330 585 L640 585 L615 625 L355 625 Z" fill="#c9263d"/><rect x="400" y="555" width="150" height="30" fill="#fff"/><rect x="470" y="535" width="20" height="22" fill="#14202e"/></g>'+
+    '<g opacity=".35" stroke="#fff" stroke-width="3"><path d="M80 600h120M700 640h160M1100 610h140M1300 660h120"/></g>'+
+    d+'</svg>';
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  }
+  var L=[
+    {id:"c1",k:"winter",t:"Alter Hafen im Schnee",u:"Titelbilder/winter_alter_hafen.jpg",ki:1},
+    {id:"c2",k:"winter",t:"Weihnachtsmarkt am Hafen",u:"Titelbilder/advent_weihnachtsmarkt.jpg",ki:1,adv:1},
+    {id:"c3",k:"fruehling",t:"Frühling am Weserdeich",u:"Titelbilder/fruehling_weserdeich.jpg",ki:1},
+    {id:"c4",k:"sommer",t:"Sommer am Weserstrand",u:"Titelbilder/sommer_weserstrand.jpg",ki:1},
+    {id:"c5",k:"herbst",t:"Herbst an der Hafenpromenade",u:"Titelbilder/herbst_hafenpromenade.jpg",ki:1},
+    {id:"c6",k:"bremerhaven",t:"Containerterminal bei Sonnenaufgang",u:"Titelbilder/bremerhaven_containerterminal.jpg",ki:1},
+    {id:"c7",k:"kla",t:"Live-Quiz im Klassenraum",u:"Titelbilder/kla_klassenraum_quiz.jpg",ki:1},
+    {id:"c8",k:"kla",t:"Azubis im Verkauf",u:"Titelbilder/kla_verkauf.jpg",ki:1},
+    {id:"w1",k:"winter",t:"Brücke im Winter",u:U("1765469067945-5e6240079653"),cr:"Wolfgang Weiser"},
+    {id:"w2",k:"winter",t:"Schnee am Hafen (Hamburg)",u:U("1612194859164-71f974bb5488"),cr:"Julia Solonina"},
+    {id:"w3",k:"winter",t:"Boote im Winter",u:U("1644095431317-5b5936a4d2b0"),cr:"Marvin Radke"},
+    {id:"w4",k:"winter",t:"Weihnachtsmarkt-Karussell",u:U("1544212415-85fec3f52087"),cr:"cmophoto.net",adv:1},
+    {id:"w5",k:"winter",t:"Lichterhäuschen auf dem Weihnachtsmarkt",u:U("1543783111-ea3c70001cde"),cr:"Niklas Ohlrogge",adv:1},
+    {id:"f1",k:"fruehling",t:"Kirschblüte in der Stadt",u:U("1586789821310-3c0941c56a4f"),cr:"Stephan Widua"},
+    {id:"f2",k:"fruehling",t:"Weg unter Kirschblüten",u:U("1494884020746-bd961a27fdc6"),cr:"Jake Weirick"},
+    {id:"f3",k:"fruehling",t:"Blühender Kirschbaum",u:U("1617541016107-b62971c6e27f"),cr:"Daniel Bernard"},
+    {id:"s1",k:"sommer",t:"Nordseestrand am Abend",u:U("1690325258957-8ccf1bea91b5"),cr:"Anastasiya Badun"},
+    {id:"s2",k:"sommer",t:"Leuchtturm an der Nordsee",u:U("1574443233908-5f1e8dd1f95b"),cr:"Georg Eiermann"},
+    {id:"s3",k:"sommer",t:"Deich und Dünen",u:U("1642865389500-0a46cfe02ce6"),cr:"Marvin Radke"},
+    {id:"s4",k:"sommer",t:"SAIL 2025 in Bremerhaven",u:U("1755178395626-d4b15c019755"),cr:"Thomas Nolte",bhv:1},
+    {id:"h1",k:"herbst",t:"Herbstlaub im Park",u:U("1728242510217-9e2b02654522"),cr:"Polina Grishma"},
+    {id:"h2",k:"herbst",t:"Bank im Herbstlaub",u:U("1603559386588-e9959b506760"),cr:"Denny Müller"},
+    {id:"h3",k:"herbst",t:"Sonnenuntergang an der Weser",u:U("1786829248971-438f98def3e2"),cr:"Thomas Nolte",bhv:1},
+    {id:"b1",k:"bremerhaven",t:"Alter Hafen mit Museumsschiffen und Sail City",u:U("1780515724930-d5194ba5fb68"),cr:"Margo Evardson"},
+    {id:"b2",k:"bremerhaven",t:"Glasröhrenbrücke am Alten Hafen",u:U("1780515724983-427628750f9c"),cr:"Margo Evardson"},
+    {id:"b3",k:"bremerhaven",t:"Riesenrad im Sonnenuntergang",u:U("1786829248950-29438fdf37c1"),cr:"Thomas Nolte"},
+    {id:"b4",k:"bremerhaven",t:"Queen Mary 2 bei Nacht",u:U("1763417825295-e4aabe49796e"),cr:"Thomas Nolte"},
+    {id:"b5",k:"bremerhaven",t:"Queen Mary 2 auf der Weser",u:U("1763417825314-6e93783c086c"),cr:"Thomas Nolte"},
+    {id:"b6",k:"bremerhaven",t:"Containerterminal bei Nacht",u:U("1758745791998-11ea5eb5df40"),cr:"Thomas Nolte"},
+    {id:"b7",k:"bremerhaven",t:"Yachthafen in der Innenstadt",u:U("1791722773523-ca99fabd7964"),cr:"Thomas Nolte"},
+    {id:"k1",k:"kla",t:"KLA am Hafen – Winter",u:kla("winter"),sz:"winter"},
+    {id:"k2",k:"kla",t:"KLA am Hafen – Frühling",u:kla("fruehling"),sz:"fruehling"},
+    {id:"k3",k:"kla",t:"KLA am Hafen – Sommer",u:kla("sommer"),sz:"sommer"},
+    {id:"k4",k:"kla",t:"KLA am Hafen – Herbst",u:kla("herbst"),sz:"herbst"},
+    {id:"k5",k:"kla",t:"Kaufleute im Einzelhandel: Modegeschäft",u:U("1441984904996-e0b6ba687e04"),cr:"Clark Street Mercantile"},
+    {id:"k6",k:"kla",t:"Eröffnung im Modehaus",u:U("1567958451986-2de427a4a0be"),cr:"Alexander Faé"},
+    {id:"k7",k:"kla",t:"Pause im Unterricht",u:U("1758270704763-22072a90d3b6"),cr:"Vitaly Gariev"},
+    {id:"k8",k:"kla",t:"Klassenraum (bisheriges Bild)",u:U("1758270704286-83476deb3bd1"),cr:"Vitaly Gariev"}
+  ];
+  var KEY="kqaTitelbild",SKEY="kqaTitelbildTab";
+  function saison(){var m=new Date().getMonth()+1;return m===12||m<=2?"winter":m<=5?"fruehling":m<=8?"sommer":"herbst";}
+  function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||"null");if(c&&c.m)return c;}catch(e){}return {m:"saison"};}
+  function save(c){try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}}
+  function byId(id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+  function pool(m){var s=saison(),dez=new Date().getMonth()===11;
+    if(m==="zufall")return L;
+    return L.filter(function(b){return b.k===s||(b.sz===s)||b.k==="bremerhaven"||(b.k==="kla"&&!b.sz&&b.id!=="k8")||(dez&&b.adv);}).filter(function(b){return !b.sz||b.sz===s;});}
+  function pick(m,not){var p=pool(m).filter(function(b){return b.id!==not;});return p[Math.floor(Math.random()*p.length)]||L[0];}
+  var cur=null;
+  function current(){
+    if(cur)return cur;var c=cfg();
+    if(c.m==="fest"&&byId(c.id))return cur=byId(c.id);
+    try{var t=JSON.parse(sessionStorage.getItem(SKEY)||"null");if(t&&t.m===c.m&&byId(t.id))return cur=byId(t.id);}catch(e){}
+    cur=pick(c.m);try{sessionStorage.setItem(SKEY,JSON.stringify({m:c.m,id:cur.id}));}catch(e){}return cur;}
+  function apply(){var b=current();document.documentElement.style.setProperty("--heroImg",'url("'+b.u.replace(/"/g,"%22")+'")');
+    var t=b.cr?"Foto: "+b.cr+" / Unsplash":b.ki?"Bild: mit Canva erstellt (KI)":"Zeichnung: KLA Quiz-Arena";
+    Array.prototype.forEach.call(document.querySelectorAll(".phcr"),function(e){if(e.textContent!==t)e.textContent=t;});}
+  function setCur(b,m){cur=b;try{sessionStorage.setItem(SKEY,JSON.stringify({m:m,id:b.id}));}catch(e){}apply();}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  var tab=null;
+  function picker(){
+    var o=document.getElementById("bildWahl");if(!o){o=document.createElement("div");o.id="bildWahl";document.body.appendChild(o);}
+    var c=cfg(),b=current();if(!tab)tab=b.k;
+    var mb=function(v,t){return '<button data-bm="'+v+'" class="'+(c.m===v?"on":"")+'">'+t+'</button>';};
+    o.innerHTML='<div class="bwBox" role="dialog" aria-label="Titelbild wählen"><div class="bwKopf"><h2>Titelbild wählen</h2><button data-bx="1" aria-label="Schließen">✕</button></div>'+
+      '<div class="bwModus"><span>Beim Öffnen:</span>'+mb("saison","🗓️ Zufall passend zur Jahreszeit")+mb("zufall","🔀 Zufall aus allen")+mb("fest","📌 Immer dieses Bild")+
+      '<button data-bn="1">🎲 Jetzt neues Zufallsbild</button></div>'+
+      '<div class="bwTabs">'+KAT.map(function(k){return '<button data-bt="'+k[0]+'" class="'+(tab===k[0]?"on":"")+'">'+k[1]+(k[0]===saison()?" ·&nbsp;jetzt":"")+'</button>';}).join("")+'</div>'+
+      '<div class="bwGrid">'+L.filter(function(x){return x.k===tab;}).map(function(x){var u=x.sz?x.u:x.u.replace("w=1800","w=480");
+        return '<button data-bi="'+x.id+'" class="'+(x.id===b.id?"on":"")+'"><span style="background-image:url(&quot;'+esc(u)+'&quot;)"></span><b>'+esc(x.t)+'</b><small>'+(x.cr?"Foto: "+esc(x.cr):x.ki?"Canva (KI-Bild)":"Zeichnung")+'</small></button>';}).join("")+'</div>'+
+      '<p class="bwHinw">Bild antippen = sofort übernehmen und als festes Bild merken. Fotos von Unsplash (freie Lizenz), KI-Bilder mit Canva erstellt.</p></div>';
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest&&e.target.closest("[data-bild],[data-bm],[data-bt],[data-bi],[data-bn],[data-bx],#bildWahl");if(!t)return;
+    var o=document.getElementById("bildWahl");
+    if(t.dataset.bild==="wahl"){tab=null;picker();return;}
+    if(t.dataset.bild==="neu"){var m=cfg().m==="fest"?"saison":cfg().m;if(cfg().m==="fest")save({m:"saison"});setCur(pick(m,current().id),m);return;}
+    if(t.dataset.bx||t.id==="bildWahl"&&e.target===t){if(o)o.remove();return;}
+    if(t.dataset.bm){var c=cfg();c.m=t.dataset.bm;if(c.m==="fest")c.id=current().id;save(c);if(c.m!=="fest")setCur(pick(c.m),c.m);picker();return;}
+    if(t.dataset.bt){tab=t.dataset.bt;picker();return;}
+    if(t.dataset.bn){var m2=cfg().m==="fest"?"saison":cfg().m;if(cfg().m==="fest")save({m:"saison"});setCur(pick(m2,current().id),m2);picker();return;}
+    if(t.dataset.bi){var x=byId(t.dataset.bi);save({m:"fest",id:x.id});setCur(x,"fest");picker();return;}
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.getElementById("bildWahl");if(o)o.remove();}});
+  /* nach jedem Neuzeichnen von Startseite/Lobby Bildnachweis aktualisieren */
+  new MutationObserver(function(){if(document.querySelector(".phcr"))apply();}).observe(document.documentElement,{childList:true,subtree:true});
+  apply();
+  return {current:current,apply:apply,list:L};
 })();
 </script>
 <script>
@@ -2144,7 +2294,7 @@ function tafelApp(){
       <div class="libgrid">${g.items.map(x=>`<div class="box"><h3>${h(x.titel)}</h3><div class="muted">${x.fragen} Fragen · Sprachen: DE${x.sprachen.length?" · "+x.sprachen.map(l=>h(l.toUpperCase())).join(" · "):""}</div>
         <div class="ctrl" style="margin-top:10px"><button class="pri" data-act="fplay" data-f="${h(x.datei)}" data-g="${h(g.g)}">Spielen</button></div></div>`).join("")}</div></details>`).join("")}`;}
   function rHome(M){
-    M.innerHTML=`<div class="hero"><div><h2>Quiz-Arena der KLA Bremerhaven</h2><p>Live-Quiz für Beamer und Handys. Auf dem Handy können Schüler ihre Sprache wählen.</p></div><span class="phcr">Foto: Vitaly Gariev / Unsplash</span></div>
+    M.innerHTML=`<div class="hero"><div><h2>Quiz-Arena der KLA Bremerhaven</h2><p>Live-Quiz für Beamer und Handys. Auf dem Handy können Schüler ihre Sprache wählen.</p></div><div class="bildbtn"><button type="button" data-bild="neu" title="Anderes Zufallsbild">🎲 Neues Bild</button><button type="button" data-bild="wahl" title="Titelbild aussuchen">🖼️ Bild wählen</button></div><span class="phcr"></span></div>
     <div class="ctrl"><button class="pri" data-act="demo">Demo-Quiz spielen</button><button class="pri" data-act="gen-open">Quiz aus Material erstellen</button><button data-act="import">Quiz importieren (.json)</button><button data-act="newquiz">Neues Quiz erstellen</button>
     ${G?`<button data-act="resume" class="pri">Laufendes Spiel fortsetzen (${h(Q?Q.title:"")})</button>`:""}</div>
     <input type="file" id="impf" accept=".json,application/json" class="hide">
@@ -2173,7 +2323,7 @@ function tafelApp(){
       <div><span class="l">Rangliste</span>${seg("rank",[[1,"Ja"],[0,"Nein"]],G.rank)}</div>
       <div><span class="l">Joker 50:50</span>${seg("joker",[[1,"An"],[0,"Aus"]],G.joker)}</div>
       <div><span class="l">Nur Zufallsnamen</span>${seg("rn",[[0,"Aus"],[1,"An"]],G.rn)}</div>
-    </div><span class="phcr">Foto: Vitaly Gariev / Unsplash</span></div>`;
+    </div><span class="phcr"></span></div>`;
     drawQR($("qrBig"),url);}
 
   /* ---------- Fragen ---------- */
