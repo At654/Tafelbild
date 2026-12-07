@@ -18,6 +18,71 @@ esc = lambda s: html.escape(s, quote=False)
 
 from vorlage import CSS, TPL, langs_js
 
+# ---------------------------------------------------------------- Druck: ganze A4-Seiten, gemeinsame Schnittlinien
+PRINT_CSS = r'''
+.seite{width:19cm;break-after:page;page-break-after:always}
+.seite:last-child{break-after:auto;page-break-after:auto}
+.blatt-kopf{height:.7cm;font-size:9pt;color:#444;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.blatt-kopf .u{display:inline;margin:0 0 0 4px;font-size:1em}
+.blatt{display:grid;width:19cm;height:26.6cm;border-top:1.2px dashed #555;border-left:1.2px dashed #555}
+.blatt>.k{font-size:11pt;border-right:1.2px dashed #555;border-bottom:1.2px dashed #555;overflow:hidden;padding:.3cm .35cm;display:flex;flex-direction:column;justify-content:center;text-align:center;min-width:0;min-height:0}
+.k .u{font-size:.82em;color:#333;margin-top:1px}
+.k .u[dir=rtl]{text-align:inherit}
+.k .ui{display:inline;font-weight:400}
+.k .kk{display:flex;justify-content:space-between;gap:6px;font-size:.77em;color:#666;text-align:left;margin-bottom:auto}
+.k .kk .ui{display:inline}
+.k .pic{font-size:2.35em;line-height:1.1}
+.k .pic.big{font-size:3.1em;margin-top:auto}
+.k .term{font-size:1.72em;font-weight:800;line-height:1.1;hyphens:auto;overflow-wrap:anywhere}
+.k .term.sm{font-size:1.23em;line-height:1.2}
+.k .term+.u{font-size:1.09em}
+.k .tx{font-size:1em;margin-top:6px;margin-bottom:auto}
+.tabu-k .kt{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 auto;text-align:left}
+.tabu-k .lfk{background:#1d2433;color:#fff;border-radius:99px;padding:0 7px}
+.tabu-k .vb{border:2px solid #c0392b;border-radius:8px;padding:3px 6px 4px;background:#fdf0ef}
+.tabu-k .vh{font-size:.86em;font-weight:800;color:#9b1c1c}
+.tabu-k .vw{display:grid;grid-template-columns:1fr 1fr;gap:1px 8px;font-size:1em}
+.tabu-k .vw b{color:#9b1c1c;text-decoration:line-through}
+.tabu-k .vw .u{font-size:.82em;color:#5b2222}
+.dom-k{flex-direction:row!important;padding:0!important}
+.dom-k>div{display:flex;flex-direction:column;justify-content:center;padding:.2cm .3cm}
+.dom-k .e{flex:1.55 1 0;min-width:0;border-right:3px solid #000;font-size:1em;text-align:left}
+.dom-k .b{flex:1 1 0;min-width:0;background:#fff7e0;align-items:center}
+.dom-k .b .pic{font-size:1.8em}
+.dom-k .bt{font-size:1.36em;font-weight:800;line-height:1.1;hyphens:auto;overflow-wrap:anywhere}
+.dom-k .b .u{font-size:.9em}
+.rk.ku{border-left:12px solid #2f6fb3!important}.rk.er{border-left:12px solid #d9822b!important}
+.wer-k .knick{border-bottom:1.5px dotted #888;padding-bottom:4px;font-size:.82em;color:#666;margin-bottom:auto}
+.wer-k .knick .ui{display:inline}
+.wer-k .term{font-size:1.9em}
+.wer-k .tx{color:#333;text-align:left}
+@media print{#print{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+'''
+
+PRINT_JS = r'''
+/* optionale Übersetzung (Häkchen „Alle Texte übersetzen“); inl=1 → in der Zeile */
+function PU(o,inl){if(!$('#pue')||!$('#pue').checked||lang==='de'||!o||!o[lang])return '';
+ return (inl?' / ':'')+'<span class="u'+(inl?' ui':'')+'" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang])+'</span>';}
+/* Karten auf ganze A4-Seiten verteilen: cols × rows, gemeinsame gestrichelte Schnittlinien */
+function blaetter(K,cols,rows,titel,hinweis){const n=cols*rows,P=Math.ceil(K.length/n);let h='';
+ for(let p=0;p<P;p++){const s=K.slice(p*n,p*n+n);while(s.length<n)s.push('<div class="k"></div>');
+  h+='<div class="seite"><div class="blatt-kopf"><span>✂ '+esc(titel)+(P>1?' · Seite '+(p+1)+'/'+P:'')+'</span><span>✂ '+esc((hinweis||DATA.ui.schneiden).de)+PU(hinweis||DATA.ui.schneiden,1)+'</span></div>'
+   +'<div class="blatt" style="grid-template-columns:repeat('+cols+',minmax(0,1fr));grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+s.join('')+'</div></div>';}
+ return h;}
+/* Schrift verkleinern, falls ein Text nicht in die Karte passt */
+function fitPrint(){const pr=$('#print');const old=pr.getAttribute('style')||'';
+ pr.setAttribute('style','display:block;position:absolute;left:-10000px;top:0');
+ pr.querySelectorAll('.blatt>.k, .dom-k>div').forEach(k=>{const b=parseFloat(getComputedStyle(k).fontSize);let f=100;while(k.scrollHeight>k.clientHeight+1&&f>60){f-=4;k.style.fontSize=(b*f/100)+'px';}});
+ pr.setAttribute('style',old);}
+/* Sprachwahl direkt beim Drucken */
+function printLang(){const sel=$('#plang');if(!sel)return;sel.innerHTML=LANGS.map(l=>'<option value="'+l[0]+'"'+(l[0]===lang?' selected':'')+'>'+l[1]+(l[2]?' ('+l[2]+')':'')+'</option>').join('');
+ sel.onchange=()=>{lang=sel.value;try{localStorage.setItem(KEY,lang)}catch(e){}langbar();render();};}
+'''
+
+PRINTOPTS = '''<div class="row" style="margin:8px 0 12px;gap:18px">
+ <label>🌍 Sprache: <select id="plang" style="font:inherit;padding:4px 8px"></select></label>
+ <label><input type="checkbox" id="pue"%s> %s</label></div>'''
+
 # ---------------------------------------------------------------- Spiel-Logik (JS)
 JS_TABU = r'''
 const S={teams:[{n:'Team A',p:0},{n:'Team B',p:0}],cur:0,deck:shuffle(DATA.karten.map((_,i)=>i)),i:0,run:false,sh:false};
@@ -33,8 +98,8 @@ function renderGame(){
  </div>
  <div class="big" id="card">${S.run||S.sh?`
    <span class="tag">${esc(c.lf)}</span>
-   <div class="term" style="margin-top:8px">${esc(c.b.de)}</div>${U(c.b)}
-   <div class="tabu">${c.v.map(w=>'<span>'+esc(w)+'</span>').join('')}</div>`
+   <div style="font-size:2.6em">${c.ic}</div><div class="term" style="margin-top:8px">${esc(c.b.de)}</div>${U(c.b)}
+   <div class="tabu">${c.v.map(w=>'<span>'+esc(w.de)+U(w)+'</span>').join('')}</div>`
   :`<div style="font-size:1.3em;color:var(--mut)">Karte verdeckt – nur die erklärende Person schaut hin.<br><br><button class="btn grey" id="peek">👁 Karte zeigen (ohne Zeit)</button></div>`}
  </div>
  <div class="row" style="justify-content:center">
@@ -57,10 +122,12 @@ function renderGame(){
  showT();
 }
 function buildPrint(){
- $('#print').innerHTML='<div class="pcards c3">'+DATA.karten.map(c=>`<div class="pc sm"><div class="lf">Fachbegriff-Tabu · ${esc(c.lf)}</div>
-  <div class="term">${esc(c.b.de)}</div>${U(c.b)}
-  <div class="verb"><b>Verboten:</b> ${c.v.map(esc).join(' · ')}</div></div>`).join('')+'</div>';
- $('#pinfo').textContent=DATA.karten.length+' Karten · 18 pro Seite';
+ const K=DATA.karten.map(c=>`<div class="k tabu-k"><div class="kk"><span class="lfk">${esc(c.lf)}</span><span>🚫 Fachbegriff-Tabu</span></div>
+  <div class="kt"><span class="pic">${c.ic}</span><div><div class="term">${esc(c.b.de)}</div>${U(c.b)}</div></div>
+  <div class="vb"><div class="vh">🚫 ${esc(DATA.ui.verboten.de)}${PU(DATA.ui.verboten,1)}</div>
+  <div class="vw">${c.v.map(w=>'<div><b>'+esc(w.de)+'</b>'+PU(w)+'</div>').join('')}</div></div></div>`);
+ $('#print').innerHTML=blaetter(K,2,4,'Fachbegriff-Tabu');fitPrint();
+ $('#pinfo').textContent=DATA.karten.length+' Karten · 8 pro Seite';
 }
 '''
 
@@ -69,7 +136,7 @@ JS_DOMINO = r'''
 const N=DATA.steine.length;
 const S={chain:[],fehler:0,ue:false};
 function stone(i,cls){const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
- return `<div class="stone ${cls||''}"><div class="e">${esc(a.e.de)}${S.ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}
+ return `<div class="stone ${cls||''}"><div class="e">${esc(a.e.de)}${S.ue?U(a.e):''}</div><div class="b">${b.ic} ${esc(b.b.de)}${U(b.b)}</div></div>`;}
 function newGame(){S.chain=[Math.floor(Math.random()*N)];S.fehler=0;}
 newGame();
 function renderGame(){
@@ -81,7 +148,7 @@ function renderGame(){
   <button class="btn grey" id="neu">↺ Neu starten</button></div>
  <div class="chain">${S.chain.map((i,k)=>stone(i,k===S.chain.length-1?'new':'')).join('')}</div>
  ${fertig?`<div class="box" style="text-align:center;font-size:1.3em">🎉 <b>Kreis geschlossen!</b> Der letzte Begriff „${esc(DATA.steine[S.chain[0]].b.de)}“ passt zur Erklärung auf dem ersten Stein.<br>Fehler: ${S.fehler}</div>`:`
- <div class="box"><div>Welche Erklärung passt zu</div><div class="need">${esc(DATA.steine[need].b.de)}</div>${U(DATA.steine[need].b)}</div>
+ <div class="box"><div>Welche Erklärung passt zu</div><div class="need">${DATA.steine[need].ic} ${esc(DATA.steine[need].b.de)}</div>${U(DATA.steine[need].b)}</div>
  <div class="opts">${rest.map(i=>`<button class="opt" data-i="${i}">${esc(DATA.steine[i].e.de)}${S.ue?U(DATA.steine[i].e):''}</button>`).join('')}</div>`}`;
  $('#ue').onchange=e=>{S.ue=e.target.checked;renderGame();};
  $('#neu').onclick=()=>{newGame();renderGame();};
@@ -89,11 +156,11 @@ function renderGame(){
   if(i===need){S.chain.push(i);renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');document.querySelector('.tag+span b').textContent=S.fehler;}});
 }
 function buildPrint(){
- const ue=$('#pue')&&$('#pue').checked;
  const order=shuffle(DATA.steine.map((_,i)=>i));
- $('#print').innerHTML='<h3 style="margin:0 0 6px">Begriffs-Domino „Rund um die Kasse“ – ausschneiden und mischen</h3><div class="pdom">'+order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
-  return `<div class="pstone"><div class="e">${esc(a.e.de)}${ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}).join('')+'</div>';
- $('#pinfo').textContent=N+' Steine (gemischt)';
+ const K=order.map(i=>{const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
+  return `<div class="k dom-k"><div class="e">${esc(a.e.de)}${PU(a.e)}</div><div class="b"><span class="pic">${b.ic}</span><div class="bt">${esc(b.b.de)}</div>${U(b.b)}</div></div>`;});
+ $('#print').innerHTML=blaetter(K,2,6,'Begriffs-Domino „Rund um die Kasse“',DATA.ui.mischen);fitPrint();
+ $('#pinfo').textContent=N+' Steine (gemischt) · 1 Seite';
 }
 '''
 
@@ -121,9 +188,13 @@ function renderGame(){
  const hb=$('#hb');if(hb)hb.onclick=()=>{S.hint=!S.hint;stopTimer();renderGame();};
 }
 function buildPrint(){
- let h='<div class="pcards c3">'+DATA.kunden.map(k=>`<div class="pc sm k"><div class="lf">Reklamations-Karten · Kundenkarte</div><div style="font-size:20pt">${k.ic}</div><div class="term" style="font-size:15pt">${esc(k.n.de)}</div>${U(k.n)}<div class="verb">${esc(k.t.de)}${U(k.t)}</div></div>`).join('')+DATA.ereignisse.map(e=>`<div class="pc sm e"><div class="lf">Reklamations-Karten · Ereigniskarte</div><div style="font-size:20pt">${e.ic}</div><div class="term" style="font-size:13pt">${esc(e.t.de)}</div>${U(e.t)}</div>`).join('')+'</div>';
- h+='<div class="psheet pgap"><h2>Sätze für den Verkäufer</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>Checkliste für die Beobachter</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
- $('#print').innerHTML=h;$('#pinfo').textContent=DATA.kunden.length+' Kundenkarten · '+DATA.ereignisse.length+' Ereigniskarten · Satz- und Checkliste';
+ const KU=DATA.kunden.map(k=>`<div class="k rk ku"><div class="kk"><span>👤 ${esc(DATA.ui.kunde.de)}${PU(DATA.ui.kunde,1)}</span><span>🎭 Reklamation</span></div>
+  <div class="pic big">${k.ic}</div><div class="term">${esc(k.n.de)}</div>${U(k.n)}<div class="tx">${esc(k.t.de)}${PU(k.t)}</div></div>`);
+ const ER=DATA.ereignisse.map(e=>`<div class="k rk er"><div class="kk"><span>⚡ ${esc(DATA.ui.ereignis.de)}${PU(DATA.ui.ereignis,1)}</span><span>🎭 Reklamation</span></div>
+  <div class="pic big">${e.ic}</div><div class="term sm">${esc(e.t.de)}</div>${U(e.t)}</div>`);
+ let h=blaetter(KU,2,3,'Reklamations-Karten · Kundenkarten')+blaetter(ER,2,4,'Reklamations-Karten · Ereigniskarten');
+ h+='<div class="seite psheet"><h2>🗣️ '+esc(DATA.ui.saetze.de)+PU(DATA.ui.saetze,1)+'</h2><ol>'+DATA.saetze.map(s=>'<li style="margin:6px 0">'+B(s)+'</li>').join('')+'</ol><h2>👀 '+esc(DATA.ui.check.de)+PU(DATA.ui.check,1)+'</h2><ul style="list-style:none;padding:0">'+DATA.check.map(c=>'<li style="margin:8px 0">☐ '+B(c)+'</li>').join('')+'</ul></div>';
+ $('#print').innerHTML=h;fitPrint();$('#pinfo').textContent=DATA.kunden.length+' Kundenkarten (1 Seite) · '+DATA.ereignisse.length+' Ereigniskarten (1 Seite) · Satz- und Checkliste';
 }
 '''
 
@@ -151,10 +222,12 @@ function over(){const r=DATA.rollen[cur()];
   <p style="font-size:1.2em;max-width:700px;opacity:.9">Tipp für die anderen: ${esc(r.h.de)}</p>
   <div class="row"><button class="btn ok" id="ja">✓ Erraten</button><button class="btn" id="nein">↷ Aufgeben</button><button class="btn" id="zu">✕</button></div></div>`;}
 function buildPrint(){
- $('#print').innerHTML='<div class="pcards">'+DATA.rollen.map(r=>`<div class="pc"><div class="lf">Wer bin ich? · WiSo · Stirnkarte (oben knicken)</div><div style="font-size:28pt">${r.ic}</div>
-  <div class="term" style="font-size:19pt">${esc(r.n.de)}</div>${U(r.n)}<div class="verb" style="font-size:10.5pt;color:#444">${esc(r.h.de)}${U(r.h)}</div></div>`).join('')+'</div>'
-  +'<div class="psheet pgap"><h2>Fragen-Hilfe</h2><ol>'+DATA.fragen.map(f=>'<li style="margin:8px 0">'+B(f)+'</li>').join('')+'</ol></div>';
- $('#pinfo').textContent=DATA.rollen.length+' Stirnkarten + Fragen-Hilfe';
+ const K=DATA.rollen.map(r=>`<div class="k wer-k"><div class="knick">▲ ${esc(DATA.ui.stirn.de)}${PU(DATA.ui.stirn,1)} ▲</div>
+  <div class="pic big">${r.ic}</div><div class="term">${esc(r.n.de)}</div>${U(r.n)}
+  <div class="tx">💡 <b>${esc(DATA.ui.tipp.de)}:</b> ${esc(r.h.de)}${PU(r.h)}</div></div>`);
+ $('#print').innerHTML=blaetter(K,2,3,'Wer bin ich? · Stirnkarten')
+  +'<div class="seite psheet"><h2>❓ '+esc(DATA.ui.fragen.de)+PU(DATA.ui.fragen,1)+'</h2><ol>'+DATA.fragen.map(f=>'<li style="margin:8px 0">'+B(f)+'</li>').join('')+'</ol></div>';
+ fitPrint();$('#pinfo').textContent=DATA.rollen.length+' Stirnkarten (2 Seiten) + Fragen-Hilfe';
 }
 '''
 
@@ -212,34 +285,34 @@ def regeln(lst):
 SPIELE = [
     dict(datei='Fachbegriff-Tabu.html', titel='Fachbegriff-Tabu', ico='🚫', acc='#c0392b', acc2='#962d22',
          sub='Fachbegriffe erklären, ohne die verbotenen Wörter zu sagen – Sprachförderung für alle Lernfelder.',
-         chips=['Alle LF', 'Sprachförderung', '16 Karten'], js=JS_TABU, lk=LK_TABU, printopts='',
+         chips=['Alle LF', 'Sprachförderung', '16 Karten'], js=JS_TABU, lk=LK_TABU, printopts=PRINTOPTS % ('', 'Verbotene Wörter und alle weiteren Texte übersetzen (leichtere Fassung)'),
          data=dict(regeln=D.TABU_REGELN, satz=D.SATZANFAENGE,
-                   karten=[dict(b=b, v=v, lf=lf) for b, v, lf in D.TABU])),
+                   karten=[dict(b=b, v=[D.WOERTER[w] for w in v], lf=lf, ic=D.TABU_IC[b['de']]) for b, v, lf in D.TABU])),
     dict(datei='Begriffs-Domino_Kasse.html', titel='Begriffs-Domino „Rund um die Kasse“', ico='🁫', acc='#1f7a6d', acc2='#165a50',
          sub='Begriff passt an Erklärung – zweisprachig. Die Kette schließt sich zum Kreis.',
          chips=['LF 3', 'Wiederholung', 'DaZ', '12 Steine'], js=JS_DOMINO, lk=LK_DOMINO,
-         printopts='<p><label><input type="checkbox" id="pue"> Erklärungen auch übersetzen (leichtere Fassung)</label></p>',
-         data=dict(regeln=D.DOMINO_REGELN, steine=[dict(b=b, e=e) for b, e in D.DOMINO])),
+         printopts=PRINTOPTS % ('', 'Erklärungen und alle weiteren Texte übersetzen (leichtere Fassung)'),
+         data=dict(regeln=D.DOMINO_REGELN, steine=[dict(b=b, e=e, ic=D.DOMINO_IC[b['de']]) for b, e in D.DOMINO])),
     dict(datei='Reklamations-Karten.html', titel='Reklamations-Karten', ico='🎭', acc='#7a3fb0', acc2='#5d2e88',
          sub='Kunden- und Ereigniskarte ziehen und das Reklamationsgespräch spielen.',
-         chips=['LF 10', 'LF 2', 'Rollenspiel', '6 + 8 Karten'], js=JS_REKLA, lk=LK_REKLA, printopts='',
+         chips=['LF 10', 'LF 2', 'Rollenspiel', '6 + 8 Karten'], js=JS_REKLA, lk=LK_REKLA, printopts=PRINTOPTS % ('', 'Kundenbeschreibungen und alle weiteren Texte übersetzen (leichtere Fassung)'),
          data=dict(regeln=D.REKLA_REGELN, saetze=D.SAETZE, check=D.CHECKLISTE,
                    kunden=[dict(n=n, t=t, ic=ic) for n, t, ic in D.KUNDEN],
                    ereignisse=[dict(t=t, h=h, ic=ic) for t, h, ic in D.EREIGNISSE])),
     dict(datei='Wer-bin-ich_WiSo.html', titel='Wer bin ich? – Rollen in der Ausbildung', ico='🤔', acc='#2c5aa0', acc2='#20437a',
          sub='Stirnkarte mit Rolle (Ausbilder, Betriebsrat, IHK …) – mit Ja/Nein-Fragen erraten.',
-         chips=['WiSo', 'Duales System', '12 Rollen'], js=JS_WER, lk=LK_WER, printopts='',
+         chips=['WiSo', 'Duales System', '12 Rollen'], js=JS_WER, lk=LK_WER, printopts=PRINTOPTS % ('', 'Tipps und alle weiteren Texte übersetzen (leichtere Fassung)'),
          data=dict(regeln=D.WER_REGELN, fragen=D.FRAGEN,
                    rollen=[dict(n=n, h=h, ic=ic) for n, h, ic in D.ROLLEN])),
 ]
 
 for sp in SPIELE:
     sp['data']['ui'] = D.UI
-    css = CSS.replace('__ACC__', sp['acc']).replace('__ACC2__', sp['acc2'])
+    css = (CSS + PRINT_CSS).replace('__ACC__', sp['acc']).replace('__ACC2__', sp['acc2'])
     out = (TPL.replace('__CSS__', css).replace('__TITLE__', esc(sp['titel'])).replace('__ICO__', sp['ico'])
            .replace('__SUB__', esc(sp['sub'])).replace('__CHIPS__', ''.join('<span class="chip">%s</span>' % esc(c) for c in sp['chips']))
            .replace('__PRINTOPTS__', sp['printopts']).replace('__LK__', sp['lk']).replace('__GAME__', sp['datei'])
-           .replace('__JS__', sp['js']).replace('__LANGS__', langs_js(D.L)).replace('__DATA__', json.dumps(sp['data'], ensure_ascii=False)))
+           .replace('__JS__', PRINT_JS + sp['js'] + '\nconst _r0=renderGame;renderGame=function(){_r0();printLang();};').replace('__LANGS__', langs_js(D.L)).replace('__DATA__', json.dumps(sp['data'], ensure_ascii=False)))
     assert '__' not in out.replace('__tzBar', ''), [x for x in ['__CSS__', '__JS__', '__DATA__'] if x in out]
     open(os.path.join(OUT, sp['datei']), 'w', encoding='utf-8').write(out)
     print('gebaut:', sp['datei'], len(out) // 1024, 'KB')
