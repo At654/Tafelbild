@@ -169,6 +169,8 @@ function buildPrint(){
 }
 '''
 
+PO_PLAK = '<p><label><input type="checkbox" id="pplak"> Plakat-Puzzle dazu drucken (fertiges Schaubild in 12 Teilen zum Zerschneiden)</label></p>'
+
 JS_STRUKTUR = r'''
 const F=DATA.felder,KA=DATA.karten;
 const S={ok:[],sel:null,fehler:0,pool:shuffle(KA.map((_,i)=>i))};
@@ -194,6 +196,8 @@ function renderGame(){const fertig=S.ok.length===F.length;const rest=S.pool.filt
 function buildPrint(){const loes=$('#ploes')?$('#ploes').checked:true;const hc=27*DATA.H/DATA.W;
  $('#print').innerHTML='<style>@page{size:A4 landscape;margin:0.8cm}</style><h3 style="margin:0 0 4px;font-size:12pt">'+esc(DATA.titel)+' – Legebogen</h3>'+board(()=>null,'board pbrd','height:'+hc.toFixed(2)+'cm')
   +'<h3 class="pbreak" style="margin:0 0 4px;font-size:12pt">Karten ausschneiden – Achtung: nicht jede Karte passt!</h3><div class="pkarten">'+shuffle(KA.map((_,i)=>i)).map(k=>`<div>${esc(KA[k].de)}${U(KA[k])}</div>`).join('')+'</div>'
+  +($('#pplak')&&$('#pplak').checked?'<div class="pbreak"><h3 style="margin:0 0 4px;font-size:11pt">Plakat-Puzzle: an den gestrichelten Linien in 12 Teile schneiden, mischen, als Gruppe wieder zusammensetzen und aufkleben</h3><div style="position:relative;width:27cm;height:'+hc.toFixed(2)+'cm">'+board(i=>F[i].k,'board pbrd','height:'+hc.toFixed(2)+'cm')
+   +'<svg viewBox="0 0 4 3" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">'+[1,2,3].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="3" stroke="#000" stroke-width=".012" stroke-dasharray=".06 .05"/>`).join('')+[1,2].map(y=>`<line x1="0" y1="${y}" x2="4" y2="${y}" stroke="#000" stroke-width=".012" stroke-dasharray=".06 .05"/>`).join('')+'</svg></div></div>':'')
   +(loes?'<div class="pgap" style="break-inside:avoid"><h3 style="margin:0 0 4px;font-size:12pt">Lösung (für die Lehrkraft)</h3><div style="width:'+(27*.55).toFixed(2)+'cm;height:'+(hc*.55).toFixed(2)+'cm;overflow:hidden">'+board(i=>F[i].k,'board pbrd','height:'+hc.toFixed(2)+'cm;transform:scale(.55);transform-origin:0 0')+'</div></div>':'');
  $('#pinfo').textContent='Legebogen (Querformat) + '+KA.length+' Karten'+(loes?' + Lösung':'');
 }
@@ -510,7 +514,7 @@ SPIELE = [
          data=dict(regeln=D.SORT_REGELN, kat=[dict(n=n, col=c, ic=i) for n, c, i in D.SORT_KAT], items=[dict(k=k, ic=i, t=t) for k, i, t in D.SORT])),
     dict(datei='LF_04/LF4_M05_Legespiel_Strukturlegen_Verkaufsraum.html', titel='Strukturlegen „Raumaufteilung und Wegeführung“', ico='🗺️', acc='#1f7a6d', acc2='#165a50',
          sub='Ein Schaubild zur Gestaltung des Verkaufsraums mit Karten legen – eine Karte passt nicht.', chips=['LF 4', 'Modul 5', 'Legespiel'],
-         langs=D.L4, js=JS_STRUKTUR, lk=LK['raum'], printopts=PO_LOES,
+         langs=D.L4, js=JS_STRUKTUR, lk=LK['raum'], printopts=PO_LOES + PO_PLAK,
          data=dict(regeln=D.STRUKTUR_REGELN, **struktur_raum())),
     dict(datei='LF_04/LF4_M09_Legespiel_Bingo_Sortiment.html', titel='Bingo „Sortiment“', ico='🎱', acc='#7a3fb0', acc2='#5d2e88',
          sub='20 Begriffe rund um das Sortiment: Erklärung hören, Begriff ankreuzen, Bingo!', chips=['LF 4', 'Modul 9', 'Legespiel'],
@@ -518,7 +522,7 @@ SPIELE = [
          data=dict(regeln=D.BINGO_REGELN, begriffe=[dict(t=t, h=h) for t, h in D.BINGO])),
     dict(datei='LF_01/LF1_M01_Legespiel_Strukturlegen_Wirtschaftskreislauf.html', titel='Strukturlegen „Wirtschaftskreislauf“', ico='🔄', acc='#2c5aa0', acc2='#20437a',
          sub='Haushalte, Unternehmen, Güter- und Geldströme richtig legen – zwei Karten passen nicht.', chips=['LF 1', 'Modul 1', 'Legespiel'],
-         langs=D.L4, js=JS_STRUKTUR, lk=LK['kreislauf'], printopts=PO_LOES,
+         langs=D.L4, js=JS_STRUKTUR, lk=LK['kreislauf'], printopts=PO_LOES + PO_PLAK,
          data=dict(regeln=D.STRUKTUR_REGELN, **struktur_kreislauf())),
     dict(datei='FACH/Fachlager_Loop_Prozentrechnung.html', titel='Loop „Ich habe … wer hat …?“ – Prozentrechnung', ico='🔁', acc='#c0392b', acc2='#962d22',
          sub='Kettenspiel im Plenum: Prozentwert, Prozentsatz und Grundwert im Lager rechnen.', chips=['Fachlageristen', 'Mathe', 'Legespiel'],

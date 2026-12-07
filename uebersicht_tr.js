@@ -55,6 +55,11 @@ window.UEB_TR={
   "count": "{n} materyal"
  },
  "tr": {
+  "Wahr oder falsch?": "Doğru mu yanlış mı?",
+  "Lernkartei-Box": "Öğrenme kartı kutusu",
+  "Kreuzworträtsel-Generator": "Bulmaca oluşturucu",
+  "Faltwürfel-Werkstatt": "Katlanır zar atölyesi",
+  "Palette packen": "Palet yükleme",
   "Trimino-Werkstatt": "Trimino atölyesi",
   "Foto-Memory mit eigenen Fotos": "Kendi fotoğraflarınla hafıza oyunu",
   "Prüfungs-Trimino": "Sınav triminosu",
