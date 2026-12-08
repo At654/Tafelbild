@@ -8,8 +8,8 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#1c2433;--mut:#5d6b82;--line:#dce2ee;--pri:#2457c5;--priink:#fff;--g:#14894c;--gbg:#e0f4e9;--y:#9a6a00;--ybg:#fff1cc;--r:#c9302c;--rbg:#fde4e3;--free:#eceff5;--a:#2457c5;--b:#8a3fc0}
 @media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#192030;--ink:#e8ecf5;--mut:#9aa7bf;--line:#2b3548;--pri:#6c97f0;--priink:#0b1020;--g:#4cd08a;--gbg:#113423;--y:#f0b93a;--ybg:#3a2f0e;--r:#ff7b78;--rbg:#451a1b;--free:#222a3a;--a:#7da5ff;--b:#c99aff}}
 
-:root{--c-gr:#14894c;--c-grbg:#e0f4e9;--c-ye:#8a6200;--c-yebg:#fff3bf;--c-rd:#c9302c;--c-rdbg:#fde4e3;--c-bl:#1d4fb3;--c-blbg:#dfe9ff;--c-pk:#b0246f;--c-pkbg:#ffe0ef;--c-br:#7a4a1c;--c-brbg:#f1e0cc;--c-or:#b85a00;--c-orbg:#ffe6cc}
-@media(prefers-color-scheme:dark){:root{--c-gr:#4cd08a;--c-grbg:#113423;--c-ye:#f0cf5a;--c-yebg:#3a3010;--c-rd:#ff8f8c;--c-rdbg:#451a1b;--c-bl:#8fb2ff;--c-blbg:#14284f;--c-pk:#ff93c4;--c-pkbg:#4a1632;--c-br:#e0b27c;--c-brbg:#3d2a14;--c-or:#ffb066;--c-orbg:#4a2a0a}}
+:root{--c-gr:#14894c;--c-grbg:#e0f4e9;--c-ye:#8a6200;--c-yebg:#fff3bf;--c-rd:#c9302c;--c-rdbg:#fde4e3;--c-bl:#1d4fb3;--c-blbg:#dfe9ff;--c-pk:#b0246f;--c-pkbg:#ffe0ef;--c-br:#7a4a1c;--c-brbg:#f1e0cc;--c-or:#b85a00;--c-orbg:#ffe6cc;--c-vi:#6a2fa5;--c-vibg:#efe3fb;--c-tk:#0b6e61;--c-tkbg:#d8f3ee;--c-gy:#4a5568;--c-gybg:#e9edf2}
+@media(prefers-color-scheme:dark){:root{--c-gr:#4cd08a;--c-grbg:#113423;--c-ye:#f0cf5a;--c-yebg:#3a3010;--c-rd:#ff8f8c;--c-rdbg:#451a1b;--c-bl:#8fb2ff;--c-blbg:#14284f;--c-pk:#ff93c4;--c-pkbg:#4a1632;--c-br:#e0b27c;--c-brbg:#3d2a14;--c-or:#ffb066;--c-orbg:#4a2a0a;--c-vi:#c99aff;--c-vibg:#33184f;--c-tk:#5fd6c3;--c-tkbg:#0f3a34;--c-gy:#b7c0cf;--c-gybg:#2a3242}}
 .btn.c-gr{background:var(--c-grbg);color:var(--c-gr);border-color:var(--c-gr)}
 .btn.c-ye{background:var(--c-yebg);color:var(--c-ye);border-color:var(--c-ye)}
 .btn.c-rd{background:var(--c-rdbg);color:var(--c-rd);border-color:var(--c-rd)}
@@ -17,6 +17,10 @@
 .btn.c-pk{background:var(--c-pkbg);color:var(--c-pk);border-color:var(--c-pk)}
 .btn.c-br{background:var(--c-brbg);color:var(--c-br);border-color:var(--c-br)}
 .btn.c-or{background:var(--c-orbg);color:var(--c-or);border-color:var(--c-or)}
+.btn.c-vi{background:var(--c-vibg);color:var(--c-vi);border-color:var(--c-vi)}
+.btn.c-tk{background:var(--c-tkbg);color:var(--c-tk);border-color:var(--c-tk)}
+.btn.c-gy{background:var(--c-gybg);color:var(--c-gy);border-color:var(--c-gy)}
+.mleg{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin:0 0 10px}.mleg .btn{cursor:default;pointer-events:none}
 .btn[class*=" c-"]:hover{filter:brightness(.95);border-color:currentColor}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:12px}
 *{box-sizing:border-box}
@@ -696,18 +700,32 @@ function unitSub(u,k){
  const t=thema(u);
  return (u.total>1?`Doppelstunde ${u.dsNo}/${u.total}`:'')+(t!==u.item.name?(u.total>1?' · ':'')+trSpan(t,k):'');
 }
-/* Farben der Material-Buttons: grün Material/Selbsttest · gelb Online-Fassung · rot Untis-Eintrag · blau Prüfungs-/Klausurtraining · rosa Einstiege · braun Escape Room/Live Adventure */
-const LIVEADV=/escape|spiel|adventure|imperium|phantom|weserfort|eiszeit|nebel über|kutter|zahlen-zentrale|hafenstore|kranich|kaje|ladenmacher|festival-kasse|countdown|kein bon|akte nordstadt|bremerhaven-experiment|inventur-krimi|ladenschluss|wett-quiz|blitzkasse|organisations-arena|nachtschicht|preis-tresor|rettet/i;
+/* Farben der Material-Buttons nach Kategorie (Reihenfolge der Prüfung = Vorrang):
+   grau    Lehrkraft (Lehrerhandreichung, Lösungen, Tafel-/Lehrkraft-Links, Tagesplan)
+   violett Prüfung & Klausur (Klausurtrainer, Prüfungstraining, Übungsklausur, Fachgespräch)
+   gelb    Sprachhilfe (mehrsprachige/übersetzte Fassungen, Online-Fassung, Wortlisten, vereinfacht/leicht)
+   orange  Spiele (Escape Rooms, Spiel-Apps, Plan-/Rollen-/Sortierspiele, Quartett, Memory, Domino, Bingo)
+   rosa    Einstieg (Einstiegsmaterial, Einstieg live/digital, Live-Apps)
+   blau    Üben & Selbstkontrolle (Selbsttests, Trainer, Lernkarten)
+   türkis  Überblick & Bewertung (Lernfeld-Übersicht, Kann-Liste, Punktekonto, Kriterien-/Feedbackbogen)
+   grün    Arbeitsmaterial (Arbeitsblatt, Aufgaben, digitale Arbeitsblätter, Exkursions-/Projektmaterial)
+   rot     Klassenbuch-Eintrag kopieren (kein Material) */
+const MATCAT=[
+ ['c-gr','Arbeitsmaterial'],['c-pk','Einstieg'],['c-bl','Üben & Selbsttest'],['c-or','Spiel'],
+ ['c-vi','Prüfung & Klausur'],['c-ye','Sprachhilfe'],['c-tk','Überblick & Bewertung'],['c-gy','Lehrkraft']];
+const LIVEADV=/escape|spiel|adventure|imperium|phantom|weserfort|eiszeit|nebel über|kutter|zahlen-zentrale|hafenstore|kranich|kaje|ladenmacher|festival-kasse|countdown|kein bon|akte nordstadt|bremerhaven-experiment|inventur-krimi|ladenschluss|wett-quiz|blitzkasse|organisations-arena|nachtschicht|preis-tresor|rettet|quartett|memory|domino|bingo|rallye/i;
 function matCls(l){
  l=l||'';
- if(/lehrerhandreichung/i.test(l))return 'c-or';
- if(/online/i.test(l))return 'c-ye';
- if(LIVEADV.test(l))return 'c-br';
- if(/pr[üu]e?fungs?training|pruefungstraining|klausur|trainer|rechentest|trainingshefte/i.test(l))return 'c-bl';
- if(/\(pdf\)/i.test(l))return 'c-gr';
+ if(/handreichung|\bl[öo]e?sung|musterl|\(lehrkraft\)|\btafel\)/i.test(l))return 'c-gy';
+ if(/klausur|pr[üu]e?fungs?training|fachgespr[äa]ch/i.test(l))return 'c-vi';
+ if(/online-fassung|mehrsprachig|[üu]bersetzt|wortliste|vereinfacht|\bleicht\b|wortgel[äa]nder|portugies|spanisch|arabisch|ukrain|vietnam|tigrin|\bDE-[A-Z]{2}/i.test(l)||/\b(AR|VI|TR|UK|TI|PT|ES|RU|EN)\s*[·\/,–-]\s*(AR|VI|TR|UK|TI|PT|ES|RU|EN)\b/.test(l))return 'c-ye';
+ if(LIVEADV.test(l))return 'c-or';
  if(/einstieg|live|popcorn|sockensortierer|verd[äa]e?chtigen|ladenwert|jahres-kassenbon/i.test(l))return 'c-pk';
+ if(/selbsttest|trainer|lernkart|rechen-?minute|rechentest|trainingshefte/i.test(l))return 'c-bl';
+ if(/lernfeld-[üu]bersicht|[üu]berblick|kann-liste|punktekonto|kriterienbogen|feedbackbogen|operatorenkarte|werkzeugkarte/i.test(l))return 'c-tk';
  return 'c-gr';
 }
+const matLegend=()=>`<div class="mleg small"><b>Farben:</b>${MATCAT.map(([c,t])=>`<span class="btn sm ${c}">${t}</span>`).join('')}</div>`;
 /* Einstieg Papier/Digital: einstieg_varianten.json (erzeugt mit tools/einstiegsbezug/build.py) nennt je Modul die Arbeitsblätter,
    deren Einstiegsaufgabe es auch passend zum digitalen Einstieg (Live-App) gibt. Wahl: Admin → Einstellungen (Standard) und je Klasse
    und Modul über den Knopf „Einstieg: …“ an der Stunde. Die Schüleransicht übernimmt die Wahl aus stundenplan_backup.json. */
@@ -931,7 +949,7 @@ function lessonCard(o){
   if(o.segs.some(g=>g.unit&&isLeistung(g.unit)))cls=' lk';
   body=o.segs.map(g=>segHtml(g,o,multi)).join('')+kvBox(o)+
   `<div class="acts">${o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,multi?2:3,o.id,o.klasse)).join('')}
-  ${STUDENT?'':`<button class="btn sm c-bl" data-act="tplan" data-id="${esc(o.id)}" title="Tagesplan für das Smartboard: Material anklicken, Leitfrage, QR-Codes, Key Learning Points, Link zum Verschicken">🖥️ Tagesplan</button>`}${cp}${ent}</div>`;
+  ${STUDENT?'':`<button class="btn sm c-gy" data-act="tplan" data-id="${esc(o.id)}" title="Tagesplan für das Smartboard: Material anklicken, Leitfrage, QR-Codes, Key Learning Points, Link zum Verschicken">🖥️ Tagesplan</button>`}${cp}${ent}</div>`;
  }else if(o.status==='klausur'){
   body=`<div class="topic">${kt('klausur')}</div><div class="sub">${kt('keinStoff')}</div>${kvBox(o)}<div class="acts">${cp}${ent}</div>`;
  }else if(o.status==='exkursion'){
@@ -953,13 +971,13 @@ const UEB_KL=['V26/1','V26/2'],UEB_LF=[1,2,3,4,5,6,7,8,9,10];
 function ueb4Html(){
  const K=UEB_KL.filter(k=>!STUDENT||!ui.filterKlasse||k===ui.filterKlasse);
  if(!K.length)return '';
- return `<div class="bar" style="flex-wrap:wrap;gap:6px;align-items:center">${K.map(k=>`<span class="small" style="font-weight:700;flex-basis:100%">🛍️ Überblick ${k}</span>`+UEB_LF.map(n=>`<a class="btn sm c-gr" href="LF${n}_Ueberblick_${k.replace('/','-')}.html" target="_blank" rel="noopener">LF ${n}</a>`).join('')).join('')}</div>`;
+ return `<div class="bar" style="flex-wrap:wrap;gap:6px;align-items:center">${K.map(k=>`<span class="small" style="font-weight:700;flex-basis:100%">🛍️ Überblick ${k}</span>`+UEB_LF.map(n=>`<a class="btn sm c-tk" href="LF${n}_Ueberblick_${k.replace('/','-')}.html" target="_blank" rel="noopener">LF ${n}</a>`).join('')).join('')}</div>`;
 }
 function renderWoche(){
  const m=ui.week,ab=abOf(m),days=[0,1,2,3,4].map(i=>addDays(m,i)),td=todayStr(),P=state.settings.periods.slice(0,4);
  let h='';
  if(!Object.keys(state.slots).length)h+=`<div class="warn">${STUDENT?'Es sind noch keine Stundenplandaten geladen.':'Noch kein Stundenplan eingetragen. Unter <b>Admin → Stundenplan-Raster</b> legst du fest, welche Klasse in welcher Woche (A/B), an welchem Tag und in welcher Doppelstunde unterrichtet wird. Prüfe außerdem unter <b>Admin → Einstellungen</b>, welche Woche eine A-Woche ist.'}</div>`;
- h+=kvBanner();h+=ueb4Html();
+ h+=kvBanner();h+=ueb4Html();h+=matLegend();
  h+=`<div class="bar"><button data-act="wprev">◀</button><div class="wk"><span class="abbadge ab-${ab}">${kvWoche(ab)}</span> KW ${isoWeek(m)} · ${deShort(m)} – ${de(addDays(m,4))}</div><button data-act="wnext">▶</button>
  <button data-act="wtoday">${kt('heute')}</button><button data-act="wnextA">${kt('nextA')}</button><button data-act="wnextB">${kt('nextB')}</button>
  <input type="date" data-ui="weekDate" value="${m}" aria-label="Woche wählen">${klasseSelect('data-ui="filterKlasse"',ui.filterKlasse,kt('alle'))}</div>`;
@@ -1206,7 +1224,7 @@ function renderModal(){
  ${txt?`<textarea id="entryTxt" style="min-height:130px" ${STUDENT?'readonly':''}>${esc(txt)}</textarea>${STUDENT?trBlock(o):''}
  <div class="acts" style="margin-top:10px"><button class="btn pri" data-act="mCopy">${ICON_COPY} In Zwischenablage kopieren</button><button class="btn" data-act="mCopyDate">Mit Datum kopieren</button>
  ${STUDENT?'':'<button class="btn" data-act="mSave">Eigenen Text speichern</button><button class="btn ghost" data-act="mReset">Vorschlag wiederherstellen</button>'}`:`<div class="acts" style="margin-top:10px">`}
- ${STUDENT||o.status!=='unterricht'?'':`<button class="btn c-bl" data-act="tplan" data-id="${esc(o.id)}">🖥️ Tagesplan</button>`}<button class="btn ghost" data-act="mClose">Schließen</button></div>${STUDENT?'':`<div style="margin-top:12px">${plan}</div>`}</div>`;
+ ${STUDENT||o.status!=='unterricht'?'':`<button class="btn c-gy" data-act="tplan" data-id="${esc(o.id)}">🖥️ Tagesplan</button>`}<button class="btn ghost" data-act="mClose">Schließen</button></div>${STUDENT?'':`<div style="margin-top:12px">${plan}</div>`}</div>`;
 }
 function renderFoot(){
  document.getElementById('foot').innerHTML=STUDENT?'':`<div class="card"><button class="btn pri" data-act="export">Planungsdaten exportieren</button><button class="btn pri" data-act="import">Planungsdaten importieren</button><button class="btn danger" data-act="reset">Alles zurücksetzen</button><label style="display:inline-flex;gap:6px;align-items:center;margin-left:auto;font-size:14px;cursor:pointer"><input type="checkbox" id="tzSwitch" onchange="try{localStorage.setItem('tafelleiste:aus',this.checked?'0':'1')}catch(e){}" ${(()=>{try{return localStorage.getItem('tafelleiste:aus')==='1'?'':'checked'}catch(e){return 'checked'}})()}> Tafel-Leiste (Größe/Tafel-Modus) in Apps anzeigen</label>
