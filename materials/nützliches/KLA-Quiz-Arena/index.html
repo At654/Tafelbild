@@ -259,8 +259,13 @@ html.tafel .nur-schueler{display:none!important}
 #tzLeiste.zu .tzg{display:none}
 #tzWert{min-width:4.2em;text-align:center}
 #tafel[hidden]~#tzLeiste{display:none}
+#tzLeiste #tzWeg{background:transparent;color:var(--ink,#111);font-size:24px;padding:0 10px}
+#tzLeiste.weg{display:none!important}
+#tzEcke{position:fixed;right:0;bottom:0;width:44px;height:44px;z-index:9999;background:transparent;border:0;padding:0;cursor:pointer;opacity:0}
+#tzEcke:hover,#tzEcke:focus-visible{opacity:.5;background:var(--brand,#1f6feb);border-top-left-radius:44px}
+#tzEcke[hidden],#tafel[hidden]~#tzEcke{display:none}
 @media (max-width:700px){#tzLeiste{display:none}}
-@media print{#tzLeiste{display:none}}
+@media print{#tzLeiste,#tzEcke{display:none}}
 </style>
 </head>
 <body>
@@ -2932,15 +2937,20 @@ if(roomCode)phoneApp();else if(params.get("join"))joinPage();else tafelApp();
   <button id="tzPlus" class="tzg" type="button" aria-label="Größer">A+</button>
   <button id="tzTafel" class="tzg" type="button" aria-pressed="false">Tafel-Modus</button>
   <button id="tzVoll" class="tzg" type="button" hidden>Vollbild</button>
+  <button id="tzWeg" type="button" aria-label="Leiste ganz ausblenden" title="Ganz ausblenden – zurückholen: Ecke unten rechts antippen">×</button>
 </div>
+<button id="tzEcke" type="button" hidden aria-label="Größensteuerung wieder einblenden" title="Größensteuerung einblenden"></button>
 <script>
 (function(){
   const STUFEN=[60,75,90,100,110,125,150,175,200,250,300];
-  const KEY='tafelansicht:KLA-Quiz-Arena',KEY2='tafelansicht-aus:KLA-Quiz-Arena';
+  const KEY='tafelansicht:KLA-Quiz-Arena',KEY2='tafelansicht-aus:KLA-Quiz-Arena',KEY3='tafelansicht-weg:KLA-Quiz-Arena';
   const root=document.documentElement,$=id=>document.getElementById(id),bar=$('tzLeiste');
   let st={z:100,t:false};
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&STUFEN.includes(s.z))st={z:s.z,t:!!s.t};}catch(e){}
   try{if(localStorage.getItem(KEY2)==='1')bar.classList.add('zu');}catch(e){}
+  function weg(w){bar.classList.toggle('weg',w);$('tzEcke').hidden=!w;try{localStorage.setItem(KEY3,w?'1':'0');}catch(e){}}
+  try{if(localStorage.getItem(KEY3)==='1')weg(true);}catch(e){}
+  $('tzWeg').onclick=()=>weg(true);$('tzEcke').onclick=()=>weg(false);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function kopf(){const h=document.querySelector('#tafel header');if(h)root.style.setProperty('--hh',h.offsetHeight+'px');}
   function apply(halten){
