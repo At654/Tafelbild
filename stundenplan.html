@@ -732,6 +732,13 @@ const matLegend=()=>`<div class="mleg small"><b>Farben:</b>${MATCAT.map(([c,t])=
 let EV=null,EVF={};
 /* Zugriff für den eingebetteten Reiter „Verkäufer“ (uebersicht.html im iframe) */
 window.SP_EINSTIEG={get:()=>state,save:()=>{save();},student:()=>STUDENT};
+/* Tagesplan direkt aus einem Modul im Reiter „Verkäufer“ (nur Lehrkraft): kommende Unterrichtstermine je Klasse (★ = Modul ist an dem Tag geplant) */
+window.SP_EINSTIEG.tplanDates=(kl,key)=>{const t=todayStr(),ds=Object.keys(C.byDate||{}).filter(d=>d>=t).sort(),out=[];
+ for(const d of ds){const os=C.byDate[d].filter(o=>o.klasse===kl&&o.status==='unterricht');if(!os.length)continue;
+  const hit=os.some(o=>(o.segs||[]).some(g=>g.unit&&g.unit.key===key));out.push({d,l:TAGE[wd(d)]+' '+de(d)+(hit?' ★':''),hit});if(out.length>=12)break;}
+ return out;};
+window.SP_EINSTIEG.tplanKlassen=()=>KLASSEN.map(k=>k.id);
+window.SP_EINSTIEG.tplan=(kl,d,key)=>{if(STUDENT)return false;if(!window.TPE){toast('Tagesplan-Editor nicht geladen (tagesplan_editor.js)',true);return false;}TPE.open(kl,d,{mod:key});return true;};
 async function loadEV(){try{const r=await fetch('einstieg_varianten.json',{cache:'no-store'});if(!r.ok)return;EV=await r.json();EVF={};Object.keys(EV).forEach(m=>Object.entries(EV[m].dateien||{}).forEach(([o,v])=>{EVF[o]={m,v};}));}catch(e){EV=null;}}
 const evBase=f=>{f=(f||'').trim().replace(/^\.\//,'').replace(/^materials\//i,'').split(/[?#]/)[0];try{f=decodeURIComponent(f);}catch(e){}return f;};
 function evMod(u){

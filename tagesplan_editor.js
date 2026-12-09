@@ -137,7 +137,8 @@ function autoQ(){const k=ED.mods.find(x=>KAT&&KAT[x]&&KAT[x].q)||ED.mods[0];retu
 
 /* ---------- Zustand ---------- */
 const keyOf=(k,d)=>k+'|'+d;
-function open(klasse,date){
+function open(klasse,date,opt){ /* opt.mod: aus einem Modul (Reiter „Verkäufer“) geöffnet → dieses Modul gehört in den Plan */
+ const om=opt&&opt.mod&&unitOf(opt.mod)?opt.mod:'';
  ensureUi();
  loadKat().then(()=>{
   FILES=(typeof MAT_FILES!=='undefined'&&MAT_FILES)?[...MAT_FILES]:[];
@@ -145,12 +146,13 @@ function open(klasse,date){
   try{const ls=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'),f=ls&&ls.tagesplaene&&ls.tagesplaene[keyOf(klasse,date)],c=state.tagesplaene[keyOf(klasse,date)];
    if(f&&(!c||String(f.saved||'')>String(c.saved||'')))state.tagesplaene[keyOf(klasse,date)]=f;}catch(e){}
   const dk=dayKeys(klasse,date),sv=state.tagesplaene[keyOf(klasse,date)];
-  ED={klasse,date,dayKeys:dk,mods:sv&&Array.isArray(sv.mods)?sv.mods.slice():dk.slice(),q:sv?sv.q:'',qAuto:!sv||sv.qAuto!==false,x:sv?sv.x||'':'',kx:sv?sv.kx||'':'',
-   rm:sv&&Array.isArray(sv.rm)?sv.rm.slice():[],ri:sv&&Array.isArray(sv.ri)?sv.ri.map(i=>({l:i.l,u:i.u})):[],rfilter:'',items:sv&&Array.isArray(sv.items)?sv.items.map(i=>({l:i.l,u:i.u,off:!!i.off})):[],note:sv?sv.note||'':'',carry:null,carryFrom:'',src:dk.length?'mod:'+dk[0]:'dir:nuetz',filter:''};
+  ED={klasse,date,dayKeys:dk,mods:sv&&Array.isArray(sv.mods)?sv.mods.slice():om&&!dk.includes(om)?[om]:dk.slice(),q:sv?sv.q:'',qAuto:!sv||sv.qAuto!==false,x:sv?sv.x||'':'',kx:sv?sv.kx||'':'',
+   rm:sv&&Array.isArray(sv.rm)?sv.rm.slice():[],ri:sv&&Array.isArray(sv.ri)?sv.ri.map(i=>({l:i.l,u:i.u})):[],rfilter:'',items:sv&&Array.isArray(sv.items)?sv.items.map(i=>({l:i.l,u:i.u,off:!!i.off})):[],note:sv?sv.note||'':'',carry:null,carryFrom:'',src:om?'mod:'+om:dk.length?'mod:'+dk[0]:'dir:nuetz',filter:''};
   if(ED.qAuto||!ED.q)ED.q=autoQ();
   if(sv&&Array.isArray(sv.carry)){ED.carry=sv.carry.map(i=>({l:i.l,u:i.u||'',off:!!i.off}));ED.carryFrom=sv.carryFrom||'';}
   else{const po=prevOff(klasse,date);ED.carry=po.list;ED.carryFrom=po.from;}
   if(!sv)seitenItems(ED.mods).forEach(addItem);
+  else if(om&&!ED.mods.includes(om)){ED.mods.push(om);ED.rm=ED.rm.filter(k=>k!==om);if(ED.qAuto)ED.q=autoQ();seitenItems([om]).forEach(addItem);persist();}
   renderAll();$('tpEd').classList.add('on');
  });
 }
