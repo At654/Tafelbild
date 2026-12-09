@@ -248,6 +248,8 @@ var G={},S={};
 var STU=params.get('stu')==='1',HIDE_STU=['einstiegsmat','weiteres','lhr'];
 
 D.groups.forEach(function(g){g.sections.forEach(function(s){s.modules.forEach(function(m){if(STU)m.mats=m.mats.filter(function(x){return HIDE_STU.indexOf(x.c)<0;});});});});
+/* Gruppen mit "lehrer":1 (z. B. Fachgespräch) nur in der Lehreransicht */
+if(STU)D.groups=D.groups.filter(function(g){return !g.lehrer;});
 var ONLY=(params.get('only')||'').split(',').filter(Boolean);
 D.groups=D.groups.filter(function(g){return ONLY.length?ONLY.indexOf(g.id)>-1:!g.tab;});
 D.groups.forEach(function(g,i){g.h=HUES[i%HUES.length];G[g.id]=g;g.sections.forEach(function(s){S[g.id+'/'+s.id]=s;s.g=g;});});
