@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Begleitkarten LF 8 – Geschäftsprozesse erfassen und kontrollieren (DE · AR · VI · TR)</title><style>:root{
+  --bg:#ffffff; --fg:#14181d; --muted:#586270; --line:#c9d1da;
+  --blau:#1F4E79; --blauhell:#9DC3E6; --blauflaeche:#EAF1F8;
+  --gelb:#FFF8E1; --gelblinie:#E7C766; --merke:#F7EBEA; --merkelinie:#C98E8B;
+  --acc:#7A3E00; --accbg:#FFF1D6; --accline:#D9A441;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151b; --fg:#e8edf2; --muted:#9aa6b4; --line:#2e3946;
+    --blau:#8fc1ee; --blauhell:#2d5a85; --blauflaeche:#16222e;
+    --gelb:#2a2412; --gelblinie:#7a6420; --merke:#2c1c1c; --merkelinie:#8a5753;
+    --acc:#ffd9a0; --accbg:#3a2a12; --accline:#9a7330;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:120px}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--serif); font-size:18px; line-height:1.6}
+.blatt{max-width:860px; margin:0 auto; padding:0 16px 90px}
+.leiste{position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:2px solid var(--blauhell); padding:8px 16px; margin:0 -16px 20px; font-family:var(--sans)}
+.leiste .zeile{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:3px 0}
+.leiste .lbl{font-size:12.5px; color:var(--muted); min-width:86px}
+.leiste button{font:600 14.5px var(--sans); min-height:40px; padding:6px 12px; border-radius:20px; border:2px solid var(--blau); background:var(--bg); color:var(--blau); cursor:pointer}
+.leiste button[aria-pressed="true"]{background:var(--blau); color:var(--bg)}
+.leiste button.druck{margin-left:auto; border-style:dashed}
+header.kopf{border:1px solid var(--fg); display:flex; margin-bottom:24px; font-family:var(--sans)}
+header.kopf .li{flex:0 0 30%; padding:12px 14px; border-right:1px solid var(--fg); font-size:14px}
+header.kopf .mi{flex:1; padding:12px 14px; text-align:center}
+header.kopf .lf{font-weight:700; font-size:17px}
+header.kopf .lftxt{font-size:14px; padding-bottom:8px; border-bottom:1px solid var(--fg); margin-bottom:8px}
+header.kopf .mod{font-weight:700; font-size:16px}
+h1{font-family:var(--sans); color:var(--blau); font-size:26px; line-height:1.25; margin:0 0 6px; border-bottom:2px solid var(--blauhell); padding-bottom:8px}
+h2{font-family:var(--sans); color:var(--blau); font-size:22px; margin:0 0 4px; line-height:1.3}
+h2 .nr{display:inline-block; background:var(--blau); color:var(--bg); border-radius:6px; padding:1px 9px; font-size:16px; margin-right:6px; vertical-align:2px}
+h3{font-family:var(--sans); color:var(--blau); font-size:17.5px; margin:24px 0 6px}
+.unter{font-family:var(--sans); font-size:14px; color:var(--muted); margin:0 0 10px}
+p{margin:0 0 10px}
+.toc ol{font-family:var(--sans); font-size:15.5px; padding-left:22px; columns:2; column-gap:28px}
+.toc li{margin:3px 0; break-inside:avoid}
+.toc a{color:var(--blau)} .toc .s{color:var(--muted); font-size:13px}
+@media (max-width:640px){ .toc ol{columns:1} }
+.karte{border-top:4px solid var(--blau); margin-top:40px; padding-top:14px}
+.box{border:1px solid var(--line); border-radius:6px; padding:10px 16px; margin:12px 0}
+.box.blau{background:var(--blauflaeche); border-color:var(--blauhell)}
+.box.gelb{background:var(--gelb); border-color:var(--gelblinie)}
+.box.merke{background:var(--merke); border-color:var(--merkelinie)}
+.box .bt{font-family:var(--sans); font-weight:700; color:var(--blau); margin-bottom:4px}
+ul.chk{list-style:none; padding-left:0; margin:0} ul.chk li{margin:4px 0}
+ol.aufg, ol.abc{padding-left:26px} ol.aufg li, ol.abc li{margin:0 0 8px}
+ol.abc{list-style:upper-alpha}
+ul.satz{padding-left:22px} ul.satz li{margin:0 0 8px; font-style:italic}
+.woerter{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px}
+.wk{border:1px solid var(--gelblinie); background:var(--gelb); border-radius:8px; padding:6px 10px}
+.wk .wo{font-family:var(--sans); font-weight:700; font-size:16px; display:inline}
+.wk .erk{display:block; font-size:14.5px; color:var(--muted); font-family:var(--sans)}
+.hint{font-size:15px; color:var(--muted); font-family:var(--sans); font-style:italic}
+.pkt{font-family:var(--sans); font-size:14px; color:var(--muted); white-space:nowrap}
+details{margin:6px 0 4px}
+summary{cursor:pointer; font-family:var(--sans); font-size:14.5px; color:var(--blau); font-weight:600; min-height:32px}
+.lsg{font-family:var(--sans); font-size:15.5px; background:var(--bg); border-left:3px solid var(--blauhell); padding:6px 12px; margin:6px 0}
+ol.lsg, ul.lsg{padding-left:30px}
+.oben{font-family:var(--sans); font-size:13px; text-align:right} .oben a{color:var(--muted)}
+
+/* Übersetzungs-Segmente */
+body[data-lang="de"] .tr{cursor:auto}
+body[data-mode="tip"]:not([data-lang="de"]) .tr{cursor:help; text-decoration:underline dotted var(--accline); text-underline-offset:4px; text-decoration-thickness:1.5px; border-radius:3px}
+body[data-mode="tip"]:not([data-lang="de"]) .tr:hover, body[data-mode="tip"] .tr.aktiv{background:var(--accbg)}
+body[data-mode="inline"] .tr[data-cur]::after{content:attr(data-cur); display:block; font-family:var(--sans); font-size:.86em; line-height:1.5; color:var(--acc); background:var(--accbg); border-radius:4px; padding:2px 8px; margin:3px 0 4px; font-weight:400; font-style:normal; white-space:normal}
+body[data-mode="inline"][data-lang="ar"] .tr[data-cur]::after{direction:rtl; text-align:right; unicode-bidi:plaintext; font-size:.98em}
+body[data-mode="inline"] .wk .tr.wo[data-cur]::after{display:block}
+#tip{position:fixed; display:none; z-index:50; max-width:min(420px, calc(100vw - 20px)); background:var(--fg); color:var(--bg); font-family:var(--sans); font-size:16px; line-height:1.5; padding:8px 12px; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#tip .fl{display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; opacity:.7; margin-bottom:2px}
+#tip.ar{direction:rtl; text-align:right; font-size:18px}
+
+@media print{
+  .leiste, #tip, .oben, details{display:none}
+  body{font-size:12pt}
+  .karte{break-before:page; border-top:none}
+  .karte:first-of-type{break-before:auto}
+  .toc{break-after:page}
+  .lsg{border-left:1px solid #999}
+}
+.box.wa{background:#f4f7f2;border-left:5px solid #5a8a3a}
+table.wat{width:100%;border-collapse:collapse;margin:.4em 0 .6em}
+table.wat th{text-align:left;vertical-align:top;width:13em;padding:.35em .5em;font-weight:600}
+table.wat td{padding:.35em .5em}
+table.wat tr{border-bottom:1px solid #dde5d6}
+tr.wp th{color:#2e6b1f} tr.ww th{color:#8a6a00} tr.we th{color:#9a2a2a} tr.we td{color:#666;text-decoration:none}
+@media print{.box.wa{break-inside:avoid}}
+</style></head><body data-mode="tip" data-lang="de"><div class="blatt"><div class="leiste" role="toolbar"><div class="zeile"><span class="lbl">Sprache</span><button data-setlang="de">Deutsch</button><button data-setlang="ar" lang="ar">العربية</button><button data-setlang="vi" lang="vi">Tiếng Việt</button><button data-setlang="tr" lang="tr">Türkçe</button></div><div class="zeile"><span class="lbl">Übersetzung</span><button data-setmode="tip">beim Antippen</button><button data-setmode="inline">unter jedem Satz</button><button data-setmode="off">aus</button><button class="druck" onclick="window.print()">Drucken</button></div></div><header class="kopf"><div class="li">Name:<br><br>Datum:</div><div class="mi"><div class="lf">Lernfeld 8</div><div class="lftxt">Geschäftsprozesse erfassen und kontrollieren</div><div class="mod">Begleitkarten zum Arbeitsheft</div></div></header>
+<h1 id="inhalt">Begleitkarten LF 8 · Geschäftsprozesse erfassen und kontrollieren</h1>
+<p class="unter">Zu jeder Lernsituation im Arbeitsheft „Kompetenz im Einzelhandel 2“ (Merkur). Sprache oben wählen: Die Übersetzung erscheint beim Antippen oder unter jedem Satz.</p>
+<div class="box blau intro"><div class="bt"><span class="tr" data-k="s1">So arbeiten Sie mit der Begleitkarte</span></div><ol class="aufg">
+<li><span class="tr" data-k="s2">Die Karte ersetzt das Arbeitsheft nicht. Sie hilft Ihnen, die Lernsituation im Heft zu lösen.</span></li>
+<li><span class="tr" data-k="s3">Suchen Sie im Inhalt das Kapitel, das Sie heute bearbeiten. Lesen Sie zuerst: „Das kann ich danach“.</span></li>
+<li><span class="tr" data-k="s4">Arbeiten Sie die Schritte der Reihe nach: 1 Abruf (ohne Heft) → 2 Wörter → 3 Lesen im Heft → 4 Antwort schreiben mit den Satzanfängen → 5 Selbstkontrolle.</span></li>
+<li><span class="tr" data-k="s5">Schreiben Sie Ihre Antworten ins Arbeitsheft, nicht auf die Karte.</span></li>
+<li><span class="tr" data-k="s6">Öffnen Sie die Lösung erst, wenn Sie selbst eine Antwort haben. Vergleichen und verbessern Sie mit einer anderen Farbe.</span></li>
+<li><span class="tr" data-k="s7">Dann: 6 Prüfungsaufgabe (wie bei der IHK). Wer fertig ist: 7 Vertiefung und 8 Weitere Aufgaben im Heft (erst Pflicht, dann Wahl).</span></li>
+<li><span class="tr" data-k="s8">Übersetzung: Sprache oben wählen. Versuchen Sie zuerst den deutschen Satz. Die Übersetzung ist eine Hilfe – in der Prüfung ist alles auf Deutsch.</span></li>
+</ol></div>
+<nav class="toc"><ol>
+<li><a href="#k8-1">Kap. 1 · Geld-, Güter- und Informationsströme erfassen</a> <span class="s">S. 83–84</span></li>
+<li><a href="#k8-2">Kap. 2 · Eine Bilanz erstellen</a> <span class="s">S. 85–89</span></li>
+<li><a href="#k8-3">Kap. 3 · Geschäftsfälle erfassen und dokumentieren</a> <span class="s">S. 90–96</span></li>
+<li><a href="#k8-4">Kap. 4 · Gewinn und Verlust ermitteln und den Erfolg beurteilen</a> <span class="s">S. 97–106</span></li>
+<li><a href="#k8-5">Kap. 5 · Betriebliche Daten in Statistiken darstellen</a> <span class="s">S. 107–109</span></li>
+</ol></nav>
+<section class="karte" id="k8-1">
+<h2><span class="nr">Kap. 1</span> <span class="tr" data-k="s9">Geld-, Güter- und Informationsströme erfassen</span></h2>
+<p class="unter">Arbeitsheft S. 83–84 · Schulbuch Kap. 1</p>
+<p class="hint"><span class="tr" data-k="s10">Die „Extra-Tour Buchführung“ (Heft S. 110–140) ist nicht für Verkäufer – sie entfällt.</span></p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s11">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s12">Ich kann Güter-, Geld- und Informationsstrom unterscheiden.</span></li>
+<li>☐ <span class="tr" data-k="s13">Ich kann Vorgänge im Geschäft einem Strom zuordnen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s14">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s15">Was macht ein Einzelhändler mit der Ware?</span></li>
+<li><span class="tr" data-k="s16">Was ist eine Inventur?</span></li>
+</ol><details><summary><span class="tr" data-k="s17">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Einkaufen, lagern, präsentieren, an Kunden verkaufen.</li>
+<li>Bestandsaufnahme: zählen, messen, wiegen.</li>
+</ol></details>
+<h3><span class="tr" data-k="s18">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s19">der Güterstrom</span><span class="erk">Ware fließt: Lieferer → Händler → Kunde.</span></div>
+<div class="wk"><span class="tr wo" data-k="s20">der Geldstrom</span><span class="erk">Geld fließt in die Gegenrichtung: Kunde → Händler → Lieferer.</span></div>
+<div class="wk"><span class="tr wo" data-k="s21">der Informationsstrom</span><span class="erk">Daten: Anfrage, Bestellung, Kassendaten, Rechnung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s22">der Entnahmeschein</span><span class="erk">Beleg, wenn Ware aus dem Lager genommen wird.</span></div>
+<div class="wk"><span class="tr wo" data-k="s23">die Lastschrift</span><span class="erk">Geld wird vom Konto abgebucht.</span></div>
+</div>
+<h3><span class="tr" data-k="s24">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 83–84)</h3>
+<p><span class="tr" data-k="s25">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s26">Was erklärt Frau Kunze den neuen Azubis?</span></li>
+<li><span class="tr" data-k="s27">Welche zwei Fragen haben Pliska und Sonja?</span></li>
+<li><span class="tr" data-k="s28">In welche Richtung läuft die Ware, in welche das Geld?</span></li>
+</ol>
+<h3><span class="tr" data-k="s29">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s30">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s31">Frau Kunze erfährt die Kundenwünsche durch …</span></li>
+<li><span class="tr" data-k="s32">Der Geldstrom läuft entgegengesetzt, weil …</span></li>
+<li><span class="tr" data-k="s33">Dieses Ereignis gehört zum … strom.</span></li>
+</ul>
+<h3><span class="tr" data-k="s34">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s35">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s36">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Kundenwünsche: Kassendaten im Warenwirtschaftssystem (was verkauft sich?), Kundengespräche, Reklamationen, Umfragen, Verkäufer melden Nachfragen.</li>
+<li>Gegenrichtung: Für jede Ware, die zum Kunden geht, kommt <b>Geld</b> zurück. Informationen (Anfrage, Bestellung) gehen <b>vor</b> der Ware zum Lieferer; Rechnungen kommen zurück.</li>
+</ul></details>
+<h3><span class="tr" data-k="s37">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s38">Ordnen Sie zu: Lieferer schickt Ware mit Lieferschein / Bank bucht Lastschrift ab / Kunde schickt einen Auftrag.</span> <span class="pkt">(3 <span class="tr" data-k="s39">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s40">Lösung anzeigen</span></summary><div class="lsg">Ware mit Lieferschein → <b>Güterstrom</b> (der Lieferschein selbst: Information)<br>Lastschrift → <b>Geldstrom</b><br>Auftrag des Kunden → <b>Informationsstrom</b></div></details></div>
+<h3><span class="tr" data-k="s41">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s42">Erklären Sie, wie ein Warenwirtschaftssystem alle drei Ströme verbindet.</span></p>
+<details><summary><span class="tr" data-k="s43">Lösung anzeigen</span></summary><div class="lsg">Kasse erfasst Verkauf (Information) → Bestand sinkt (Güter) → bei Meldebestand automatische Bestellung (Information) → Wareneingang (Güter) → Rechnung wird bezahlt (Geld). Alles läuft über dieselben Artikeldaten (GTIN).</div></details></div>
+<h3><span class="tr" data-k="s44">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 84 · <span class="tr" data-k="s45">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s46">Pflicht – prüfungsnah</span></th><td>1 Begriffe · 2 Ereignisse zuordnen</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s47">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s48">das Ereignis</span></div>
+<div class="wk"><span class="tr wo" data-k="s49">zuordnen</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k8-2">
+<h2><span class="nr">Kap. 2</span> <span class="tr" data-k="s50">Eine Bilanz erstellen</span></h2>
+<p class="unter">Arbeitsheft S. 85–89 · Schulbuch Kap. 2</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s51">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s52">Ich kann Inventur, Inventar und Bilanz unterscheiden.</span></li>
+<li>☐ <span class="tr" data-k="s53">Ich kann Anlage- und Umlaufvermögen, Eigen- und Fremdkapital zuordnen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s54">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s55">Nennen Sie die drei Ströme im Einzelhandel.</span></li>
+<li><span class="tr" data-k="s56">Was ist das Inventar?</span></li>
+</ol><details><summary><span class="tr" data-k="s57">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Güterstrom, Geldstrom, Informationsstrom</li>
+<li>Ausführliche Liste aller Vermögenswerte und Schulden.</li>
+</ol></details>
+<h3><span class="tr" data-k="s58">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s59">die Bilanz</span><span class="erk">Kurze Gegenüberstellung: Vermögen (Aktiva) = Kapital (Passiva).</span></div>
+<div class="wk"><span class="tr wo" data-k="s60">das Anlagevermögen</span><span class="erk">Bleibt lange im Betrieb: Gebäude, Fahrzeuge, Einrichtung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s61">das Umlaufvermögen</span><span class="erk">Ändert sich ständig: Waren, Forderungen, Kasse, Bank.</span></div>
+<div class="wk"><span class="tr wo" data-k="s62">das Eigenkapital</span><span class="erk">Vermögen − Schulden</span></div>
+<div class="wk"><span class="tr wo" data-k="s63">das Fremdkapital</span><span class="erk">Schulden, z. B. Darlehen, Verbindlichkeiten bei Lieferern.</span></div>
+<div class="wk"><span class="tr wo" data-k="s64">die Forderung</span><span class="erk">Geld, das andere uns noch schulden.</span></div>
+</div>
+<h3><span class="tr" data-k="s65">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 85–89)</h3>
+<p><span class="tr" data-k="s66">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s67">Was möchte Markus nach der Ausbildung machen?</span></li>
+<li><span class="tr" data-k="s68">Welchen Brief hat Herr Cengiz bekommen?</span></li>
+<li><span class="tr" data-k="s69">Was musste er bisher machen, was muss er jetzt machen?</span></li>
+</ol>
+<h3><span class="tr" data-k="s70">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s71">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s72">Die Inventur ist …, das Inventar ist …</span></li>
+<li><span class="tr" data-k="s73">Die Bilanz entsteht aus dem Inventar, indem …</span></li>
+<li><span class="tr" data-k="s74">Zum Anlagevermögen gehört …, zum Umlaufvermögen …</span></li>
+</ul>
+<h3><span class="tr" data-k="s75">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s76">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s77">Lösung anzeigen</span></summary><ul class="lsg">
+<li><b>Inventur</b> = Tätigkeit (zählen, messen, wiegen). <b>Inventar</b> = ausführliches Verzeichnis (Liste) aller Vermögenswerte und Schulden mit Mengen und Werten.</li>
+<li><b>Bilanz</b> = kurze Zusammenfassung des Inventars in Kontenform: links Aktiva (Anlage- und Umlaufvermögen), rechts Passiva (Eigen- und Fremdkapital). Summe links = Summe rechts.</li>
+<li>EÜR: einfache Rechnung Einnahmen − Ausgaben = Gewinn (für kleine Betriebe). Wer die Grenzen überschreitet, braucht doppelte Buchführung und Bilanz.</li>
+</ul></details>
+<h3><span class="tr" data-k="s78">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s79">Vermögen 480.000 EUR, Schulden 310.000 EUR. Berechnen Sie das Eigenkapital und die Eigenkapitalquote.</span> <span class="pkt">(3 <span class="tr" data-k="s80">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s81">Lösung anzeigen</span></summary><div class="lsg">Eigenkapital = 480.000 − 310.000 = <b>170.000 EUR</b><br>Eigenkapitalquote = 170.000 : 480.000 × 100 = <b>35,4 %</b></div></details></div>
+<h3><span class="tr" data-k="s82">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s83">Bilden Sie einen Geschäftsfall, der Vermögen und Schulden gleichzeitig erhöht.</span></p>
+<details><summary><span class="tr" data-k="s84">Lösung anzeigen</span></summary><div class="lsg">z. B. Kauf von Waren <b>auf Ziel</b> (auf Rechnung): Warenvorräte steigen, Verbindlichkeiten aus Lieferungen steigen → Bilanzsumme steigt (Aktiv-Passiv-Mehrung).</div></details></div>
+<h3><span class="tr" data-k="s85">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 86–89 · <span class="tr" data-k="s86">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s87">Pflicht – prüfungsnah</span></th><td>1 · 2 Anlage- und Umlaufvermögen · 3 Eigenkapital · 4 Eigen-/Fremdkapital</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s88">Wahl / Vertiefung</span></th><td>5 · 6 · 7.1–7.3 Bilanz Cengiz und Quoten · 8 Geschäftsfälle</td></tr>
+<tr class="we"><th>✖ <span class="tr" data-k="s89">Entfällt</span></th><td>Arbeitsauftrag 1 (Recherche EÜR) nur kurz mündlich</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s90">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s91">die Aktiva / Passiva</span></div>
+<div class="wk"><span class="tr wo" data-k="s92">die Verbindlichkeit</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k8-3">
+<h2><span class="nr">Kap. 3</span> <span class="tr" data-k="s93">Geschäftsfälle erfassen und dokumentieren</span></h2>
+<p class="unter">Arbeitsheft S. 90–96 · Schulbuch Kap. 3</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s94">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s95">Ich kann erklären, warum jeder Geschäftsfall einen Beleg braucht.</span></li>
+<li>☐ <span class="tr" data-k="s96">Ich kann Fremd- und Eigenbelege unterscheiden.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s97">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s98">Was steht auf der Aktivseite der Bilanz?</span></li>
+<li><span class="tr" data-k="s99">Wie berechnet man das Eigenkapital?</span></li>
+</ol><details><summary><span class="tr" data-k="s100">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Anlagevermögen und Umlaufvermögen</li>
+<li>Vermögen − Schulden</li>
+</ol></details>
+<h3><span class="tr" data-k="s101">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s102">der Geschäftsfall</span><span class="erk">Vorgang, der Vermögen oder Schulden verändert.</span></div>
+<div class="wk"><span class="tr wo" data-k="s103">der Beleg</span><span class="erk">Nachweis für einen Geschäftsfall (Rechnung, Quittung, Kontoauszug).</span></div>
+<div class="wk"><span class="tr wo" data-k="s104">der Fremdbeleg</span><span class="erk">Kommt von außen, z. B. Eingangsrechnung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s105">der Eigenbeleg</span><span class="erk">Selbst erstellt, z. B. Kassenbericht, Entnahmeschein.</span></div>
+<div class="wk"><span class="tr wo" data-k="s106">die Buchführung</span><span class="erk">Alle Geschäftsfälle der Reihe nach aufschreiben.</span></div>
+<div class="wk"><span class="tr wo" data-k="s107">der Kontoauszug</span><span class="erk">Übersicht der Bank über Ein- und Auszahlungen.</span></div>
+</div>
+<h3><span class="tr" data-k="s108">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 90–96)</h3>
+<p><span class="tr" data-k="s109">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s110">Wohin wird Sabrina versetzt? Wie lange?</span></li>
+<li><span class="tr" data-k="s111">Welche zwei Beispiele nennt Frau Weiß?</span></li>
+<li><span class="tr" data-k="s112">Was bedeutet „Spiegelbild“?</span></li>
+</ol>
+<h3><span class="tr" data-k="s113">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s114">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s115">Die Buchführung ist ein Spiegelbild, weil …</span></li>
+<li><span class="tr" data-k="s116">Ohne Beleg keine Buchung, weil …</span></li>
+<li><span class="tr" data-k="s117">Ein Fremdbeleg ist zum Beispiel …</span></li>
+</ul>
+<h3><span class="tr" data-k="s118">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s119">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s120">Lösung anzeigen</span></summary><ul class="lsg">
+<li>„Spiegelbild“: Jeder Vorgang im Geschäft (Einkauf, Verkauf, Zahlung) wird in der Buchführung genau abgebildet – nichts darf fehlen.</li>
+<li>Unentbehrlich: Überblick über Gewinn/Verlust, Grundlage für Steuern, Beweismittel bei Streit (z. B. Lieferer behauptet, Rechnung sei unbezahlt), Kontrolle von Kasse und Bestand.</li>
+<li>Grundsatz: <b>Keine Buchung ohne Beleg.</b> Belege müssen 8–10 Jahre aufbewahrt werden.</li>
+</ul></details>
+<h3><span class="tr" data-k="s121">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s122">Nennen Sie je zwei Fremdbelege und zwei Eigenbelege eines Einzelhändlers.</span> <span class="pkt">(4 <span class="tr" data-k="s123">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s124">Lösung anzeigen</span></summary><div class="lsg"><b>Fremdbelege:</b> Eingangsrechnung, Kontoauszug, Quittung des Lieferers, Gutschrift<br><b>Eigenbelege:</b> Kassenbericht/Kassenbon-Kopie, Ausgangsrechnung (Kopie), Entnahmeschein, Lohnliste</div></details></div>
+<h3><span class="tr" data-k="s125">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s126">Welche Angaben kann man aus einer Rechnung entnehmen? Nennen Sie fünf.</span></p>
+<details><summary><span class="tr" data-k="s127">Lösung anzeigen</span></summary><div class="lsg">Aussteller und Empfänger, Datum, Rechnungsnummer, Ware/Menge/Preis, Rechnungsbetrag, Umsatzsteuer, Zahlungsbedingungen, Steuernummer.</div></details></div>
+<h3><span class="tr" data-k="s128">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 91–96 · <span class="tr" data-k="s129">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s130">Pflicht – prüfungsnah</span></th><td>1 typische Belege · 2.1–2.3 Aufgabe, Fremd-/Eigenbeleg</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s131">Wahl / Vertiefung</span></th><td>3 Geschäftsfälle zu Belegen formulieren</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s132">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s133">die Eingangsrechnung</span></div>
+<div class="wk"><span class="tr wo" data-k="s134">aufbewahren</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k8-4">
+<h2><span class="nr">Kap. 4</span> <span class="tr" data-k="s135">Gewinn und Verlust ermitteln und den Erfolg beurteilen</span></h2>
+<p class="unter">Arbeitsheft S. 97–106 · Schulbuch Kap. 4</p>
+<p class="hint"><span class="tr" data-k="s136">Prüfungsthema: Wareneinsatz, Rohgewinn, Reingewinn und Kennzahlen (Umsatz je Mitarbeiter, je m²).</span></p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s137">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s138">Ich kann Wareneinsatz, Rohgewinn und Reingewinn berechnen.</span></li>
+<li>☐ <span class="tr" data-k="s139">Ich kann Kennzahlen wie Umsatz je Mitarbeiter berechnen und vergleichen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s140">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s141">Was ist ein Beleg?</span></li>
+<li><span class="tr" data-k="s142">Was bedeutet Wareneinsatz?</span></li>
+</ol><details><summary><span class="tr" data-k="s143">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Nachweis für einen Geschäftsfall.</li>
+<li>Wert der verkauften Ware zum Einstandspreis.</li>
+</ol></details>
+<h3><span class="tr" data-k="s144">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s145">die Umsatzerlöse</span><span class="erk">Verkaufte Waren zu Verkaufspreisen (netto).</span></div>
+<div class="wk"><span class="tr wo" data-k="s146">der Rohgewinn</span><span class="erk">Umsatzerlöse − Wareneinsatz</span></div>
+<div class="wk"><span class="tr wo" data-k="s147">die Handlungskosten</span><span class="erk">Miete, Personal, Energie, Werbung …</span></div>
+<div class="wk"><span class="tr wo" data-k="s148">der Reingewinn</span><span class="erk">Rohgewinn − Handlungskosten</span></div>
+<div class="wk"><span class="tr wo" data-k="s149">die Selbstkosten</span><span class="erk">Wareneinsatz + Handlungskosten</span></div>
+<div class="wk"><span class="tr wo" data-k="s150">die Kennzahl</span><span class="erk">Zahl zum Vergleichen, z. B. Umsatz je m².</span></div>
+</div>
+<h3><span class="tr" data-k="s151">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 97–106)</h3>
+<p><span class="tr" data-k="s152">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s153">Wofür lernt Alexandra?</span></li>
+<li><span class="tr" data-k="s154">Was weiß sie schon über den Rohgewinn?</span></li>
+<li><span class="tr" data-k="s155">Was muss sie noch abziehen?</span></li>
+</ol>
+<h3><span class="tr" data-k="s156">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s157">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s158">Umsatzerlöse − Wareneinsatz = Rohgewinn</span></li>
+<li><span class="tr" data-k="s159">Rohgewinn − Handlungskosten = Reingewinn</span></li>
+<li><span class="tr" data-k="s160">Trotz hohem Rohgewinn gibt es Verlust, wenn …</span></li>
+</ul>
+<h3><span class="tr" data-k="s161">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s162">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s163">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Wareneinsatz = Anfangsbestand + Wareneinkäufe − Schlussbestand (bewertet zum Einstandspreis).</li>
+<li>Rohgewinn = Umsatzerlöse − Wareneinsatz. Reingewinn = Rohgewinn − Handlungskosten. Selbstkosten = Wareneinsatz + Handlungskosten.</li>
+<li>Verlust trotz hohem Rohgewinn: wenn die Handlungskosten (Miete, Personal, Werbung) höher sind als der Rohgewinn.</li>
+</ul></details>
+<h3><span class="tr" data-k="s164">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s165">AB 108.700 EUR, Einkäufe 18.000 EUR, SB 95.700 EUR, Verkäufe 41.700 EUR. Berechnen Sie Wareneinsatz und Rohgewinn.</span> <span class="pkt">(4 <span class="tr" data-k="s166">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s167">Lösung anzeigen</span></summary><div class="lsg">Wareneinsatz = 108.700 + 18.000 − 95.700 = <b>31.000 EUR</b><br>Rohgewinn = 41.700 − 31.000 = <b>10.700 EUR</b></div></details></div>
+<h3><span class="tr" data-k="s168">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s169">Ein Mitarbeiter soll 75.850 EUR Umsatz machen und bekommt 2,2 % Provision. Wie hoch ist die Provision?</span></p>
+<details><summary><span class="tr" data-k="s170">Lösung anzeigen</span></summary><div class="lsg">75.850 × 2,2 : 100 = <b>1.668,70 EUR</b></div></details></div>
+<h3><span class="tr" data-k="s171">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 98–106 · <span class="tr" data-k="s172">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s173">Pflicht – prüfungsnah</span></th><td>1.1–1.3 Wareneinsatz, Roh- und Reingewinn · 2 · 3.1–3.3 · 4 · 5</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s174">Wahl / Vertiefung</span></th><td>6 Trittfest KG Kennzahlen · 7 Filialen · 8 Betriebsvergleich · 9 · 10 GuV-Konto</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s175">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s176">der Anfangsbestand / Schlussbestand</span></div>
+<div class="wk"><span class="tr wo" data-k="s177">die Provision</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k8-5">
+<h2><span class="nr">Kap. 5</span> <span class="tr" data-k="s178">Betriebliche Daten in Statistiken darstellen</span></h2>
+<p class="unter">Arbeitsheft S. 107–109 · Schulbuch Kap. 5</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s179">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s180">Ich kann ein Diagramm beschreiben und deuten.</span></li>
+<li>☐ <span class="tr" data-k="s181">Ich kann die passende Diagrammart wählen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s182">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s183">Wie berechnet man den Reingewinn?</span></li>
+<li><span class="tr" data-k="s184">Was ist eine Kennzahl?</span></li>
+</ol><details><summary><span class="tr" data-k="s185">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Rohgewinn − Handlungskosten</li>
+<li>Zahl zum Vergleichen, z. B. Umsatz je Mitarbeiter.</li>
+</ol></details>
+<h3><span class="tr" data-k="s186">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s187">das Liniendiagramm</span><span class="erk">Zeigt Entwicklung über die Zeit.</span></div>
+<div class="wk"><span class="tr wo" data-k="s188">das Säulendiagramm</span><span class="erk">Vergleicht Werte nebeneinander.</span></div>
+<div class="wk"><span class="tr wo" data-k="s189">das Kreisdiagramm</span><span class="erk">Zeigt Anteile an einem Ganzen (100 %).</span></div>
+<div class="wk"><span class="tr wo" data-k="s190">steigen / sinken</span><span class="erk">Werte werden größer / kleiner.</span></div>
+<div class="wk"><span class="tr wo" data-k="s191">die Entwicklung</span><span class="erk">Wie sich etwas über die Jahre verändert.</span></div>
+</div>
+<h3><span class="tr" data-k="s192">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 107–109)</h3>
+<p><span class="tr" data-k="s193">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s194">Welche zwei Linien zeigt das Schaubild?</span></li>
+<li><span class="tr" data-k="s195">Über welche Jahre geht es?</span></li>
+<li><span class="tr" data-k="s196">Was passiert mit dem Abstand zwischen den Linien?</span></li>
+</ol>
+<h3><span class="tr" data-k="s197">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s198">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s199">Das Diagramm zeigt die Entwicklung von … in den Jahren … bis …</span></li>
+<li><span class="tr" data-k="s200">Die Umsatzerlöse steigen stärker als …</span></li>
+<li><span class="tr" data-k="s201">Ein Vorteil eines Diagramms ist …</span></li>
+</ul>
+<h3><span class="tr" data-k="s202">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s203">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s204">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Beschreiben: Was wird gezeigt (Umsatzerlöse und Wareneinsatz), Zeitraum, Einheit (EUR). Deuten: Wächst der Abstand, steigt der <b>Rohgewinn</b>.</li>
+<li>Vorteil: Entwicklungen auf einen Blick, leichter zu verstehen als Zahlentabellen.</li>
+<li>Andere Darstellung: Säulendiagramm (Jahre nebeneinander vergleichen) – ebenfalls möglich.</li>
+</ul></details>
+<h3><span class="tr" data-k="s205">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s206">Welche Diagrammart eignet sich, um den Anteil jeder Warengruppe am Gesamtumsatz zu zeigen? Begründen Sie.</span> <span class="pkt">(2 <span class="tr" data-k="s207">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s208">Lösung anzeigen</span></summary><div class="lsg"><b>Kreisdiagramm</b>, weil es Anteile an einem Ganzen (100 %) zeigt.</div></details></div>
+<h3><span class="tr" data-k="s209">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s210">Der Umsatz steigt, der Gewinn sinkt. Nennen Sie zwei mögliche Gründe.</span></p>
+<details><summary><span class="tr" data-k="s211">Lösung anzeigen</span></summary><div class="lsg">Kosten steigen stärker (Personal, Miete, Energie), Einkaufspreise steigen, viele Rabattaktionen, mehr Inventurdifferenzen.</div></details></div>
+<h3><span class="tr" data-k="s212">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 108–109 · <span class="tr" data-k="s213">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s214">Pflicht – prüfungsnah</span></th><td>2 Schaubilder Umsatz/Gewinn deuten</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s215">Wahl / Vertiefung</span></th><td>1 Liniendiagramm zeichnen</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s216">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s217">die Schlussfolgerung</span></div>
+<div class="wk"><span class="tr wo" data-k="s218">der Warenbestand</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section></div><div id="tip" role="tooltip"></div><script>var TR={"s1": ["هكذا تعمل مع البطاقة المرافقة", "Cách làm việc với thẻ đồng hành", "Eşlik kartıyla böyle çalışırsınız"], "s2": ["البطاقة لا تحل محل كراسة العمل. إنها تساعدك على حل الموقف التعليمي في الكراسة.", "Thẻ không thay thế vở bài tập. Thẻ giúp bạn giải tình huống học tập trong vở.", "Kart çalışma kitabının yerine geçmez. Kitaptaki öğrenme durumunu çözmenize yardım eder."], "s3": ["ابحث في الفهرس عن الفصل الذي تعمل عليه اليوم. اقرأ أولاً: «هذا ما أستطيع فعله بعد ذلك».", "Tìm trong mục lục chương bạn học hôm nay. Đọc trước: „Sau bài này tôi có thể“.", "İçindekilerde bugün çalışacağınız bölümü bulun. Önce okuyun: „Bundan sonra bunu yapabilirim“."], "s4": ["اعمل بالترتيب: ١ التذكّر (بدون كراسة) ← ٢ الكلمات ← ٣ القراءة في الكراسة ← ٤ كتابة الإجابة ببدايات الجمل ← ٥ التصحيح الذاتي.", "Làm theo thứ tự: 1 Nhớ lại (không xem vở) → 2 Từ vựng → 3 Đọc trong vở → 4 Viết câu trả lời với các mẫu câu → 5 Tự kiểm tra.", "Adımları sırayla yapın: 1 Hatırlama (kitapsız) → 2 Kelimeler → 3 Kitapta okuma → 4 Cümle başlangıçlarıyla cevap yazma → 5 Kendini kontrol."], "s5": ["اكتب إجاباتك في كراسة العمل، وليس على البطاقة.", "Viết câu trả lời vào vở bài tập, không viết lên thẻ.", "Cevaplarınızı karta değil, çalışma kitabına yazın."], "s6": ["افتح الحل فقط بعد أن تكتب إجابتك. قارن وصحّح بلون آخر.", "Chỉ mở lời giải khi bạn đã có câu trả lời. So sánh và sửa bằng màu khác.", "Çözümü ancak kendi cevabınız varken açın. Karşılaştırın ve başka renkle düzeltin."], "s7": ["ثم: ٦ مهمة الامتحان (مثل غرفة التجارة). من انتهى: ٧ التعمق و٨ المهام الإضافية في الكراسة (أولاً الإلزامي ثم الاختياري).", "Sau đó: 6 Bài thi (giống IHK). Ai xong: 7 Nâng cao và 8 Bài tập thêm trong vở (bắt buộc trước, tự chọn sau).", "Sonra: 6 Sınav görevi (IHK gibi). Bitiren: 7 Derinleştirme ve 8 Kitaptaki diğer görevler (önce zorunlu, sonra seçmeli)."], "s8": ["الترجمة: اختر اللغة في الأعلى. حاول أولاً فهم الجملة الألمانية. الترجمة مساعدة فقط – في الامتحان كل شيء بالألمانية.", "Dịch: chọn ngôn ngữ ở trên. Hãy thử câu tiếng Đức trước. Bản dịch chỉ là trợ giúp – trong kỳ thi mọi thứ đều bằng tiếng Đức.", "Çeviri: dili yukarıdan seçin. Önce Almanca cümleyi deneyin. Çeviri sadece yardımdır – sınavda her şey Almancadır."], "s9": ["تسجيل تدفقات المال والسلع والمعلومات", "Ghi nhận dòng tiền, dòng hàng và dòng thông tin", "Para, mal ve bilgi akışlarını kaydetmek"], "s10": ["«الجولة الإضافية: المحاسبة» (ص 110–140) ليست للبائعين – لا داعي لها.", "Phần „Extra-Tour Buchführung“ (trang 110–140) không dành cho nghề bán hàng – bỏ qua.", "„Extra-Tour Buchführung“ (s. 110–140) satıcılar için değil – yapılmayacak."], "s11": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s12": ["أستطيع التمييز بين تدفق السلع والمال والمعلومات.", "Tôi có thể phân biệt dòng hàng, dòng tiền và dòng thông tin.", "Mal, para ve bilgi akışını ayırt edebilirim."], "s13": ["أستطيع ربط العمليات في المتجر بالتدفق المناسب.", "Tôi có thể xếp các hoạt động trong cửa hàng vào đúng dòng.", "Mağazadaki işlemleri doğru akışa atayabilirim."], "s14": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s15": ["ماذا يفعل تاجر التجزئة بالبضاعة؟", "Người bán lẻ làm gì với hàng hóa?", "Perakendeci mal ile ne yapar?"], "s16": ["ما هو الجرد؟", "Kiểm kê là gì?", "Envanter nedir?"], "s17": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s18": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s19": ["تدفق السلع", "dòng hàng hóa", "mal akışı"], "s20": ["تدفق المال", "dòng tiền", "para akışı"], "s21": ["تدفق المعلومات", "dòng thông tin", "bilgi akışı"], "s22": ["إيصال الصرف من المخزن", "phiếu xuất kho", "depo çıkış fişi"], "s23": ["الخصم المباشر", "ghi nợ trực tiếp", "otomatik ödeme"], "s24": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s25": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s26": ["ماذا تشرح السيدة كونتسه للمتدربين الجدد؟", "Bà Kunze giải thích gì cho các học viên mới?", "Bayan Kunze yeni çıraklara ne açıklıyor?"], "s27": ["ما السؤالان اللذان لدى بليسكا وسونيا؟", "Pliska và Sonja có hai câu hỏi nào?", "Pliska ve Sonja'nın iki sorusu ne?"], "s28": ["في أي اتجاه تسير البضاعة، وفي أي اتجاه المال؟", "Hàng đi theo hướng nào, tiền đi theo hướng nào?", "Mal hangi yöne, para hangi yöne akıyor?"], "s29": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s30": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s31": ["تعرف السيدة كونتسه رغبات الزبائن من خلال …", "Bà Kunze biết mong muốn của khách qua …", "Bayan Kunze müşteri isteklerini … yoluyla öğrenir."], "s32": ["يسير تدفق المال في الاتجاه المعاكس لأن …", "Dòng tiền chạy ngược chiều vì …", "Para akışı ters yönde ilerler, çünkü …"], "s33": ["هذا الحدث ينتمي إلى تدفق …", "Sự kiện này thuộc dòng …", "Bu olay … akışına aittir."], "s34": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s35": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s36": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s37": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s38": ["صنّف: المورّد يرسل بضاعة مع إيصال تسليم / البنك يخصم مبلغاً / الزبون يرسل طلبية.", "Xếp loại: nhà cung cấp gửi hàng kèm phiếu giao / ngân hàng ghi nợ / khách gửi đơn đặt hàng.", "Eşleştirin: Tedarikçi irsaliyeyle mal gönderiyor / Banka otomatik ödeme çekiyor / Müşteri sipariş gönderiyor."], "s39": ["نقاط", "điểm", "puan"], "s40": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s41": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s42": ["اشرح كيف يربط نظام إدارة البضائع التدفقات الثلاثة.", "Giải thích hệ thống quản lý hàng hóa kết nối ba dòng như thế nào.", "Bir stok yönetim sisteminin üç akışı nasıl birleştirdiğini açıklayın."], "s43": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s44": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s45": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s46": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s47": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s48": ["الحدث", "sự kiện", "olay"], "s49": ["يُصنِّف، يربط", "xếp vào, gán cho", "eşleştirmek"], "s50": ["إعداد الميزانية", "Lập bảng cân đối kế toán", "Bilanço hazırlamak"], "s51": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s52": ["أستطيع التمييز بين الجرد وقائمة الجرد والميزانية.", "Tôi có thể phân biệt kiểm kê, bảng kê tài sản và bảng cân đối.", "Envanter sayımı, envanter listesi ve bilançoyu ayırt edebilirim."], "s53": ["أستطيع تصنيف الأصول الثابتة والمتداولة ورأس المال الخاص والديون.", "Tôi có thể phân loại tài sản cố định, tài sản lưu động, vốn chủ sở hữu và vốn vay.", "Duran ve dönen varlıkları, öz ve yabancı kaynakları sınıflandırabilirim."], "s54": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s55": ["اذكر التدفقات الثلاثة في تجارة التجزئة.", "Nêu ba dòng trong bán lẻ.", "Perakendedeki üç akışı sayın."], "s56": ["ما هي قائمة الجرد؟", "Bảng kê tài sản là gì?", "Envanter listesi nedir?"], "s57": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s58": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s59": ["الميزانية", "bảng cân đối kế toán", "bilanço"], "s60": ["الأصول الثابتة", "tài sản cố định", "duran varlıklar"], "s61": ["الأصول المتداولة", "tài sản lưu động", "dönen varlıklar"], "s62": ["رأس المال الخاص", "vốn chủ sở hữu", "öz sermaye"], "s63": ["رأس المال المقترض (الديون)", "vốn vay (nợ)", "yabancı kaynak (borçlar)"], "s64": ["مستحقات (مال لنا عند الغير)", "khoản phải thu", "alacak"], "s65": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s66": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s67": ["ماذا يريد ماركوس أن يفعل بعد التدريب؟", "Markus muốn làm gì sau khi học nghề?", "Markus eğitimden sonra ne yapmak istiyor?"], "s68": ["ما الرسالة التي تلقاها السيد جنكيز؟", "Ông Cengiz đã nhận được thư gì?", "Bay Cengiz hangi mektubu aldı?"], "s69": ["ماذا كان يجب أن يفعل حتى الآن، وماذا يجب أن يفعل الآن؟", "Trước đây ông ấy phải làm gì, bây giờ phải làm gì?", "Şimdiye kadar ne yapmak zorundaydı, şimdi ne yapmak zorunda?"], "s70": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s71": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s72": ["الجرد هو …، وقائمة الجرد هي …", "Kiểm kê là …, bảng kê tài sản là …", "Envanter sayımı …, envanter listesi …"], "s73": ["تنشأ الميزانية من قائمة الجرد عن طريق …", "Bảng cân đối được lập từ bảng kê bằng cách …", "Bilanço envanter listesinden … yoluyla oluşur."], "s74": ["ينتمي إلى الأصول الثابتة …، وإلى المتداولة …", "Thuộc tài sản cố định là …, thuộc tài sản lưu động là …", "Duran varlıklara … dahildir, dönen varlıklara …"], "s75": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s76": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s77": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s78": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s79": ["الأصول 480.000 يورو، والديون 310.000 يورو. احسب رأس المال الخاص ونسبته.", "Tài sản 480.000 EUR, nợ 310.000 EUR. Tính vốn chủ sở hữu và tỷ lệ vốn chủ sở hữu.", "Varlıklar 480.000 EUR, borçlar 310.000 EUR. Öz sermayeyi ve öz sermaye oranını hesaplayın."], "s80": ["نقاط", "điểm", "puan"], "s81": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s82": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s83": ["كوّن مثالاً لعملية تجارية تزيد الأصول والديون معاً.", "Hãy nêu một nghiệp vụ làm tăng đồng thời tài sản và nợ.", "Varlıkları ve borçları aynı anda artıran bir işlem örneği verin."], "s84": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s85": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s86": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s87": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s88": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s89": ["لا داعي", "Bỏ qua", "Yapılmayacak"], "s90": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s91": ["الأصول / الخصوم", "tài sản / nguồn vốn", "aktifler / pasifler"], "s92": ["الالتزام (دَين)", "khoản phải trả", "borç (yükümlülük)"], "s93": ["تسجيل وتوثيق العمليات التجارية", "Ghi nhận và lưu trữ nghiệp vụ kinh doanh", "İşlemleri kaydetmek ve belgelemek"], "s94": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s95": ["أستطيع شرح لماذا تحتاج كل عملية تجارية إلى مستند.", "Tôi có thể giải thích vì sao mỗi nghiệp vụ cần một chứng từ.", "Her işlemin neden bir belgeye ihtiyaç duyduğunu açıklayabilirim."], "s96": ["أستطيع التمييز بين المستندات الخارجية والداخلية.", "Tôi có thể phân biệt chứng từ bên ngoài và chứng từ nội bộ.", "Dış belgeleri ve iç belgeleri ayırt edebilirim."], "s97": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s98": ["ماذا يوجد في جانب الأصول من الميزانية؟", "Bên tài sản của bảng cân đối có gì?", "Bilançonun aktif tarafında ne var?"], "s99": ["كيف يُحسب رأس المال الخاص؟", "Tính vốn chủ sở hữu thế nào?", "Öz sermaye nasıl hesaplanır?"], "s100": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s101": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s102": ["العملية التجارية", "nghiệp vụ kinh doanh", "ticari işlem"], "s103": ["المستند، الإيصال", "chứng từ", "belge, fiş"], "s104": ["مستند من جهة خارجية", "chứng từ từ bên ngoài", "dış belge"], "s105": ["مستند داخلي", "chứng từ nội bộ", "iç belge"], "s106": ["المحاسبة (مسك الدفاتر)", "kế toán sổ sách", "muhasebe kaydı"], "s107": ["كشف الحساب", "sao kê tài khoản", "hesap özeti"], "s108": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s109": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s110": ["إلى أين تُنقل سابرينا؟ وكم مدة؟", "Sabrina được chuyển đến đâu? Bao lâu?", "Sabrina nereye ve ne kadar süreyle görevlendiriliyor?"], "s111": ["ما المثالان اللذان تذكرهما السيدة فايس؟", "Bà Weiß nêu hai ví dụ nào?", "Bayan Weiß hangi iki örneği veriyor?"], "s112": ["ماذا تعني «صورة المرآة»؟", "„Hình ảnh phản chiếu“ nghĩa là gì?", "„Ayna görüntüsü“ ne demek?"], "s113": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s114": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s115": ["المحاسبة صورة مرآة لأن …", "Kế toán là hình ảnh phản chiếu vì …", "Muhasebe bir ayna görüntüsüdür, çünkü …"], "s116": ["لا قيد بدون مستند لأن …", "Không có chứng từ thì không ghi sổ, vì …", "Belge olmadan kayıt olmaz, çünkü …"], "s117": ["مثال على المستند الخارجي …", "Ví dụ chứng từ bên ngoài là …", "Dış belgeye örnek …"], "s118": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s119": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s120": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s121": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s122": ["اذكر مستندين خارجيين ومستندين داخليين لتاجر تجزئة.", "Nêu hai chứng từ bên ngoài và hai chứng từ nội bộ của cửa hàng bán lẻ.", "Bir perakendecinin ikişer dış ve iç belgesini sayın."], "s123": ["نقاط", "điểm", "puan"], "s124": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s125": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s126": ["ما المعلومات التي يمكن أخذها من الفاتورة؟ اذكر خمساً.", "Có thể lấy được thông tin gì từ một hóa đơn? Nêu năm thông tin.", "Bir faturadan hangi bilgiler alınabilir? Beş tane sayın."], "s127": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s128": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s129": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s130": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s131": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s132": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s133": ["فاتورة الشراء (الواردة)", "hóa đơn mua vào", "alış faturası"], "s134": ["يحتفظ، يحفظ", "lưu giữ", "saklamak"], "s135": ["حساب الربح والخسارة وتقييم النجاح", "Tính lãi lỗ và đánh giá kết quả kinh doanh", "Kâr ve zararı hesaplamak, başarıyı değerlendirmek"], "s136": ["موضوع امتحان: تكلفة البضاعة المباعة، الربح الإجمالي، الربح الصافي والمؤشرات.", "Chủ đề thi: giá vốn hàng bán, lãi gộp, lãi ròng và các chỉ số.", "Sınav konusu: Satılan malın maliyeti, brüt kâr, net kâr ve göstergeler."], "s137": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s138": ["أستطيع حساب تكلفة البضاعة المباعة والربح الإجمالي والصافي.", "Tôi có thể tính giá vốn hàng bán, lãi gộp và lãi ròng.", "Satılan malın maliyetini, brüt ve net kârı hesaplayabilirim."], "s139": ["أستطيع حساب ومقارنة مؤشرات مثل المبيعات لكل موظف.", "Tôi có thể tính và so sánh chỉ số như doanh thu mỗi nhân viên.", "Çalışan başına ciro gibi göstergeleri hesaplayıp karşılaştırabilirim."], "s140": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s141": ["ما هو المستند؟", "Chứng từ là gì?", "Belge nedir?"], "s142": ["ماذا تعني تكلفة البضاعة المباعة؟", "Giá vốn hàng bán nghĩa là gì?", "Satılan malın maliyeti ne demek?"], "s143": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s144": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s145": ["إيرادات المبيعات", "doanh thu bán hàng", "satış hasılatı"], "s146": ["الربح الإجمالي", "lãi gộp", "brüt kâr"], "s147": ["تكاليف التشغيل", "chi phí hoạt động", "işletme giderleri"], "s148": ["الربح الصافي", "lãi ròng", "net kâr"], "s149": ["التكلفة الكلية", "giá thành toàn bộ", "toplam maliyet"], "s150": ["المؤشر", "chỉ số", "gösterge"], "s151": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s152": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s153": ["لماذا تدرس ألكسندرا؟", "Alexandra đang ôn bài cho việc gì?", "Alexandra ne için çalışıyor?"], "s154": ["ماذا تعرف بالفعل عن الربح الإجمالي؟", "Cô ấy đã biết gì về lãi gộp?", "Brüt kâr hakkında ne biliyor?"], "s155": ["ماذا يجب أن تطرح بعد ذلك؟", "Cô ấy còn phải trừ gì nữa?", "Daha neyi çıkarması gerekiyor?"], "s156": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s157": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s158": ["إيرادات المبيعات − تكلفة البضاعة = الربح الإجمالي", "Doanh thu − giá vốn = lãi gộp", "Satış hasılatı − satılan malın maliyeti = brüt kâr"], "s159": ["الربح الإجمالي − تكاليف التشغيل = الربح الصافي", "Lãi gộp − chi phí hoạt động = lãi ròng", "Brüt kâr − işletme giderleri = net kâr"], "s160": ["رغم الربح الإجمالي العالي تحدث خسارة إذا …", "Dù lãi gộp cao vẫn bị lỗ nếu …", "Yüksek brüt kâra rağmen … ise zarar olur."], "s161": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s162": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s163": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s164": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s165": ["مخزون البداية 108.700، المشتريات 18.000، مخزون النهاية 95.700، المبيعات 41.700 يورو. احسب تكلفة البضاعة المباعة والربح الإجمالي.", "Tồn đầu 108.700 EUR, mua vào 18.000 EUR, tồn cuối 95.700 EUR, bán ra 41.700 EUR. Tính giá vốn hàng bán và lãi gộp.", "Dönem başı stok 108.700, alımlar 18.000, dönem sonu stok 95.700, satışlar 41.700 EUR. Satılan malın maliyetini ve brüt kârı hesaplayın."], "s166": ["نقاط", "điểm", "puan"], "s167": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s168": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s169": ["يُفترض أن يحقق موظف مبيعات بقيمة 75.850 يورو ويحصل على عمولة 2,2٪. كم العمولة؟", "Một nhân viên cần đạt doanh thu 75.850 EUR và được hoa hồng 2,2 %. Hoa hồng là bao nhiêu?", "Bir çalışanın 75.850 EUR ciro yapması bekleniyor ve %2,2 prim alıyor. Prim ne kadar?"], "s170": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s171": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s172": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s173": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s174": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s175": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s176": ["مخزون البداية / مخزون النهاية", "tồn kho đầu kỳ / cuối kỳ", "dönem başı / dönem sonu stok"], "s177": ["العمولة", "tiền hoa hồng", "prim, komisyon"], "s178": ["عرض بيانات الشركة في إحصاءات", "Trình bày số liệu doanh nghiệp bằng thống kê", "İşletme verilerini istatistiklerle göstermek"], "s179": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s180": ["أستطيع وصف رسم بياني وتفسيره.", "Tôi có thể mô tả và giải thích một biểu đồ.", "Bir grafiği tarif edip yorumlayabilirim."], "s181": ["أستطيع اختيار نوع الرسم البياني المناسب.", "Tôi có thể chọn loại biểu đồ phù hợp.", "Uygun grafik türünü seçebilirim."], "s182": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s183": ["كيف يُحسب الربح الصافي؟", "Tính lãi ròng thế nào?", "Net kâr nasıl hesaplanır?"], "s184": ["ما هو المؤشر؟", "Chỉ số là gì?", "Gösterge nedir?"], "s185": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s186": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s187": ["الرسم البياني الخطي", "biểu đồ đường", "çizgi grafik"], "s188": ["الرسم البياني بالأعمدة", "biểu đồ cột", "sütun grafik"], "s189": ["الرسم البياني الدائري", "biểu đồ tròn", "pasta grafik"], "s190": ["يرتفع / ينخفض", "tăng / giảm", "artmak / azalmak"], "s191": ["التطور", "sự phát triển, diễn biến", "gelişim"], "s192": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s193": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s194": ["ما الخطّان اللذان يظهران في الرسم؟", "Biểu đồ có hai đường nào?", "Grafikte hangi iki çizgi var?"], "s195": ["ما السنوات المعنية؟", "Biểu đồ nói về những năm nào?", "Hangi yıllar söz konusu?"], "s196": ["ماذا يحدث للمسافة بين الخطين؟", "Khoảng cách giữa hai đường thay đổi thế nào?", "Çizgiler arasındaki mesafeye ne oluyor?"], "s197": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s198": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s199": ["يُظهر الرسم تطور … في السنوات من … إلى …", "Biểu đồ cho thấy diễn biến của … trong các năm … đến …", "Grafik … ile … yılları arasında …'nın gelişimini gösteriyor."], "s200": ["ترتفع إيرادات المبيعات أكثر من …", "Doanh thu tăng mạnh hơn …", "Satış hasılatı …'den daha fazla artıyor."], "s201": ["ميزة الرسم البياني هي …", "Một ưu điểm của biểu đồ là …", "Grafiğin bir avantajı …"], "s202": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s203": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s204": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s205": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s206": ["أي نوع من الرسوم البيانية يناسب إظهار حصة كل مجموعة سلع من إجمالي المبيعات؟ علّل.", "Loại biểu đồ nào phù hợp để cho thấy tỷ trọng của từng nhóm hàng trong tổng doanh thu? Giải thích.", "Her ürün grubunun toplam cirodaki payını göstermek için hangi grafik türü uygundur? Gerekçelendirin."], "s207": ["نقاط", "điểm", "puan"], "s208": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s209": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s210": ["المبيعات ترتفع والربح ينخفض. اذكر سببين محتملين.", "Doanh thu tăng nhưng lợi nhuận giảm. Nêu hai lý do có thể.", "Ciro artıyor, kâr düşüyor. İki olası neden sayın."], "s211": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s212": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s213": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s214": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s215": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s216": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s217": ["الاستنتاج", "kết luận", "sonuç çıkarma"], "s218": ["مخزون البضاعة", "lượng hàng tồn kho", "mal stoku"]};var LANGS=["ar", "vi", "tr"];var LANGNAME={"ar": "العربية", "vi": "Tiếng Việt", "tr": "Türkçe"};var KEY="begleitkarten_lf8";</script><script>(function(){
+  var lang = "de", mode = "tip", cur = null, shownAt = 0;
+  var tip = document.getElementById("tip");
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  var spans = Array.prototype.slice.call(document.querySelectorAll(".tr[data-k]"));
+  function text(k){ var t = TR[k]; var i = LANGS.indexOf(lang); return (t && i >= 0) ? t[i] : ""; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({lang:lang, mode:mode})); }catch(e){} }
+  function apply(){
+    document.body.setAttribute("data-mode", mode);
+    document.body.setAttribute("data-lang", lang);
+    spans.forEach(function(s){
+      if (mode === "inline" && lang !== "de") s.setAttribute("data-cur", text(s.getAttribute("data-k")));
+      else s.removeAttribute("data-cur");
+      s.setAttribute("tabindex", (mode === "tip" && lang !== "de") ? "0" : "-1");
+    });
+    document.querySelectorAll("[data-setlang]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-setlang") === lang ? "true" : "false"); });
+    document.querySelectorAll("[data-setmode]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-setmode") === mode ? "true" : "false"); });
+    hide(); save();
+  }
+  function show(el){
+    if (mode !== "tip" || lang === "de") return;
+    cur = el; shownAt = Date.now();
+    tip.className = lang; tip.setAttribute("lang", lang);
+    tip.innerHTML = '<span class="fl"></span>';
+    tip.querySelector(".fl").textContent = LANGNAME[lang];
+    tip.appendChild(document.createTextNode(text(el.getAttribute("data-k"))));
+    tip.style.display = "block";
+    document.querySelectorAll(".tr.aktiv").forEach(function(x){ x.classList.remove("aktiv"); });
+    el.classList.add("aktiv");
+    var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(10, Math.min(r.left, vw - tw - 10)), top = r.bottom + 8;
+    if (top + th > vh - 10) top = Math.max(10, r.top - th - 8);
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hide(){ tip.style.display = "none"; cur = null; document.querySelectorAll(".tr.aktiv").forEach(function(x){ x.classList.remove("aktiv"); }); }
+  spans.forEach(function(s){
+    if (canHover){
+      s.addEventListener("mouseenter", function(){ show(s); });
+      s.addEventListener("mouseleave", hide);
+      s.addEventListener("focus", function(){ show(s); });
+      s.addEventListener("blur", hide);
+    } else {
+      s.addEventListener("click", function(ev){
+        if (mode !== "tip" || lang === "de") return;
+        if (s.closest("summary")) return;
+        if (cur === s) hide(); else show(s);
+      });
+    }
+  });
+  document.addEventListener("click", function(ev){ if (!ev.target.closest(".tr") && !ev.target.closest(".leiste")) hide(); });
+  window.addEventListener("scroll", function(){ if (!canHover && Date.now() - shownAt > 500) hide(); }, {passive:true});
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") hide(); });
+  document.querySelectorAll("[data-setlang]").forEach(function(b){ b.addEventListener("click", function(){ lang = b.getAttribute("data-setlang"); if (lang !== "de" && mode === "off") mode = "tip"; apply(); }); });
+  document.querySelectorAll("[data-setmode]").forEach(function(b){ b.addEventListener("click", function(){ mode = b.getAttribute("data-setmode"); apply(); }); });
+  try{ var st = JSON.parse(localStorage.getItem(KEY) || "null"); if (st){ if (st.lang === "de" || LANGS.indexOf(st.lang) >= 0) lang = st.lang; if (["tip","inline","off"].indexOf(st.mode) >= 0) mode = st.mode; } }catch(e){}
+  apply();
+})();
+</script><script src="../qr_button.js"></script></body></html>
