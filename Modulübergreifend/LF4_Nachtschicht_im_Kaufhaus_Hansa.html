@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nachtschicht im Kaufhaus Hansa · LF 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=Creepster&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#0c0b10;--surface:#17151d;--surface2:#120f17;--ink:#ece6f5;--muted:#a59cb5;--line:#2f2a3a;
+  --brand:#7ee0a3;--brand-ink:#08140d;--accent:#ff9d3b;--ok:#7ee0a3;--bad:#ff6b6b;--gold:#e8c35a;
+  --floor:#0f0d14;--floor2:#1d1926;--grid:#221d2c;--wall:#5c5270;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;--spook:"Creepster","Archivo",cursive;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.4}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;margin:0 0 .4em;line-height:1.1}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.6em 1em}
+button.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;width:100%;padding:.6em .7em;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.muted{color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tr{display:block;color:var(--muted);font-size:.92em;margin-top:3px;border-left:3px solid var(--accent);padding-left:8px}
+.tr2{display:block;font-size:.8em;font-weight:400;opacity:.85;margin-top:2px}
+.tr[dir=rtl]{border-left:0;border-right:3px solid var(--accent);padding-left:0;padding-right:8px;text-align:right}
+.pro{font-size:.75rem;font-weight:700;background:var(--accent);color:#fff;border-radius:6px;padding:2px 7px;vertical-align:middle}
+/* Karte */
+.map{width:100%;display:block}
+.rally .map{width:auto;max-width:100%;max-height:calc(100vh - 130px);margin:0 auto}
+.map .pin{cursor:pointer}
+.map .pin circle.bg{stroke:#fff;stroke-width:4}
+.map text{font-family:var(--display);font-weight:800}
+/* Tafel */
+#tafel header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#tafel header h1{font-size:1.35rem;margin:0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.steps button{padding:.35em .8em;font-size:.9rem}
+.steps button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.mini{display:flex;align-items:center;gap:10px;font-size:.9rem}
+.mini canvas{width:64px;height:64px;border-radius:6px;background:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:4px}
+.dot.on{background:var(--ok)}
+#tMain{padding:18px 22px 40px;max-width:1500px;margin:0 auto}
+.join{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:28px;align-items:start}
+.join canvas{width:100%;aspect-ratio:1;background:#fff;border-radius:14px}
+.code{font-family:var(--display);font-size:3rem;font-weight:800;letter-spacing:.12em}
+.nicks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rally{display:grid;grid-template-columns:minmax(380px,1.1fr) 1fr;gap:22px;align-items:start}
+.clock{font-family:var(--display);font-size:3.4rem;font-weight:800;line-height:1}
+.clock.low{color:var(--bad)}
+.lb{list-style:none;padding:0;margin:0}
+.lb li{display:grid;grid-template-columns:2.2em 1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-radius:10px;background:var(--surface);margin-bottom:6px;font-size:1.1rem}
+.lb li b.r{font-family:var(--display);font-size:1.3rem;color:var(--brand)}
+.lb li b.p{font-family:var(--display);font-size:1.3rem}
+.dots{display:flex;gap:3px}
+.dots i{width:12px;height:12px;border-radius:3px;background:var(--line)}
+.dots i.d{background:var(--ok)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.bars{display:grid;grid-template-columns:200px 1fr 70px;gap:8px 12px;align-items:center}
+.bars .t{height:26px;border-radius:7px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
+.bars .t i{display:block;height:100%;background:var(--ok)}
+.bars .t i.w{background:var(--accent)}
+.spot{border-left:8px solid var(--accent);background:var(--surface);border-radius:12px;padding:16px 20px;font-size:1.35rem;margin-top:16px}
+.spot .weg{font-family:var(--display);font-size:1.6rem;margin-top:8px;color:var(--brand)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-top:30px}
+.podium div{background:var(--brand);color:var(--brand-ink);border-radius:14px 14px 0 0;width:220px;text-align:center;padding:12px;font-family:var(--display);font-weight:800}
+.podium span{display:block;font-size:1.5rem}
+.satz{background:var(--surface);border:1px dashed var(--brand);border-radius:10px;padding:10px 14px;margin-top:12px}
+@media (max-width:950px){.rally,.join{grid-template-columns:1fr}}
+/* Handy */
+#phone{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.ph-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);margin-bottom:8px}
+.ph-top b{color:var(--ink);font-family:var(--display)}
+.lang{display:inline-flex;align-items:center;gap:4px;padding:.3em .6em;font-weight:700}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.langs button.on{outline:3px solid var(--brand);outline-offset:-1px;font-weight:700}
+.hero{border-radius:16px;padding:12px 14px;color:#fff;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.hero svg{flex:0 0 64px;height:64px}
+.hero h2{margin:0;font-size:1.3rem}
+.hero small{opacity:.9}
+.task{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.task .q{font-size:1.12rem}
+.prog{display:flex;gap:6px;margin:6px 0}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.ok{background:var(--ok)} .prog i.bad{background:var(--bad)} .prog i.cur{background:var(--accent)}
+.mc{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:12px;font-size:1.05rem;border:2px solid var(--line)}
+.mc.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+.numrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.numrow input{font-size:1.5rem;font-family:var(--display);text-align:right}
+.numrow span{font-family:var(--display);font-size:1.4rem}
+.fb{border-radius:12px;padding:12px 14px;margin-top:10px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface));border:2px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border:2px solid var(--bad)}
+.fb.mid{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:2px solid var(--accent)}
+.fb .weg{font-family:var(--display);font-size:1.1rem;margin-top:6px}
+.rez{background:color-mix(in srgb,var(--gold) 12%,var(--surface));border:2px dashed var(--gold);border-radius:12px;padding:10px 12px;margin-top:10px}
+.wide{width:100%;margin-top:10px;padding:14px;font-size:1.1rem}
+.score{font-family:var(--display);font-size:1.15rem;color:var(--ink)}
+.spook{font-family:var(--spook);font-weight:400;letter-spacing:.04em;color:var(--brand);text-shadow:0 0 12px color-mix(in srgb,var(--brand) 45%,transparent)}
+#tafel header h1.spook{font-size:1.7rem}
+.flick{animation:flick 6s infinite}
+@keyframes flick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}97%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.flick{animation:none}}
+body{background:radial-gradient(ellipse at top,#1b1626 0%,var(--bg) 60%) fixed}
+.slots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.slots span{width:30px;height:38px;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:1.2rem;background:var(--surface2)}
+.slots span.g{border-color:var(--brand);color:var(--brand)}
+.slots small{display:block}
+.reveal{font-family:var(--spook);font-size:4.5rem;letter-spacing:.12em;color:var(--brand);text-align:center;text-shadow:0 0 22px var(--brand)}
+.hero{box-shadow:inset 0 -40px 60px rgba(0,0,0,.35)}
+/* Größensteuerung + Tafel-Modus */
+#tMain,#phone{zoom:var(--tz,1)}
+body{padding-bottom:90px}
+html.tafel .nur-schueler{display:none!important}
+#tzLeiste{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;gap:8px;align-items:center;
+  padding:6px;border-radius:14px;background:var(--surface,#fff);color:var(--ink,#111);
+  border:1px solid var(--line,rgba(128,128,128,.4));box-shadow:0 4px 16px rgba(0,0,0,.25);
+  font:600 18px/1 system-ui,sans-serif;zoom:1}
+#tzLeiste button{min-height:48px;min-width:48px;padding:0 14px;border-radius:10px;cursor:pointer;
+  font:inherit;background:var(--brand,#1f6feb);color:var(--brand-ink,#fff);border:0;touch-action:manipulation}
+#tzLeiste button#tzAus{background:var(--surface2,#eee);color:var(--ink,#111);border:1px solid var(--line,#ccc);padding:0 10px}
+#tzLeiste button:disabled{opacity:.35;cursor:default}
+#tzLeiste button[aria-pressed="true"]{outline:3px solid var(--ink,#111);outline-offset:-3px}
+#tzLeiste.zu .tzGr{display:none}
+#tzWert{min-width:4.2em;text-align:center}
+@media (max-width:700px){#tzLeiste{display:none}body{padding-bottom:0}}
+@media print{#tzLeiste{display:none}}
+/* QR-Knopf links unten, damit er die Größenleiste nicht verdeckt */
+body #qrfab{right:auto;left:12px}
+</style>
+</head>
+<body>
+<div id="tafel" hidden>
+  <header>
+    <h1 class="spook">Nachtschicht im Kaufhaus Hansa</h1>
+    <nav class="steps" id="steps"></nav>
+    <button id="bMus" title="Musik an/aus" aria-label="Musik an oder aus"></button>
+    <input id="vol" type="range" min="0" max="100" style="width:90px" aria-label="Lautstärke">
+    <div class="mini"><canvas id="qrSmall" width="128" height="128"></canvas><div><b id="miniCode"></b><br><span id="miniN"></span><br><span id="conn"></span></div></div>
+  </header>
+  <main id="tMain"></main>
+</div>
+<div id="phone" hidden></div>
+<script>
+var QRLib=(function(){var M={};function R(n){n=n.replace("./","");return M[n]();}
+M["QR8bitByte"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){var QRMode = R("./QRMode");
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+})(c,c.exports);return c.exports;};})();
+M["QRBitBuffer"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+})(c,c.exports);return c.exports;};})();
+M["QRErrorCorrectLevel"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+})(c,c.exports);return c.exports;};})();
+M["QRMaskPattern"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+})(c,c.exports);return c.exports;};})();
+M["QRMath"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+})(c,c.exports);return c.exports;};})();
+M["QRMode"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+})(c,c.exports);return c.exports;};})();
+M["QRPolynomial"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){var QRMath = R("./QRMath");
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+})(c,c.exports);return c.exports;};})();
+M["QRRSBlock"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){var QRErrorCorrectLevel = R("./QRErrorCorrectLevel");
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+})(c,c.exports);return c.exports;};})();
+M["QRUtil"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){var QRMode = R("./QRMode");
+var QRPolynomial = R("./QRPolynomial");
+var QRMath = R("./QRMath");
+var QRMaskPattern = R("./QRMaskPattern");
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+})(c,c.exports);return c.exports;};})();
+M["index"]=(function(){var c;return function(){if(c)return c.exports;c={exports:{}};(function(module,exports){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = R("./QR8bitByte");
+var QRUtil = R("./QRUtil");
+var QRPolynomial = R("./QRPolynomial");
+var QRRSBlock = R("./QRRSBlock");
+var QRBitBuffer = R("./QRBitBuffer");
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+})(c,c.exports);return c.exports;};})();
+return {QRCode:R("./index"),ECL:R("./QRErrorCorrectLevel")};})();
+</script>
+<script>
+/* =========================================================
+   Kleiner MQTT-3.1.1-Client über WebSocket (wie im Standort-Spiel)
+   ========================================================= */
+const TE=new TextEncoder(), TD=new TextDecoder();
+function mqStr(s){const b=TE.encode(s);return [b.length>>8,b.length&255,...b];}
+function mqLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d);}while(n>0);return o;}
+function mqPacket(h,body){return new Uint8Array([h,...mqLen(body.length),...body]);}
+class MqttLink{
+  constructor(url,cid,onMsg,onStatus){this.url=url;this.cid=cid;this.onMsg=onMsg;this.onStatus=onStatus;this.subs=new Set();this.up=false;this.buf=new Uint8Array(0);this.pid=1;this.tries=0;this.connect();}
+  connect(){
+    clearTimeout(this.rt);clearInterval(this.ping);let ws;
+    try{ws=new WebSocket(this.url,["mqtt"]);}catch(e){this.retry();return;}
+    this.ws=ws;ws.binaryType="arraybuffer";
+    const guard=setTimeout(()=>{if(!this.up){try{ws.close();}catch(e){}}},9000);
+    ws.onopen=()=>{ws.send(mqPacket(0x10,[...mqStr("MQTT"),4,0x02,0,30,...mqStr(this.cid+"-"+Math.random().toString(36).slice(2,6))]));};
+    ws.onmessage=(ev)=>{const d=new Uint8Array(ev.data);const nb=new Uint8Array(this.buf.length+d.length);nb.set(this.buf);nb.set(d,this.buf.length);this.buf=nb;this.parse();};
+    ws.onclose=()=>{clearTimeout(guard);this.up=false;clearInterval(this.ping);this.onStatus();this.retry();};
+    ws.onerror=()=>{};
+  }
+  retry(){this.tries++;this.rt=setTimeout(()=>this.connect(),Math.min(15000,800*Math.pow(1.6,this.tries)));}
+  parse(){
+    while(this.buf.length>=2){
+      let mult=1,len=0,i=1,b;
+      do{if(i>=this.buf.length)return;b=this.buf[i++];len+=(b&127)*mult;mult*=128;}while(b&128);
+      if(this.buf.length<i+len)return;
+      const type=this.buf[0]>>4,flags=this.buf[0]&15,body=this.buf.subarray(i,i+len);this.buf=this.buf.slice(i+len);
+      if(type===2){if(body[1]===0){this.up=true;this.tries=0;for(const t of this.subs)this.sendSub(t);
+          this.ping=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]));}catch(e){}},20000);this.onStatus(true);}else{try{this.ws.close();}catch(e){}}}
+      else if(type===3){const tl=(body[0]<<8)|body[1];const topic=TD.decode(body.subarray(2,2+tl));let p=2+tl;const qos=(flags>>1)&3;
+        if(qos>0){const id=(body[p]<<8)|body[p+1];p+=2;if(qos===1){try{this.ws.send(new Uint8Array([0x40,2,id>>8,id&255]));}catch(e){}}}
+        let payload=null;try{payload=JSON.parse(TD.decode(body.subarray(p)));}catch(e){}
+        if(payload!==null)this.onMsg(topic,payload,(flags&1)===1);}
+    }
+  }
+  sendSub(t){const id=this.pid=(this.pid%60000)+1;try{this.ws.send(mqPacket(0x82,[id>>8,id&255,...mqStr(t),0]));}catch(e){}}
+  subscribe(t){this.subs.add(t);if(this.up)this.sendSub(t);}
+  publish(t,obj,retain){if(!this.up)return false;const body=[...mqStr(t),...TE.encode(obj===null?"":JSON.stringify(obj))];
+    try{this.ws.send(mqPacket(retain?0x31:0x30,body));return true;}catch(e){return false;}}
+}
+/* Lokaler Testbetrieb: ?bc=1 verbindet nur Tabs im selben Browser (zum Ausprobieren ohne Internet) */
+class LocalLink{
+  constructor(cid,onMsg,onStatus){this.up=true;this.subs=new Set();this.bc=new BroadcastChannel("spuk-kaufhaus");
+    this.bc.onmessage=e=>{const m=e.data;if(this.subs.has(m.t))onMsg(m.t,m.p,false);};setTimeout(()=>onStatus(true),50);}
+  subscribe(t){this.subs.add(t);}
+  publish(t,obj){this.bc.postMessage({t,p:JSON.parse(JSON.stringify(obj))});return true;}
+}
+const params=new URLSearchParams(location.search);
+const LOCAL=params.get("bc")==="1";
+const BROKERS=params.get("broker")?[params.get("broker")]:["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
+const NS="spukkaufhaus4/";
+class Net{
+  constructor(onMsg,onStatus){
+    this.cid="p"+rnd(10);this.seen=new Map();this.onMsg=onMsg;
+    const st=()=>onStatus(this.count());
+    this.links=LOCAL?[new LocalLink(this.cid,(t,p,r)=>this.recv(t,p,r),st)]:BROKERS.map(u=>new MqttLink(u,this.cid,(t,p,r)=>this.recv(t,p,r),st));
+  }
+  count(){return {up:this.links.filter(l=>l.up).length,all:this.links.length};}
+  recv(t,p,r){
+    if(p&&typeof p==="object"&&p.mid){const now=Date.now();if(this.seen.has(p.mid))return;this.seen.set(p.mid,now);
+      if(this.seen.size>3000){for(const [k,v] of this.seen){if(now-v>600000)this.seen.delete(k);}}}
+    this.onMsg(t,p,r);
+  }
+  sub(t){this.links.forEach(l=>l.subscribe(NS+t));}
+  pub(t,obj,retain){obj.mid=rnd(12);let ok=false;this.links.forEach(l=>{if(l.publish(NS+t,obj,retain))ok=true;});return ok;}
+}
+function rnd(n){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s;}
+function codeGen(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(5));for(const x of r)s+=a[x%a.length];return s;}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+const $=id=>document.getElementById(id);
+function clean(s,max){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g," ").trim().slice(0,max);}
+function h(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const eur=c=>(c/100).toFixed(2).replace(".",",")+" €";
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+<script>
+/* =========================================================
+   Inhalte: LF 4 · Modul 1–11 – Waren präsentieren
+   Sprachen: [Deutsch, Spanisch, Portugiesisch, Russisch, Vietnamesisch, Arabisch, Türkisch]
+   ========================================================= */
+const LANGS=[["de","Deutsch"],["es","Español"],["pt","Português"],["ru","Русский"],["vi","Tiếng Việt"],["ar","العربية"],["tr","Türkçe"]];
+const WORD="PREISSCHILD",NEED=8,BONUS=300;
+const PTS={b:[100,50],p:[200,100]};
+const ICON={
+ tuer:`<rect x="18" y="8" width="28" height="48" rx="2" fill="none" stroke="#fff" stroke-width="4"/><circle cx="39" cy="33" r="3" fill="#fff"/><path d="M8 56h48" stroke="#fff" stroke-width="4"/>`,
+ licht:`<path d="M32 8a14 14 0 0 1 8 25v7H24v-7a14 14 0 0 1 8-25z" fill="#fff"/><rect x="25" y="43" width="14" height="5" fill="#fff"/><rect x="27" y="50" width="10" height="5" rx="2" fill="#fff"/><path d="M8 20l6 3M56 20l-6 3M10 36h6M48 36h6" stroke="#fff" stroke-width="3"/>`,
+ fenster:`<rect x="8" y="10" width="48" height="40" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="24" r="5" fill="#fff"/><path d="M24 50V36a8 8 0 0 1 16 0v14" fill="#fff"/><path d="M8 56h48" stroke="#fff" stroke-width="4"/>`,
+ theke:`<rect x="6" y="30" width="52" height="24" rx="3" fill="#fff"/><path d="M14 30c0-10 8-16 18-16s18 6 18 16" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="12" r="3" fill="#fff"/><path d="M14 40h36" stroke="currentColor" stroke-width="3"/>`,
+ lab:`<path d="M10 10h44v44H10z" fill="none" stroke="#fff" stroke-width="4"/><path d="M10 24h30M24 24v16M24 40h30M40 10v8M18 54v-8" stroke="#fff" stroke-width="4"/><circle cx="46" cy="47" r="3" fill="#fff"/>`,
+ auge:`<path d="M6 32c8-12 18-16 26-16s18 4 26 16c-8 12-18 16-26 16S14 44 6 32z" fill="#fff"/><circle cx="32" cy="32" r="8" fill="currentColor"/><circle cx="32" cy="32" r="3" fill="#fff"/>`,
+ puppe:`<circle cx="32" cy="12" r="7" fill="#fff"/><path d="M20 22h24l-4 18h-16z" fill="#fff"/><path d="M26 40l-2 12h16l-2-12" fill="#fff"/><path d="M32 52v6M22 58h20" stroke="#fff" stroke-width="3"/>`,
+ regal:`<rect x="10" y="6" width="44" height="52" fill="none" stroke="#fff" stroke-width="4"/><path d="M10 20h44M10 33h44M10 46h44" stroke="#fff" stroke-width="3"/><rect x="15" y="10" width="8" height="10" fill="#fff"/><rect x="28" y="24" width="10" height="9" fill="#fff"/><rect x="40" y="37" width="9" height="9" fill="#fff"/><rect x="16" y="49" width="14" height="9" fill="#fff"/>`,
+ kisten:`<rect x="8" y="30" width="22" height="24" fill="#fff"/><rect x="34" y="30" width="22" height="24" fill="#fff"/><rect x="20" y="8" width="24" height="22" fill="#fff" opacity=".85"/><text x="32" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">?</text>`,
+ schild:`<path d="M8 30L30 8h22v22L30 52z" fill="#fff"/><circle cx="44" cy="16" r="4" fill="currentColor"/><text x="30" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" transform="rotate(-45 30 32)">€</text>`,
+ code:`<rect x="8" y="12" width="48" height="40" rx="3" fill="#fff"/><path d="M14 18v28M18 18v28M24 18v28M27 18v28M32 18v28M38 18v28M41 18v28M46 18v28M50 18v28" stroke="currentColor" stroke-width="2"/>`,
+ exit:`<rect x="10" y="8" width="44" height="48" rx="3" fill="none" stroke="#fff" stroke-width="4"/><circle cx="30" cy="20" r="4" fill="#fff"/><path d="M30 25l-6 10 8 4-4 11M30 25l8 8 6-2M24 35l-6 4" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`};
+const T4=(de,es,pt,ru,vi,ar,tr)=>[de,es,pt,ru,vi,ar,tr];
+const ST=[
+ {id:"tuer",m:1,n:"Eingangshalle",t:"Verkaufsraum und Visual Merchandising",c:"#6b3fa0",
+  i:T4("Mitternacht im Kaufhaus Hansa. Die Türen fallen zu. In der Eingangshalle flackert das Licht – und eine Stimme flüstert Fragen.","Medianoche en los grandes almacenes Hansa. Las puertas se cierran de golpe. En el vestíbulo parpadea la luz y una voz susurra preguntas.","Meia-noite na loja de departamentos Hansa. As portas se fecham. No saguão de entrada a luz pisca – e uma voz sussurra perguntas.","Полночь в универмаге «Ганза». Двери захлопываются. В вестибюле мигает свет, и чей-то голос шепчет вопросы.","Nửa đêm trong cửa hàng bách hóa Hansa. Cửa đóng sập lại. Ở sảnh vào đèn chập chờn – và một giọng nói thì thầm những câu hỏi.","منتصف الليل في متجر هانزا الكبير. الأبواب تُغلق بقوة. في قاعة المدخل يومض الضوء – وصوت يهمس بالأسئلة.","Hansa mağazasında gece yarısı. Kapılar çarparak kapanıyor. Giriş holünde ışık titriyor – ve bir ses soruları fısıldıyor."),
+  r:T4("Discountstrategie: einfach, billig, kaum Beratung. Erlebnisstrategie: Licht, Deko, Düfte, viel Beratung. Visual Merchandising = optische Verkaufsförderung.","Estrategia discount: sencilla, barata, casi sin asesoramiento. Estrategia de experiencia: luz, decoración, aromas, mucho asesoramiento. Visual merchandising = promoción visual de ventas.","Estratégia de desconto: simples, barata, quase sem atendimento. Estratégia de experiência: luz, decoração, aromas, muito atendimento. Visual merchandising = promoção visual de vendas.","Дискаунт-стратегия: просто, дёшево, почти без консультации. Стратегия впечатлений: свет, декор, ароматы, много консультаций. Визуальный мерчандайзинг = визуальное стимулирование продаж.","Chiến lược giá rẻ: đơn giản, rẻ, hầu như không tư vấn. Chiến lược trải nghiệm: ánh sáng, trang trí, mùi hương, tư vấn nhiều. Visual Merchandising = thúc đẩy bán hàng bằng hình ảnh.","استراتيجية التخفيض: بسيطة، رخيصة، استشارة قليلة جدًا. استراتيجية التجربة: إضاءة، ديكور، روائح، استشارة كثيرة. الترويج البصري = تنشيط المبيعات بالمظهر.","İndirim stratejisi: basit, ucuz, neredeyse hiç danışmanlık yok. Deneyim stratejisi: ışık, dekorasyon, kokular, çok danışmanlık. Visual Merchandising = görsel satış teşviki."),
+  q:[{q:T4("Welches Geschäft verfolgt eine Erlebnisstrategie?","¿Qué tienda sigue una estrategia de experiencia?","Qual loja segue uma estratégia de experiência?","Какой магазин следует стратегии впечатлений?","Cửa hàng nào theo chiến lược trải nghiệm?","أي متجر يتبع استراتيجية التجربة؟","Hangi mağaza deneyim stratejisi izliyor?"),
+      o:[T4("Erlebnisdorf mit Hofladen und Spielplatz","Pueblo de ocio con tienda de granja y parque infantil","Vila de lazer com loja rural e parquinho","Развлекательная деревня с фермерской лавкой и детской площадкой","Làng giải trí với cửa hàng nông trại và sân chơi","قرية ترفيهية مع متجر مزرعة وملعب أطفال","Çiftlik dükkânı ve oyun parkı olan eğlence köyü"),T4("Lebensmittel-Discounter","Supermercado de descuento","Supermercado de desconto","Продуктовый дискаунтер","Siêu thị thực phẩm giá rẻ","سوبرماركت تخفيضات للمواد الغذائية","Gıda indirim marketi"),T4("Sonderpostenmarkt","Tienda de saldos","Loja de pontas de estoque","Магазин уценённых товаров","Cửa hàng hàng thanh lý","متجر بضائع التصفية","Fırsat ürünleri mağazası"),T4("Getränkemarkt mit Ware im Karton","Tienda de bebidas con mercancía en cajas","Loja de bebidas com mercadoria em caixas","Магазин напитков с товаром в коробках","Cửa hàng đồ uống bày hàng trong thùng","متجر مشروبات يعرض البضاعة في الكراتين","Ürünleri kolide satan içecek marketi")],k:0,x:T4("Erlebnisstrategie: Einkaufen wird zum Erlebnis – Erlebnisdorf, Warenhaus, Fachgeschäft.","Estrategia de experiencia: comprar se convierte en una experiencia – pueblo de ocio, grandes almacenes, tienda especializada.","Estratégia de experiência: comprar vira uma experiência – vila de lazer, loja de departamentos, loja especializada.","Стратегия впечатлений: покупка становится событием – развлекательная деревня, универмаг, специализированный магазин.","Chiến lược trải nghiệm: mua sắm trở thành trải nghiệm – làng giải trí, cửa hàng bách hóa, cửa hàng chuyên doanh.","استراتيجية التجربة: يصبح التسوق تجربة – قرية ترفيهية، متجر كبير، متجر متخصص.","Deneyim stratejisi: alışveriş bir deneyime dönüşür – eğlence köyü, büyük mağaza, uzman mağaza.")},
+     {q:T4("Was bedeutet Visual Merchandising?","¿Qué significa visual merchandising?","O que significa visual merchandising?","Что означает визуальный мерчандайзинг?","Visual Merchandising có nghĩa là gì?","ماذا يعني الترويج البصري (Visual Merchandising)؟","Visual Merchandising ne demektir?"),
+      o:[T4("optische Verkaufsförderung","promoción visual de ventas","promoção visual de vendas","визуальное стимулирование продаж","thúc đẩy bán hàng bằng hình ảnh","تنشيط المبيعات بالمظهر البصري","görsel satış teşviki"),T4("Lagerhaltung im Keller","almacenaje en el sótano","armazenagem no porão","хранение товара в подвале","lưu kho dưới tầng hầm","التخزين في القبو","bodrumda depolama"),T4("Preisberechnung an der Kasse","cálculo de precios en la caja","cálculo de preços no caixa","расчёт цен на кассе","tính giá ở quầy thu ngân","حساب الأسعار عند الصندوق","kasada fiyat hesaplama"),T4("Kontrolle der Lieferung","control de la entrega","controle da entrega","проверка поставки","kiểm tra hàng giao","فحص التوريد","teslimatın kontrolü")],k:0,x:T4("Visual Merchandising = optische Verkaufsförderung: Raum und Ware so zeigen, dass Kunden Lust aufs Kaufen bekommen.","Visual merchandising = promoción visual de ventas: mostrar el espacio y la mercancía de forma que los clientes tengan ganas de comprar.","Visual merchandising = promoção visual de vendas: mostrar o espaço e a mercadoria de modo que os clientes tenham vontade de comprar.","Визуальный мерчандайзинг = визуальное стимулирование продаж: показывать зал и товар так, чтобы покупателям захотелось купить.","Visual Merchandising = thúc đẩy bán hàng bằng hình ảnh: trưng bày không gian và hàng hóa sao cho khách muốn mua.","الترويج البصري = تنشيط المبيعات بالمظهر: عرض المكان والبضاعة بحيث يرغب الزبائن في الشراء.","Visual Merchandising = görsel satış teşviki: mekânı ve ürünü, müşteriler satın almak isteyecek şekilde göstermek.")},
+     {pro:1,q:T4("Welche Ziele verfolgt Visual Merchandising? Wähle die beste Antwort.","¿Qué objetivos tiene el visual merchandising? Elige la mejor respuesta.","Quais objetivos tem o visual merchandising? Escolha a melhor resposta.","Каковы цели визуального мерчандайзинга? Выбери лучший ответ.","Visual Merchandising có mục tiêu gì? Chọn câu trả lời đúng nhất.","ما أهداف الترويج البصري؟ اختر أفضل إجابة.","Visual Merchandising'in amaçları nelerdir? En iyi cevabı seç."),
+      o:[T4("Kunden aufmerksam machen, hereinlocken, länger bleiben lassen, zum Kauf anregen","Llamar la atención, atraer a la tienda, hacer que se queden más tiempo, animar a comprar","Chamar a atenção, atrair para a loja, fazer ficar mais tempo, estimular a compra","Привлечь внимание, заманить в магазин, удержать подольше, побудить к покупке","Thu hút sự chú ý, mời khách vào, giữ khách lâu hơn, khuyến khích mua","لفت انتباه الزبائن، جذبهم إلى الداخل، إبقاؤهم أطول، تشجيعهم على الشراء","Müşterinin dikkatini çekmek, içeri çekmek, daha uzun kalmasını sağlamak, satın almaya teşvik etmek"),T4("Personalkosten senken und Beratung abschaffen","Reducir costes de personal y eliminar el asesoramiento","Reduzir custos de pessoal e acabar com o atendimento","Снизить расходы на персонал и отменить консультации","Giảm chi phí nhân sự và bỏ tư vấn","خفض تكاليف الموظفين وإلغاء الاستشارة","Personel giderlerini düşürmek ve danışmanlığı kaldırmak"),T4("Ware möglichst im Karton zeigen","Mostrar la mercancía en cajas","Mostrar a mercadoria em caixas","Показывать товар в коробках","Bày hàng trong thùng càng nhiều càng tốt","عرض البضاعة في الكراتين قدر الإمكان","Ürünleri mümkün olduğunca kolide göstermek"),T4("Kunden schnell wieder aus dem Laden bringen","Sacar rápido a los clientes de la tienda","Tirar os clientes rápido da loja","Быстро вывести покупателей из магазина","Đưa khách ra khỏi cửa hàng thật nhanh","إخراج الزبائن من المتجر بسرعة","Müşterileri hızla mağazadan çıkarmak")],k:0,x:T4("Ziel: Kunden von der Straße bis zum Kaufabschluss führen – die Verweildauer verlängern.","Objetivo: llevar a los clientes desde la calle hasta la compra – alargar el tiempo de permanencia.","Objetivo: levar os clientes da rua até a compra – aumentar o tempo de permanência.","Цель: провести покупателя от улицы до покупки – увеличить время пребывания в магазине.","Mục tiêu: dẫn khách từ ngoài đường đến khi mua hàng – kéo dài thời gian khách ở lại.","الهدف: قيادة الزبائن من الشارع حتى إتمام الشراء – إطالة مدة بقائهم.","Amaç: müşteriyi sokaktan satın almaya kadar yönlendirmek – mağazada kalma süresini uzatmak.")}]},
+ {id:"licht",m:2,n:"Lichtsaal",t:"Mit allen Sinnen",c:"#a15c00",
+  i:T4("Im Lichtsaal gehen Lampen an und aus. Musik spielt von allein. Bring Licht, Farbe und Duft in Ordnung.","En la sala de luces las lámparas se encienden y se apagan. La música suena sola. Pon en orden la luz, el color y el aroma.","No salão de luzes as lâmpadas acendem e apagam. A música toca sozinha. Coloque luz, cor e aroma em ordem.","В световом зале лампы то загораются, то гаснут. Музыка играет сама. Наведи порядок со светом, цветом и запахом.","Trong phòng ánh sáng đèn bật rồi tắt. Nhạc tự phát. Hãy sắp xếp lại ánh sáng, màu sắc và mùi hương.","في قاعة الأضواء تُضاء المصابيح وتنطفئ. الموسيقى تعمل وحدها. رتّب الضوء واللون والرائحة.","Işık salonunda lambalar yanıp sönüyor. Müzik kendi kendine çalıyor. Işığı, rengi ve kokuyu düzene sok."),
+  r:T4("Grundbeleuchtung: ganze Fläche. Akzentbeleuchtung: einzelne Ware. Rot/Gelb aktivieren (Angebote), Blau/Grün beruhigen (Beratung). Ruhige Musik: Kunden bleiben länger.","Iluminación general: toda la superficie. Iluminación de acento: un producto concreto. Rojo/amarillo activan (ofertas), azul/verde calman (asesoramiento). Música tranquila: los clientes se quedan más.","Iluminação geral: toda a área. Iluminação de destaque: um produto específico. Vermelho/amarelo ativam (ofertas), azul/verde acalmam (atendimento). Música calma: os clientes ficam mais tempo.","Общее освещение: вся площадь. Акцентное освещение: отдельный товар. Красный/жёлтый активируют (акции), синий/зелёный успокаивают (консультация). Спокойная музыка: покупатели остаются дольше.","Chiếu sáng chung: toàn bộ diện tích. Chiếu sáng điểm nhấn: từng món hàng. Đỏ/vàng kích thích (khuyến mãi), xanh dương/xanh lá làm dịu (tư vấn). Nhạc nhẹ: khách ở lâu hơn.","الإضاءة الأساسية: كل المساحة. الإضاءة المركّزة: بضاعة واحدة. الأحمر/الأصفر ينشّطان (عروض)، الأزرق/الأخضر يهدّئان (استشارة). موسيقى هادئة: يبقى الزبائن أطول.","Genel aydınlatma: tüm alan. Vurgu aydınlatması: tek bir ürün. Kırmızı/sarı harekete geçirir (kampanyalar), mavi/yeşil sakinleştirir (danışmanlık). Sakin müzik: müşteriler daha uzun kalır."),
+  q:[{q:T4("Ein Spot strahlt nur die neue Handtasche an. Welche Beleuchtung ist das?","Un foco ilumina solo el bolso nuevo. ¿Qué iluminación es?","Um spot ilumina só a bolsa nova. Que iluminação é essa?","Прожектор освещает только новую сумку. Какое это освещение?","Một đèn spot chỉ chiếu vào chiếc túi xách mới. Đây là loại chiếu sáng nào?","ضوء موجّه يضيء الحقيبة الجديدة فقط. ما نوع هذه الإضاءة؟","Bir spot sadece yeni el çantasını aydınlatıyor. Bu hangi aydınlatma?"),
+      o:[T4("Akzentbeleuchtung","iluminación de acento","iluminação de destaque","акцентное освещение","chiếu sáng điểm nhấn","إضاءة مركّزة","vurgu aydınlatması"),T4("Grundbeleuchtung","iluminación general","iluminação geral","общее освещение","chiếu sáng chung","إضاءة أساسية","genel aydınlatma"),T4("Notbeleuchtung","iluminación de emergencia","iluminação de emergência","аварийное освещение","chiếu sáng khẩn cấp","إضاءة الطوارئ","acil durum aydınlatması"),T4("Warenwandbeleuchtung","iluminación de pared de productos","iluminação da parede de produtos","освещение товарной стены","chiếu sáng tường hàng","إضاءة جدار البضائع","ürün duvarı aydınlatması")],k:0,x:T4("Akzentbeleuchtung betont einzelne Waren, Dekoinseln und Warenbilder.","La iluminación de acento resalta productos concretos, islas decorativas e imágenes de productos.","A iluminação de destaque realça produtos específicos, ilhas de decoração e imagens de produtos.","Акцентное освещение выделяет отдельные товары, декоративные островки и рекламные изображения.","Chiếu sáng điểm nhấn làm nổi bật từng món hàng, đảo trang trí và hình ảnh sản phẩm.","الإضاءة المركّزة تبرز بضائع معيّنة وجزر الديكور وصور المنتجات.","Vurgu aydınlatması tek tek ürünleri, dekorasyon adalarını ve ürün görsellerini öne çıkarır.")},
+     {q:T4("Eine Sonderangebots-Aktion startet. Welche Farbe aktiviert die Kunden?","Empieza una promoción de ofertas. ¿Qué color activa a los clientes?","Começa uma ação de ofertas. Qual cor ativa os clientes?","Начинается акция со спецпредложениями. Какой цвет активирует покупателей?","Một đợt khuyến mãi bắt đầu. Màu nào kích thích khách hàng?","يبدأ عرض خاص. أي لون ينشّط الزبائن؟","Bir indirim kampanyası başlıyor. Hangi renk müşterileri harekete geçirir?"),
+      o:[T4("Rot","rojo","vermelho","красный","đỏ","أحمر","kırmızı"),T4("Blau","azul","azul","синий","xanh dương","أزرق","mavi"),T4("Grün","verde","verde","зелёный","xanh lá","أخضر","yeşil"),T4("Schwarz","negro","preto","чёрный","đen","أسود","siyah")],k:0,x:T4("Warme Farben (Rot, Gelb) aktivieren – gut für Angebote und Impulsartikel. Blau und Grün beruhigen.","Los colores cálidos (rojo, amarillo) activan – buenos para ofertas y artículos de impulso. El azul y el verde calman.","Cores quentes (vermelho, amarelo) ativam – boas para ofertas e artigos de impulso. Azul e verde acalmam.","Тёплые цвета (красный, жёлтый) активируют – хорошо для акций и импульсных товаров. Синий и зелёный успокаивают.","Màu nóng (đỏ, vàng) kích thích – tốt cho hàng khuyến mãi và hàng mua ngẫu hứng. Xanh dương và xanh lá làm dịu.","الألوان الدافئة (الأحمر، الأصفر) تنشّط – جيدة للعروض وسلع الشراء العفوي. الأزرق والأخضر يهدّئان.","Sıcak renkler (kırmızı, sarı) harekete geçirir – kampanyalar ve dürtüsel ürünler için iyidir. Mavi ve yeşil sakinleştirir.")},
+     {pro:1,q:T4("Warum braucht die Textilabteilung naturgetreues Licht?","¿Por qué la sección textil necesita una luz fiel a los colores?","Por que a seção têxtil precisa de luz fiel às cores?","Почему в отделе текстиля нужен естественный свет?","Tại sao bộ phận quần áo cần ánh sáng giống tự nhiên?","لماذا يحتاج قسم الملابس إلى ضوء طبيعي الألوان؟","Tekstil bölümü neden doğal renkli ışığa ihtiyaç duyar?"),
+      o:[T4("Damit die Farbe zu Hause genauso aussieht","Para que el color se vea igual en casa","Para que a cor pareça igual em casa","Чтобы цвет дома выглядел так же","Để màu ở nhà trông giống hệt","حتى يبدو اللون في البيت بنفس الشكل","Renk evde de aynı görünsün diye"),T4("Damit Strom gespart wird","Para ahorrar electricidad","Para economizar energia","Чтобы экономить электричество","Để tiết kiệm điện","لتوفير الكهرباء","Elektrikten tasarruf etmek için"),T4("Damit die Ware appetitlich wirkt","Para que la mercancía parezca apetitosa","Para que a mercadoria pareça apetitosa","Чтобы товар выглядел аппетитно","Để hàng trông ngon miệng","حتى تبدو البضاعة شهية","Ürün iştah açıcı görünsün diye"),T4("Damit die Kunden schneller gehen","Para que los clientes se vayan más rápido","Para que os clientes saiam mais rápido","Чтобы покупатели уходили быстрее","Để khách đi nhanh hơn","حتى يخرج الزبائن بسرعة أكبر","Müşteriler daha hızlı gitsin diye")],k:0,x:T4("Bei Textilien muss das Licht naturgetreu sein – sonst sieht die Farbe zu Hause anders aus (Reklamation).","En los textiles la luz debe ser fiel a los colores; si no, el color se ve distinto en casa (reclamación).","Nos têxteis a luz deve ser fiel às cores – senão a cor parece diferente em casa (reclamação).","Для текстиля свет должен быть естественным – иначе дома цвет будет выглядеть иначе (рекламация).","Với hàng dệt may, ánh sáng phải đúng màu tự nhiên – nếu không, về nhà màu sẽ khác (khiếu nại).","في الملابس يجب أن يكون الضوء طبيعي الألوان – وإلا يبدو اللون مختلفًا في البيت (شكوى).","Tekstilde ışık doğal renkli olmalı – yoksa renk evde farklı görünür (şikâyet).")}]},
+ {id:"fenster",m:3,n:"Schaufenster",t:"Schaufenster",c:"#1f6f8b",
+  i:T4("Im Schaufenster stehen Puppen. Ihre Köpfe drehen sich zu dir. Nur wer das Schaufenster versteht, kommt weiter.","En el escaparate hay maniquíes. Sus cabezas se giran hacia ti. Solo quien entiende el escaparate puede seguir.","Na vitrine há manequins. As cabeças deles se viram para você. Só quem entende a vitrine pode seguir em frente.","В витрине стоят манекены. Их головы поворачиваются к тебе. Дальше пройдёт только тот, кто понимает витрину.","Trong tủ kính có những ma-nơ-canh. Đầu chúng quay về phía bạn. Chỉ ai hiểu tủ kính mới đi tiếp được.","في الواجهة تقف دمى العرض. رؤوسها تلتفت نحوك. فقط من يفهم الواجهة يستطيع المتابعة.","Vitrinde mankenler duruyor. Başları sana dönüyor. Sadece vitrini anlayan ilerleyebilir."),
+  r:T4("Passanten schauen nur 3–4 Sekunden. Weniger ist mehr. Blickfang nicht genau in die Mitte. Fernwirkung: Farben. Nahwirkung: Details. Regelmäßig neu dekorieren.","Los transeúntes miran solo 3–4 segundos. Menos es más. El punto de atención no justo en el centro. Efecto a distancia: colores. Efecto de cerca: detalles. Redecorar con regularidad.","Os pedestres olham só 3–4 segundos. Menos é mais. O ponto de destaque não fica bem no centro. Efeito à distância: cores. Efeito de perto: detalhes. Redecorar regularmente.","Прохожие смотрят всего 3–4 секунды. Меньше — значит лучше. Акцент не ставят точно в центр. Издалека действуют цвета, вблизи — детали. Регулярно менять оформление.","Người qua đường chỉ nhìn 3–4 giây. Ít mà chất. Điểm thu hút không đặt chính giữa. Hiệu ứng từ xa: màu sắc. Hiệu ứng gần: chi tiết. Thường xuyên trang trí lại.","المارّة ينظرون 3–4 ثوانٍ فقط. القليل أفضل. نقطة الجذب ليست في المنتصف تمامًا. التأثير من بعيد: الألوان. التأثير من قريب: التفاصيل. أعد التزيين بانتظام.","Yoldan geçenler sadece 3–4 saniye bakar. Az olsun, öz olsun. Dikkat çeken nokta tam ortada olmaz. Uzaktan etki: renkler. Yakından etki: detaylar. Düzenli olarak yeniden süsle."),
+  q:[{q:T4("Wie lange schaut ein Passant ungefähr auf ein Schaufenster?","¿Cuánto tiempo mira aproximadamente un transeúnte un escaparate?","Quanto tempo um pedestre olha mais ou menos para uma vitrine?","Сколько примерно времени прохожий смотрит на витрину?","Người qua đường nhìn vào tủ kính khoảng bao lâu?","كم من الوقت ينظر المارّ تقريبًا إلى الواجهة؟","Yoldan geçen biri vitrine yaklaşık ne kadar bakar?"),
+      o:[T4("3–4 Sekunden","3–4 segundos","3–4 segundos","3–4 секунды","3–4 giây","3–4 ثوانٍ","3–4 saniye"),T4("30 Sekunden","30 segundos","30 segundos","30 секунд","30 giây","30 ثانية","30 saniye"),T4("2 Minuten","2 minutos","2 minutos","2 минуты","2 phút","دقيقتان","2 dakika"),T4("10 Minuten","10 minutos","10 minutos","10 минут","10 phút","10 دقائق","10 dakika")],k:0,x:T4("Ein Passant geht in 3–4 Sekunden vorbei – in dieser Zeit muss das Fenster wirken.","Un transeúnte pasa en 3–4 segundos; en ese tiempo el escaparate tiene que causar efecto.","Um pedestre passa em 3–4 segundos – nesse tempo a vitrine tem que causar efeito.","Прохожий проходит мимо за 3–4 секунды – за это время витрина должна сработать.","Người qua đường đi ngang trong 3–4 giây – trong thời gian đó tủ kính phải gây ấn tượng.","المارّ يمرّ خلال 3–4 ثوانٍ – في هذا الوقت يجب أن تؤثّر الواجهة.","Yoldan geçen biri 3–4 saniyede geçer – vitrin bu sürede etki etmeli.")},
+     {q:T4("Welcher Gestaltungsgrundsatz ist richtig?","¿Qué principio de diseño es correcto?","Qual princípio de decoração está correto?","Какой принцип оформления верный?","Nguyên tắc trang trí nào đúng?","أي مبدأ تصميم صحيح؟","Hangi düzenleme ilkesi doğru?"),
+      o:[T4("Weniger ist mehr – wenige, gut kombinierte Artikel","Menos es más: pocos artículos bien combinados","Menos é mais – poucos artigos bem combinados","Меньше — значит лучше: немного хорошо сочетающихся товаров","Ít mà chất – ít món, phối hợp đẹp","القليل أفضل – قطع قليلة متناسقة جيدًا","Az olsun öz olsun – az sayıda, iyi uyumlu ürün"),T4("Möglichst viel Ware hineinstellen","Poner la mayor cantidad posible de mercancía","Colocar o máximo possível de mercadoria","Выставить как можно больше товара","Bày càng nhiều hàng càng tốt","وضع أكبر قدر ممكن من البضاعة","Mümkün olduğunca çok ürün koymak"),T4("Blickfang immer genau in die Mitte","El punto de atención siempre justo en el centro","Ponto de destaque sempre bem no centro","Акцент всегда точно в центре","Điểm thu hút luôn ở chính giữa","نقطة الجذب دائمًا في المنتصف تمامًا","Dikkat çeken nokta hep tam ortada"),T4("Nur abends beleuchten","Iluminar solo por la noche","Iluminar só à noite","Освещать только вечером","Chỉ chiếu sáng vào buổi tối","الإضاءة في المساء فقط","Sadece akşamları aydınlatmak")],k:0,x:T4("Weniger ist mehr. Blickfang an guter Stelle, aber nicht genau in der Mitte. Auch tagsüber beleuchten.","Menos es más. El punto de atención en un buen lugar, pero no justo en el centro. Iluminar también de día.","Menos é mais. Ponto de destaque em um bom lugar, mas não bem no centro. Iluminar também de dia.","Меньше — значит лучше. Акцент в хорошем месте, но не точно в центре. Освещать и днём.","Ít mà chất. Điểm thu hút ở vị trí tốt nhưng không chính giữa. Chiếu sáng cả ban ngày.","القليل أفضل. نقطة الجذب في مكان جيد لكن ليس في المنتصف تمامًا. الإضاءة نهارًا أيضًا.","Az olsun öz olsun. Dikkat çeken nokta iyi bir yerde ama tam ortada değil. Gündüz de aydınlat.")},
+     {pro:1,q:T4("Ein Kaufhaus zeigt im Fenster aus jeder Abteilung einen Artikel. Welcher Schaufenstertyp ist das?","Unos grandes almacenes muestran un artículo de cada sección en el escaparate. ¿Qué tipo de escaparate es?","Uma loja de departamentos mostra na vitrine um artigo de cada seção. Que tipo de vitrine é essa?","Универмаг показывает в витрине по одному товару из каждого отдела. Какой это тип витрины?","Một cửa hàng bách hóa bày trong tủ kính mỗi bộ phận một món. Đây là loại tủ kính nào?","متجر كبير يعرض في الواجهة قطعة من كل قسم. ما نوع هذه الواجهة؟","Bir mağaza vitrinde her bölümden bir ürün gösteriyor. Bu hangi vitrin türü?"),
+      o:[T4("Übersichtsfenster","escaparate de vista general","vitrine panorâmica","обзорная витрина","tủ kính tổng quan","واجهة عرض شاملة","genel bakış vitrini"),T4("Fantasiefenster","escaparate de fantasía","vitrine de fantasia","фантазийная витрина","tủ kính tưởng tượng","واجهة خيالية","fantezi vitrini"),T4("Stapelfenster","escaparate de apilamiento","vitrine de empilhamento","витрина-штабель","tủ kính xếp chồng","واجهة التكديس","yığma vitrini"),T4("Anlassfenster","escaparate de ocasión","vitrine de ocasião","витрина к событию","tủ kính theo dịp","واجهة المناسبات","özel gün vitrini")],k:0,x:T4("Übersichtsfenster: zeigt einen Überblick über das Sortiment.","Escaparate de vista general: muestra un resumen del surtido.","Vitrine panorâmica: mostra uma visão geral do sortimento.","Обзорная витрина: показывает обзор ассортимента.","Tủ kính tổng quan: cho thấy cái nhìn tổng quát về danh mục hàng.","واجهة العرض الشاملة: تعطي نظرة عامة على التشكيلة.","Genel bakış vitrini: ürün çeşidine genel bir bakış sunar.")}]},
+ {id:"theke",m:4,n:"Feinkosttheke",t:"Verkaufsformen",c:"#8a2433",
+  i:T4("An der Feinkosttheke steht niemand. Trotzdem klingelt die Glocke. Welche Verkaufsform passt wohin?","En el mostrador de delicatessen no hay nadie. Aun así suena la campanilla. ¿Qué forma de venta va en cada lugar?","No balcão de frios não há ninguém. Mesmo assim, o sino toca. Qual forma de venda combina com cada lugar?","У прилавка деликатесов никого нет. И всё же звенит колокольчик. Какая форма продажи куда подходит?","Ở quầy đồ ăn đặc sản không có ai. Thế mà chuông vẫn reo. Hình thức bán hàng nào hợp với chỗ nào?","لا أحد عند منضدة الأطعمة الفاخرة. ومع ذلك يرنّ الجرس. أي شكل بيع يناسب أي مكان؟","Şarküteri tezgâhında kimse yok. Yine de zil çalıyor. Hangi satış şekli nereye uyar?"),
+  r:T4("Vollbedienung: Personal legt vor und berät (Käse, Schmuck). Vorwahl: Kunde wählt selbst, Beratung bei Bedarf (Mode, Schuhe). Selbstbedienung: Kunde nimmt selbst, kaum Beratung (Drogerie).","Servicio completo: el personal muestra y asesora (queso, joyas). Preselección: el cliente elige solo, asesoramiento si lo necesita (moda, zapatos). Autoservicio: el cliente lo coge solo, casi sin asesoramiento (droguería).","Atendimento completo: o pessoal apresenta e aconselha (queijo, joias). Pré-seleção: o cliente escolhe sozinho, atendimento se precisar (moda, sapatos). Autosserviço: o cliente pega sozinho, quase sem atendimento (drogaria).","Полное обслуживание: продавец показывает и консультирует (сыр, украшения). Предварительный выбор: покупатель выбирает сам, консультация по желанию (одежда, обувь). Самообслуживание: покупатель берёт сам, почти без консультации (бытовая химия).","Phục vụ toàn phần: nhân viên đưa hàng và tư vấn (phô mai, trang sức). Tự chọn trước: khách tự chọn, tư vấn khi cần (thời trang, giày). Tự phục vụ: khách tự lấy, hầu như không tư vấn (cửa hàng mỹ phẩm, hóa phẩm).","الخدمة الكاملة: الموظف يعرض ويستشير (جبن، مجوهرات). الاختيار المسبق: الزبون يختار بنفسه، واستشارة عند الحاجة (أزياء، أحذية). الخدمة الذاتية: الزبون يأخذ بنفسه، استشارة قليلة جدًا (محل أدوات تجميل).","Tam hizmet: personel ürünü gösterir ve danışmanlık yapar (peynir, takı). Ön seçim: müşteri kendisi seçer, gerekirse danışmanlık (moda, ayakkabı). Self servis: müşteri kendisi alır, neredeyse danışmanlık yok (kozmetik marketi)."),
+  q:[{q:T4("An der Käsetheke schneidet die Verkäuferin den Käse und berät. Welche Verkaufsform ist das?","En el mostrador de quesos la vendedora corta el queso y asesora. ¿Qué forma de venta es?","No balcão de queijos a vendedora corta o queijo e aconselha. Que forma de venda é essa?","У сырного прилавка продавщица режет сыр и консультирует. Какая это форма продажи?","Ở quầy phô mai, cô bán hàng cắt phô mai và tư vấn. Đây là hình thức bán hàng nào?","عند منضدة الجبن تقطع البائعة الجبن وتستشير. ما شكل البيع هذا؟","Peynir tezgâhında satıcı peyniri kesiyor ve danışmanlık yapıyor. Bu hangi satış şekli?"),
+      o:[T4("Vollbedienung","servicio completo","atendimento completo","полное обслуживание","phục vụ toàn phần","خدمة كاملة","tam hizmet"),T4("Vorwahl","preselección","pré-seleção","предварительный выбор","tự chọn trước","اختيار مسبق","ön seçim"),T4("Selbstbedienung","autoservicio","autosserviço","самообслуживание","tự phục vụ","خدمة ذاتية","self servis"),T4("Onlinehandel","venta en línea","venda online","онлайн-торговля","bán hàng trực tuyến","تجارة عبر الإنترنت","online ticaret")],k:0,x:T4("Vollbedienung: Der Kunde hat keinen direkten Zugang zur Ware. Das Personal legt vor und berät.","Servicio completo: el cliente no tiene acceso directo a la mercancía. El personal la muestra y asesora.","Atendimento completo: o cliente não tem acesso direto à mercadoria. O pessoal apresenta e aconselha.","Полное обслуживание: у покупателя нет прямого доступа к товару. Персонал подаёт товар и консультирует.","Phục vụ toàn phần: khách không tiếp cận trực tiếp được hàng. Nhân viên đưa hàng và tư vấn.","الخدمة الكاملة: لا يصل الزبون إلى البضاعة مباشرة. الموظف يعرضها ويستشير.","Tam hizmet: müşterinin ürüne doğrudan erişimi yoktur. Personel ürünü gösterir ve danışmanlık yapar.")},
+     {q:T4("Welcher Nachteil gehört zur Selbstbedienung?","¿Qué desventaja tiene el autoservicio?","Qual desvantagem pertence ao autosserviço?","Какой недостаток у самообслуживания?","Nhược điểm nào thuộc về tự phục vụ?","أي عيب يخصّ الخدمة الذاتية؟","Self servisin dezavantajı hangisidir?"),
+      o:[T4("höheres Diebstahlrisiko","mayor riesgo de robo","maior risco de furto","выше риск краж","nguy cơ trộm cắp cao hơn","خطر سرقة أعلى","daha yüksek hırsızlık riski"),T4("sehr hohe Personalkosten","costes de personal muy altos","custos de pessoal muito altos","очень высокие расходы на персонал","chi phí nhân sự rất cao","تكاليف موظفين عالية جدًا","çok yüksek personel giderleri"),T4("lange Wartezeiten an der Theke","largas esperas en el mostrador","longas esperas no balcão","долгое ожидание у прилавка","chờ lâu ở quầy","انتظار طويل عند المنضدة","tezgâhta uzun bekleme"),T4("Kunde hat keinen Zugang zur Ware","el cliente no tiene acceso a la mercancía","o cliente não tem acesso à mercadoria","у покупателя нет доступа к товару","khách không tiếp cận được hàng","الزبون لا يستطيع الوصول إلى البضاعة","müşterinin ürüne erişimi yok")],k:0,x:T4("Selbstbedienung: kaum Beratung, höheres Diebstahlrisiko – die Ware muss sich selbst verkaufen.","Autoservicio: casi sin asesoramiento, mayor riesgo de robo; la mercancía tiene que venderse sola.","Autosserviço: quase sem atendimento, maior risco de furto – a mercadoria tem que se vender sozinha.","Самообслуживание: почти без консультации, выше риск краж – товар должен продавать себя сам.","Tự phục vụ: hầu như không tư vấn, nguy cơ trộm cắp cao hơn – hàng phải tự bán chính nó.","الخدمة الذاتية: استشارة قليلة جدًا، خطر سرقة أعلى – يجب أن تبيع البضاعة نفسها بنفسها.","Self servis: neredeyse danışmanlık yok, hırsızlık riski daha yüksek – ürün kendini kendisi satmalı.")},
+     {pro:1,q:T4("In der Selbstbedienung heißt die Warenpräsentation „stummer Verkäufer“. Warum?","En el autoservicio, la presentación de la mercancía se llama «vendedor mudo». ¿Por qué?","No autosserviço, a apresentação da mercadoria é chamada de „vendedor mudo“. Por quê?","При самообслуживании выкладку товара называют «немым продавцом». Почему?","Trong tự phục vụ, cách bày hàng được gọi là „người bán hàng câm“. Tại sao?","في الخدمة الذاتية يُسمّى عرض البضاعة «البائع الصامت». لماذا؟","Self serviste ürün sunumuna „sessiz satıcı“ denir. Neden?"),
+      o:[T4("Platzierung, Regal und Preisschild übernehmen die Aufgaben des Personals","La colocación, la estantería y la etiqueta asumen las tareas del personal","Posicionamento, prateleira e etiqueta de preço assumem as tarefas do pessoal","Размещение, полка и ценник берут на себя задачи персонала","Vị trí, kệ và nhãn giá đảm nhận nhiệm vụ của nhân viên","مكان العرض والرف وبطاقة السعر تقوم بمهام الموظفين","Yerleştirme, raf ve fiyat etiketi personelin görevlerini üstlenir"),T4("Das Personal darf nicht sprechen","El personal no puede hablar","O pessoal não pode falar","Персоналу нельзя разговаривать","Nhân viên không được nói","الموظفون لا يُسمح لهم بالكلام","Personelin konuşması yasak"),T4("Es gibt keine Kasse","No hay caja","Não há caixa","Нет кассы","Không có quầy thu ngân","لا يوجد صندوق دفع","Kasa yok"),T4("Die Kunden müssen leise sein","Los clientes deben estar en silencio","Os clientes precisam ficar em silêncio","Покупатели должны молчать","Khách phải giữ im lặng","يجب أن يكون الزبائن هادئين","Müşteriler sessiz olmalı")],k:0,x:T4("Die Ware muss sich selbst verkaufen: Platzierung, Regal und Preisschild ersetzen die Beratung.","La mercancía tiene que venderse sola: la colocación, la estantería y la etiqueta sustituyen al asesoramiento.","A mercadoria tem que se vender sozinha: posicionamento, prateleira e etiqueta substituem o atendimento.","Товар должен продавать себя сам: размещение, полка и ценник заменяют консультацию.","Hàng phải tự bán chính nó: vị trí, kệ và nhãn giá thay cho việc tư vấn.","يجب أن تبيع البضاعة نفسها: مكان العرض والرف وبطاقة السعر تحلّ محلّ الاستشارة.","Ürün kendini satmalı: yerleştirme, raf ve fiyat etiketi danışmanlığın yerini alır.")}]},
+ {id:"lab",m:5,n:"Labyrinth",t:"Raumaufteilung und Laufwege",c:"#2e6b3a",
+  i:T4("Die Gänge verändern sich. Ein Labyrinth aus Regalen! Plane die Wege so, dass niemand verloren geht.","Los pasillos cambian. ¡Un laberinto de estanterías! Planifica los caminos para que nadie se pierda.","Os corredores mudam. Um labirinto de prateleiras! Planeje os caminhos para que ninguém se perca.","Проходы меняются. Лабиринт из стеллажей! Спланируй пути так, чтобы никто не заблудился.","Các lối đi thay đổi. Một mê cung bằng kệ hàng! Hãy lên kế hoạch lối đi để không ai bị lạc.","الممرات تتغيّر. متاهة من الرفوف! خطّط الطرق بحيث لا يضيع أحد.","Koridorlar değişiyor. Raflardan bir labirent! Yolları kimse kaybolmayacak şekilde planla."),
+  r:T4("Warenfläche: Ware auf Warenträgern. Kundenfläche: Wege, Eingänge, Treppen. Übrige Fläche: Kassen, Umkleiden, Ruhezonen. Gänge breit, Regale in der Mitte höchstens 1,50 m, keine Barrieren.","Superficie de mercancía: productos en los expositores. Superficie de clientes: pasillos, entradas, escaleras. Resto: cajas, probadores, zonas de descanso. Pasillos anchos, estanterías centrales de 1,50 m como máximo, sin barreras.","Área de mercadoria: produtos nos expositores. Área de clientes: corredores, entradas, escadas. Área restante: caixas, provadores, zonas de descanso. Corredores largos, prateleiras centrais de no máximo 1,50 m, sem barreiras.","Товарная площадь: товар на торговом оборудовании. Площадь для покупателей: проходы, входы, лестницы. Остальная площадь: кассы, примерочные, зоны отдыха. Широкие проходы, стеллажи в центре не выше 1,50 м, без барьеров.","Diện tích hàng: hàng trên giá trưng bày. Diện tích khách: lối đi, lối vào, cầu thang. Diện tích còn lại: quầy thu ngân, phòng thử đồ, khu nghỉ. Lối đi rộng, kệ ở giữa cao tối đa 1,50 m, không có rào cản.","مساحة البضائع: البضاعة على حوامل العرض. مساحة الزبائن: الممرات، المداخل، الدرج. المساحة المتبقية: الصناديق، غرف القياس، مناطق الراحة. ممرات واسعة، رفوف الوسط بارتفاع 1,50 م كحدّ أقصى، بلا عوائق.","Ürün alanı: teşhir ünitelerindeki ürünler. Müşteri alanı: yollar, girişler, merdivenler. Diğer alan: kasalar, kabinler, dinlenme alanları. Geniş koridorlar, ortadaki raflar en fazla 1,50 m, engel yok."),
+  q:[{q:T4("Zu welcher Fläche gehören die Laufwege und die Treppe?","¿A qué superficie pertenecen los pasillos y la escalera?","A que área pertencem os corredores e a escada?","К какой площади относятся проходы и лестница?","Lối đi và cầu thang thuộc diện tích nào?","إلى أي مساحة تنتمي الممرات والدرج؟","Yürüme yolları ve merdiven hangi alana aittir?"),
+      o:[T4("Kundenfläche","superficie de clientes","área de clientes","площадь для покупателей","diện tích khách hàng","مساحة الزبائن","müşteri alanı"),T4("Warenfläche","superficie de mercancía","área de mercadoria","товарная площадь","diện tích hàng hóa","مساحة البضائع","ürün alanı"),T4("übrige Verkaufsfläche","resto de la superficie de venta","restante da área de vendas","остальная торговая площадь","diện tích bán hàng còn lại","باقي مساحة البيع","diğer satış alanı"),T4("Lagerfläche","superficie de almacén","área de estoque","складская площадь","diện tích kho","مساحة المخزن","depo alanı")],k:0,x:T4("Kundenfläche: Laufwege, Ein- und Ausgänge, Treppen.","Superficie de clientes: pasillos, entradas y salidas, escaleras.","Área de clientes: corredores, entradas e saídas, escadas.","Площадь для покупателей: проходы, входы и выходы, лестницы.","Diện tích khách hàng: lối đi, lối vào và lối ra, cầu thang.","مساحة الزبائن: الممرات، المداخل والمخارج، الدرج.","Müşteri alanı: yürüme yolları, giriş ve çıkışlar, merdivenler.")},
+     {q:T4("Wie hoch sollten Warenträger in der Raummitte höchstens sein?","¿Qué altura máxima deberían tener los expositores en el centro de la tienda?","Qual a altura máxima dos expositores no meio da loja?","Какой максимальной высоты должно быть оборудование в центре зала?","Giá trưng bày ở giữa phòng nên cao tối đa bao nhiêu?","ما أقصى ارتفاع لحوامل البضائع في وسط المحل؟","Mağazanın ortasındaki teşhir üniteleri en fazla ne kadar yüksek olmalı?"),
+      o:[T4("etwa 1,50 m","unos 1,50 m","cerca de 1,50 m","примерно 1,50 м","khoảng 1,50 m","حوالي 1,50 م","yaklaşık 1,50 m"),T4("etwa 2,50 m","unos 2,50 m","cerca de 2,50 m","примерно 2,50 м","khoảng 2,50 m","حوالي 2,50 م","yaklaşık 2,50 m"),T4("etwa 3 m","unos 3 m","cerca de 3 m","примерно 3 м","khoảng 3 m","حوالي 3 م","yaklaşık 3 m"),T4("egal","da igual","tanto faz","неважно","không quan trọng","لا يهم","fark etmez")],k:0,x:T4("Übersichtlichkeit: Warenträger in der Mitte höchstens etwa 1,50 m hoch – Kunden überblicken den Raum.","Claridad: expositores en el centro de unos 1,50 m como máximo; los clientes ven toda la sala.","Clareza: expositores no meio com no máximo cerca de 1,50 m – os clientes enxergam todo o espaço.","Обзорность: оборудование в центре не выше примерно 1,50 м – покупатели видят весь зал.","Dễ quan sát: giá trưng bày ở giữa cao tối đa khoảng 1,50 m – khách nhìn bao quát được cả phòng.","وضوح الرؤية: حوامل البضائع في الوسط بارتفاع 1,50 م تقريبًا كحدّ أقصى – يرى الزبائن المكان كله.","Genel görünürlük: ortadaki teşhir üniteleri en fazla yaklaşık 1,50 m – müşteriler tüm alanı görür.")},
+     {pro:1,q:T4("Was hilft älteren Kunden („Best Ager“) im Laden?","¿Qué ayuda a los clientes mayores en la tienda?","O que ajuda clientes mais velhos na loja?","Что помогает пожилым покупателям в магазине?","Điều gì giúp khách hàng lớn tuổi („Best Ager“) trong cửa hàng?","ما الذي يساعد الزبائن الأكبر سنًا („Best Ager“) في المحل؟","Mağazada yaşlı müşterilere („Best Ager“) ne yardımcı olur?"),
+      o:[T4("Sitzmöglichkeiten und gut lesbare Preisschilder","Asientos y etiquetas de precio fáciles de leer","Lugares para sentar e etiquetas de preço fáceis de ler","Места для сидения и хорошо читаемые ценники","Chỗ ngồi và nhãn giá dễ đọc","أماكن للجلوس وبطاقات أسعار سهلة القراءة","Oturma yerleri ve kolay okunan fiyat etiketleri"),T4("Kartons als Stopper im Gang","Cajas en el pasillo como obstáculo","Caixas no corredor como obstáculo","Коробки в проходе как препятствие","Thùng các-tông chắn giữa lối đi","كراتين كعائق في الممر","Koridorda engel olarak koliler"),T4("Möglichst schmale Gänge","Pasillos lo más estrechos posible","Corredores o mais estreitos possível","Как можно более узкие проходы","Lối đi càng hẹp càng tốt","ممرات ضيقة قدر الإمكان","Mümkün olduğunca dar koridorlar"),T4("Dunkle Ecken","Rincones oscuros","Cantos escuros","Тёмные углы","Góc tối","زوايا مظلمة","Karanlık köşeler")],k:0,x:T4("Für ältere Kunden: Sitzmöglichkeiten, große Preisschilder, Leselupen, gute Beleuchtung, rutschfester Boden.","Para clientes mayores: asientos, etiquetas grandes, lupas, buena iluminación, suelo antideslizante.","Para clientes mais velhos: lugares para sentar, etiquetas grandes, lupas, boa iluminação, piso antiderrapante.","Для пожилых покупателей: места для сидения, крупные ценники, лупы, хорошее освещение, нескользкий пол.","Cho khách lớn tuổi: chỗ ngồi, nhãn giá to, kính lúp, ánh sáng tốt, sàn chống trơn.","للزبائن الأكبر سنًا: أماكن جلوس، بطاقات أسعار كبيرة، عدسات مكبّرة، إضاءة جيدة، أرضية غير زلقة.","Yaşlı müşteriler için: oturma yerleri, büyük fiyat etiketleri, büyüteçler, iyi aydınlatma, kaymaz zemin.")}]},
+ {id:"auge",m:6,n:"Die dunkle Ecke",t:"Verkaufszonen",c:"#3d3d6b",
+  i:T4("In der hinteren Ecke ist es stockdunkel. Kein Kunde traut sich hierher. Finde heraus, welche Zonen stark und welche schwach sind.","En el rincón del fondo está totalmente oscuro. Ningún cliente se atreve a venir. Descubre qué zonas son fuertes y cuáles débiles.","No canto do fundo está um breu. Nenhum cliente tem coragem de vir aqui. Descubra quais zonas são fortes e quais são fracas.","В дальнем углу кромешная тьма. Ни один покупатель не решается сюда зайти. Выясни, какие зоны сильные, а какие слабые.","Ở góc phía sau tối om. Không khách nào dám đến đây. Hãy tìm ra vùng nào mạnh và vùng nào yếu.","الزاوية الخلفية مظلمة تمامًا. لا يجرؤ أي زبون على المجيء. اكتشف أي المناطق قوية وأيها ضعيفة.","Arka köşe zifiri karanlık. Hiçbir müşteri buraya gelmeye cesaret edemiyor. Hangi bölgelerin güçlü, hangilerinin zayıf olduğunu bul."),
+  r:T4("Ca. 70 % der Kunden gehen rechts, gegen den Uhrzeigersinn. Stark: rechts vom Hauptweg, Gondelköpfe, Kassenzone. Schwach: links, Ecken, dunkle Bereiche, Eingang. Mussartikel nach hinten, Impulsartikel an die Kasse.","Aprox. el 70 % de los clientes va por la derecha, en sentido antihorario. Fuertes: a la derecha del pasillo principal, cabeceras de góndola, zona de cajas. Débiles: izquierda, rincones, zonas oscuras, entrada. Artículos imprescindibles al fondo, artículos de impulso en la caja.","Cerca de 70 % dos clientes vão pela direita, no sentido anti-horário. Fortes: à direita do corredor principal, pontas de gôndola, zona de caixas. Fracas: esquerda, cantos, áreas escuras, entrada. Artigos de necessidade no fundo, artigos de impulso no caixa.","Около 70 % покупателей идут направо, против часовой стрелки. Сильные зоны: справа от главного прохода, торцы гондол, кассовая зона. Слабые: слева, углы, тёмные места, вход. Товары первой необходимости — в глубину, импульсные товары — к кассе.","Khoảng 70 % khách đi bên phải, ngược chiều kim đồng hồ. Mạnh: bên phải lối chính, đầu kệ, khu thu ngân. Yếu: bên trái, góc, chỗ tối, lối vào. Hàng thiết yếu để phía sau, hàng mua ngẫu hứng để ở quầy thu ngân.","حوالي 70 % من الزبائن يمشون يمينًا، عكس عقارب الساعة. قوية: يمين الممر الرئيسي، رؤوس الرفوف، منطقة الصناديق. ضعيفة: اليسار، الزوايا، الأماكن المظلمة، المدخل. السلع الضرورية في الخلف، سلع الشراء العفوي عند الصندوق.","Müşterilerin yaklaşık %70'i sağdan, saat yönünün tersine yürür. Güçlü: ana yolun sağı, reyon başları, kasa bölgesi. Zayıf: sol, köşeler, karanlık alanlar, giriş. Zorunlu ürünler arkaya, dürtüsel ürünler kasaya."),
+  q:[{q:T4("Wo platzierst du Kaugummi und Batterien (Impulsartikel)?","¿Dónde colocas chicles y pilas (artículos de impulso)?","Onde você coloca chiclete e pilhas (artigos de impulso)?","Куда ты поставишь жвачку и батарейки (импульсные товары)?","Bạn đặt kẹo cao su và pin (hàng mua ngẫu hứng) ở đâu?","أين تضع العلكة والبطاريات (سلع الشراء العفوي)؟","Sakız ve pilleri (dürtüsel ürünler) nereye koyarsın?"),
+      o:[T4("in der Kassenzone","en la zona de cajas","na zona de caixas","в кассовую зону","ở khu thu ngân","في منطقة الصناديق","kasa bölgesine"),T4("in der dunklen hinteren Ecke","en el rincón oscuro del fondo","no canto escuro do fundo","в тёмный дальний угол","ở góc tối phía sau","في الزاوية الخلفية المظلمة","karanlık arka köşeye"),T4("im Lager","en el almacén","no estoque","на склад","trong kho","في المخزن","depoya"),T4("links in einer Sackgasse","a la izquierda en un callejón sin salida","à esquerda num beco sem saída","налево в тупик","bên trái trong ngõ cụt","يسارًا في طريق مسدود","solda bir çıkmaz sokağa")],k:0,x:T4("Impulsartikel werden spontan gekauft: Kassenzone, Eingang, Gondelköpfe.","Los artículos de impulso se compran de forma espontánea: zona de cajas, entrada, cabeceras de góndola.","Artigos de impulso são comprados por impulso: zona de caixas, entrada, pontas de gôndola.","Импульсные товары покупают спонтанно: кассовая зона, вход, торцы стеллажей.","Hàng mua ngẫu hứng được mua bất chợt: khu thu ngân, lối vào, đầu kệ.","سلع الشراء العفوي تُشترى بشكل مفاجئ: منطقة الصناديق، المدخل، رؤوس الرفوف.","Dürtüsel ürünler anlık satın alınır: kasa bölgesi, giriş, reyon başları.")},
+     {q:T4("Warum stehen Milch und Brot (Mussartikel) oft hinten im Laden?","¿Por qué la leche y el pan (artículos imprescindibles) suelen estar al fondo de la tienda?","Por que leite e pão (artigos de necessidade) ficam muitas vezes no fundo da loja?","Почему молоко и хлеб (товары первой необходимости) часто стоят в глубине магазина?","Tại sao sữa và bánh mì (hàng thiết yếu) thường ở phía sau cửa hàng?","لماذا يوجد الحليب والخبز (سلع ضرورية) غالبًا في آخر المحل؟","Süt ve ekmek (zorunlu ürünler) neden genellikle mağazanın arkasında durur?"),
+      o:[T4("Die Kunden laufen an viel anderer Ware vorbei","Los clientes pasan por delante de muchos otros productos","Os clientes passam por muitas outras mercadorias","Покупатели проходят мимо множества других товаров","Khách đi ngang qua nhiều hàng khác","يمرّ الزبائن بجانب بضائع أخرى كثيرة","Müşteriler birçok başka ürünün önünden geçer"),T4("Weil es dort kühler ist","Porque allí hace más fresco","Porque lá é mais fresco","Потому что там прохладнее","Vì ở đó mát hơn","لأن المكان هناك أبرد","Çünkü orası daha serin"),T4("Damit niemand sie findet","Para que nadie los encuentre","Para que ninguém os encontre","Чтобы их никто не нашёл","Để không ai tìm thấy","حتى لا يجدها أحد","Kimse bulamasın diye"),T4("Weil sie teuer sind","Porque son caros","Porque são caros","Потому что они дорогие","Vì chúng đắt","لأنها غالية","Çünkü pahalılar")],k:0,x:T4("Mussartikel werden sowieso gesucht – auf dem Weg dorthin sehen die Kunden viel andere Ware.","Los artículos imprescindibles se buscan de todos modos; de camino, los clientes ven mucha otra mercancía.","Os artigos de necessidade são procurados de qualquer jeito – no caminho os clientes veem muitas outras mercadorias.","Товары первой необходимости ищут в любом случае – по пути покупатели видят много другого товара.","Hàng thiết yếu thì khách đằng nào cũng tìm – trên đường đến đó khách thấy nhiều hàng khác.","السلع الضرورية يبحث عنها الزبائن على أي حال – وفي الطريق إليها يرون بضائع أخرى كثيرة.","Zorunlu ürünler zaten aranır – oraya giderken müşteriler birçok başka ürün görür.")},
+     {pro:1,q:T4("Wie wertest du die dunkle Ecke auf?","¿Cómo revalorizas el rincón oscuro?","Como você valoriza o canto escuro?","Как оживить тёмный угол?","Bạn làm cho góc tối hấp dẫn hơn như thế nào?","كيف تجعل الزاوية المظلمة أكثر جاذبية؟","Karanlık köşeyi nasıl değerlendirirsin?"),
+      o:[T4("Magnetartikel (starkes Angebot) und helles Licht dorthin","Poner allí artículos imán (una oferta fuerte) y luz clara","Colocar ali artigos ímã (uma oferta forte) e luz clara","Поставить туда товары-магниты (выгодное предложение) и яркий свет","Đặt hàng nam châm (ưu đãi mạnh) và ánh sáng sáng ở đó","وضع سلع جاذبة (عرض قوي) وإضاءة ساطعة هناك","Oraya mıknatıs ürünler (güçlü teklif) ve parlak ışık koymak"),T4("Mussartikel aus der Ecke entfernen und abschließen","Quitar los artículos imprescindibles y cerrar el rincón","Tirar os artigos de necessidade e fechar o canto","Убрать товары первой необходимости и закрыть угол","Bỏ hàng thiết yếu khỏi góc và khóa lại","إزالة السلع الضرورية من الزاوية وإغلاقها","Zorunlu ürünleri köşeden kaldırıp kapatmak"),T4("Die Ecke mit Kartons zustellen","Bloquear el rincón con cajas","Bloquear o canto com caixas","Заставить угол коробками","Chất thùng các-tông chắn góc","سدّ الزاوية بالكراتين","Köşeyi kolilerle kapatmak"),T4("Das Licht ganz ausschalten","Apagar la luz por completo","Desligar a luz completamente","Полностью выключить свет","Tắt hẳn đèn","إطفاء الضوء تمامًا","Işığı tamamen kapatmak")],k:0,x:T4("Schwache Zonen aufwerten: Magnetartikel, gute Beleuchtung, Aktionsflächen, Dekoration.","Revalorizar las zonas débiles: artículos imán, buena iluminación, zonas de promoción, decoración.","Valorizar zonas fracas: artigos ímã, boa iluminação, áreas de promoção, decoração.","Оживить слабые зоны: товары-магниты, хорошее освещение, акционные площади, декор.","Nâng giá trị vùng yếu: hàng nam châm, ánh sáng tốt, khu khuyến mãi, trang trí.","تحسين المناطق الضعيفة: سلع جاذبة، إضاءة جيدة، مساحات عروض، ديكور.","Zayıf bölgeleri değerlendir: mıknatıs ürünler, iyi aydınlatma, kampanya alanları, dekorasyon.")}]},
+ {id:"puppe",m:7,n:"Puppensaal",t:"Warenträger und Platzierungsarten",c:"#7a2f6b",
+  i:T4("Im Puppensaal hat jemand alles vertauscht. Die Puppen tragen Ware an den falschen Orten. Ordne Warenträger und Platzierungen.","En la sala de maniquíes alguien lo ha cambiado todo. Los maniquíes llevan mercancía en lugares equivocados. Ordena los expositores y las colocaciones.","No salão dos manequins alguém trocou tudo. Os manequins carregam mercadoria nos lugares errados. Organize os expositores e as formas de exposição.","В зале манекенов кто-то всё перепутал. Манекены держат товар не на своих местах. Разберись с оборудованием и способами размещения.","Trong phòng ma-nơ-canh có người đã đảo lộn mọi thứ. Ma-nơ-canh mang hàng ở sai chỗ. Hãy sắp xếp giá trưng bày và cách đặt hàng.","في قاعة الدمى بدّل أحدهم كل شيء. الدمى تحمل البضاعة في أماكن خاطئة. رتّب حوامل البضائع وطرق الوضع.","Manken salonunda biri her şeyi karıştırmış. Mankenler ürünleri yanlış yerlerde taşıyor. Teşhir ünitelerini ve yerleştirmeleri düzenle."),
+  r:T4("Vitrine: verglast, für Schmuck und Uhren. Gondel: Regal von zwei Seiten. Stopper: mitten im Weg. Verbundplatzierung: Artikel, die sich ergänzen. Zweitplatzierung: zusätzlich an einem zweiten Platz.","Vitrina: acristalada, para joyas y relojes. Góndola: estantería accesible por dos lados. Stopper: en medio del camino. Colocación combinada: artículos que se complementan. Segunda colocación: además en un segundo lugar.","Vitrine: envidraçada, para joias e relógios. Gôndola: prateleira acessível pelos dois lados. Stopper: no meio do caminho. Exposição conjunta: artigos que se complementam. Segunda exposição: também em um segundo lugar.","Витрина: застеклённая, для украшений и часов. Гондола: стеллаж с доступом с двух сторон. Стоппер: посреди прохода. Комплексная выкладка: товары, дополняющие друг друга. Дополнительное размещение: ещё в одном месте.","Tủ kính: có kính, cho trang sức và đồng hồ. Kệ gondola: kệ hai mặt. Vật chắn (stopper): giữa lối đi. Đặt hàng liên kết: các món bổ sung cho nhau. Đặt hàng lần hai: thêm ở một chỗ thứ hai.","الخزانة الزجاجية: مغطاة بالزجاج، للمجوهرات والساعات. الجندولة: رف من جهتين. الحاجز (Stopper): في وسط الممر. الوضع المترابط: سلع تكمّل بعضها. الوضع الثاني: إضافيًا في مكان ثانٍ.","Vitrin dolabı: camlı, takı ve saatler için. Gondol: iki taraflı raf. Stoper: yolun ortasında. Birlikte yerleştirme: birbirini tamamlayan ürünler. İkinci yerleştirme: ek olarak ikinci bir yerde."),
+  q:[{q:T4("Welcher Warenträger passt für teure Uhren?","¿Qué expositor es adecuado para relojes caros?","Qual expositor serve para relógios caros?","Какое оборудование подходит для дорогих часов?","Giá trưng bày nào hợp cho đồng hồ đắt tiền?","أي حامل بضائع يناسب الساعات الغالية؟","Pahalı saatler için hangi teşhir ünitesi uygundur?"),
+      o:[T4("abschließbare Vitrine","vitrina con cerradura","vitrine com chave","запирающаяся витрина","tủ kính có khóa","خزانة زجاجية تُقفل","kilitlenebilir vitrin dolabı"),T4("Wühltisch","mesa de saldos","mesa de pechinchas","стол с распродажей","bàn hàng xô","طاولة بضائع مكدّسة","karışık ürün masası (sepet masa)"),T4("Palette","palé","palete","поддон","pallet","منصّة نقالة (باليت)","palet"),T4("Tiefkühltruhe","arcón congelador","freezer horizontal","морозильный ларь","tủ đông","مجمّدة","dondurucu dolap")],k:0,x:T4("Vitrine: verglast, beleuchtet, abschließbar – hebt das Besondere hervor.","Vitrina: de cristal, iluminada, con cerradura; destaca lo especial.","Vitrine: envidraçada, iluminada, com chave – destaca o que é especial.","Витрина-шкаф: стеклянная, с подсветкой, запирается – выделяет особенное.","Tủ kính: có kính, có đèn, khóa được – làm nổi bật món hàng đặc biệt.","الخزانة الزجاجية: مغطاة بالزجاج، مضاءة، تُقفل – تبرز الشيء المميّز.","Vitrin dolabı: camlı, aydınlatmalı, kilitlenebilir – özel olanı öne çıkarır.")},
+     {q:T4("Nudeln stehen neben Nudelsoße und Parmesan. Welche Platzierungsart ist das?","La pasta está junto a la salsa y el parmesano. ¿Qué tipo de colocación es?","O macarrão está ao lado do molho e do parmesão. Que tipo de exposição é essa?","Макароны стоят рядом с соусом и пармезаном. Какой это способ размещения?","Mì đứng cạnh nước sốt mì và phô mai Parmesan. Đây là cách đặt hàng nào?","المعكرونة بجانب صلصة المعكرونة وجبن البارميزان. ما طريقة الوضع هذه؟","Makarna, makarna sosu ve parmesanın yanında duruyor. Bu hangi yerleştirme türü?"),
+      o:[T4("Verbundplatzierung","colocación combinada","exposição conjunta","комплексная выкладка","đặt hàng liên kết","وضع مترابط","birlikte yerleştirme"),T4("Warengruppenplatzierung","colocación por grupo de productos","exposição por grupo de produtos","выкладка по товарным группам","đặt theo nhóm hàng","وضع حسب مجموعة البضائع","ürün grubuna göre yerleştirme"),T4("Zweitplatzierung","segunda colocación","segunda exposição","дополнительное размещение","đặt hàng lần hai","وضع ثانٍ","ikinci yerleştirme"),T4("Blockplatzierung","colocación en bloque","exposição em bloco","блочная выкладка","đặt theo khối","وضع كتلي","blok yerleştirme")],k:0,x:T4("Verbundplatzierung: Artikel, die sich ergänzen, stehen zusammen (Bedarfsbündel).","Colocación combinada: los artículos que se complementan están juntos (paquete de necesidades).","Posicionamento combinado: artigos que se complementam ficam juntos (pacote de necessidades).","Совместная выкладка: товары, дополняющие друг друга, стоят рядом (комплекс потребностей).","Đặt hàng liên kết: các món bổ sung cho nhau được đặt cạnh nhau (nhóm nhu cầu).","الوضع المترابط: السلع التي تكمّل بعضها توضع معًا (حزمة احتياجات).","Birlikte yerleştirme: birbirini tamamlayan ürünler yan yana durur (ihtiyaç paketi).")},
+     {pro:1,q:T4("Chips stehen im Regal und zusätzlich auf einem Display an der Kasse. Welche Platzierungsart ist das?","Las patatas fritas están en la estantería y además en un expositor junto a la caja. ¿Qué tipo de colocación es?","As batatas chips estão na prateleira e também num display no caixa. Que tipo de exposição é essa?","Чипсы стоят на полке и дополнительно на дисплее у кассы. Какой это способ размещения?","Khoai tây chiên nằm trên kệ và thêm ở một giá trưng bày tại quầy thu ngân. Đây là cách đặt hàng nào?","رقائق البطاطس على الرف وأيضًا على حامل عرض عند الصندوق. ما طريقة الوضع هذه؟","Cipsler rafta ve ayrıca kasadaki bir standda duruyor. Bu hangi yerleştirme türü?"),
+      o:[T4("Zweitplatzierung","segunda colocación","segunda exposição","дополнительное размещение","đặt hàng lần hai","وضع ثانٍ","ikinci yerleştirme"),T4("Verbundplatzierung","colocación combinada","exposição conjunta","комплексная выкладка","đặt hàng liên kết","وضع مترابط","birlikte yerleştirme"),T4("Warengruppenplatzierung","colocación por grupo de productos","exposição por grupo de produtos","выкладка по товарным группам","đặt theo nhóm hàng","وضع حسب مجموعة البضائع","ürün grubuna göre yerleştirme"),T4("Bandplatzierung","colocación en banda","exposição em faixa","ленточная выкладка","đặt theo dải","وضع شريطي","bant yerleştirme")],k:0,x:T4("Zweitplatzierung: Ein Artikel steht zusätzlich an einem zweiten Platz.","Segunda colocación: un artículo está además en un segundo lugar.","Segundo posicionamento: um artigo fica também em um segundo lugar.","Дополнительная выкладка: товар стоит ещё и во втором месте.","Đặt hàng lần hai: một món hàng được đặt thêm ở một chỗ thứ hai.","الوضع الثاني: توضع السلعة إضافيًا في مكان ثانٍ.","İkinci yerleştirme: bir ürün ek olarak ikinci bir yerde durur.")}]},
+ {id:"regal",m:8,n:"Regal der Schatten",t:"Regalzonen und Regalplatzierung",c:"#4a5560",
+  i:T4("Ein riesiges Regal wirft lange Schatten. Von oben fällt Ware herunter. Stell alles in die richtige Zone.","Una enorme estantería proyecta largas sombras. Desde arriba cae mercancía. Pon todo en la zona correcta.","Uma prateleira enorme projeta longas sombras. Lá de cima cai mercadoria. Coloque tudo na zona certa.","Огромный стеллаж отбрасывает длинные тени. Сверху падает товар. Расставь всё по правильным зонам.","Một kệ khổng lồ đổ bóng dài. Hàng rơi từ trên xuống. Hãy đặt mọi thứ vào đúng vùng.","رف ضخم يلقي ظلالًا طويلة. البضاعة تسقط من الأعلى. ضع كل شيء في المنطقة الصحيحة.","Dev bir raf uzun gölgeler düşürüyor. Yukarıdan ürünler düşüyor. Her şeyi doğru bölgeye koy."),
+  r:T4("Reckzone über 1,70 m: schwach. Sichtzone 1,20–1,70 m: Platz 1. Greifzone 0,70–1,20 m: Platz 2. Bückzone unter 0,70 m: schwach, für schwere Ware. Grifflücken schließen, ältere Ware nach vorn.","Zona de estirarse, más de 1,70 m: débil. Zona de vista 1,20–1,70 m: puesto 1. Zona de alcance 0,70–1,20 m: puesto 2. Zona de agacharse, menos de 0,70 m: débil, para mercancía pesada. Rellenar huecos, mercancía más antigua delante.","Zona de esticar, acima de 1,70 m: fraca. Zona de visão 1,20–1,70 m: lugar 1. Zona de alcance 0,70–1,20 m: lugar 2. Zona de agachar, abaixo de 0,70 m: fraca, para mercadoria pesada. Fechar lacunas, mercadoria mais antiga na frente.","Зона вытягивания выше 1,70 м: слабая. Зона взгляда 1,20–1,70 м: место 1. Зона захвата 0,70–1,20 м: место 2. Зона нагибания ниже 0,70 м: слабая, для тяжёлого товара. Заполнять пустоты, более старый товар — вперёд.","Vùng với tay trên 1,70 m: yếu. Vùng tầm mắt 1,20–1,70 m: số 1. Vùng tầm tay 0,70–1,20 m: số 2. Vùng cúi dưới 0,70 m: yếu, cho hàng nặng. Lấp chỗ trống, hàng cũ để phía trước.","منطقة المدّ فوق 1,70 م: ضعيفة. منطقة النظر 1,20–1,70 م: المرتبة 1. منطقة الإمساك 0,70–1,20 م: المرتبة 2. منطقة الانحناء تحت 0,70 م: ضعيفة، للبضائع الثقيلة. سدّ الفراغات، البضاعة الأقدم إلى الأمام.","Uzanma bölgesi 1,70 m üstü: zayıf. Göz hizası 1,20–1,70 m: 1. sıra. Kavrama bölgesi 0,70–1,20 m: 2. sıra. Eğilme bölgesi 0,70 m altı: zayıf, ağır ürünler için. Boşlukları kapat, eski ürünü öne al."),
+  q:[{q:T4("Welche Regalzone ist am verkaufsstärksten?","¿Qué zona de la estantería vende más?","Qual zona da prateleira vende mais?","Какая зона стеллажа продаёт лучше всего?","Vùng kệ nào bán chạy nhất?","أي منطقة في الرف هي الأقوى في البيع؟","Hangi raf bölgesi en çok satar?"),
+      o:[T4("Sichtzone","zona de vista","zona de visão","зона взгляда","vùng tầm mắt","منطقة النظر","göz hizası bölgesi"),T4("Reckzone","zona de estirarse","zona de esticar","зона вытягивания","vùng với tay","منطقة المدّ","uzanma bölgesi"),T4("Bückzone","zona de agacharse","zona de agachar","зона нагибания","vùng cúi","منطقة الانحناء","eğilme bölgesi"),T4("Greifzone","zona de alcance","zona de alcance","зона захвата","vùng tầm tay","منطقة الإمساك","kavrama bölgesi")],k:0,x:T4("Sichtzone (1,20–1,70 m): Platz 1 – gute Wahrnehmung. Die Greifzone ist Platz 2.","Zona de vista (1,20–1,70 m): puesto 1, buena percepción. La zona de agarre es el puesto 2.","Zona de visão (1,20–1,70 m): lugar 1 – boa percepção. A zona de pegar é o lugar 2.","Зона взгляда (1,20–1,70 м): место 1 – хорошо заметно. Зона захвата – место 2.","Vùng tầm mắt (1,20–1,70 m): số 1 – dễ nhìn thấy. Vùng tầm tay là số 2.","منطقة النظر (1,20–1,70 م): المرتبة 1 – رؤية جيدة. منطقة الإمساك هي المرتبة 2.","Göz hizası (1,20–1,70 m): 1. sıra – iyi fark edilir. Kavrama bölgesi 2. sıradır.")},
+     {q:T4("Wohin gehören schwere Großpackungen Waschmittel?","¿Dónde van los paquetes grandes y pesados de detergente?","Onde ficam as embalagens grandes e pesadas de sabão em pó?","Куда ставят тяжёлые большие упаковки стирального порошка?","Các gói bột giặt lớn và nặng thuộc về đâu?","أين توضع عبوات مسحوق الغسيل الكبيرة الثقيلة؟","Ağır, büyük paket çamaşır deterjanları nereye konur?"),
+      o:[T4("Bückzone","zona de agacharse","zona de agachar","в зону нагибания","vùng cúi","منطقة الانحناء","eğilme bölgesi"),T4("Sichtzone","zona de vista","zona de visão","в зону взгляда","vùng tầm mắt","منطقة النظر","göz hizası bölgesi"),T4("Reckzone","zona de estirarse","zona de esticar","в зону вытягивания","vùng với tay","منطقة المدّ","uzanma bölgesi"),T4("ganz oben auf den Gondelkopf","arriba del todo en la cabecera de góndola","no alto da ponta de gôndola","на самый верх торца гондолы","trên cùng đầu kệ gondola","في أعلى رأس الجندولة","reyon başının en üstüne")],k:0,x:T4("Bückzone (unter 0,70 m): schwere Ware, Großpackungen, Suchartikel mit geringer Spanne.","Zona de agacharse (menos de 0,70 m): mercancía pesada, envases grandes, artículos de búsqueda con poco margen.","Zona de abaixar (abaixo de 0,70 m): mercadoria pesada, embalagens grandes, artigos procurados com pouca margem.","Зона наклона (ниже 0,70 м): тяжёлый товар, крупные упаковки, товары повседневного спроса с низкой наценкой.","Vùng cúi (dưới 0,70 m): hàng nặng, gói lớn, hàng khách tự tìm với lợi nhuận thấp.","منطقة الانحناء (تحت 0,70 م): بضائع ثقيلة، عبوات كبيرة، سلع يبحث عنها الزبون بهامش ربح قليل.","Eğilme bölgesi (0,70 m altı): ağır ürünler, büyük paketler, düşük kâr marjlı aranan ürünler.")},
+     {pro:1,q:T4("Der Marktführer steht senkrecht in der Mitte, Vergleichsmarken links und rechts. Wie heißt diese Platzierung?","El líder del mercado está en vertical en el centro, las marcas comparables a izquierda y derecha. ¿Cómo se llama esta colocación?","O líder de mercado fica na vertical no meio, as marcas concorrentes à esquerda e à direita. Como se chama essa exposição?","Лидер рынка стоит вертикально в центре, сравнимые марки — слева и справа. Как называется такая выкладка?","Thương hiệu dẫn đầu đứng thẳng đứng ở giữa, các thương hiệu so sánh ở trái và phải. Cách đặt hàng này gọi là gì?","العلامة الرائدة موضوعة عموديًا في الوسط، والعلامات المقارنة يسارًا ويمينًا. ما اسم هذا الوضع؟","Pazar lideri ortada dikey olarak duruyor, karşılaştırma markaları sağda ve solda. Bu yerleştirmenin adı nedir?"),
+      o:[T4("Kreuzblockplatzierung","colocación en bloque cruzado","exposição em bloco cruzado","перекрёстно-блочная выкладка","đặt khối chữ thập","وضع كتلي متقاطع","çapraz blok yerleştirme"),T4("Bandplatzierung","colocación en banda","exposição em faixa","ленточная выкладка","đặt theo dải","وضع شريطي","bant yerleştirme"),T4("Blockplatzierung","colocación en bloque","exposição em bloco","блочная выкладка","đặt theo khối","وضع كتلي","blok yerleştirme"),T4("Verbundplatzierung","colocación combinada","exposição conjunta","комплексная выкладка","đặt hàng liên kết","وضع مترابط","birlikte yerleştirme")],k:0,x:T4("Kreuzblockplatzierung: Marktführer senkrecht in der Mitte, Vergleichsmarken daneben, Zusatzartikel außen.","Colocación en bloque cruzado: líder del mercado en vertical en el centro, marcas comparables al lado, artículos adicionales fuera.","Posicionamento em bloco cruzado: líder de mercado na vertical no meio, marcas comparáveis ao lado, artigos adicionais por fora.","Перекрёстная блочная выкладка: лидер рынка вертикально в центре, сравнимые марки рядом, дополнительные товары по краям.","Đặt khối chữ thập: thương hiệu dẫn đầu thẳng đứng ở giữa, thương hiệu so sánh bên cạnh, hàng bổ sung ở ngoài.","الوضع الكتلي المتقاطع: العلامة الرائدة عموديًا في الوسط، العلامات المقارنة بجانبها، السلع الإضافية في الخارج.","Çapraz blok yerleştirme: pazar lideri ortada dikey, karşılaştırma markaları yanında, ek ürünler dışta.")}]},
+ {id:"kisten",m:9,n:"Archiv",t:"Sortiment im Verkaufsraum",c:"#6b4f2e",
+  i:T4("Im Archiv stapeln sich alte Kartons. Auf jedem steht ein Rätsel zum Sortiment.","En el archivo se amontonan cajas viejas. En cada una hay un acertijo sobre el surtido.","No arquivo, caixas velhas se empilham. Em cada uma há um enigma sobre o sortimento.","В архиве громоздятся старые коробки. На каждой — загадка про ассортимент.","Trong phòng lưu trữ chất đầy thùng cũ. Trên mỗi thùng có một câu đố về danh mục hàng.","في الأرشيف تتكدّس كراتين قديمة. على كل واحدة لغز عن تشكيلة البضائع.","Arşivde eski koliler yığılı. Her birinin üzerinde ürün çeşidiyle ilgili bir bilmece var."),
+  r:T4("Breit: viele Warengruppen. Tief: große Auswahl in einer Warengruppe. Kernsortiment: Hauptumsatz. Randsortiment: Ergänzung. Saisonsortiment: nur zu bestimmten Zeiten.","Amplio: muchos grupos de productos. Profundo: gran elección dentro de un grupo. Surtido principal: la mayor parte de las ventas. Surtido complementario: complemento. Surtido de temporada: solo en ciertas épocas.","Amplo: muitos grupos de produtos. Profundo: grande escolha dentro de um grupo. Sortimento principal: a maior parte das vendas. Sortimento complementar: complemento. Sortimento sazonal: só em certas épocas.","Широкий: много товарных групп. Глубокий: большой выбор внутри одной группы. Основной ассортимент: главная выручка. Дополнительный: дополнение. Сезонный: только в определённое время.","Rộng: nhiều nhóm hàng. Sâu: nhiều lựa chọn trong một nhóm hàng. Hàng cốt lõi: doanh thu chính. Hàng bổ sung: phần thêm. Hàng theo mùa: chỉ vào những thời điểm nhất định.","عريضة: مجموعات بضائع كثيرة. عميقة: اختيار كبير في مجموعة واحدة. التشكيلة الأساسية: المبيعات الرئيسية. التشكيلة الهامشية: إضافة. التشكيلة الموسمية: في أوقات معيّنة فقط.","Geniş: çok sayıda ürün grubu. Derin: bir ürün grubunda büyük seçenek. Temel ürün çeşidi: ana ciro. Tamamlayıcı ürün çeşidi: ek. Mevsimlik ürün çeşidi: sadece belirli zamanlarda."),
+  q:[{q:T4("Ein Schuhgeschäft hat 200 Modelle Sneaker in vielen Farben und Größen. Das Sortiment ist …","Una zapatería tiene 200 modelos de zapatillas en muchos colores y tallas. El surtido es …","Uma sapataria tem 200 modelos de tênis em muitas cores e tamanhos. O sortimento é …","В обувном магазине 200 моделей кроссовок разных цветов и размеров. Ассортимент …","Một cửa hàng giày có 200 mẫu giày thể thao với nhiều màu và cỡ. Danh mục hàng là …","محل أحذية فيه 200 موديل من الأحذية الرياضية بألوان ومقاسات كثيرة. التشكيلة …","Bir ayakkabı mağazasında birçok renk ve numarada 200 model spor ayakkabı var. Ürün çeşidi …"),
+      o:[T4("schmal und tief","estrecho y profundo","estreito e profundo","узкий и глубокий","hẹp và sâu","ضيقة وعميقة","dar ve derin"),T4("breit und flach","amplio y plano","amplo e raso","широкий и мелкий","rộng và nông","عريضة وسطحية","geniş ve sığ"),T4("breit und tief","amplio y profundo","amplo e profundo","широкий и глубокий","rộng và sâu","عريضة وعميقة","geniş ve derin"),T4("schmal und flach","estrecho y plano","estreito e raso","узкий и мелкий","hẹp và nông","ضيقة وسطحية","dar ve sığ")],k:0,x:T4("Nur Schuhe = schmal. Große Auswahl innerhalb der Warengruppe = tief.","Solo zapatos = estrecho. Gran selección dentro del grupo de productos = profundo.","Só sapatos = estreito. Grande escolha dentro do grupo de produtos = profundo.","Только обувь = узкий. Большой выбор внутри товарной группы = глубокий.","Chỉ có giày = hẹp. Nhiều lựa chọn trong nhóm hàng = sâu.","أحذية فقط = ضيقة. اختيار كبير داخل مجموعة البضائع = عميقة.","Sadece ayakkabı = dar. Ürün grubu içinde büyük seçenek = derin.")},
+     {q:T4("Schokoladen-Weihnachtsmänner gibt es nur im Winter. Zu welchem Sortiment gehören sie?","Los Papá Noel de chocolate solo existen en invierno. ¿A qué surtido pertenecen?","Papais Noéis de chocolate só existem no inverno. A que sortimento pertencem?","Шоколадные Деды Морозы бывают только зимой. К какому ассортименту они относятся?","Ông già Noel sô-cô-la chỉ có vào mùa đông. Chúng thuộc danh mục hàng nào?","بابا نويل من الشوكولاتة موجود في الشتاء فقط. إلى أي تشكيلة ينتمي؟","Çikolata Noel Babalar sadece kışın var. Hangi ürün çeşidine aittir?"),
+      o:[T4("Saisonsortiment","surtido de temporada","sortimento sazonal","сезонный ассортимент","hàng theo mùa","تشكيلة موسمية","mevsimlik ürün çeşidi"),T4("Kernsortiment","surtido principal","sortimento principal","основной ассортимент","hàng cốt lõi","تشكيلة أساسية","temel ürün çeşidi"),T4("Randsortiment","surtido complementario","sortimento complementar","дополнительный ассортимент","hàng bổ sung","تشكيلة هامشية","tamamlayıcı ürün çeşidi"),T4("Eigenmarke","marca propia","marca própria","собственная марка","nhãn hiệu riêng","علامة تجارية خاصة","özel marka")],k:0,x:T4("Saisonsortiment: nur zu bestimmten Zeiten oder Anlässen, oft auf eigenen Aktionsflächen.","Surtido de temporada: solo en ciertas épocas u ocasiones, a menudo en zonas de promoción propias.","Sortimento sazonal: só em certas épocas ou ocasiões, muitas vezes em áreas de promoção próprias.","Сезонный ассортимент: только в определённое время или по поводу, часто на отдельных акционных площадях.","Hàng theo mùa: chỉ vào thời điểm hoặc dịp nhất định, thường ở khu khuyến mãi riêng.","التشكيلة الموسمية: في أوقات أو مناسبات معيّنة فقط، غالبًا في مساحات عروض خاصة.","Mevsimlik ürün çeşidi: sadece belirli zamanlarda veya vesilelerle, çoğu zaman ayrı kampanya alanlarında.")},
+     {pro:1,q:T4("Ordne von groß nach klein: Lebensmittel → Milchprodukte → Joghurt → Fruchtjoghurt Erdbeere","Ordena de mayor a menor: alimentos → lácteos → yogur → yogur de fresa","Ordene do maior para o menor: alimentos → laticínios → iogurte → iogurte de morango","Расставь от большего к меньшему: продукты питания → молочные продукты → йогурт → клубничный йогурт","Sắp xếp từ lớn đến nhỏ: Thực phẩm → Sản phẩm sữa → Sữa chua → Sữa chua trái cây dâu","رتّب من الكبير إلى الصغير: مواد غذائية ← منتجات الحليب ← زبادي ← زبادي فواكه بالفراولة","Büyükten küçüğe sırala: Gıda → Süt ürünleri → Yoğurt → Çilekli meyveli yoğurt"),
+      o:[T4("Sortimentsbereich → Warengruppe → Warenart → Artikel","área de surtido → grupo de productos → tipo de producto → artículo","área de sortimento → grupo de produtos → tipo de produto → artigo","область ассортимента → товарная группа → вид товара → артикул","Khu vực hàng → Nhóm hàng → Loại hàng → Mặt hàng","قسم التشكيلة ← مجموعة البضائع ← نوع البضاعة ← الصنف","Ürün çeşidi alanı → Ürün grubu → Ürün türü → Ürün (artikel)"),T4("Warengruppe → Artikel → Warenart → Sortimentsbereich","grupo de productos → artículo → tipo de producto → área de surtido","grupo de produtos → artigo → tipo de produto → área de sortimento","товарная группа → артикул → вид товара → область ассортимента","Nhóm hàng → Mặt hàng → Loại hàng → Khu vực hàng","مجموعة البضائع ← الصنف ← نوع البضاعة ← قسم التشكيلة","Ürün grubu → Ürün (artikel) → Ürün türü → Ürün çeşidi alanı"),T4("Artikel → Warenart → Warengruppe → Sortimentsbereich","artículo → tipo de producto → grupo de productos → área de surtido","artigo → tipo de produto → grupo de produtos → área de sortimento","артикул → вид товара → товарная группа → область ассортимента","Mặt hàng → Loại hàng → Nhóm hàng → Khu vực hàng","الصنف ← نوع البضاعة ← مجموعة البضائع ← قسم التشكيلة","Ürün (artikel) → Ürün türü → Ürün grubu → Ürün çeşidi alanı"),T4("Warenart → Sortimentsbereich → Artikel → Warengruppe","tipo de producto → área de surtido → artículo → grupo de productos","tipo de produto → área de sortimento → artigo → grupo de produtos","вид товара → область ассортимента → артикул → товарная группа","Loại hàng → Khu vực hàng → Mặt hàng → Nhóm hàng","نوع البضاعة ← قسم التشكيلة ← الصنف ← مجموعة البضائع","Ürün türü → Ürün çeşidi alanı → Ürün (artikel) → Ürün grubu")],k:0,x:T4("Sortimentsbereich (Lebensmittel) → Warengruppe (Milchprodukte) → Warenart (Joghurt) → Artikel (Fruchtjoghurt Erdbeere).","Sección del surtido (alimentos) → grupo de productos (lácteos) → tipo de producto (yogur) → artículo (yogur de fresa).","Área do sortimento (alimentos) → grupo de produtos (laticínios) → tipo de produto (iogurte) → artigo (iogurte de morango).","Раздел ассортимента (продукты) → товарная группа (молочные продукты) → вид товара (йогурт) → артикул (клубничный йогурт).","Khu vực hàng (thực phẩm) → nhóm hàng (sản phẩm sữa) → loại hàng (sữa chua) → mặt hàng (sữa chua dâu).","قسم التشكيلة (مواد غذائية) ← مجموعة البضائع (منتجات الحليب) ← نوع البضاعة (زبادي) ← الصنف (زبادي بالفراولة).","Ürün çeşidi alanı (gıda) → ürün grubu (süt ürünleri) → ürün türü (yoğurt) → ürün (çilekli yoğurt).")}]},
+ {id:"schild",m:10,n:"Preisbüro",t:"Preisauszeichnung",c:"#9b6b00",
+  i:T4("Im Preisbüro rattert eine alte Schreibmaschine. Sie druckt falsche Preisschilder. Stoppe sie!","En la oficina de precios traquetea una vieja máquina de escribir. Imprime etiquetas de precio falsas. ¡Detenla!","No escritório de preços uma velha máquina de escrever não para. Ela imprime etiquetas de preço erradas. Pare-a!","В ценовом бюро стучит старая пишущая машинка. Она печатает неправильные ценники. Останови её!","Trong phòng định giá, một chiếc máy đánh chữ cũ kêu lạch cạch. Nó in sai nhãn giá. Hãy chặn nó lại!","في مكتب الأسعار تطقطق آلة كاتبة قديمة. إنها تطبع بطاقات أسعار خاطئة. أوقفها!","Fiyat ofisinde eski bir daktilo takırdıyor. Yanlış fiyat etiketleri basıyor. Onu durdur!"),
+  r:T4("Gesamtpreis inkl. USt, gut lesbar. Grundpreis je 1 kg oder 1 l (seit 2022 nicht mehr je 100 g). Grundpreis = Preis : Menge in kg (oder l). Pfand getrennt angeben, nicht mitrechnen.","Precio total con IVA, bien legible. Precio por unidad por 1 kg o 1 l (desde 2022 ya no por 100 g). Precio por unidad = precio : cantidad en kg (o l). El depósito se indica aparte y no se incluye.","Preço total com imposto, bem legível. Preço por unidade por 1 kg ou 1 l (desde 2022 não mais por 100 g). Preço por unidade = preço : quantidade em kg (ou l). O depósito é indicado à parte e não entra no cálculo.","Общая цена с НДС, хорошо читаемая. Цена за единицу — за 1 кг или 1 л (с 2022 года не за 100 г). Цена за единицу = цена : количество в кг (или л). Залог указывается отдельно и не учитывается.","Tổng giá gồm thuế VAT, dễ đọc. Giá cơ sở cho 1 kg hoặc 1 l (từ 2022 không còn cho 100 g). Giá cơ sở = giá : khối lượng tính bằng kg (hoặc l). Tiền cược vỏ ghi riêng, không tính vào.","السعر الإجمالي شاملًا ضريبة القيمة المضافة، سهل القراءة. السعر الأساسي لكل 1 كغ أو 1 لتر (منذ 2022 لم يعد لكل 100 غ). السعر الأساسي = السعر ÷ الكمية بالكغ (أو باللتر). مبلغ التأمين (Pfand) يُذكر منفصلًا ولا يُحسب معه.","KDV dahil toplam fiyat, kolay okunur. Birim fiyat 1 kg veya 1 l başına (2022'den beri artık 100 g başına değil). Birim fiyat = fiyat : kg (veya l) cinsinden miktar. Depozito ayrı yazılır, hesaba katılmaz."),
+  q:[{q:T4("Ein Glas Honig (250 g) kostet 3,45 €. Berechne den Grundpreis je kg.","Un tarro de miel (250 g) cuesta 3,45 €. Calcula el precio por kg.","Um pote de mel (250 g) custa 3,45 €. Calcule o preço por kg.","Банка мёда (250 г) стоит 3,45 €. Рассчитай цену за кг.","Một hũ mật ong (250 g) giá 3,45 €. Hãy tính giá cơ sở cho mỗi kg.","برطمان عسل (250 غ) سعره 3,45 €. احسب السعر الأساسي لكل كغ.","Bir kavanoz bal (250 g) 3,45 € tutuyor. Kilogram başına birim fiyatı hesapla."),a:13.8,u:"€",x:T4("250 g = 0,25 kg · 3,45 : 0,25 = 13,80 € je kg","250 g = 0,25 kg · 3,45 : 0,25 = 13,80 € por kg","250 g = 0,25 kg · 3,45 : 0,25 = 13,80 € por kg","250 г = 0,25 кг · 3,45 : 0,25 = 13,80 € за кг","250 g = 0,25 kg · 3,45 : 0,25 = 13,80 € mỗi kg","250 غ = 0,25 كغ · 3,45 ÷ 0,25 = 13,80 € لكل كغ","250 g = 0,25 kg · 3,45 : 0,25 = kg başına 13,80 €")},
+     {q:T4("Seit 2022: In welcher Einheit muss der Grundpreis für Käse stehen?","Desde 2022: ¿en qué unidad debe indicarse el precio por unidad del queso?","Desde 2022: em que unidade deve estar o preço por unidade do queijo?","С 2022 года: в какой единице указывают цену за единицу для сыра?","Từ 2022: Giá cơ sở của phô mai phải ghi theo đơn vị nào?","منذ 2022: بأي وحدة يجب كتابة السعر الأساسي للجبن؟","2022'den beri: Peynirin birim fiyatı hangi birimle yazılmalı?"),
+      o:[T4("je 1 kg","por 1 kg","por 1 kg","за 1 кг","cho 1 kg","لكل 1 كغ","1 kg başına"),T4("je 100 g","por 100 g","por 100 g","за 100 г","cho 100 g","لكل 100 غ","100 g başına"),T4("je Packung","por paquete","por embalagem","за упаковку","cho mỗi gói","لكل عبوة","paket başına"),T4("je Scheibe","por loncha","por fatia","за ломтик","cho mỗi lát","لكل شريحة","dilim başına")],k:0,x:T4("Seit 28. Mai 2022 nur noch je 1 kg oder 1 l – „je 100 g“ ist nicht mehr erlaubt.","Desde el 28 de mayo de 2022 solo por 1 kg o 1 l; «por 100 g» ya no está permitido.","Desde 28 de maio de 2022 só por 1 kg ou 1 l – „por 100 g“ não é mais permitido.","С 28 мая 2022 года только за 1 кг или 1 л – «за 100 г» больше не разрешается.","Từ 28/5/2022 chỉ còn cho 1 kg hoặc 1 l – „cho 100 g“ không còn được phép.","منذ 28 مايو 2022 فقط لكل 1 كغ أو 1 لتر – «لكل 100 غ» لم يعد مسموحًا.","28 Mayıs 2022'den beri sadece 1 kg veya 1 l başına – „100 g başına“ artık yasak.")},
+     {pro:1,q:T4("Eine Flasche Saft (0,75 l) kostet 1,74 € plus 0,25 € Pfand. Berechne den Grundpreis je Liter.","Una botella de zumo (0,75 l) cuesta 1,74 € más 0,25 € de depósito. Calcula el precio por litro.","Uma garrafa de suco (0,75 l) custa 1,74 € mais 0,25 € de depósito. Calcule o preço por litro.","Бутылка сока (0,75 л) стоит 1,74 € плюс 0,25 € залога. Рассчитай цену за литр.","Một chai nước ép (0,75 l) giá 1,74 € cộng 0,25 € tiền cược vỏ. Hãy tính giá cơ sở cho mỗi lít.","زجاجة عصير (0,75 لتر) سعرها 1,74 € بالإضافة إلى 0,25 € تأمين. احسب السعر الأساسي لكل لتر.","Bir şişe meyve suyu (0,75 l) 1,74 € artı 0,25 € depozito. Litre başına birim fiyatı hesapla."),a:2.32,u:"€",x:T4("Das Pfand gehört nicht in den Grundpreis · 1,74 : 0,75 = 2,32 € je l","El depósito no entra en el precio base · 1,74 : 0,75 = 2,32 € por l","O depósito não entra no preço base · 1,74 : 0,75 = 2,32 € por l","Залог не входит в базовую цену · 1,74 : 0,75 = 2,32 € за л","Tiền cược vỏ không tính vào giá cơ sở · 1,74 : 0,75 = 2,32 € mỗi l","مبلغ التأمين لا يدخل في السعر الأساسي · 1,74 ÷ 0,75 = 2,32 € لكل لتر","Depozito birim fiyata girmez · 1,74 : 0,75 = litre başına 2,32 €")}]},
+ {id:"code",m:11,n:"Etiketten-Labor",t:"Warenkennzeichnung und GTIN",c:"#1e6b5c",
+  i:T4("Im Labor leuchten Etiketten grün im Dunkeln. Lies sie genau – sonst bleibt die Tür zu.","En el laboratorio las etiquetas brillan verdes en la oscuridad. Léelas con atención; si no, la puerta seguirá cerrada.","No laboratório as etiquetas brilham verdes no escuro. Leia com atenção – senão a porta continua fechada.","В лаборатории этикетки светятся зелёным в темноте. Читай их внимательно, иначе дверь останется закрытой.","Trong phòng thí nghiệm, các nhãn phát sáng màu xanh trong bóng tối. Hãy đọc kỹ – nếu không cửa sẽ vẫn đóng.","في المختبر تضيء الملصقات باللون الأخضر في الظلام. اقرأها بدقة – وإلا يبقى الباب مغلقًا.","Laboratuvarda etiketler karanlıkta yeşil parlıyor. Dikkatle oku – yoksa kapı kapalı kalır."),
+  r:T4("MHD „mindestens haltbar bis“: danach oft noch essbar, Verkauf mit Hinweis möglich. Verbrauchsdatum „zu verbrauchen bis“: danach nicht mehr verkaufen. Prüfzeichen: GS, VDE. Umweltzeichen: Blauer Engel.","Fecha de consumo preferente „mindestens haltbar bis“: después a menudo aún se puede comer y vender con aviso. Fecha de caducidad „zu verbrauchen bis“: después ya no se vende. Sello de control: GS, VDE. Sello ecológico: Ángel Azul.","Data de validade mínima „mindestens haltbar bis“: depois muitas vezes ainda dá para comer e vender com aviso. Data limite „zu verbrauchen bis“: depois não se vende mais. Selo de teste: GS, VDE. Selo ecológico: Anjo Azul.","Срок годности «mindestens haltbar bis»: после него продукт часто ещё съедобен, можно продавать с пометкой. Дата употребления «zu verbrauchen bis»: после неё продавать нельзя. Знак проверки: GS, VDE. Экознак: «Голубой ангел».","Hạn sử dụng tốt nhất (MHD) „dùng tốt nhất trước“: sau đó thường vẫn ăn được, có thể bán kèm ghi chú. Hạn dùng „phải dùng trước“: sau đó không được bán nữa. Dấu kiểm định: GS, VDE. Nhãn môi trường: Blauer Engel (Thiên thần xanh).","تاريخ الصلاحية الأدنى MHD «صالح على الأقل حتى»: بعده غالبًا لا يزال صالحًا للأكل، ويمكن البيع مع تنبيه. تاريخ الاستهلاك «يُستهلك حتى»: بعده لا يُباع. علامات الفحص: GS، VDE. علامة البيئة: الملاك الأزرق.","TETT (MHD) „en az … tarihine kadar dayanır“: sonrasında çoğu zaman hâlâ yenebilir, uyarıyla satılabilir. Son tüketim tarihi „… tarihine kadar tüketilmeli“: sonrasında artık satılmaz. Kontrol işaretleri: GS, VDE. Çevre etiketi: Mavi Melek."),
+  q:[{q:T4("Auf Hackfleisch steht „zu verbrauchen bis 08.12.“. Heute ist der 09.12. Was gilt?","En la carne picada pone „zu verbrauchen bis 08.12.“ (consumir antes del 08.12.). Hoy es 09.12. ¿Qué se aplica?","Na carne moída está escrito „zu verbrauchen bis 08.12.“ (consumir até 08.12.). Hoje é 09.12. O que vale?","На фарше написано «zu verbrauchen bis 08.12.» (употребить до 08.12.). Сегодня 09.12. Что делать?","Trên gói thịt xay ghi „phải dùng trước 08.12.“. Hôm nay là 09.12. Điều gì áp dụng?","على اللحم المفروم مكتوب «يُستهلك حتى 08.12.». اليوم هو 09.12. ما الحكم؟","Kıymanın üzerinde „08.12.'ye kadar tüketilmeli“ yazıyor. Bugün 09.12. Ne geçerli?"),
+      o:[T4("nicht mehr verkaufen","ya no se puede vender","não vender mais","больше не продавать","không được bán nữa","لا يُباع بعد الآن","artık satılmaz"),T4("mit Hinweis billiger verkaufen","venderla más barata con aviso","vender mais barato com aviso","продавать дешевле с пометкой","bán rẻ hơn kèm ghi chú","يُباع أرخص مع تنبيه","uyarıyla daha ucuza satılır"),T4("ganz normal verkaufen","venderla con normalidad","vender normalmente","продавать как обычно","bán bình thường","يُباع بشكل عادي","normal şekilde satılır"),T4("einfrieren und weiter verkaufen","congelarla y seguir vendiéndola","congelar e continuar vendendo","заморозить и продолжать продавать","đông lạnh rồi bán tiếp","يُجمَّد ويُباع لاحقًا","dondurulup satılmaya devam edilir")],k:0,x:T4("Verbrauchsdatum bei leicht verderblicher Ware: Danach darf sie nicht mehr verkauft werden.","Fecha de caducidad en productos muy perecederos: después ya no se pueden vender.","Data de validade em mercadorias muito perecíveis: depois dela não podem mais ser vendidas.","Срок годности у скоропортящихся товаров: после него продавать нельзя.","Hạn dùng ở hàng dễ hỏng: sau đó không được bán nữa.","تاريخ الاستهلاك في البضائع سريعة التلف: بعده لا يجوز بيعها.","Çabuk bozulan ürünlerde son tüketim tarihi: sonrasında artık satılamaz.")},
+     {q:T4("Welches Zeichen bedeutet „geprüfte Sicherheit“?","¿Qué sello significa «seguridad comprobada»?","Qual selo significa „segurança testada“?","Какой знак означает «проверенная безопасность»?","Dấu nào có nghĩa là „an toàn đã được kiểm định“?","أي علامة تعني «سلامة مفحوصة»؟","Hangi işaret „test edilmiş güvenlik“ anlamına gelir?"),
+      o:[T4("GS-Zeichen","sello GS","selo GS","знак GS","dấu GS","علامة GS","GS işareti"),T4("Blauer Engel","Ángel Azul","Anjo Azul","«Голубой ангел»","Blauer Engel (Thiên thần xanh)","الملاك الأزرق","Mavi Melek"),T4("Fairtrade","Fairtrade","Fairtrade","Fairtrade","Fairtrade","Fairtrade (التجارة العادلة)","Fairtrade"),T4("EU-Bio-Siegel","sello ecológico de la UE","selo orgânico da UE","эко-знак ЕС","dấu hữu cơ EU","شعار الزراعة العضوية للاتحاد الأوروبي","AB organik logosu")],k:0,x:T4("Prüfzeichen: GS = geprüfte Sicherheit, außerdem VDE. Blauer Engel = Umweltzeichen.","Sellos de control: GS = seguridad comprobada, además VDE. Ángel Azul = sello ecológico.","Selos de teste: GS = segurança testada, também VDE. Anjo Azul = selo ambiental.","Знаки проверки: GS = проверенная безопасность, также VDE. «Голубой ангел» = экознак.","Dấu kiểm định: GS = an toàn đã được kiểm định, ngoài ra VDE. Blauer Engel = nhãn môi trường.","علامات الفحص: GS = سلامة مفحوصة، وأيضًا VDE. الملاك الأزرق = علامة بيئية.","Kontrol işaretleri: GS = test edilmiş güvenlik, ayrıca VDE. Mavi Melek = çevre etiketi.")},
+     {pro:1,q:T4("Ein Joghurt ist einen Tag über dem MHD. Was darf der Händler tun?","Un yogur lleva un día pasado de la fecha de consumo preferente. ¿Qué puede hacer el comerciante?","Um iogurte está um dia depois da data de validade mínima. O que o comerciante pode fazer?","У йогурта на один день истёк срок годности (MHD). Что может сделать продавец?","Một hộp sữa chua đã quá hạn MHD một ngày. Người bán được làm gì?","زبادي تجاوز تاريخ MHD بيوم واحد. ماذا يجوز للتاجر أن يفعل؟","Bir yoğurdun TETT'si bir gün geçmiş. Satıcı ne yapabilir?"),
+      o:[T4("Mit Hinweis verkaufen, wenn er einwandfrei ist","Venderlo con aviso si está en perfecto estado","Vender com aviso, se estiver em perfeito estado","Продать с пометкой, если он в порядке","Bán kèm ghi chú nếu nó vẫn còn tốt","بيعه مع تنبيه إذا كان سليمًا","Kusursuzsa uyarıyla satabilir"),T4("Er muss ihn sofort wegwerfen","Tiene que tirarlo enseguida","Ele precisa jogar fora na hora","Он обязан сразу выбросить","Phải vứt ngay","يجب أن يرميه فورًا","Hemen atmak zorunda"),T4("Das MHD überkleben","Tapar la fecha con una etiqueta","Colar algo por cima da data","Заклеить дату","Dán đè lên hạn MHD","تغطية تاريخ MHD بملصق","TETT'nin üstüne etiket yapıştırmak"),T4("Er darf ihn nur verschenken","Solo puede regalarlo","Ele só pode dar de presente","Он может его только подарить","Chỉ được cho không","يجوز له فقط أن يهديه","Sadece hediye edebilir")],k:0,x:T4("Nach dem MHD ist Ware oft noch essbar und darf mit Hinweis verkauft werden – der Händler haftet dann für die Qualität.","Después de la fecha de consumo preferente, la mercancía suele seguir siendo comestible y puede venderse con aviso; el comerciante responde entonces de la calidad.","Depois do prazo „consumir de preferência até“ a mercadoria muitas vezes ainda pode ser consumida e pode ser vendida com aviso – o comerciante passa a responder pela qualidade.","После «срока минимальной годности» товар часто ещё съедобен и его можно продавать с пометкой – тогда за качество отвечает продавец.","Sau hạn MHD hàng thường vẫn ăn được và có thể bán kèm ghi chú – khi đó người bán chịu trách nhiệm về chất lượng.","بعد تاريخ MHD تكون البضاعة غالبًا صالحة للأكل ويجوز بيعها مع تنبيه – ويصبح التاجر مسؤولًا عن الجودة.","TETT'den sonra ürün çoğu zaman hâlâ yenebilir ve uyarıyla satılabilir – bu durumda kaliteden satıcı sorumludur.")}]}];
+/* Antwortpositionen mischen (fest, damit Tafel und Handy gleich sind) */
+ST.forEach((S,s)=>S.q.forEach((q,i)=>{if(q.o&&q.k===0){const r=(s*2+i+1)%4;q.o=q.o.slice(r).concat(q.o.slice(0,r));q.k=(4-r)%4;}}));
+const NQ=ST.length*3;
+const UI={
+ rule:T4("Ihr spielt zu zweit mit einem Handy. Geht auf dem Grundriss von Raum zu Raum. In jedem Raum warten 3 Aufgaben und ein geheimer Buchstabe. Sammelt die Buchstaben: Sie ergeben das Codewort für den Notausgang.","Jugáis en parejas con un móvil. Id de sala en sala por el plano. En cada sala hay 3 tareas y una letra secreta. Juntad las letras: forman la palabra clave para la salida de emergencia.","Vocês jogam em dupla com um celular. Andem de sala em sala pela planta. Em cada sala há 3 tarefas e uma letra secreta. Juntem as letras: elas formam a senha para a saída de emergência.","Вы играете вдвоём на одном телефоне. Переходите по плану из комнаты в комнату. В каждой комнате 3 задания и тайная буква. Собирайте буквы: из них складывается кодовое слово для запасного выхода.","Hai bạn chơi chung một điện thoại. Đi từ phòng này sang phòng khác trên sơ đồ mặt bằng. Mỗi phòng có 3 nhiệm vụ và một chữ cái bí mật. Hãy thu thập các chữ cái: chúng tạo thành mật mã của lối thoát hiểm.","تلعبان معًا بهاتف واحد. انتقلا على المخطط من غرفة إلى غرفة. في كل غرفة 3 مهام وحرف سري. اجمعا الحروف: إنها تكوّن كلمة السر لمخرج الطوارئ.","İkiniz bir telefonla oynuyorsunuz. Kat planında odadan odaya gidin. Her odada 3 görev ve gizli bir harf var. Harfleri toplayın: acil çıkışın şifresini oluşturuyorlar."),
+ wait:T4("Ihr seid drin! Wartet auf den Start.","¡Estáis dentro! Esperad al inicio.","Vocês entraram! Esperem o início.","Вы в игре! Ждите начала.","Các bạn đã vào! Hãy chờ bắt đầu.","أنتما في الداخل! انتظرا البداية.","İçeridesiniz! Başlamasını bekleyin."),
+ map:T4("Wählt einen Raum im Grundriss.","Elegid una sala en el plano.","Escolham uma sala na planta.","Выберите комнату на плане.","Chọn một phòng trên sơ đồ mặt bằng.","اختارا غرفة في المخطط.","Kat planında bir oda seçin."),
+ lock:T4("Der Notausgang öffnet sich nach 8 Räumen.","La salida de emergencia se abre después de 8 salas.","A saída de emergência abre depois de 8 salas.","Запасной выход откроется после 8 комнат.","Lối thoát hiểm mở sau 8 phòng.","يُفتح مخرج الطوارئ بعد 8 غرف.","Acil çıkış 8 odadan sonra açılır."),
+ check:T4("Prüfen","Comprobar","Verificar","Проверить","Kiểm tra","تحقّق","Kontrol et"),
+ ok:T4("Richtig!","¡Correcto!","Correto!","Верно!","Đúng rồi!","صحيح!","Doğru!"),
+ w1:T4("Noch nicht. Schaut in die Notiz und versucht es noch einmal.","Todavía no. Mirad la nota y probad otra vez.","Ainda não. Olhem a anotação e tentem de novo.","Пока нет. Посмотрите заметку и попробуйте ещё раз.","Chưa đúng. Hãy xem ghi chú và thử lại.","ليس بعد. انظرا في الملاحظة وحاولا مرة أخرى.","Henüz değil. Nota bakın ve tekrar deneyin."),
+ w2:T4("Leider falsch. So geht es:","Lo siento, incorrecto. Así es:","Que pena, errado. A solução é:","К сожалению, неверно. Вот решение:","Tiếc là sai. Cách làm đúng:","للأسف خطأ. هكذا يكون الحل:","Maalesef yanlış. Doğrusu şöyle:"),
+ next:T4("Weiter","Seguir","Continuar","Дальше","Tiếp","التالي","Devam"),
+ back:T4("Zum Grundriss","Al plano","Para a planta","К плану","Về sơ đồ mặt bằng","إلى المخطط","Kat planına"),
+ rez:T4("Notiz","Nota","Anotação","Заметка","Ghi chú","ملاحظة","Not"),
+ pro:T4("Profi-Aufgabe – doppelte Punkte","Tarea profesional – puntos dobles","Tarefa profissional – pontos em dobro","Задание для профи – двойные очки","Nhiệm vụ chuyên gia – điểm gấp đôi","مهمة للمحترفين – نقاط مضاعفة","Uzman görevi – çift puan"),
+ skip:T4("Profi-Aufgabe überspringen","Saltar la tarea profesional","Pular a tarefa profissional","Пропустить задание для профи","Bỏ qua nhiệm vụ chuyên gia","تخطّي مهمة المحترفين","Uzman görevini atla"),
+ time:T4("Die Zeit ist um. Schaut auf die Tafel.","Se acabó el tiempo. Mirad la pizarra.","O tempo acabou. Olhem para o quadro.","Время вышло. Смотрите на доску.","Hết giờ. Hãy nhìn lên bảng.","انتهى الوقت. انظرا إلى السبورة.","Süre doldu. Tahtaya bakın."),
+ pause:T4("Pause. Schaut auf die Tafel.","Pausa. Mirad la pizarra.","Pausa. Olhem para o quadro.","Пауза. Смотрите на доску.","Tạm dừng. Hãy nhìn lên bảng.","استراحة. انظرا إلى السبورة.","Mola. Tahtaya bakın."),
+ done:T4("Raum geschafft! Euer Buchstabe:","¡Sala superada! Vuestra letra:","Sala concluída! A letra de vocês:","Комната пройдена! Ваша буква:","Đã xong phòng! Chữ cái của các bạn:","أنجزتما الغرفة! حرفكما:","Oda tamam! Harfiniz:"),
+ all:T4("Alle Räume geschafft!","¡Todas las salas superadas!","Todas as salas concluídas!","Все комнаты пройдены!","Đã xong tất cả các phòng!","أنجزتما كل الغرف!","Tüm odalar tamam!"),
+ enter:T4("Ergebnis eintippen","Escribid el resultado","Digitem o resultado","Введите результат","Nhập kết quả","أدخلا النتيجة","Sonucu yazın"),
+ team:T4("Wie heißt euer Team?","¿Cómo se llama vuestro equipo?","Qual é o nome da equipe de vocês?","Как называется ваша команда?","Đội của các bạn tên là gì?","ما اسم فريقكما؟","Takımınızın adı ne?"),
+ cw:T4("Notausgang: Gebt das Codewort ein. Tipp: Die Buchstaben stehen in der Reihenfolge Modul 1 bis 11.","Salida de emergencia: escribid la palabra clave. Pista: las letras van en el orden del módulo 1 al 11.","Saída de emergência: digitem a senha. Dica: as letras seguem a ordem do módulo 1 ao 11.","Запасной выход: введите кодовое слово. Подсказка: буквы идут по порядку модулей с 1 по 11.","Lối thoát hiểm: Hãy nhập mật mã. Mẹo: Các chữ cái theo thứ tự Mô-đun 1 đến 11.","مخرج الطوارئ: أدخلا كلمة السر. تلميح: الحروف بترتيب الوحدة 1 إلى 11.","Acil çıkış: Şifreyi girin. İpucu: Harfler Modül 1'den 11'e sırayla."),
+ cwok:T4("Die Tür springt auf. Ihr seid frei!","La puerta se abre de golpe. ¡Sois libres!","A porta se abre. Vocês estão livres!","Дверь распахивается. Вы свободны!","Cửa bật mở. Các bạn được tự do!","الباب ينفتح. أنتما أحرار!","Kapı açılıyor. Özgürsünüz!"),
+ cwbad:T4("Die Tür bleibt zu. Prüft die Buchstaben.","La puerta sigue cerrada. Revisad las letras.","A porta continua fechada. Confiram as letras.","Дверь не открывается. Проверьте буквы.","Cửa vẫn đóng. Hãy kiểm tra các chữ cái.","الباب يبقى مغلقًا. تحقّقا من الحروف.","Kapı kapalı kalıyor. Harfleri kontrol edin."),
+ letters:T4("Eure Buchstaben","Vuestras letras","Suas letras","Ваши буквы","Các chữ cái của các bạn","حروفكما","Harfleriniz"),
+ exit:T4("Notausgang","Salida de emergencia","Saída de emergência","Запасной выход","Lối thoát hiểm","مخرج الطوارئ","Acil çıkış")};
+function parseNum(v){let s=String(v==null?"":v).replace(/[^\d,.\-−]/g,"").replace("−","-");if(!s||!/\d/.test(s))return NaN;
+  if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");
+  else if(s.includes(","))s=s.replace(",",".");
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  return parseFloat(s);}
+function isRight(q,v){if(q.o)return Number.isInteger(v)&&v===q.k;const x=parseNum(v);return Number.isFinite(x)&&Math.abs(x-q.a)<0.006;}
+const fmtA=q=>q.o?q.o[q.k][0]:(q.a.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+q.u);
+const fin=c=>c>="2";
+function stDone(res,s){const a=res.substr(s*3,3);return fin(a[0])&&fin(a[1])&&fin(a[2]);}
+function doneCount(res){let n=0;for(let s=0;s<ST.length;s++)if(stDone(res,s))n++;return n;}
+const unlocked=()=>true;
+const EXIT=ST.length;
+const cwNorm=s=>String(s||"").toUpperCase().replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/[^A-Z]/g,"");
+
+/* Grundriss des Kaufhauses (SVG): 3 × 4 Räume, Raum 12 = Notausgang */
+const CELL=(i)=>({x:105+195*(i%3),y:112+195*Math.floor(i/3)});
+function planSVG(o){
+  o=o||{};const res=o.res||"",at=o.at||{};
+  let s=`<svg class="map" viewBox="0 0 600 800" role="img" aria-label="Grundriss des Kaufhauses mit elf Räumen und Notausgang">
+  <defs><radialGradient id="fog" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="var(--floor2)"/><stop offset="1" stop-color="var(--floor)"/></radialGradient>
+  <pattern id="tile" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs>
+  <rect width="600" height="800" fill="url(#fog)"/><rect width="600" height="800" fill="url(#tile)"/>`;
+  for(let i=0;i<12;i++){const c=CELL(i);s+=`<rect x="${c.x-95}" y="${c.y-95}" width="190" height="190" fill="none" stroke="var(--wall)" stroke-width="5"/>`;}
+  /* Türen: Lücken in den Wänden */
+  for(let r=0;r<4;r++)for(let k=0;k<2;k++){const c=CELL(r*3+k);s+=`<rect x="${c.x+90}" y="${c.y-16}" width="15" height="32" fill="var(--floor2)"/>`;}
+  for(let r=0;r<3;r++)for(let k=0;k<3;k++){const c=CELL(r*3+k);s+=`<rect x="${c.x-16}" y="${c.y+90}" width="32" height="15" fill="var(--floor2)"/>`;}
+  const e=CELL(1);s+=`<rect x="${e.x-40}" y="0" width="80" height="18" fill="var(--accent)" opacity=".8"/><text x="${e.x}" y="13" font-size="12" text-anchor="middle" fill="#000">EINGANG</text>`;
+  const pin=(i,S,lab,sub,col,ico,d,cur,n)=>{const c=CELL(i);return `<g class="pin" data-s="${n}" transform="translate(${c.x} ${c.y-12})" style="color:${col}">
+     ${cur?`<circle r="46" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="8 6"/>`:""}
+     <circle class="bg" r="36" fill="${col}"/><svg x="-23" y="-23" width="46" height="46" viewBox="0 0 64 64">${ico}</svg>
+     ${d?`<circle cx="27" cy="-27" r="14" fill="var(--ok)" stroke="#fff" stroke-width="3"/><text x="27" y="-21" font-size="17" text-anchor="middle" fill="#000">${d}</text>`:""}
+     <text y="58" font-size="16" text-anchor="middle" fill="var(--ink)">${h(lab)}</text>
+     <text y="76" font-size="13" text-anchor="middle" fill="var(--muted)" font-weight="700">${h(sub)}</text>
+     ${at[n]?`<g transform="translate(-34 -34)"><circle r="15" fill="var(--accent)" stroke="#fff" stroke-width="3"/><text y="6" font-size="16" text-anchor="middle" fill="#000">${at[n]}</text></g>`:""}</g>`;};
+  ST.forEach((S,i)=>{s+=pin(ROOM[i],S,S.n,"Modul "+S.m,S.c,ICON[S.id],res&&stDone(res,i)?(o.letters?WORD[i]:"✓"):"",o.cur===i,i);});
+  const nd=res?doneCount(res):0;s+=pin(11,null,"Notausgang",o.esc?"offen":(res&&nd<NEED?"ab 8 Räumen":"Codewort"),"#b3261e",ICON.exit,o.esc?"✓":"",false,EXIT);
+  return s+`</svg>`;}
+const ROOM=[1,2,0,3,4,5,6,7,8,9,10]; /* Modul 1 → Raum 1 (oben Mitte), Modul 2 → Raum 2, Modul 3 → Raum 0 … */
+const heroSVG=S=>`<svg viewBox="0 0 64 64" style="color:${S.c}">${ICON[S.id]}</svg>`;
+</script>
+<script>
+/* =========================================================
+   TAFEL (Lehrkraft, Smartboard)
+   ========================================================= */
+const PHASES=["Start","Rallye","Auswertung","Sieger"];
+function tafelApp(){
+  $("tafel").hidden=false;
+  const KEY="spukkaufhaus_tafel";
+  const fresh=()=>({code:codeGen(),ph:0,tm:{},open:false,dur:40,end:0,left:40*60,kick:[],url:"",spot:-1});
+  let T=store(KEY);if(!T||!T.code){T=fresh();store(KEY,T);}
+  let conn={up:0,all:2},pubT=null,subbed="",lastPub=0,rT=null;
+  const net=new Net(onMsg,c=>{conn=c;if(c.up)pub(true);renderHead();});
+  function sub(){if(subbed!==T.code){subbed=T.code;net.sub(T.code+"/in");}}
+  sub();
+  const save=()=>store(KEY,T);
+  const teams=()=>Object.keys(T.tm);
+  const rem=()=>Math.max(0,Math.round(T.open?(T.end-Date.now())/1000:T.left));
+  function ranking(){return teams().map(id=>({id,...T.tm[id]})).sort((a,b)=>b.sc-a.sc||a.lt-b.lt);}
+
+  function onMsg(t,p){
+    if(t!==NS+T.code+"/in"||!p||!p.p)return;
+    const pid=clean(p.p,12);if(T.kick.includes(pid))return;
+    if(p.k==="hi"){const n=clean(p.n,20)||"Team";
+      if(!T.tm[pid])T.tm[pid]={n,sc:0,res:"0".repeat(NQ),at:-1,lt:0,esc:0,cwn:0};else T.tm[pid].n=n;}
+    else if(!T.tm[pid])return;
+    else if(p.k==="at"&&Number.isInteger(p.s)&&p.s>=-1&&p.s<=EXIT)T.tm[pid].at=p.s;
+    else if(p.k==="cw"&&T.ph===1&&T.open&&rem()>0){const M=T.tm[pid];if(M.esc||doneCount(M.res)<NEED||!Number.isInteger(p.n)||p.n!==(M.cwn||0))return;M.cwn=(M.cwn||0)+1;M.at=EXIT;
+      if(cwNorm(p.v)===WORD){M.esc=Date.now();M.sc+=BONUS;M.lt=Date.now();}}
+    else if((p.k==="a"||p.k==="skip")&&T.ph===1&&T.open&&rem()>0){
+      const s=p.s,i=p.i;if(!Number.isInteger(s)||!Number.isInteger(i)||s<0||s>=ST.length||i<0||i>2)return;
+      const M=T.tm[pid],idx=s*3+i,cur=M.res[idx];if(!unlocked(M.res,s)||fin(cur)||p.n!==cur)return; /* n = Stand beim Absenden: doppelte Nachrichten zählen nicht doppelt */
+      for(let j=0;j<i;j++)if(!fin(M.res[s*3+j]))return; /* Reihenfolge innerhalb des Ortes */
+      const q=ST[s].q[i];let nc;
+      if(p.k==="skip"){if(!q.pro||cur!=="0")return;nc="5";}
+      else{const ok=isRight(q,q.o?p.v:String(p.v).slice(0,20));const P=q.pro?PTS.p:PTS.b;
+        if(ok){nc=cur==="0"?"2":"3";M.sc+=cur==="0"?P[0]:P[1];M.lt=Date.now();}else nc=cur==="0"?"1":"4";}
+      M.res=M.res.slice(0,idx)+nc+M.res.slice(idx+1);M.at=s;}
+    else return;
+    save();pub();if(!rT)rT=setTimeout(()=>{rT=null;render();},300);
+  }
+  function pub(force){
+    const now=Date.now();if(!force&&now-lastPub<300){clearTimeout(pubT);pubT=setTimeout(()=>pub(true),320);return;}lastPub=now;
+    const tm={};teams().forEach(id=>{const x=T.tm[id];tm[id]=[x.n,x.sc,x.res,x.esc?1:0,x.cwn||0];});
+    const rk=ranking().map(x=>x.id);
+    net.pub(T.code+"/st",{ph:T.ph,open:T.open,rem:rem(),tm,rk,kick:T.kick.slice(-40)},true);}
+  setInterval(()=>pub(true),5000);
+  setInterval(()=>{if(T.ph===1){const r=rem();if(T.open&&r<=0){T.open=false;T.left=0;save();pub(true);render();Music.stop();}
+      const c=$("clk");if(c){c.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");c.classList.toggle("low",r<=60);}
+      Music.tempo(T.open&&r<=60);}},500);
+
+  function joinUrl(){const extra=LOCAL?"&bc=1":"";
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+extra;
+    if(T.url){const u=T.url.trim();return u+(u.includes("?")?"&":"?")+"s="+T.code+extra;}
+    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+extra;return "";}
+  window.QR_URL=joinUrl; /* QR-Knopf (qr_button.js) zeigt den Beitritts-Link fürs Handy */
+  function drawQR(canvas,text){if(!canvas)return;
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    if(!text||typeof QRLib==="undefined"){ctx.fillStyle="#999";ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillText("keine Adresse",canvas.width/2,canvas.height/2);return;}
+    const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(text);q.make();
+    const n=q.getModuleCount(),cell=Math.floor(canvas.width/(n+4)),off=Math.floor((canvas.width-cell*n)/2);
+    ctx.fillStyle="#000";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))ctx.fillRect(off+c*cell,off+r*cell,cell,cell);}
+  function renderHead(){
+    $("steps").innerHTML=PHASES.map((p,i)=>`<button data-ph="${i}" class="${i===T.ph?"on":""}">${i+1} ${p}</button>`).join("");
+    $("steps").querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.ph));
+    $("miniCode").textContent="Code "+T.code;$("miniN").textContent=teams().length+" Teams";
+    $("conn").innerHTML=`<span class="dot ${conn.up?"on":""}"></span>${conn.up?"verbunden":"keine Verbindung"}`;
+    drawQR($("qrSmall"),joinUrl());Music.head();}
+  function go(ph){T.ph=ph;if(ph!==1&&T.open){T.left=rem();T.open=false;}
+    if(ph!==1)Music.stop();if(ph===3)Music.fanfare();save();pub(true);render();}
+  function render(){renderHead();const M=$("tMain");
+    if(T.ph===0)return rStart(M);if(T.ph===1)return rRally(M);if(T.ph===2)return rEval(M);return rWin(M);}
+
+  function rStart(M){
+    M.innerHTML=`<div class="join"><div><canvas id="qrBig" width="600" height="600"></canvas><div class="code" style="text-align:center">${T.code}</div>
+      <p class="muted" style="text-align:center;word-break:break-all" id="jU"></p></div>
+      <div><h2 class="spook flick" style="font-size:3rem">Nachtschicht im Kaufhaus Hansa</h2>
+      <p style="font-size:1.3rem">Lernfeld 4 · Modul 1–11 · Waren präsentieren</p>
+      <div class="box" style="font-size:1.15rem;margin-bottom:10px;border-color:var(--brand)">Ihr wart nach Ladenschluss noch im Kaufhaus. Jetzt sind alle Türen zu. In elf Räumen spukt es. Nur wer die Rätsel löst, findet das Codewort für den Notausgang.</div>
+      <div class="box" style="font-size:1.2rem"><ol style="margin:0;padding-left:1.2em">
+        <li>Bildet <b>Zweierteams</b>. Ein Handy pro Team. Scannt den QR-Code.</li>
+        <li>Geht auf dem Grundriss <b>von Raum zu Raum</b>. Die Reihenfolge wählt ihr selbst.</li>
+        <li>In jedem Raum: 2 Aufgaben + 1 <span class="pro">Profi</span>-Aufgabe (doppelte Punkte, darf übersprungen werden).</li>
+        <li>Falsch? Ihr habt einen 2. Versuch – mit Notiz.</li>
+        <li>Jeder geschaffte Raum verrät einen <b>Buchstaben</b>. Ab 8 Räumen dürft ihr das <b>Codewort</b> am Notausgang eingeben: +300 Punkte.</li></ol></div>
+      <div class="satz">Satzbausteine: „Die Ware gehört in …, weil …“ · „Das ist verkaufsstark, da …“ · „Der Fachbegriff dafür ist …“</div>
+      <h3 style="margin-top:16px">Teams (${teams().length}) <small class="muted">Antippen = entfernen</small></h3>
+      <div class="nicks">${teams().map(id=>`<button data-k="${id}">${h(T.tm[id].n)}</button>`).join("")||`<span class="muted">Noch niemand da …</span>`}</div>
+      ${location.protocol.startsWith("http")||LOCAL?"":`<label style="display:block;margin-top:12px">Internetadresse dieser Seite (nur nötig, wenn die Datei lokal geöffnet ist)<input id="tUrl" value="${h(T.url)}" placeholder="https://…/nachtschicht/"></label>`}
+      <div class="ctrl" style="margin-top:16px">Spielzeit: ${[30,40,50,60].map(m=>`<button data-d="${m}" class="${T.dur===m?"pri":""}">${m} min</button>`).join("")}</div>
+      <div class="ctrl"><button class="pri" id="bGo" style="font-size:1.2rem">Rallye starten</button><button id="bNew">Neue Sitzung</button></div></div></div>`;
+    drawQR($("qrBig"),joinUrl());$("jU").textContent=joinUrl();
+    if($("tUrl"))$("tUrl").onchange=e=>{T.url=e.target.value;save();render();};
+    M.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const id=b.dataset.k;delete T.tm[id];T.kick.push(id);save();pub(true);render();});
+    M.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{T.dur=+b.dataset.d;if(!T.open)T.left=T.dur*60;save();render();});
+    $("bGo").onclick=()=>{T.ph=1;T.left=T.dur*60;T.end=Date.now()+T.left*1000;T.open=true;save();pub(true);render();Music.auto();};
+    $("bNew").onclick=()=>{if(window.confirm("Neue Sitzung starten? Alle Teams und Punkte werden gelöscht.")){const u=T.url;T=fresh();T.url=u;save();sub();pub(true);render();}};}
+
+  function rRally(M){
+    const at={};teams().forEach(id=>{const a=T.tm[id].at;if(a>=0)at[a]=(at[a]||0)+1;});
+    const r=rem(),rk=ranking();
+    M.innerHTML=`<div class="rally"><div class="box" style="padding:8px">${planSVG({at})}</div>
+     <div><div class="row" style="justify-content:space-between"><div><div class="muted">Restzeit</div><div class="clock" id="clk">${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}</div></div>
+      <div class="ctrl">${T.open?`<button id="bPause">Pause</button>`:`<button class="pri" id="bRun">${r>0?"Weiter":"Zeit ist um"}</button>`}<button id="bPlus">+5 min</button><button id="bStop">Beenden → Auswertung</button></div></div>
+      <h3 style="margin-top:12px">Rangliste</h3>
+      <ol class="lb">${rk.map((x,i)=>`<li><b class="r">${i+1}.</b><span>${x.esc?"<b style='color:var(--brand)'>[frei]</b> ":""}${h(x.n)}<div class="dots">${ST.map((_,s)=>`<i class="${stDone(x.res,s)?"d":""}" title="${h(ST[s].n)}"></i>`).join("")}</div></span><span class="muted">${x.esc?"entkommen":x.at===EXIT?"Notausgang":x.at>=0?h(ST[x.at].n):"–"}</span><b class="p">${x.sc}</b></li>`).join("")||`<li><span></span><span class="muted">Noch keine Teams</span></li>`}</ol>
+      <div class="satz">Entkommen: <b>${teams().filter(id=>T.tm[id].esc).length}</b> von ${teams().length} Teams</div>
+      <div class="satz">Satzbausteine: „Die Ware gehört in …, weil …“ · „Das ist verkaufsstark, da …“ · „Der Fachbegriff dafür ist …“</div></div></div>`;
+    if($("bPause"))$("bPause").onclick=()=>{T.left=rem();T.open=false;save();pub(true);render();Music.stop();};
+    if($("bRun"))$("bRun").onclick=()=>{if(rem()<=0)return;T.end=Date.now()+T.left*1000;T.open=true;save();pub(true);render();Music.auto();};
+    $("bPlus").onclick=()=>{if(T.open)T.end+=300000;else T.left+=300;save();pub(true);render();};
+    $("bStop").onclick=()=>go(2);}
+
+  function stats(){/* je Aufgabe: Anteil richtig im 1. Versuch unter allen, die geantwortet haben */
+    const out=[];ST.forEach((S,s)=>S.q.forEach((q,i)=>{let n=0,r1=0,r2=0;
+      teams().forEach(id=>{const c=T.tm[id].res[s*3+i];if(c==="0"||c==="5")return;n++;if(c==="2")r1++;else if(c==="3")r2++;});
+      out.push({s,i,n,r1,r2,p:n?r1/n:null});}));return out;}
+  function rEval(M){
+    const st=stats(),hard=st.filter(x=>x.n>=1&&x.p!==null).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,3);
+    if(T.spot<0&&hard.length)T.spot=hard[0].s*3+hard[0].i;
+    const sp=T.spot>=0?st[T.spot]:null;
+    M.innerHTML=`<h2>Auswertung: Was klappt schon?</h2><p class="muted">Grün = richtig im 1. Versuch · Orange = richtig im 2. Versuch · Zahl = Teams, die die Aufgabe bearbeitet haben. Antippen = Aufgabe groß zeigen.</p>
+     <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start"><div class="bars">${st.map((x,k)=>`<span style="cursor:pointer" data-sp="${k}">${x.i===0?`<b>M${ST[x.s].m} ${h(ST[x.s].n)}</b><br>`:""}Aufgabe ${x.i+1}${ST[x.s].q[x.i].pro?' <span class="pro">Profi</span>':""}</span>
+       <div class="t" data-sp="${k}" style="cursor:pointer;display:flex">${x.n?`<i style="width:${100*x.r1/x.n}%"></i><i class="w" style="width:${100*x.r2/x.n}%"></i>`:""}</div><span>${x.n?Math.round(100*x.r1/x.n)+" %":"–"} <small class="muted">(${x.n})</small></span>`).join("")}</div>
+     <div>${hard.length?`<p><b>Am schwersten:</b> ${hard.map(x=>`<button data-sp="${x.s*3+x.i}">M${ST[x.s].m} · Aufgabe ${x.i+1}</button>`).join(" ")}</p>`:`<p class="muted">Noch keine Antworten.</p>`}
+      ${sp?spot(sp):""}</div></div>`;
+    M.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{T.spot=+b.dataset.sp;save();render();});}
+  function spot(x){const S=ST[x.s],q=S.q[x.i];
+    return `<div class="spot"><div class="muted" style="font-size:1rem">M${S.m} · ${h(S.n)} · ${h(S.t)}</div>${h(q.q[0])}
+      ${q.o?`<ol type="A" style="margin:8px 0">${q.o.map(o=>`<li>${h(o[0])}</li>`).join("")}</ol>`:""}
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-family:var(--display)">Erst gemeinsam überlegen – dann Lösung zeigen</summary>
+      <div class="muted" style="margin-top:8px;font-size:1.05rem">Notiz: ${h(S.r[0])}</div><div class="weg">${h(q.x[0])}</div><div style="margin-top:6px"><b>Ergebnis: ${h(fmtA(q))}</b></div></details></div>`;}
+  function rWin(M){const rk=ranking(),p=[rk[1],rk[0],rk[2]],hgt=[170,230,130];
+    M.innerHTML=`<p style="text-align:center;font-size:1.3rem;margin:0">Das Codewort für den Notausgang lautet:</p><div class="reveal flick">${WORD}</div><h2 style="text-align:center;font-size:2rem">Siegerehrung</h2>
+     <div class="podium">${p.map((x,i)=>x?`<div style="height:${hgt[i]}px"><span>${[2,1,3][i]}. Platz</span>${h(x.n)}<br>${x.sc} Punkte<br><small>${doneCount(x.res)} von ${ST.length} Räumen${x.esc?" · entkommen":""}</small></div>`:"").join("")}</div>
+     <ol class="lb" style="max-width:640px;margin:24px auto 0">${rk.slice(3).map((x,i)=>`<li><b class="r">${i+4}.</b><span>${h(x.n)}</span><span class="muted">${doneCount(x.res)} Räume${x.esc?" · entkommen":""}</span><b class="p">${x.sc}</b></li>`).join("")}</ol>`;}
+  window.__rallyOpen=()=>T.ph===1&&T.open&&rem()>0;
+  render();pub(true);
+}
+</script>
+<script>
+/* =========================================================
+   Spannende Musik – nur auf der Tafel, Web Audio, Standard aus
+   ========================================================= */
+const Music=(()=>{let ctx=null,gain=null,timer=null,step=0,fast=false,on=!!store("spukkaufhaus_mus"),vol=store("spukkaufhaus_vol");if(vol==null)vol=30;
+  const SPK=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>`;
+  const notes=[0,1,6,3,0,8,7,1];
+  function ensure(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination);}catch(e){return false;}}
+    gain.gain.value=vol/100*0.5;if(ctx.state==="suspended")ctx.resume();return true;}
+  function tone(f,t,d,type,v){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(gain);o.start(t);o.stop(t+d+0.02);}
+  function tick(){if(!ctx||document.hidden)return;const t=ctx.currentTime+0.02,base=110,f=n=>base*Math.pow(2,n/12);
+    if(step%8===0)tone(f(step%32<16?-12:-11),t,1.2,"sawtooth",0.12);
+    if(step%2===0)tone(f(notes[(step/2|0)%8]+12),t,0.5,"triangle",0.09);
+    if(step%8===4)tone(48,t,0.25,"sine",0.7);if(step%32===31)tone(f(18),t,0.9,"sine",0.05);step++;}
+  function play(){if(timer||!on)return;if(!ensure())return;timer=setInterval(tick,fast?130:190);}
+  function stop(){clearInterval(timer);timer=null;}
+  function head(){const b=document.getElementById("bMus"),r=document.getElementById("vol");if(!b)return;
+    b.innerHTML=SPK+(on?`<path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none"/></svg> Musik an`:`<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2"/></svg> Musik aus`);
+    b.className=on?"pri":"";b.onclick=()=>{on=!on;store("spukkaufhaus_mus",on);if(on){ensure();if(window.__rallyOpen&&window.__rallyOpen())play();}else stop();head();};
+    r.value=vol;r.oninput=()=>{vol=+r.value;store("spukkaufhaus_vol",vol);if(gain)gain.gain.value=vol/100*0.5;};}
+  function tempo(f){if(f!==fast){fast=f;if(timer){stop();play();}}}
+  function fanfare(){if(!on||!ensure())return;const t=ctx.currentTime+0.05;[[0,0],[3,0.2],[6,0.4],[9,0.6],[12,0.8],[15,1.0]].forEach(([n,d])=>tone(261.6*Math.pow(2,n/12),t+d,0.35,"sawtooth",0.12));}
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(window.__rallyOpen&&window.__rallyOpen())play();});
+  return {auto:play,stop,head,tempo,fanfare};})();
+</script>
+<script>
+/* =========================================================
+   HANDY (Zweierteams)
+   ========================================================= */
+function phoneApp(){
+  $("phone").hidden=false;
+  const KEY="spukkaufhaus_p_"+roomCode+(params.get("t")||"");
+  let me=store(KEY)||{};if(!me.pid){me.pid=rnd(8);me.lang=0;store(KEY,me);}
+  let S=null,lastKey="",pending=null,cwMsg=null,cur=-1,rez=false,fb=null,sent=null,sel=null,neg=false,remEnd=0;
+  const net=new Net((t,p)=>{if(t===NS+roomCode+"/st"&&p&&typeof p==="object")onState(p);},c=>{if(c.up)hello();});
+  net.sub(roomCode+"/st");
+  const send=o=>{o.p=me.pid;net.pub(roomCode+"/in",o,false);};
+  const hello=()=>{if(me.nick)send({k:"hi",n:me.nick});};
+  const mine=()=>S&&S.tm&&S.tm[me.pid];
+  const res=()=>{const m=mine();return m?m[2]:"0".repeat(NQ);};
+  const esc=()=>{const m=mine();return !!(m&&m[3]);};const cwn=()=>{const m=mine();return m?m[4]||0:0;};
+  setInterval(()=>{if(!S)return;if(me.nick&&!mine())hello();else if(pending&&!pending.done())send(pending.msg);},2500);
+  setInterval(()=>{const el=$("prc");if(el&&S&&S.open){const s=Math.max(0,Math.ceil((remEnd-Date.now())/1000));el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}},1000);
+  const L=()=>me.lang||0;
+  function tr(a,tag){tag=tag||"div";const de=`<${tag}>${h(a[0])}</${tag}>`;if(!L()||!a[L()])return de;return de+`<span class="tr" ${LANGS[L()][0]==="ar"?'dir="rtl" lang="ar"':`lang="${LANGS[L()][0]}"`}>${h(a[L()])}</span>`;}
+  function onState(p){S=p;if(p.open)remEnd=Date.now()+p.rem*1000;
+    if((S.kick||[]).includes(me.pid)&&me.nick){me={pid:rnd(8),lang:me.lang};store(KEY,me);cur=-1;}
+    if(sent!==null){const c=res()[sent];if(fin(c)){fb=sent;sent=null;pending=null;}else if(c==="1"){sent=null;pending=null;sel=null;}}
+    if(pending&&pending.done()){if(pending.cw)cwMsg=esc()?"ok":"bad";pending=null;}
+    render();}
+  function keyOf(){if(!me.nick)return "join"+L();if(!S)return "wait";const m=mine();
+    return JSON.stringify([S.ph,S.open,S.open?0:S.rem,m?m[2]:"",m?m[1]:0,S.ph>=2?(S.rk||[]).indexOf(me.pid):0,cur,rez,fb,sent,sel,L(),!!m,m?m[3]:0,m?m[4]:0,cwMsg,!!pending]);}
+  const UI2={"platz": ["Platz", "Puesto", "Lugar", "Место", "Hạng", "المركز", "Sıra"], "punkte": ["Punkte", "puntos", "pontos", "очков", "điểm", "نقطة", "puan"], "raeume": ["Räume", "salas", "salas", "комнат", "phòng", "غرف", "oda"], "entk": ["entkommen", "escapado", "escaparam", "сбежали", "đã thoát", "نجوتما", "kaçtınız"], "aufg": ["Aufgabe", "Tarea", "Tarefa", "Задание", "Nhiệm vụ", "المهمة", "Görev"], "los": ["Los geht's", "¡Vamos!", "Vamos!", "Поехали!", "Bắt đầu!", "هيا بنا!", "Başlayalım!"]};
+  function sub2(a){const l=L();if(!l||!a[l])return "";return `<small class="tr2" ${LANGS[l][0]==="ar"?'dir="rtl" lang="ar"':`lang="${LANGS[l][0]}"`}>${h(a[l])}</small>`;}
+  function bt(a){return h(a[0])+sub2(a);}
+  function wd(k){const a=UI2[k],l=L();return h(a[0])+(l&&a[l]?` <bdi class="muted">(${h(a[l])})</bdi>`:"");}
+  function langBtns(){return `<div class="langs">${LANGS.map((l,i)=>`<button data-l="${i}" class="${L()===i?"on":""}" >${l[1]}</button>`).join("")}</div>`;}
+  const GLOBE=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  function wire(P){
+    P.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{me.lang=+b.dataset.l;store(KEY,me);P.querySelector(".langs")&&P.querySelector("#lg")&&($("lg").hidden=true);lastKey="";render();});
+    const g=$("bLang");if(g)g.onclick=()=>{const x=$("lg");x.hidden=!x.hidden;};
+    P.querySelectorAll("[data-s]").forEach(el=>el.onclick=()=>{const s=+el.dataset.s;if(s===EXIT&&doneCount(res())<NEED&&!esc()){const n=$("note");if(n)n.innerHTML=tr(UI.lock);return;}
+      cur=s;rez=false;fb=null;sel=null;neg=false;send({k:"at",s});render();window.scrollTo(0,0);});
+    const bk=$("bBack");if(bk)bk.onclick=()=>{cur=-1;fb=null;sel=null;send({k:"at",s:-1});render();};
+    const bz=$("bRez");if(bz)bz.onclick=()=>{rez=!rez;render();};
+    P.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{sel=+b.dataset.o;render();});
+    const bn=$("bNeg");if(bn)bn.onclick=()=>{neg=!neg;bn.textContent=neg?"−":"+";bn.classList.toggle("pri",neg);};
+    const bc=$("bChk");if(bc)bc.onclick=()=>answer();
+    const inp=$("ans");if(inp){inp.onkeydown=e=>{if(e.key==="Enter")answer();};}
+    const bs=$("bSkip");if(bs)bs.onclick=()=>{const i=curIdx();const idx=cur*3+i,prev=res()[idx];sent=idx;
+      pending={msg:{k:"skip",s:cur,i,n:prev},done:()=>res()[idx]!==prev};send(pending.msg);render();};
+    const bcw=$("bCw");if(bcw)bcw.onclick=()=>{const v=cwNorm($("cwIn").value);if(!v||pending)return;const n0=cwn();cwMsg=null;pending={cw:1,msg:{k:"cw",v,n:n0},done:()=>cwn()!==n0};send(pending.msg);lastKey="";render();};
+    const bw=$("bNext");if(bw)bw.onclick=()=>{fb=null;sel=null;neg=false;rez=false;render();window.scrollTo(0,0);};
+    P.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>{});}
+  const curIdx=()=>{const r=res();for(let i=0;i<3;i++)if(!fin(r[cur*3+i]))return i;return 3;};
+  function answer(){if(sent!==null)return;const i=curIdx();if(i>2)return;const q=ST[cur].q[i];let v;
+    if(q.o){if(sel===null)return;v=sel;}else{const raw=($("ans").value||"").trim();if(!raw||!/\d/.test(raw))return;v=(neg&&!raw.startsWith("-")?"-":"")+raw;}
+    const idx=cur*3+i,prev=res()[idx];sent=idx;pending={msg:{k:"a",s:cur,i,v,n:prev},done:()=>res()[idx]!==prev};send(pending.msg);lastKey="";render();}
+  function render(){const k=keyOf();if(k===lastKey)return;lastKey=k;const P=$("phone");
+    const m=mine(),rk=S?(S.rk||[]).indexOf(me.pid):-1;
+    const top=`<div class="ph-top"><span>Nachtschicht · ${roomCode}</span><span>${m?`<span class="score">${m[1]} P.</span>`:""} <button class="lang" id="bLang">${GLOBE} ${LANGS[L()][1]}</button></span></div><div id="lg" hidden>${langBtns()}</div>`;
+    if(!me.nick){P.innerHTML=`<div class="ph-top"><span>Nachtschicht · ${roomCode}</span></div>
+      <h2 class="spook flick" style="font-size:2.1rem">Nachtschicht im Kaufhaus Hansa</h2><p class="muted">Lernfeld 4 · Waren präsentieren</p>
+      <p><b>Sprache / Idioma / Língua / Язык / Ngôn ngữ / اللغة / Dil</b></p>${langBtns()}
+      <div class="box">${tr(UI.rule)}</div><p>${tr(UI.team,"b")}</p>
+      <input id="nk" maxlength="20" placeholder="Team" autocomplete="off"><button class="pri wide" id="bJ">${bt(UI2.los)}</button>`;
+      wire(P);$("bJ").onclick=()=>{const n=clean($("nk").value,20);if(!n)return;me.nick=n;store(KEY,me);hello();lastKey="";render();};return;}
+    if(!S||!m){P.innerHTML=top+`<p>Verbinde mit der Tafel …</p>`;wire(P);return;}
+    if(S.ph===0){P.innerHTML=top+`<h2>${h(me.nick)}</h2><div class="box">${tr(UI.wait)}</div><div class="box" style="margin-top:10px">${tr(UI.rule)}</div>`;wire(P);return;}
+    if(S.ph>=2){P.innerHTML=top+`<h2>${h(me.nick)}</h2><div class="box" style="text-align:center"><div style="font-family:var(--display);font-size:2.6rem;font-weight:800">${wd("platz")} ${rk+1}</div><div class="score">${m[1]} ${wd("punkte")} · ${doneCount(m[2])} / ${ST.length} ${wd("raeume")}${m[3]?` · ${wd("entk")}`:""}</div></div><div class="box" style="margin-top:10px">${tr(UI.time)}</div>`;wire(P);return;}
+    const stop=!S.open?`<div class="fb mid">${tr(S.rem>0?UI.pause:UI.time)}</div>`:"";
+    const clock=S.open?`<div class="row" style="justify-content:space-between"><span class="muted">${doneCount(m[2])} / ${ST.length} ${wd("raeume")}</span><b id="prc" style="font-family:var(--display);font-size:1.3rem"></b></div>`:"";
+    if(cur<0){P.innerHTML=top+clock+stop+`${doneCount(m[2])===ST.length?`<div class="fb ok">${tr(UI.all)}</div>`:`<p>${tr(UI.map,"b")}</p>`}<div id="note" class="muted"></div>
+      ${slots(m[2])}<div class="box" style="padding:4px">${planSVG({res:m[2],letters:1,esc:m[3]})}</div>`;wire(P);return;}
+    if(cur===EXIT){P.innerHTML=top+clock+stop+`<div class="hero" style="background:#7a1d1d">${heroSVG({c:"#7a1d1d",id:"exit"})}<div><h2 class="spook">${bt(UI.exit)}</h2></div></div>`+
+      (m[3]?`<div class="fb ok">${tr(UI.cwok,"b")}<div class="reveal" style="font-size:2.4rem">${WORD}</div></div>`:
+      `<div class="box">${tr(UI.cw)}</div>${slots(m[2])}<input id="cwIn" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="CODEWORT" style="font-family:var(--display);font-size:1.6rem;letter-spacing:.15em;text-transform:uppercase" ${pending||!S.open?"disabled":""}>
+       <button class="pri wide" id="bCw" ${pending||!S.open?"disabled":""}>${pending?"…":bt(UI.check)}</button>${cwMsg==="bad"?`<div class="fb bad">${tr(UI.cwbad)}</div>`:""}`)+
+      `<div class="row" style="margin-top:8px"><button id="bBack">${bt(UI.back)}</button></div>`;wire(P);return;}
+    const Sx=ST[cur],r=m[2],i=curIdx();
+    const prog=`<div class="prog">${[0,1,2].map(j=>{const c=r[cur*3+j];return `<i class="${c==="2"||c==="3"?"ok":c==="4"?"bad":j===i?"cur":""}"></i>`;}).join("")}</div>`;
+    let body="";
+    if(fb!==null){const j=fb%3,q=Sx.q[j],c=r[fb];
+      body=`<div class="task"><div class="muted">${wd("aufg")} ${j+1}</div><div class="q">${h(q.q[0])}</div>
+        ${c==="5"?`<div class="fb mid">${bt(UI.skip)}</div>`:c==="4"?`<div class="fb bad">${tr(UI.w2,"b")}<div class="weg">${tr(q.x)}</div><div style="margin-top:6px"><b>${q.o?tr(q.o[q.k],"span"):h(fmtA(q))}</b></div></div>`
+        :`<div class="fb ok">${tr(UI.ok,"b")}<div>+${(q.pro?PTS.p:PTS.b)[c==="2"?0:1]} ${wd("punkte")}</div><div class="weg">${tr(q.x)}</div></div>`}
+        <button class="pri wide" id="bNext">${bt(UI.next)}</button></div>`;}
+    else if(i>2){body=`<div class="fb ok">${tr(UI.done,"b")}<div class="reveal" style="font-size:3.4rem">${WORD[cur]}</div></div><button class="pri wide" id="bBack">${bt(UI.back)}</button>`;}
+    else{const q=Sx.q[i],c=r[cur*3+i],wait=sent!==null,open=S.open;
+      body=`<div class="task">${q.pro?`<div style="margin-bottom:6px"><span class="pro">Profi</span> <small class="muted">${bt(UI.pro)}</small></div>`:""}
+        <div class="muted">${wd("aufg")} ${i+1} / 3</div><div class="q">${tr(q.q)}</div>
+        ${c==="1"?`<div class="fb mid">${tr(UI.w1)}</div>`:""}
+        ${q.o?q.o.map((o,oi)=>`<button class="mc ${sel===oi?"sel":""}" data-o="${oi}" ${wait||!open?"disabled":""}><b>${"ABCD"[oi]}</b> ${tr(o,"span")}</button>`).join("")
+          :`<div class="numrow"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="${h(UI.enter[0]+(L()&&UI.enter[L()]?" / "+UI.enter[L()]:""))}" ${wait||!open?"disabled":""}><span>${h(q.u)}</span></div>`}
+        <button class="pri wide" id="bChk" ${wait||!open?"disabled":""}>${wait?"…":bt(UI.check)}</button>
+        ${q.pro&&c==="0"&&!wait&&open?`<button class="wide" id="bSkip">${bt(UI.skip)}</button>`:""}</div>`;}
+    const showRez=rez||(fb===null&&i<=2&&r[cur*3+i]==="1");
+    P.innerHTML=top+clock+stop+`<div class="hero" style="background:${Sx.c}">${heroSVG(Sx)}<div><small>Modul ${Sx.m} · ${h(Sx.t)}</small><h2 class="spook" style="font-size:1.6rem">${h(Sx.n)}</h2></div></div>
+      <div class="box">${tr(Sx.i)}</div>${prog}${body}
+      <div class="row" style="margin-top:6px"><button id="bRez">${bt(UI.rez)}</button>${i<=2||fb!==null?`<button id="bBack">${bt(UI.back)}</button>`:""}</div>
+      ${showRez?`<div class="rez"><b>${bt(UI.rez)}</b>${tr(Sx.r)}</div>`:""}`;
+    wire(P);const inp=$("ans");if(inp&&!inp.disabled)inp.focus({preventScroll:true});}
+  function slots(r){return `<div class="muted" style="margin-top:6px">${bt(UI.letters)}</div><div class="slots">${ST.map((_,s)=>`<span class="${stDone(r,s)?"g":""}" title="Modul ${s+1}">${stDone(r,s)?WORD[s]:"?"}</span>`).join("")}</div>`;}
+  render();
+}
+const roomCode=(()=>{const c=(params.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);return c||"";})();
+if(roomCode){window.__qrBtn=1;phoneApp();}else tafelApp();
+</script>
+<div id="tzLeiste" role="toolbar" aria-label="Größe und Tafel-Modus">
+  <button id="tzAus" type="button" title="Größensteuerung ein-/ausblenden" aria-label="Größensteuerung ein- oder ausblenden">🔍</button>
+  <button id="tzMinus" class="tzGr" type="button" aria-label="Kleiner">A−</button>
+  <span id="tzWert" class="tzGr" aria-live="polite">100 %</span>
+  <button id="tzPlus" class="tzGr" type="button" aria-label="Größer">A+</button>
+  <button id="tzTafel" class="tzGr" type="button" aria-pressed="false">Tafel-Modus</button>
+  <button id="tzVoll" class="tzGr" type="button" hidden>Vollbild</button>
+</div>
+<script>
+(function(){
+  const STUFEN=[60,75,90,100,110,125,150,175,200,250,300];
+  const KEY='tafelansicht:'+(document.title||location.pathname), KEY2=KEY+':leiste';
+  const root=document.documentElement, $=id=>document.getElementById(id);
+  let st={z:100,t:false};
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&STUFEN.includes(s.z))st={z:s.z,t:!!s.t};}catch(e){}
+  let zu=false;try{zu=localStorage.getItem(KEY2)==='zu';}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function apply(halten){
+    const max=()=>Math.max(1,root.scrollHeight-innerHeight);
+    const anteil=halten?scrollY/max():null;
+    root.style.setProperty('--tz',st.z/100);
+    root.classList.toggle('tafel',st.t);
+    $('tzWert').textContent=st.z+' %';
+    const i=STUFEN.indexOf(st.z);
+    $('tzMinus').disabled=i<=0;$('tzPlus').disabled=i>=STUFEN.length-1;
+    const b=$('tzTafel');b.setAttribute('aria-pressed',String(st.t));
+    b.textContent=st.t?'Tafel-Modus beenden':'Tafel-Modus';
+    $('tzVoll').hidden=!(st.t&&document.fullscreenEnabled);
+    $('tzLeiste').classList.toggle('zu',zu);$('tzAus').setAttribute('aria-pressed',String(!zu));
+    if(anteil!==null)requestAnimationFrame(()=>scrollTo(0,anteil*max()));
+    save();
+  }
+  function stufe(d){const i=STUFEN.indexOf(st.z)+d;if(i>=0&&i<STUFEN.length){st.z=STUFEN[i];apply(true);}}
+  $('tzMinus').onclick=()=>stufe(-1);
+  $('tzPlus').onclick=()=>stufe(1);
+  $('tzAus').onclick=()=>{zu=!zu;try{localStorage.setItem(KEY2,zu?'zu':'auf');}catch(e){}apply(false);};
+  $('tzTafel').onclick=()=>{st.t=!st.t;st.z=st.t?150:100;
+    if(!st.t&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});apply(true);};
+  $('tzVoll').onclick=()=>{const b=$('tzVoll');
+    const hinweis=()=>{b.textContent='Vollbild: F11';setTimeout(()=>b.textContent='Vollbild',3000);};
+    try{const p=root.requestFullscreen();if(p&&p.catch)p.catch(hinweis);}catch(e){hinweis();}};
+  apply(false);
+})();
+</script>
+<script src="../qr_button.js"></script>
+</body>
+</html>
