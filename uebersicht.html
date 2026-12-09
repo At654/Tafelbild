@@ -88,6 +88,7 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .evbox{background:var(--card);border-radius:16px;padding:10px 14px;margin:10px 0;box-shadow:var(--sh);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .evbox .evr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .evbox button{border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:5px 10px;font:inherit;font-size:14px;cursor:pointer}
+.tpbox select{border:2px solid #cbd5e1;border-radius:10px;padding:5px 8px;font:inherit;font-size:14px;background:#fff}
 .evbox button[aria-pressed="true"]{border-color:#2563eb;background:#dbeafe;font-weight:700}
 .mat{flex:1 1 280px;display:flex;align-items:center;gap:12px;text-decoration:none;border-radius:14px;padding:10px 12px;border:2px solid;min-height:56px;box-shadow:var(--sh)}
 .mat.de{background:var(--de-bg);border-color:var(--de-line);color:var(--de-ink)}
@@ -346,6 +347,21 @@ function evBox(g,s,m){
   }).join('');
   return '<div class="evbox"><b>Einstieg:</b>'+rows+'<span class="small" style="flex-basis:100%">Arbeitsblatt, digitales und interaktives Arbeitsblatt passen dann zum gewählten Einstieg (digital: '+esc(E.digital)+'). Die Schülerversion zeigt nur die passende Fassung – nach dem Export der Planungsdaten.</span></div>';
 }
+/* ---------- Tagesplan direkt aus dem Modul (nur Lehreransicht, eingebettet im Stundenplan) ----------
+   Klasse + Termin wählen → Tagesplan-Editor des Stundenplans öffnet sich mit diesem Modul (★ = Modul ist an dem Tag geplant). */
+function tpBox(g,s,m){
+  var h=spHook();if(STU||!h||!h.tplan||!h.tplanDates)return '';
+  var key=s.id+'.'+m.id,kls=klFor(g.id);
+  if(!kls.length)kls=(h.tplanKlassen?h.tplanKlassen():[]).filter(function(kl){return h.tplanDates(kl,key).some(function(x){return x.hit;});});
+  if(!kls.length)kls=h.tplanKlassen?h.tplanKlassen():[];
+  var rows=kls.map(function(kl){
+    var ds=h.tplanDates(kl,key);if(!ds.length)return '';
+    var def=(ds.filter(function(x){return x.hit;})[0]||ds[0]).d;
+    return '<span class="evr"><b>'+esc(kl)+'</b><select data-tpd="'+esc(kl)+'" aria-label="Termin für '+esc(kl)+'">'+ds.map(function(x){return '<option value="'+esc(x.d)+'"'+(x.d===def?' selected':'')+'>'+esc(x.l)+'</option>';}).join('')+'</select><button data-act="tplan" data-k="'+esc(key)+'" data-kl="'+esc(kl)+'">🖥️ Tagesplan</button></span>';
+  }).join('');
+  if(!rows)return '';
+  return '<div class="evbox tpbox"><b>Tagesplan:</b>'+rows+'<span class="small" style="flex-basis:100%">Plan „Unser Plan für heute“ fürs Smartboard mit diesem Modul erstellen – Termin wählen (★ = Modul ist an dem Tag im Stundenplan). Nur in der Lehreransicht.</span></div>';
+}
 function evLoad(){
   var done1=fetch('einstieg_varianten.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
     if(!j)return;EV=j;EVF={};EVK={};
@@ -465,6 +481,7 @@ function viewModule(gid,sid,mid){
     '<div class="chips">'+(klFor(g.id).length?'':'<button class="iconbtn" data-act="done" data-k="'+esc(k)+'" aria-pressed="'+dn+'" style="'+(dn?'background:var(--okbg);border-color:var(--ok)':'')+'">'+(dn?'✅':'⬜')+' '+esc(t('done'))+'</button>')+'<button class="iconbtn" data-act="fav" data-k="'+esc(k)+'" aria-pressed="'+fv+'">'+(fv?'⭐':'☆')+' '+esc(t('fav'))+'</button></div></div></div>';
   out+=klBox(g,s,m);
   out+=evBox(g,s,m);
+  out+=tpBox(g,s,m);
   if(m.fit)out+='<div class="card" style="border-left:5px solid #16a34a"><b>🎯 Passt zu diesen Lernfeldern und Modulen</b><p style="margin:6px 0 0">'+esc(m.fit)+'</p></div>';
   if(m.blurb)out+='<div class="card"><b>'+esc(t('content'))+'</b> <span class="small">'+esc(t('inGerman'))+'</span><p style="margin:6px 0 0">'+esc(m.blurb)+'</p></div>';
   out+=legend(true);
@@ -558,6 +575,7 @@ app.addEventListener('click',function(e){
   if(!a)return;
   if(a.hasAttribute('data-clear')){q='';setTimeout(function(){render(false);},0);return;}
   var act=a.getAttribute('data-act'),k=a.getAttribute('data-k');
+  if(act==='tplan'){var hk=spHook(),kl2=a.getAttribute('data-kl'),sel=app.querySelector('select[data-tpd="'+kl2.replace(/"/g,'')+'"]');if(hk&&hk.tplan&&sel)hk.tplan(kl2,sel.value,k);return;}
   if(act==='ev'){evSet(k,a.getAttribute('data-kl'),a.getAttribute('data-v'));render(true);return;}
   if(act==='done'){done[k]=!done[k];if(!done[k])delete done[k];store.set('ueb_done_v1',done);render(true);}
   else if(act==='fav'){favs[k]=!favs[k];if(!favs[k])delete favs[k];store.set('ueb_fav_v1',favs);render(true);}
