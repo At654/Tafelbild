@@ -1,0 +1,586 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Begleitkarten LF 6 – Waren beschaffen (DE · AR · VI · TR)</title><style>:root{
+  --bg:#ffffff; --fg:#14181d; --muted:#586270; --line:#c9d1da;
+  --blau:#1F4E79; --blauhell:#9DC3E6; --blauflaeche:#EAF1F8;
+  --gelb:#FFF8E1; --gelblinie:#E7C766; --merke:#F7EBEA; --merkelinie:#C98E8B;
+  --acc:#7A3E00; --accbg:#FFF1D6; --accline:#D9A441;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151b; --fg:#e8edf2; --muted:#9aa6b4; --line:#2e3946;
+    --blau:#8fc1ee; --blauhell:#2d5a85; --blauflaeche:#16222e;
+    --gelb:#2a2412; --gelblinie:#7a6420; --merke:#2c1c1c; --merkelinie:#8a5753;
+    --acc:#ffd9a0; --accbg:#3a2a12; --accline:#9a7330;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:120px}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--serif); font-size:18px; line-height:1.6}
+.blatt{max-width:860px; margin:0 auto; padding:0 16px 90px}
+.leiste{position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:2px solid var(--blauhell); padding:8px 16px; margin:0 -16px 20px; font-family:var(--sans)}
+.leiste .zeile{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:3px 0}
+.leiste .lbl{font-size:12.5px; color:var(--muted); min-width:86px}
+.leiste button{font:600 14.5px var(--sans); min-height:40px; padding:6px 12px; border-radius:20px; border:2px solid var(--blau); background:var(--bg); color:var(--blau); cursor:pointer}
+.leiste button[aria-pressed="true"]{background:var(--blau); color:var(--bg)}
+.leiste button.druck{margin-left:auto; border-style:dashed}
+header.kopf{border:1px solid var(--fg); display:flex; margin-bottom:24px; font-family:var(--sans)}
+header.kopf .li{flex:0 0 30%; padding:12px 14px; border-right:1px solid var(--fg); font-size:14px}
+header.kopf .mi{flex:1; padding:12px 14px; text-align:center}
+header.kopf .lf{font-weight:700; font-size:17px}
+header.kopf .lftxt{font-size:14px; padding-bottom:8px; border-bottom:1px solid var(--fg); margin-bottom:8px}
+header.kopf .mod{font-weight:700; font-size:16px}
+h1{font-family:var(--sans); color:var(--blau); font-size:26px; line-height:1.25; margin:0 0 6px; border-bottom:2px solid var(--blauhell); padding-bottom:8px}
+h2{font-family:var(--sans); color:var(--blau); font-size:22px; margin:0 0 4px; line-height:1.3}
+h2 .nr{display:inline-block; background:var(--blau); color:var(--bg); border-radius:6px; padding:1px 9px; font-size:16px; margin-right:6px; vertical-align:2px}
+h3{font-family:var(--sans); color:var(--blau); font-size:17.5px; margin:24px 0 6px}
+.unter{font-family:var(--sans); font-size:14px; color:var(--muted); margin:0 0 10px}
+p{margin:0 0 10px}
+.toc ol{font-family:var(--sans); font-size:15.5px; padding-left:22px; columns:2; column-gap:28px}
+.toc li{margin:3px 0; break-inside:avoid}
+.toc a{color:var(--blau)} .toc .s{color:var(--muted); font-size:13px}
+@media (max-width:640px){ .toc ol{columns:1} }
+.karte{border-top:4px solid var(--blau); margin-top:40px; padding-top:14px}
+.box{border:1px solid var(--line); border-radius:6px; padding:10px 16px; margin:12px 0}
+.box.blau{background:var(--blauflaeche); border-color:var(--blauhell)}
+.box.gelb{background:var(--gelb); border-color:var(--gelblinie)}
+.box.merke{background:var(--merke); border-color:var(--merkelinie)}
+.box .bt{font-family:var(--sans); font-weight:700; color:var(--blau); margin-bottom:4px}
+ul.chk{list-style:none; padding-left:0; margin:0} ul.chk li{margin:4px 0}
+ol.aufg, ol.abc{padding-left:26px} ol.aufg li, ol.abc li{margin:0 0 8px}
+ol.abc{list-style:upper-alpha}
+ul.satz{padding-left:22px} ul.satz li{margin:0 0 8px; font-style:italic}
+.woerter{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px}
+.wk{border:1px solid var(--gelblinie); background:var(--gelb); border-radius:8px; padding:6px 10px}
+.wk .wo{font-family:var(--sans); font-weight:700; font-size:16px; display:inline}
+.wk .erk{display:block; font-size:14.5px; color:var(--muted); font-family:var(--sans)}
+.hint{font-size:15px; color:var(--muted); font-family:var(--sans); font-style:italic}
+.pkt{font-family:var(--sans); font-size:14px; color:var(--muted); white-space:nowrap}
+details{margin:6px 0 4px}
+summary{cursor:pointer; font-family:var(--sans); font-size:14.5px; color:var(--blau); font-weight:600; min-height:32px}
+.lsg{font-family:var(--sans); font-size:15.5px; background:var(--bg); border-left:3px solid var(--blauhell); padding:6px 12px; margin:6px 0}
+ol.lsg, ul.lsg{padding-left:30px}
+.oben{font-family:var(--sans); font-size:13px; text-align:right} .oben a{color:var(--muted)}
+
+/* Übersetzungs-Segmente */
+body[data-lang="de"] .tr{cursor:auto}
+body[data-mode="tip"]:not([data-lang="de"]) .tr{cursor:help; text-decoration:underline dotted var(--accline); text-underline-offset:4px; text-decoration-thickness:1.5px; border-radius:3px}
+body[data-mode="tip"]:not([data-lang="de"]) .tr:hover, body[data-mode="tip"] .tr.aktiv{background:var(--accbg)}
+body[data-mode="inline"] .tr[data-cur]::after{content:attr(data-cur); display:block; font-family:var(--sans); font-size:.86em; line-height:1.5; color:var(--acc); background:var(--accbg); border-radius:4px; padding:2px 8px; margin:3px 0 4px; font-weight:400; font-style:normal; white-space:normal}
+body[data-mode="inline"][data-lang="ar"] .tr[data-cur]::after{direction:rtl; text-align:right; unicode-bidi:plaintext; font-size:.98em}
+body[data-mode="inline"] .wk .tr.wo[data-cur]::after{display:block}
+#tip{position:fixed; display:none; z-index:50; max-width:min(420px, calc(100vw - 20px)); background:var(--fg); color:var(--bg); font-family:var(--sans); font-size:16px; line-height:1.5; padding:8px 12px; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#tip .fl{display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; opacity:.7; margin-bottom:2px}
+#tip.ar{direction:rtl; text-align:right; font-size:18px}
+
+@media print{
+  .leiste, #tip, .oben, details{display:none}
+  body{font-size:12pt}
+  .karte{break-before:page; border-top:none}
+  .karte:first-of-type{break-before:auto}
+  .toc{break-after:page}
+  .lsg{border-left:1px solid #999}
+}
+.box.wa{background:#f4f7f2;border-left:5px solid #5a8a3a}
+table.wat{width:100%;border-collapse:collapse;margin:.4em 0 .6em}
+table.wat th{text-align:left;vertical-align:top;width:13em;padding:.35em .5em;font-weight:600}
+table.wat td{padding:.35em .5em}
+table.wat tr{border-bottom:1px solid #dde5d6}
+tr.wp th{color:#2e6b1f} tr.ww th{color:#8a6a00} tr.we th{color:#9a2a2a} tr.we td{color:#666;text-decoration:none}
+@media print{.box.wa{break-inside:avoid}}
+</style></head><body data-mode="tip" data-lang="de"><div class="blatt"><div class="leiste" role="toolbar"><div class="zeile"><span class="lbl">Sprache</span><button data-setlang="de">Deutsch</button><button data-setlang="ar" lang="ar">العربية</button><button data-setlang="vi" lang="vi">Tiếng Việt</button><button data-setlang="tr" lang="tr">Türkçe</button></div><div class="zeile"><span class="lbl">Übersetzung</span><button data-setmode="tip">beim Antippen</button><button data-setmode="inline">unter jedem Satz</button><button data-setmode="off">aus</button><button class="druck" onclick="window.print()">Drucken</button></div></div><header class="kopf"><div class="li">Name:<br><br>Datum:</div><div class="mi"><div class="lf">Lernfeld 6</div><div class="lftxt">Waren beschaffen</div><div class="mod">Begleitkarten zum Arbeitsheft</div></div></header>
+<h1 id="inhalt">Begleitkarten LF 6 · Waren beschaffen</h1>
+<p class="unter">Zu jeder Lernsituation im Arbeitsheft „Kompetenz im Einzelhandel 2“ (Merkur). Sprache oben wählen: Die Übersetzung erscheint beim Antippen oder unter jedem Satz.</p>
+<div class="box blau intro"><div class="bt"><span class="tr" data-k="s1">So arbeiten Sie mit der Begleitkarte</span></div><ol class="aufg">
+<li><span class="tr" data-k="s2">Die Karte ersetzt das Arbeitsheft nicht. Sie hilft Ihnen, die Lernsituation im Heft zu lösen.</span></li>
+<li><span class="tr" data-k="s3">Suchen Sie im Inhalt das Kapitel, das Sie heute bearbeiten. Lesen Sie zuerst: „Das kann ich danach“.</span></li>
+<li><span class="tr" data-k="s4">Arbeiten Sie die Schritte der Reihe nach: 1 Abruf (ohne Heft) → 2 Wörter → 3 Lesen im Heft → 4 Antwort schreiben mit den Satzanfängen → 5 Selbstkontrolle.</span></li>
+<li><span class="tr" data-k="s5">Schreiben Sie Ihre Antworten ins Arbeitsheft, nicht auf die Karte.</span></li>
+<li><span class="tr" data-k="s6">Öffnen Sie die Lösung erst, wenn Sie selbst eine Antwort haben. Vergleichen und verbessern Sie mit einer anderen Farbe.</span></li>
+<li><span class="tr" data-k="s7">Dann: 6 Prüfungsaufgabe (wie bei der IHK). Wer fertig ist: 7 Vertiefung und 8 Weitere Aufgaben im Heft (erst Pflicht, dann Wahl).</span></li>
+<li><span class="tr" data-k="s8">Übersetzung: Sprache oben wählen. Versuchen Sie zuerst den deutschen Satz. Die Übersetzung ist eine Hilfe – in der Prüfung ist alles auf Deutsch.</span></li>
+</ol></div>
+<nav class="toc"><ol>
+<li><a href="#k6-1">Kap. 1 · Bedarf planen</a> <span class="s">S. 7–8</span></li>
+<li><a href="#k6-2">Kap. 2 · Mengen und Zeit planen</a> <span class="s">S. 11–12</span></li>
+<li><a href="#k6-3">Kap. 3 · Bezugsquellen ermitteln</a> <span class="s">S. 13–15</span></li>
+<li><a href="#k6-4">Kap. 4 · Anfragen rechtlich einordnen</a> <span class="s">S. 16–19</span></li>
+<li><a href="#k6-5">Kap. 5 · Rechtliche Folgen eines Angebots abschätzen</a> <span class="s">S. 20–25</span></li>
+<li><a href="#k6-6">Kap. 6 · Einen Angebotsvergleich durchführen</a> <span class="s">S. 26–33</span></li>
+<li><a href="#k6-7">Kap. 7 · Bestellungen abgeben und Kaufverträge rechtssicher abschließen</a> <span class="s">S. 34–38</span></li>
+<li><a href="#k6-8">Kap. 8 · Im Einkauf kooperieren</a> <span class="s">S. 39–43</span></li>
+</ol></nav>
+<section class="karte" id="k6-1">
+<h2><span class="nr">Kap. 1</span> <span class="tr" data-k="s9">Bedarf planen</span></h2>
+<p class="unter">Arbeitsheft S. 7–8 · Schulbuch Kap. 1</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s10">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s11">Ich kann erklären, warum Saisonware früh bestellt wird.</span></li>
+<li>☐ <span class="tr" data-k="s12">Ich kann sagen, welche Informationen man für die Bedarfsplanung braucht.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s13">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s14">Was ist ein Sortiment?</span></li>
+<li><span class="tr" data-k="s15">Was macht ein Warenwirtschaftssystem?</span></li>
+</ol><details><summary><span class="tr" data-k="s16">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Alle Waren und Dienstleistungen, die ein Geschäft anbietet.</li>
+<li>Es speichert Verkäufe, Bestände und Bestellungen – z. B. die Umsätze vom letzten Jahr.</li>
+</ol></details>
+<h3><span class="tr" data-k="s17">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s18">der Bedarf</span><span class="erk">Welche Waren in welcher Menge gebraucht werden.</span></div>
+<div class="wk"><span class="tr wo" data-k="s19">die Saisonware</span><span class="erk">Ware für eine bestimmte Zeit, z. B. Weihnachten.</span></div>
+<div class="wk"><span class="tr wo" data-k="s20">der Umsatz</span><span class="erk">Wert aller verkauften Waren in EUR.</span></div>
+<div class="wk"><span class="tr wo" data-k="s21">die Bestellung</span><span class="erk">Der Auftrag an den Lieferer, Ware zu liefern.</span></div>
+<div class="wk"><span class="tr wo" data-k="s22">der Lieferer</span><span class="erk">Das Unternehmen, das uns Ware verkauft.</span></div>
+</div>
+<h3><span class="tr" data-k="s23">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 7–8)</h3>
+<p><span class="tr" data-k="s24">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s25">Was soll Leonie im Juli bestellen?</span></li>
+<li><span class="tr" data-k="s26">Wo findet Leonie die Zahlen vom letzten Jahr?</span></li>
+<li><span class="tr" data-k="s27">Warum wundert sich Leonie?</span></li>
+</ol>
+<h3><span class="tr" data-k="s28">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s29">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s30">Weihnachtsartikel werden schon im Sommer bestellt, weil …</span></li>
+<li><span class="tr" data-k="s31">Die Umsatzzahlen vom letzten Jahr zeigen, …</span></li>
+<li><span class="tr" data-k="s32">Bei der Bedarfsplanung fragt man: Was? Wie viel? Wann? Bei wem?</span></li>
+</ul>
+<h3><span class="tr" data-k="s33">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s34">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s35">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Gründe für frühe Bestellung: Lieferer produzieren Saisonware nur einmal und haben lange Lieferzeiten; Kunden kaufen Weihnachtsartikel schon ab September – dann muss die Ware im Regal sein; frühe Bestellung sichert Menge und Preis.</li>
+<li>Umsatzzahlen vom Vorjahr zeigen, <b>wie viel</b> wovon verkauft wurde → Grundlage für die Bestellmenge (zu viel = Reste und Kosten, zu wenig = verpasster Umsatz).</li>
+<li>Saisongeschäft im eigenen Betrieb: z. B. Ostern, Schulanfang, Grillsaison, Weihnachten – rechtzeitig bestellen, Platz schaffen, Werbung planen.</li>
+</ul></details>
+<h3><span class="tr" data-k="s36">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s37">Nennen Sie drei Fragen, die bei der Beschaffungsplanung geklärt werden müssen.</span> <span class="pkt">(3 <span class="tr" data-k="s38">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s39">Lösung anzeigen</span></summary><div class="lsg"><b>Was</b> wird gebraucht? (Bedarfsplanung)<br><b>Wie viel</b> und <b>wann</b>? (Mengen- und Zeitplanung)<br><b>Bei wem</b> kaufen? (Bezugsquellen) – auch: zu welchem Preis?</div></details></div>
+<h3><span class="tr" data-k="s40">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s41">Ein Artikel wird stark nachgefragt, aber im Kühlregal ist kein Platz. Was muss der Händler überlegen?</span></p>
+<details><summary><span class="tr" data-k="s42">Lösung anzeigen</span></summary><div class="lsg">Wie hoch ist die Nachfrage dauerhaft? Welcher Artikel verkauft sich schlecht und kann raus (Sortimentsbereinigung)? Passt der Artikel zum Sortiment und bringt er genug Gewinn? Lohnt sich mehr Kühlfläche?</div></details></div>
+<h3><span class="tr" data-k="s43">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 8–10 · <span class="tr" data-k="s44">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s45">Pflicht – prüfungsnah</span></th><td>1 Ziele der frühen Beschaffung · 2 Bedarfsplanung · 3 vier Fragen der Beschaffung</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s46">Wahl / Vertiefung</span></th><td>4 Sortimentsbereinigung/-erweiterung … · 5 · 6 Till Müller (Kühlregal)</td></tr>
+<tr class="we"><th>✖ <span class="tr" data-k="s47">Entfällt</span></th><td>Arbeitsauftrag 2.1/2.2 eigener Betrieb nur mündlich</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s48">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s49">die Sortimentsbereinigung</span></div>
+<div class="wk"><span class="tr wo" data-k="s50">die Sortimentserweiterung</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-2">
+<h2><span class="nr">Kap. 2</span> <span class="tr" data-k="s51">Mengen und Zeit planen</span></h2>
+<p class="unter">Arbeitsheft S. 11–12 · Schulbuch Kap. 2</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s52">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s53">Ich kann den Zusammenhang zwischen Bestellmenge, Bestellkosten und Lagerkosten erklären.</span></li>
+<li>☐ <span class="tr" data-k="s54">Ich kann den Meldebestand (Bestellpunkt) berechnen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s55">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s56">Was ist Bedarfsplanung?</span></li>
+<li><span class="tr" data-k="s57">Woher kommen Zahlen für die Planung?</span></li>
+</ol><details><summary><span class="tr" data-k="s58">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Festlegen, welche Waren beschafft werden müssen.</li>
+<li>Warenwirtschaftssystem, Absatzstatistik vom Vorjahr</li>
+</ol></details>
+<h3><span class="tr" data-k="s59">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s60">die Bestellmenge</span><span class="erk">Wie viel Stück auf einmal bestellt werden.</span></div>
+<div class="wk"><span class="tr wo" data-k="s61">die Lagerkosten</span><span class="erk">Kosten für Raum, Kühlung, Versicherung, gebundenes Geld.</span></div>
+<div class="wk"><span class="tr wo" data-k="s62">die Bestellkosten</span><span class="erk">Kosten für jede Bestellung: Arbeitszeit, Versand, Prüfung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s63">der Mengenrabatt</span><span class="erk">Preisnachlass, wenn man viel kauft.</span></div>
+<div class="wk"><span class="tr wo" data-k="s64">der Meldebestand</span><span class="erk">Bei diesem Bestand muss neu bestellt werden.</span></div>
+<div class="wk"><span class="tr wo" data-k="s65">die Haltbarkeit</span><span class="erk">Wie lange Ware verkauft werden kann.</span></div>
+</div>
+<h3><span class="tr" data-k="s66">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 11–12)</h3>
+<p><span class="tr" data-k="s67">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s68">Was verkauft Emma Reisacher?</span></li>
+<li><span class="tr" data-k="s69">Wie lange ist die Ware haltbar? Wie groß ist das Lager?</span></li>
+<li><span class="tr" data-k="s70">Was ist der Unterschied zwischen Variante 1 und 2?</span></li>
+</ol>
+<h3><span class="tr" data-k="s71">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s72">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s73">Bei Variante 1 sind die Lagerkosten …, weil …</span></li>
+<li><span class="tr" data-k="s74">Bei Variante 2 sind die Bestellkosten …</span></li>
+<li><span class="tr" data-k="s75">Ich schlage vor, … zu bestellen, weil …</span></li>
+</ul>
+<h3><span class="tr" data-k="s76">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s77">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s78">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Variante 1 (Jahresmenge auf einmal): niedrige Bestellkosten, Mengenrabatt – <b>aber</b> Lager zu klein, Ware nach 6 Monaten nicht mehr haltbar, viel Geld gebunden, hohe Lagerkosten.</li>
+<li>Variante 2 (alle zwei Tage): kaum Lagerkosten – <b>aber</b> sehr hohe Bestellkosten, kein Rabatt, Gefahr von Lieferengpässen.</li>
+<li>Besserer Vorschlag: etwa <b>monatlich</b> bestellen (passt ins Lager, Ware frisch, weniger Bestellkosten) → nahe an der <b>optimalen Bestellmenge</b>: dort sind Bestell- + Lagerkosten zusammen am niedrigsten.</li>
+</ul></details>
+<h3><span class="tr" data-k="s79">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s80">Tagesabsatz 20 Stück, Lieferzeit 5 Tage, Mindestbestand 40 Stück. Berechnen Sie den Meldebestand.</span> <span class="pkt">(3 <span class="tr" data-k="s81">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s82">Lösung anzeigen</span></summary><div class="lsg">Meldebestand = Tagesabsatz × Lieferzeit + Mindestbestand<br>= 20 × 5 + 40 = <b>140 Stück</b></div></details></div>
+<h3><span class="tr" data-k="s83">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s84">Warum ist die optimale Bestellmenge in der Praxis oft nur ein Richtwert?</span></p>
+<details><summary><span class="tr" data-k="s85">Lösung anzeigen</span></summary><div class="lsg">Absatz schwankt (Wetter, Mode, Saison); Lieferer geben feste Packungsgrößen und Rabattstaffeln vor; Lagerplatz und Haltbarkeit begrenzen die Menge; Kosten sind nur geschätzt.</div></details></div>
+<h3><span class="tr" data-k="s86">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 12 · <span class="tr" data-k="s87">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s88">Pflicht – prüfungsnah</span></th><td>1 optimale Bestellmenge (Tabelle) · 2 Bestellpunktverfahren · 3 ankreuzen</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s89">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s90">die optimale Bestellmenge</span></div>
+<div class="wk"><span class="tr wo" data-k="s91">das Bestellpunktverfahren</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-3">
+<h2><span class="nr">Kap. 3</span> <span class="tr" data-k="s92">Bezugsquellen ermitteln</span></h2>
+<p class="unter">Arbeitsheft S. 13–15 · Schulbuch Kap. 3</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s93">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s94">Ich kann interne und externe Bezugsquellen unterscheiden.</span></li>
+<li>☐ <span class="tr" data-k="s95">Ich kann Kriterien für die Wahl eines Lieferers nennen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s96">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s97">Was ist ein Lieferer?</span></li>
+<li><span class="tr" data-k="s98">Was ist der Meldebestand?</span></li>
+</ol><details><summary><span class="tr" data-k="s99">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Das Unternehmen, das uns Waren verkauft und liefert.</li>
+<li>Bestand, bei dem neu bestellt wird: Tagesabsatz × Lieferzeit + Mindestbestand.</li>
+</ol></details>
+<h3><span class="tr" data-k="s100">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s101">die Bezugsquelle</span><span class="erk">Wo man Ware kaufen kann.</span></div>
+<div class="wk"><span class="tr wo" data-k="s102">zahlungsunfähig</span><span class="erk">Die Firma kann ihre Rechnungen nicht mehr bezahlen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s103">intern / extern</span><span class="erk">Intern = im eigenen Betrieb (Lieferkartei). Extern = außerhalb (Messe, Internet).</span></div>
+<div class="wk"><span class="tr wo" data-k="s104">die Messe</span><span class="erk">Ausstellung, auf der Hersteller neue Waren zeigen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s105">der elektronische Marktplatz</span><span class="erk">Internetplattform, auf der Händler und Lieferer zusammenkommen.</span></div>
+</div>
+<h3><span class="tr" data-k="s106">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 13–15)</h3>
+<p><span class="tr" data-k="s107">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s108">Welches Geschäft hat Albert Siefken? Wo?</span></li>
+<li><span class="tr" data-k="s109">Was ist mit dem Hauptlieferer passiert?</span></li>
+<li><span class="tr" data-k="s110">Welche Waren fehlen jetzt?</span></li>
+</ol>
+<h3><span class="tr" data-k="s111">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s112">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s113">Das Problem ist, dass …</span></li>
+<li><span class="tr" data-k="s114">Albert Siefken sollte sofort …</span></li>
+<li><span class="tr" data-k="s115">Bei der Wahl des Lieferers ist wichtig: …</span></li>
+</ul>
+<h3><span class="tr" data-k="s116">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s117">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s118">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Problem: Der Hauptlieferer für Damen- und Kinderschuhe fällt aus → Lieferengpass, leere Regale, Umsatzverlust in drei Filialen.</li>
+<li>Maßnahmen: sofort neue Bezugsquellen suchen (Lieferkartei, Internet, Messen, Verbände), Anfragen verschicken; Bestand prüfen und Ware zwischen den Filialen umverteilen.</li>
+<li>Bester Lieferer wichtig: Preis (Gewinn), Qualität (Kundenzufriedenheit), Zuverlässigkeit/Lieferzeit (keine leeren Regale), Service (Umtausch, Reklamation).</li>
+</ul></details>
+<h3><span class="tr" data-k="s119">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s120">Nennen Sie je zwei interne und zwei externe Bezugsquellen.</span> <span class="pkt">(4 <span class="tr" data-k="s121">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s122">Lösung anzeigen</span></summary><div class="lsg"><b>Intern:</b> Lieferer- und Warenkartei/Datei, frühere Angebote und Bestellungen, Vertreterbesuche (Notizen)<br><b>Extern:</b> Messen, Internet/Suchmaschinen, Branchenverzeichnisse, Fachzeitschriften, elektronische Marktplätze</div></details></div>
+<h3><span class="tr" data-k="s123">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s124">Warum ist es riskant, nur einen Hauptlieferer zu haben? Was schlagen Sie vor?</span></p>
+<details><summary><span class="tr" data-k="s125">Lösung anzeigen</span></summary><div class="lsg">Abhängigkeit: Fällt er aus, fehlt die Ware; er kann Preise diktieren. Vorschlag: zwei bis drei Lieferer pro Warengruppe, Lieferkartei aktuell halten, regelmäßig Angebote vergleichen.</div></details></div>
+<h3><span class="tr" data-k="s126">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 14–15 · <span class="tr" data-k="s127">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s128">Pflicht – prüfungsnah</span></th><td>1 interne/externe Bezugsquellen · 2.2 vier Angaben zur Beurteilung eines Angebots</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s129">Wahl / Vertiefung</span></th><td>2.1 · 3 elektronischer Marktplatz · 4 Vorteile</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s130">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s131">die Lieferkartei</span></div>
+<div class="wk"><span class="tr wo" data-k="s132">die Beschaffungsplattform</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-4">
+<h2><span class="nr">Kap. 4</span> <span class="tr" data-k="s133">Anfragen rechtlich einordnen</span></h2>
+<p class="unter">Arbeitsheft S. 16–19 · Schulbuch Kap. 4</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s134">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s135">Ich kann sagen, was in eine Anfrage gehört.</span></li>
+<li>☐ <span class="tr" data-k="s136">Ich weiß: Eine Anfrage ist rechtlich unverbindlich.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s137">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s138">Nennen Sie zwei externe Bezugsquellen.</span></li>
+<li><span class="tr" data-k="s139">Was ist eine Bezugsquelle?</span></li>
+</ol><details><summary><span class="tr" data-k="s140">Lösung anzeigen</span></summary><ol class="lsg">
+<li>z. B. Messe, Internet, Branchenverzeichnis</li>
+<li>Ein möglicher Lieferer für eine Ware.</li>
+</ol></details>
+<h3><span class="tr" data-k="s141">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s142">die Anfrage</span><span class="erk">Frage an einen Lieferer nach Preis und Bedingungen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s143">unverbindlich</span><span class="erk">Daraus entsteht keine Pflicht, etwas zu kaufen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s144">die allgemeine Anfrage</span><span class="erk">Bitte um Katalog oder Preisliste.</span></div>
+<div class="wk"><span class="tr wo" data-k="s145">die bestimmte Anfrage</span><span class="erk">Frage nach einer genauen Ware, Menge, Preis, Lieferzeit.</span></div>
+<div class="wk"><span class="tr wo" data-k="s146">die Lieferbedingung</span><span class="erk">Wer zahlt den Transport? Wann wird geliefert?</span></div>
+<div class="wk"><span class="tr wo" data-k="s147">die Zahlungsbedingung</span><span class="erk">Wann wird bezahlt? Gibt es Skonto?</span></div>
+</div>
+<h3><span class="tr" data-k="s148">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 16–19)</h3>
+<p><span class="tr" data-k="s149">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s150">Welche Waren will der Drogeriemarkt neu aufnehmen?</span></li>
+<li><span class="tr" data-k="s151">Was soll Melina bis nächste Woche vorbereiten?</span></li>
+<li><span class="tr" data-k="s152">Was erzählen ältere Kundinnen?</span></li>
+</ol>
+<h3><span class="tr" data-k="s153">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s154">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s155">Melina verschafft sich einen Überblick, indem sie …</span></li>
+<li><span class="tr" data-k="s156">In der Anfrage fragt sie nach …</span></li>
+<li><span class="tr" data-k="s157">Die Anfrage ist unverbindlich, das heißt …</span></li>
+</ul>
+<h3><span class="tr" data-k="s158">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s159">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s160">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Überblick: Kundenwünsche sammeln, Sortiment der Konkurrenz ansehen, Fachzeitschriften/Internet, Warenwirtschaftssystem (was fehlt?).</li>
+<li>Inhalt der Anfrage: Ware (Art, Qualität), Menge, Preis, Rabatte, Liefer- und Zahlungsbedingungen, Lieferzeit.</li>
+<li>Recherche: Suchmaschine, Herstellerseiten, Online-Branchenverzeichnisse/B2B-Plattformen.</li>
+<li><b>Rechtliche Folge: keine.</b> Eine Anfrage ist <b>unverbindlich</b> – weder Melina noch der Lieferer sind zu etwas verpflichtet.</li>
+</ul></details>
+<h3><span class="tr" data-k="s161">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s162">Ein Lieferer schickt nach einer Anfrage sofort Ware. Muss der Händler sie annehmen und bezahlen? Begründen Sie.</span> <span class="pkt">(2 <span class="tr" data-k="s163">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s164">Lösung anzeigen</span></summary><div class="lsg"><b>Nein.</b> Die Anfrage ist unverbindlich, es gibt keine Bestellung → kein Kaufvertrag.<br>Die Lieferung ist nur ein Angebot; der Händler darf die Annahme verweigern (so wie Herr Kühl in Weitere Aufgabe 1).</div></details></div>
+<h3><span class="tr" data-k="s165">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s166">Vergleichen Sie E-Mail und Brief für eine Anfrage: je ein Vorteil und ein Nachteil.</span></p>
+<details><summary><span class="tr" data-k="s167">Lösung anzeigen</span></summary><div class="lsg">E-Mail: + schnell, billig, leicht weiterzuleiten; − kann im Spam landen, wirkt manchmal unpersönlich.<br>Brief: + offiziell, gut zu archivieren; − langsam, Porto, mehr Arbeit.</div></details></div>
+<h3><span class="tr" data-k="s168">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 18–19 · <span class="tr" data-k="s169">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s170">Pflicht – prüfungsnah</span></th><td>1 Lieferung ohne Bestellung (Europaletten): Durfte Herr Kühl ablehnen?</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s171">Wahl / Vertiefung</span></th><td>2 Kommunikationsmittel: Vor- und Nachteile</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s172">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s173">die Annahme verweigern</span></div>
+<div class="wk"><span class="tr wo" data-k="s174">das Kommunikationsmittel</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-5">
+<h2><span class="nr">Kap. 5</span> <span class="tr" data-k="s175">Rechtliche Folgen eines Angebots abschätzen</span></h2>
+<p class="unter">Arbeitsheft S. 20–25 · Schulbuch Kap. 5</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s176">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s177">Ich kann ein Angebot von einer Anpreisung (Werbung) unterscheiden.</span></li>
+<li>☐ <span class="tr" data-k="s178">Ich kenne Bindungsfristen und Lieferbedingungen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s179">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s180">Ist eine Anfrage verbindlich?</span></li>
+<li><span class="tr" data-k="s181">Was steht in einer Anfrage?</span></li>
+</ol><details><summary><span class="tr" data-k="s182">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Nein, unverbindlich.</li>
+<li>Ware, Menge, Preis, Liefer- und Zahlungsbedingungen</li>
+</ol></details>
+<h3><span class="tr" data-k="s183">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s184">das Angebot</span><span class="erk">Verbindliche Erklärung an eine <b>bestimmte</b> Person: „Ich verkaufe zu diesen Bedingungen.“</span></div>
+<div class="wk"><span class="tr wo" data-k="s185">die Anpreisung</span><span class="erk">Werbung an alle (Zeitung, Prospekt, Schaufenster) – <b>kein</b> Angebot.</span></div>
+<div class="wk"><span class="tr wo" data-k="s186">die Bindungsfrist</span><span class="erk">So lange gilt das Angebot.</span></div>
+<div class="wk"><span class="tr wo" data-k="s187">freibleibend</span><span class="erk">Klausel: Der Anbieter ist nicht gebunden.</span></div>
+<div class="wk"><span class="tr wo" data-k="s188">ab Werk</span><span class="erk">Der Käufer zahlt den ganzen Transport.</span></div>
+<div class="wk"><span class="tr wo" data-k="s189">frei Haus</span><span class="erk">Der Verkäufer zahlt den Transport bis zum Käufer.</span></div>
+</div>
+<h3><span class="tr" data-k="s190">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 20–25)</h3>
+<p><span class="tr" data-k="s191">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s192">Wer hat die Anzeige gemacht?</span></li>
+<li><span class="tr" data-k="s193">An wen richtet sich die Anzeige?</span></li>
+<li><span class="tr" data-k="s194">Welche Waren und Preise stehen darin?</span></li>
+</ol>
+<h3><span class="tr" data-k="s195">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s196">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s197">Die Anzeige ist kein Angebot, weil …</span></li>
+<li><span class="tr" data-k="s198">Ein Angebot richtet sich an …</span></li>
+<li><span class="tr" data-k="s199">Die Firma muss (nicht) liefern, weil …</span></li>
+</ul>
+<h3><span class="tr" data-k="s200">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s201">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s202">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Die Zeitungsanzeige richtet sich an die <b>Allgemeinheit</b>, nicht an eine bestimmte Person → <b>kein Angebot</b>, sondern eine Anpreisung (Aufforderung, ein Angebot abzugeben).</li>
+<li>Folge: Die Quatfasel GmbH ist nicht gebunden. Erst die Bestellung des Kunden ist das Angebot; der Vertrag entsteht, wenn die Firma annimmt.</li>
+<li>Bindung an ein Angebot: mündlich/telefonisch nur <b>sofort</b>; schriftlich so lange, wie man <b>unter normalen Umständen</b> eine Antwort erwarten kann (Brief ca. 1 Woche). Ausschluss mit „freibleibend“, „ohne Gewähr“, „solange Vorrat reicht“.</li>
+</ul></details>
+<h3><span class="tr" data-k="s203">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s204">Ein Lieferer bietet „frei Haus“, ein anderer „ab Werk“ an. Erklären Sie den Unterschied.</span> <span class="pkt">(3 <span class="tr" data-k="s205">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s206">Lösung anzeigen</span></summary><div class="lsg"><b>Ab Werk:</b> Der Käufer trägt alle Transportkosten ab dem Werk des Verkäufers.<br><b>Frei Haus:</b> Der Verkäufer trägt alle Transportkosten bis zum Geschäft des Käufers.<br>Beim Angebotsvergleich müssen die Bezugskosten deshalb dazugerechnet werden.</div></details></div>
+<h3><span class="tr" data-k="s207">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s208">Angebot am 2. Mai per Brief. Bestellung am 10. Mai zu niedrigeren Preisen. Muss der Lieferer liefern?</span></p>
+<details><summary><span class="tr" data-k="s209">Lösung anzeigen</span></summary><div class="lsg">Nein. Die Bestellung kommt zu spät (Frist ca. eine Woche) <b>und</b> ändert den Preis → sie ist ein <b>neues Angebot</b>. Der Lieferer kann es annehmen, muss aber nicht.</div></details></div>
+<h3><span class="tr" data-k="s210">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 21–25 · <span class="tr" data-k="s211">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s212">Pflicht – prüfungsnah</span></th><td>1.2 Bestandteile eines Angebots · 3 „ab Werk“ · 5 Angebot ja/nein · Extra-Tour 3.1 Rabatt/Skonto</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s213">Wahl / Vertiefung</span></th><td>1.3 · 1.4 · 2 Gattungsware · 4 Versandkosten zuordnen · Extra-Tour 1, 2, 3.2/3.3, 4</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s214">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s215">das Skonto</span></div>
+<div class="wk"><span class="tr wo" data-k="s216">der Rabatt</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-6">
+<h2><span class="nr">Kap. 6</span> <span class="tr" data-k="s217">Einen Angebotsvergleich durchführen</span></h2>
+<p class="unter">Arbeitsheft S. 26–33 · Schulbuch Kap. 7</p>
+<p class="hint"><span class="tr" data-k="s218">Prüfungs-Dauerbrenner: Bezugspreis berechnen. Schema auswendig lernen!</span></p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s219">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s220">Ich kann den Bezugspreis (Einstandspreis) mit dem Schema berechnen.</span></li>
+<li>☐ <span class="tr" data-k="s221">Ich kann neben dem Preis weitere Gründe für die Lieferer-Wahl nennen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s222">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s223">Was bedeutet „frei Haus“?</span></li>
+<li><span class="tr" data-k="s224">Was ist der Unterschied zwischen Rabatt und Skonto?</span></li>
+</ol><details><summary><span class="tr" data-k="s225">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Der Lieferer zahlt den Transport bis zum Käufer.</li>
+<li>Rabatt: Nachlass z. B. für Menge/Treue. Skonto: Nachlass für schnelle Zahlung.</li>
+</ol></details>
+<h3><span class="tr" data-k="s226">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s227">der Listeneinkaufspreis</span><span class="erk">Preis aus dem Angebot.</span></div>
+<div class="wk"><span class="tr wo" data-k="s228">der Zieleinkaufspreis</span><span class="erk">Listenpreis minus Rabatt.</span></div>
+<div class="wk"><span class="tr wo" data-k="s229">der Bareinkaufspreis</span><span class="erk">Zieleinkaufspreis minus Skonto.</span></div>
+<div class="wk"><span class="tr wo" data-k="s230">die Bezugskosten</span><span class="erk">Fracht, Verpackung, Versicherung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s231">der Bezugspreis / Einstandspreis</span><span class="erk">Was die Ware im Geschäft wirklich kostet.</span></div>
+<div class="wk"><span class="tr wo" data-k="s232">günstig</span><span class="erk">Am wenigsten Kosten.</span></div>
+</div>
+<h3><span class="tr" data-k="s233">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 26–33)</h3>
+<p><span class="tr" data-k="s234">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s235">Wie viele Stühle werden bestellt?</span></li>
+<li><span class="tr" data-k="s236">Markieren Sie bei jedem Angebot: Preis, Rabatt, Skonto, Transport, Verpackung.</span></li>
+<li><span class="tr" data-k="s237">Welcher Lieferer gibt kein Skonto?</span></li>
+</ol>
+<h3><span class="tr" data-k="s238">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s239">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s240">Listeneinkaufspreis − Rabatt = Zieleinkaufspreis</span></li>
+<li><span class="tr" data-k="s241">Zieleinkaufspreis − Skonto = Bareinkaufspreis; + Bezugskosten = Bezugspreis</span></li>
+<li><span class="tr" data-k="s242">Das günstigste Angebot ist …, weil der Bezugspreis nur … EUR beträgt.</span></li>
+</ul>
+<h3><span class="tr" data-k="s243">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s244">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s245">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Winkler: 20 × 94,40 = 1.888,00 − 20 % 377,60 = 1.510,40 − 3 % Skonto 45,31 = 1.465,09 + Fracht 188,00 = <b>1.653,09 EUR</b></li>
+<li>Bremer: 20 × 104,80 = 2.096,00 − 25 % 524,00 = 1.572,00 − 3 % 47,16 = 1.524,84 + Verpackung 14,60 = <b>1.539,44 EUR</b></li>
+<li>Schädle: 20 × 88,00 = 1.760,00 − 15 % 264,00 = 1.496,00 − kein Skonto, frei Haus = <b>1.496,00 EUR</b></li>
+<li>Ergebnis: Die Bestellung sollte an die <b>Möbelgroßhandlung Lotte Schädle</b> gehen (74,80 EUR je Stuhl) – sofern Qualität und Lieferzeit stimmen.</li>
+</ul></details>
+<h3><span class="tr" data-k="s246">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s247">Listenpreis 128,00 EUR, Rabatt 25 %, Skonto 3 %, Fracht 7,30 EUR je Stück. Berechnen Sie den Bezugspreis je Stück.</span> <span class="pkt">(5 <span class="tr" data-k="s248">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s249">Lösung anzeigen</span></summary><div class="lsg">128,00 − 25 % (32,00) = 96,00 EUR Zieleinkaufspreis<br>96,00 − 3 % (2,88) = 93,12 EUR Bareinkaufspreis<br>93,12 + 7,30 = <b>100,42 EUR Bezugspreis</b></div></details></div>
+<h3><span class="tr" data-k="s250">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s251">Nennen Sie vier Gründe, warum ein Händler nicht immer das billigste Angebot nimmt.</span></p>
+<details><summary><span class="tr" data-k="s252">Lösung anzeigen</span></summary><div class="lsg">Qualität, Lieferzeit/Zuverlässigkeit, Service und Kulanz bei Reklamationen, gute Erfahrungen/langjährige Geschäftsbeziehung, Umweltschutz/Nachhaltigkeit, Mindestmengen.</div></details></div>
+<h3><span class="tr" data-k="s253">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 27–33 · <span class="tr" data-k="s254">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s255">Pflicht – prüfungsnah</span></th><td>1.1 Kaffeemaschinen vergleichen · 2 Laserdrucker: Bezugspreis · 3 Äpfel: vier Angebote · 1.2</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s256">Wahl / Vertiefung</span></th><td>4 Grundpreis Katzenfutter · 5 · 6 · Extra-Tour 1, 2, 5</td></tr>
+<tr class="we"><th>✖ <span class="tr" data-k="s257">Entfällt</span></th><td>Extra-Tour 3/4 (Recht beim Onlinekauf – gehört zu LF 10)</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s258">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s259">der Einstandspreis</span></div>
+<div class="wk"><span class="tr wo" data-k="s260">die Lieferpauschale</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-7">
+<h2><span class="nr">Kap. 7</span> <span class="tr" data-k="s261">Bestellungen abgeben und Kaufverträge rechtssicher abschließen</span></h2>
+<p class="unter">Arbeitsheft S. 34–38 · Schulbuch Kap. 8</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s262">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s263">Ich kann sagen, wann ein Kaufvertrag zustande kommt.</span></li>
+<li>☐ <span class="tr" data-k="s264">Ich kann Kaufvertragsarten unterscheiden.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s265">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s266">Wie heißt das Schema für den Bezugspreis?</span></li>
+<li><span class="tr" data-k="s267">Ist eine Zeitungsanzeige ein Angebot?</span></li>
+</ol><details><summary><span class="tr" data-k="s268">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Listeneinkaufspreis − Rabatt − Skonto + Bezugskosten = Bezugspreis</li>
+<li>Nein, eine Anpreisung an alle.</li>
+</ol></details>
+<h3><span class="tr" data-k="s269">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s270">der Kaufvertrag</span><span class="erk">Entsteht durch zwei übereinstimmende Willenserklärungen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s271">die Willenserklärung</span><span class="erk">Man sagt oder zeigt, was man rechtlich will.</span></div>
+<div class="wk"><span class="tr wo" data-k="s272">die Auftragsbestätigung</span><span class="erk">Der Lieferer bestätigt die Bestellung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s273">der Fixkauf</span><span class="erk">Lieferung genau an einem festen Termin.</span></div>
+<div class="wk"><span class="tr wo" data-k="s274">der zweiseitige Handelskauf</span><span class="erk">Käufer und Verkäufer sind Kaufleute.</span></div>
+<div class="wk"><span class="tr wo" data-k="s275">der Kauf auf Abruf</span><span class="erk">Große Menge kaufen, in Teilen liefern lassen.</span></div>
+</div>
+<h3><span class="tr" data-k="s276">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 34–38)</h3>
+<p><span class="tr" data-k="s277">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s278">Schreiben Sie die Daten auf: Anfrage, Angebot, Bestellung, Auftragsbestätigung, Einbau.</span></li>
+<li><span class="tr" data-k="s279">Ist der 15. November ein fester Termin? Warum?</span></li>
+<li><span class="tr" data-k="s280">Sind beide Seiten Kaufleute?</span></li>
+</ol>
+<h3><span class="tr" data-k="s281">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s282">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s283">Der Kaufvertrag ist am … zustande gekommen, weil …</span></li>
+<li><span class="tr" data-k="s284">Antrag ist …, Annahme ist …</span></li>
+<li><span class="tr" data-k="s285">Es ist ein Fixkauf, weil …</span></li>
+</ul>
+<h3><span class="tr" data-k="s286">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s287">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s288">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Antrag = verbindliches <b>Angebot</b> der Schuhmacher OHG (18.10.). Annahme = <b>Bestellung</b> vom 22.10. – rechtzeitig und ohne Änderung.</li>
+<li>→ Kaufvertrag kommt mit Zugang der Bestellung (ca. 23./24.10.) zustande. Die Auftragsbestätigung ist hier nicht nötig, sie bestätigt nur.</li>
+<li>Kaufvertragsart: <b>Fixkauf</b> (fester Termin 15.11.) und <b>zweiseitiger Handelskauf</b> (beide Seiten sind Kaufleute).</li>
+</ul></details>
+<h3><span class="tr" data-k="s289">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s290">Wann kommt ein Kaufvertrag schon mit der Bestellung zustande? Nennen Sie zwei Fälle.</span> <span class="pkt">(4 <span class="tr" data-k="s291">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s292">Lösung anzeigen</span></summary><div class="lsg">Wenn vorher ein <b>verbindliches Angebot</b> kam und die Bestellung es <b>rechtzeitig</b> und <b>ohne Änderung</b> annimmt.<br>Sonst (ohne Angebot, zu spät, geänderter Preis/Menge) ist die Bestellung nur ein Antrag → Vertrag erst mit Auftragsbestätigung oder Lieferung.</div></details></div>
+<h3><span class="tr" data-k="s293">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s294">Angebot 70,00 EUR, Bestellung am selben Tag zu 65,00 EUR, Lieferer schickt die Ware. Gibt es einen Kaufvertrag? Zu welchem Preis?</span></p>
+<details><summary><span class="tr" data-k="s295">Lösung anzeigen</span></summary><div class="lsg">Ja. Die geänderte Bestellung ist ein neuer Antrag (65,00 EUR); der Lieferer nimmt ihn durch die <b>Lieferung</b> an → Kaufvertrag zu <b>65,00 EUR</b>.</div></details></div>
+<h3><span class="tr" data-k="s296">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 35–38 · <span class="tr" data-k="s297">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s298">Pflicht – prüfungsnah</span></th><td>1 Kaufvertragsarten bestimmen · 3 Kaufvertrag ja/nein · 4 · 6 Vorgänge</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s299">Wahl / Vertiefung</span></th><td>2 Eigentum und Besitz · 5.1–5.3 ausverkauftes Regal</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s300">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s301">der Antrag</span></div>
+<div class="wk"><span class="tr wo" data-k="s302">die Annahme</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k6-8">
+<h2><span class="nr">Kap. 8</span> <span class="tr" data-k="s303">Im Einkauf kooperieren</span></h2>
+<p class="unter">Arbeitsheft S. 39–43 · Schulbuch Kap. 9</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s304">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s305">Ich kann erklären, warum kleine Händler gemeinsam einkaufen.</span></li>
+<li>☐ <span class="tr" data-k="s306">Ich kenne Formen der Kooperation (Einkaufsgenossenschaft, Franchising).</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s307">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s308">Wodurch entsteht ein Kaufvertrag?</span></li>
+<li><span class="tr" data-k="s309">Was ist ein Mengenrabatt?</span></li>
+</ol><details><summary><span class="tr" data-k="s310">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Antrag + Annahme (zwei übereinstimmende Willenserklärungen)</li>
+<li>Preisnachlass, wenn man große Mengen kauft.</li>
+</ol></details>
+<h3><span class="tr" data-k="s311">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s312">die Kooperation</span><span class="erk">Zusammenarbeit von Betrieben, die selbstständig bleiben.</span></div>
+<div class="wk"><span class="tr wo" data-k="s313">die Einkaufsgenossenschaft</span><span class="erk">Händler kaufen gemeinsam ein (z. B. EDEKA, REWE).</span></div>
+<div class="wk"><span class="tr wo" data-k="s314">die Konditionen</span><span class="erk">Preis, Rabatt, Liefer- und Zahlungsbedingungen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s315">wettbewerbsfähig</span><span class="erk">Kann mit der Konkurrenz mithalten.</span></div>
+<div class="wk"><span class="tr wo" data-k="s316">das Franchising</span><span class="erk">Händler nutzt gegen Gebühr Name und Konzept einer Firma.</span></div>
+</div>
+<h3><span class="tr" data-k="s317">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 39–43)</h3>
+<p><span class="tr" data-k="s318">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s319">Was verkauft Ultra Fantastic Sports?</span></li>
+<li><span class="tr" data-k="s320">Mit wem muss das Geschäft beim Preis mithalten?</span></li>
+<li><span class="tr" data-k="s321">Was verspricht die Anzeige?</span></li>
+</ol>
+<h3><span class="tr" data-k="s322">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s323">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s324">Ein Fachgeschäft kann günstige Preise anbieten, indem es …</span></li>
+<li><span class="tr" data-k="s325">Durch gemeinsamen Einkauf bekommt man …</span></li>
+<li><span class="tr" data-k="s326">Ein Vorteil gegenüber dem Onlinehandel ist …</span></li>
+</ul>
+<h3><span class="tr" data-k="s327">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s328">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s329">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Einkaufskooperation (z. B. Einkaufsverband/-genossenschaft): große Mengen gemeinsam bestellen → höhere Rabatte, bessere Konditionen → wettbewerbsfähige Preise.</li>
+<li>Außerdem: Stärken des Fachgeschäfts nutzen – Beratung, Service, Ausprobieren, Reparatur – die der Onlinehandel nicht bieten kann.</li>
+</ul></details>
+<h3><span class="tr" data-k="s330">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s331">Nennen Sie drei Vorteile einer Einkaufsgenossenschaft für einen kleinen Einzelhändler.</span> <span class="pkt">(3 <span class="tr" data-k="s332">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s333">Lösung anzeigen</span></summary><div class="lsg">günstigere Einkaufspreise durch große Mengen<br>gemeinsame Werbung, Eigenmarken, Beratung und Schulungen<br>der Händler bleibt rechtlich und wirtschaftlich selbstständig</div></details></div>
+<h3><span class="tr" data-k="s334">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s335">„Ein Franchisenehmer ist zum Teil Angestellter, zum Teil selbstständiger Kaufmann.“ Nehmen Sie Stellung.</span></p>
+<details><summary><span class="tr" data-k="s336">Lösung anzeigen</span></summary><div class="lsg">Richtig im Sinne der Praxis: Rechtlich ist er <b>selbstständiger Kaufmann</b> (eigenes Risiko, eigene Firma). Er muss aber Vorgaben des Franchisegebers befolgen (Sortiment, Aussehen, Preise teilweise) und Gebühren zahlen – das wirkt wie eine Weisung.</div></details></div>
+<h3><span class="tr" data-k="s337">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 39–43 · <span class="tr" data-k="s338">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s339">Pflicht – prüfungsnah</span></th><td>1.1 Aufgaben einer Einkaufskooperation · 1.2 · 2.1 Einkaufsgenossenschaft</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s340">Wahl / Vertiefung</span></th><td>1.3 · 2.2 · 3 · 4 Franchising · 5 Einkaufszentrum</td></tr>
+<tr class="we"><th>✖ <span class="tr" data-k="s341">Entfällt</span></th><td>1.4 Recherche (freiwillig)</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s342">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s343">die Einkaufskooperation</span></div>
+<div class="wk"><span class="tr wo" data-k="s344">das Einkaufszentrum</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section></div><div id="tip" role="tooltip"></div><script>var TR={"s1": ["هكذا تعمل مع البطاقة المرافقة", "Cách làm việc với thẻ đồng hành", "Eşlik kartıyla böyle çalışırsınız"], "s2": ["البطاقة لا تحل محل كراسة العمل. إنها تساعدك على حل الموقف التعليمي في الكراسة.", "Thẻ không thay thế vở bài tập. Thẻ giúp bạn giải tình huống học tập trong vở.", "Kart çalışma kitabının yerine geçmez. Kitaptaki öğrenme durumunu çözmenize yardım eder."], "s3": ["ابحث في الفهرس عن الفصل الذي تعمل عليه اليوم. اقرأ أولاً: «هذا ما أستطيع فعله بعد ذلك».", "Tìm trong mục lục chương bạn học hôm nay. Đọc trước: „Sau bài này tôi có thể“.", "İçindekilerde bugün çalışacağınız bölümü bulun. Önce okuyun: „Bundan sonra bunu yapabilirim“."], "s4": ["اعمل بالترتيب: ١ التذكّر (بدون كراسة) ← ٢ الكلمات ← ٣ القراءة في الكراسة ← ٤ كتابة الإجابة ببدايات الجمل ← ٥ التصحيح الذاتي.", "Làm theo thứ tự: 1 Nhớ lại (không xem vở) → 2 Từ vựng → 3 Đọc trong vở → 4 Viết câu trả lời với các mẫu câu → 5 Tự kiểm tra.", "Adımları sırayla yapın: 1 Hatırlama (kitapsız) → 2 Kelimeler → 3 Kitapta okuma → 4 Cümle başlangıçlarıyla cevap yazma → 5 Kendini kontrol."], "s5": ["اكتب إجاباتك في كراسة العمل، وليس على البطاقة.", "Viết câu trả lời vào vở bài tập, không viết lên thẻ.", "Cevaplarınızı karta değil, çalışma kitabına yazın."], "s6": ["افتح الحل فقط بعد أن تكتب إجابتك. قارن وصحّح بلون آخر.", "Chỉ mở lời giải khi bạn đã có câu trả lời. So sánh và sửa bằng màu khác.", "Çözümü ancak kendi cevabınız varken açın. Karşılaştırın ve başka renkle düzeltin."], "s7": ["ثم: ٦ مهمة الامتحان (مثل غرفة التجارة). من انتهى: ٧ التعمق و٨ المهام الإضافية في الكراسة (أولاً الإلزامي ثم الاختياري).", "Sau đó: 6 Bài thi (giống IHK). Ai xong: 7 Nâng cao và 8 Bài tập thêm trong vở (bắt buộc trước, tự chọn sau).", "Sonra: 6 Sınav görevi (IHK gibi). Bitiren: 7 Derinleştirme ve 8 Kitaptaki diğer görevler (önce zorunlu, sonra seçmeli)."], "s8": ["الترجمة: اختر اللغة في الأعلى. حاول أولاً فهم الجملة الألمانية. الترجمة مساعدة فقط – في الامتحان كل شيء بالألمانية.", "Dịch: chọn ngôn ngữ ở trên. Hãy thử câu tiếng Đức trước. Bản dịch chỉ là trợ giúp – trong kỳ thi mọi thứ đều bằng tiếng Đức.", "Çeviri: dili yukarıdan seçin. Önce Almanca cümleyi deneyin. Çeviri sadece yardımdır – sınavda her şey Almancadır."], "s9": ["تخطيط الحاجة من البضائع", "Lập kế hoạch nhu cầu hàng hóa", "İhtiyacı planlamak"], "s10": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s11": ["أستطيع أن أشرح لماذا تُطلب البضائع الموسمية مبكراً.", "Tôi có thể giải thích vì sao hàng theo mùa được đặt sớm.", "Sezon ürünlerinin neden erken sipariş edildiğini açıklayabilirim."], "s12": ["أستطيع أن أذكر المعلومات اللازمة لتخطيط الحاجة.", "Tôi có thể nói cần thông tin gì để lập kế hoạch nhu cầu.", "İhtiyaç planlaması için hangi bilgilerin gerektiğini söyleyebilirim."], "s13": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s14": ["ما هي تشكيلة البضائع؟", "Chủng loại hàng (Sortiment) là gì?", "Ürün yelpazesi (Sortiment) nedir?"], "s15": ["ماذا يفعل نظام إدارة البضائع؟", "Hệ thống quản lý hàng hóa làm gì?", "Stok yönetim sistemi ne yapar?"], "s16": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s17": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s18": ["الحاجة", "nhu cầu", "ihtiyaç"], "s19": ["البضاعة الموسمية", "hàng theo mùa", "sezon ürünü"], "s20": ["المبيعات (قيمة البيع)", "doanh thu", "ciro, satış tutarı"], "s21": ["الطلبية", "đơn đặt hàng", "sipariş"], "s22": ["المورّد", "nhà cung cấp", "tedarikçi"], "s23": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s24": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s25": ["ماذا يجب أن تطلب ليوني في يوليو؟", "Leonie phải đặt hàng gì vào tháng Bảy?", "Leonie temmuz ayında ne sipariş etmeli?"], "s26": ["أين تجد ليوني أرقام العام الماضي؟", "Leonie tìm số liệu năm ngoái ở đâu?", "Leonie geçen yılın rakamlarını nerede bulur?"], "s27": ["لماذا تستغرب ليوني؟", "Vì sao Leonie ngạc nhiên?", "Leonie neden şaşırıyor?"], "s28": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s29": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s30": ["تُطلب سلع عيد الميلاد في الصيف لأن …", "Hàng Giáng sinh được đặt từ mùa hè vì …", "Noel ürünleri yazdan sipariş edilir, çünkü …"], "s31": ["أرقام مبيعات العام الماضي تُظهر …", "Doanh thu năm ngoái cho thấy …", "Geçen yılın satış rakamları … gösterir."], "s32": ["في تخطيط الحاجة نسأل: ماذا؟ كم؟ متى؟ من مَن؟", "Khi lập kế hoạch nhu cầu, ta hỏi: Cái gì? Bao nhiêu? Khi nào? Mua của ai?", "İhtiyaç planlamasında sorulur: Ne? Ne kadar? Ne zaman? Kimden?"], "s33": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s34": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s35": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s36": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s37": ["اذكر ثلاثة أسئلة يجب توضيحها عند تخطيط الشراء.", "Nêu ba câu hỏi cần làm rõ khi lập kế hoạch mua hàng.", "Satın alma planlamasında netleştirilmesi gereken üç soruyu sayın."], "s38": ["نقاط", "điểm", "puan"], "s39": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s40": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s41": ["سلعة مطلوبة كثيراً لكن لا مكان في الثلاجة. بماذا يجب أن يفكر التاجر؟", "Một mặt hàng được hỏi mua nhiều nhưng tủ lạnh hết chỗ. Người bán phải cân nhắc gì?", "Bir ürüne talep çok ama soğutucu rafta yer yok. Satıcı neyi düşünmeli?"], "s42": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s43": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s44": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s45": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s46": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s47": ["لا داعي", "Bỏ qua", "Yapılmayacak"], "s48": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s49": ["تنقية التشكيلة (حذف سلع)", "loại bỏ bớt mặt hàng", "ürün yelpazesini sadeleştirme"], "s50": ["توسيع التشكيلة", "mở rộng chủng loại hàng", "ürün yelpazesini genişletme"], "s51": ["تخطيط الكميات والوقت", "Lập kế hoạch số lượng và thời gian", "Miktar ve zamanı planlamak"], "s52": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s53": ["أستطيع شرح العلاقة بين كمية الطلب وتكاليف الطلب وتكاليف التخزين.", "Tôi có thể giải thích mối liên hệ giữa lượng đặt hàng, chi phí đặt hàng và chi phí lưu kho.", "Sipariş miktarı, sipariş maliyeti ve depolama maliyeti arasındaki ilişkiyi açıklayabilirim."], "s54": ["أستطيع حساب مخزون الإبلاغ (نقطة الطلب).", "Tôi có thể tính mức tồn kho báo động (điểm đặt hàng).", "Sipariş noktası stokunu hesaplayabilirim."], "s55": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s56": ["ما هو تخطيط الحاجة؟", "Lập kế hoạch nhu cầu là gì?", "İhtiyaç planlaması nedir?"], "s57": ["من أين تأتي أرقام التخطيط؟", "Số liệu để lập kế hoạch lấy từ đâu?", "Planlama için rakamlar nereden gelir?"], "s58": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s59": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s60": ["كمية الطلب", "lượng đặt hàng", "sipariş miktarı"], "s61": ["تكاليف التخزين", "chi phí lưu kho", "depolama maliyeti"], "s62": ["تكاليف الطلب", "chi phí đặt hàng", "sipariş maliyeti"], "s63": ["خصم الكمية", "chiết khấu theo số lượng", "miktar indirimi"], "s64": ["مخزون الإبلاغ (حدّ إعادة الطلب)", "mức tồn kho báo đặt hàng", "sipariş noktası stoku"], "s65": ["مدة الصلاحية", "hạn sử dụng", "raf ömrü, dayanıklılık"], "s66": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s67": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s68": ["ماذا تبيع إيما رايزاخر؟", "Emma Reisacher bán gì?", "Emma Reisacher ne satıyor?"], "s69": ["كم مدة صلاحية البضاعة؟ وكم حجم المخزن؟", "Hàng dùng được bao lâu? Kho lớn bao nhiêu?", "Ürün ne kadar dayanır? Depo ne kadar büyük?"], "s70": ["ما الفرق بين الخيار 1 و2؟", "Phương án 1 và 2 khác nhau thế nào?", "Seçenek 1 ile 2 arasındaki fark nedir?"], "s71": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s72": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s73": ["في الخيار 1 تكون تكاليف التخزين … لأن …", "Ở phương án 1, chi phí lưu kho … vì …", "Seçenek 1'de depolama maliyeti …, çünkü …"], "s74": ["في الخيار 2 تكون تكاليف الطلب …", "Ở phương án 2, chi phí đặt hàng …", "Seçenek 2'de sipariş maliyeti …"], "s75": ["أقترح طلب … لأن …", "Tôi đề nghị đặt … vì …", "… sipariş etmeyi öneriyorum, çünkü …"], "s76": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s77": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s78": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s79": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s80": ["المبيع اليومي 20 قطعة، مدة التوريد 5 أيام، الحد الأدنى للمخزون 40 قطعة. احسب مخزون الإبلاغ.", "Bán mỗi ngày 20 cái, thời gian giao hàng 5 ngày, tồn kho tối thiểu 40 cái. Tính mức tồn kho báo đặt hàng.", "Günlük satış 20 adet, teslim süresi 5 gün, minimum stok 40 adet. Sipariş noktası stokunu hesaplayın."], "s81": ["نقاط", "điểm", "puan"], "s82": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s83": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s84": ["لماذا تكون كمية الطلب المثلى في الواقع غالباً مجرد قيمة تقريبية؟", "Vì sao trong thực tế lượng đặt hàng tối ưu thường chỉ là con số tham khảo?", "Optimal sipariş miktarı uygulamada neden çoğu zaman sadece yaklaşık bir değerdir?"], "s85": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s86": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s87": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s88": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s89": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s90": ["كمية الطلب المثلى", "lượng đặt hàng tối ưu", "optimal sipariş miktarı"], "s91": ["طريقة نقطة الطلب", "phương pháp điểm đặt hàng", "sipariş noktası yöntemi"], "s92": ["البحث عن مصادر الشراء (الموردين)", "Tìm nguồn cung cấp hàng", "Tedarik kaynaklarını bulmak"], "s93": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s94": ["أستطيع التمييز بين مصادر الشراء الداخلية والخارجية.", "Tôi có thể phân biệt nguồn cung cấp nội bộ và bên ngoài.", "İç ve dış tedarik kaynaklarını ayırt edebilirim."], "s95": ["أستطيع ذكر معايير اختيار المورّد.", "Tôi có thể nêu tiêu chí chọn nhà cung cấp.", "Tedarikçi seçimi için kriterleri sayabilirim."], "s96": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s97": ["من هو المورّد؟", "Nhà cung cấp là ai?", "Tedarikçi kimdir?"], "s98": ["ما هو مخزون الإبلاغ؟", "Mức tồn kho báo đặt hàng là gì?", "Sipariş noktası stoku nedir?"], "s99": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s100": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s101": ["مصدر الشراء", "nguồn mua hàng", "tedarik kaynağı"], "s102": ["عاجز عن الدفع (مفلس)", "mất khả năng thanh toán", "ödeme güçlüğü içinde (iflas)"], "s103": ["داخلي / خارجي", "nội bộ / bên ngoài", "iç / dış"], "s104": ["المعرض التجاري", "hội chợ thương mại", "fuar"], "s105": ["السوق الإلكتروني", "chợ điện tử", "elektronik pazar yeri"], "s106": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s107": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s108": ["ما نوع متجر ألبرت زيفكن؟ وأين؟", "Albert Siefken có cửa hàng gì? Ở đâu?", "Albert Siefken'in dükkânı ne? Nerede?"], "s109": ["ماذا حدث للمورّد الرئيسي؟", "Chuyện gì xảy ra với nhà cung cấp chính?", "Ana tedarikçiye ne oldu?"], "s110": ["ما البضائع الناقصة الآن؟", "Bây giờ thiếu hàng gì?", "Şimdi hangi ürünler eksik?"], "s111": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s112": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s113": ["المشكلة هي أن …", "Vấn đề là …", "Sorun şu ki …"], "s114": ["يجب على ألبرت زيفكن فوراً أن …", "Albert Siefken nên ngay lập tức …", "Albert Siefken hemen … etmeli."], "s115": ["عند اختيار المورّد من المهم: …", "Khi chọn nhà cung cấp, điều quan trọng là: …", "Tedarikçi seçerken önemli olan: …"], "s116": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s117": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s118": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s119": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s120": ["اذكر مصدرين داخليين ومصدرين خارجيين للشراء.", "Nêu hai nguồn cung cấp nội bộ và hai nguồn bên ngoài.", "İkişer iç ve dış tedarik kaynağı sayın."], "s121": ["نقاط", "điểm", "puan"], "s122": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s123": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s124": ["لماذا من الخطر الاعتماد على مورّد رئيسي واحد فقط؟ ماذا تقترح؟", "Vì sao chỉ có một nhà cung cấp chính là rủi ro? Bạn đề xuất gì?", "Sadece bir ana tedarikçiye sahip olmak neden risklidir? Ne önerirsiniz?"], "s125": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s126": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s127": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s128": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s129": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s130": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s131": ["سجلّ الموردين", "danh bạ nhà cung cấp", "tedarikçi kartoteği"], "s132": ["منصة الشراء الإلكترونية", "nền tảng mua hàng", "satın alma platformu"], "s133": ["التصنيف القانوني لطلبات العروض", "Phân loại pháp lý yêu cầu báo giá", "Teklif taleplerini hukuken değerlendirmek"], "s134": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s135": ["أستطيع أن أذكر ما يجب أن يحتويه طلب العرض.", "Tôi có thể nói trong yêu cầu báo giá cần có gì.", "Bir teklif talebinde neler olması gerektiğini söyleyebilirim."], "s136": ["أعرف أن طلب العرض غير مُلزِم قانونياً.", "Tôi biết: yêu cầu báo giá không ràng buộc về mặt pháp lý.", "Biliyorum: Teklif talebi hukuken bağlayıcı değildir."], "s137": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s138": ["اذكر مصدرين خارجيين للشراء.", "Nêu hai nguồn cung cấp bên ngoài.", "İki dış tedarik kaynağı sayın."], "s139": ["ما هو مصدر الشراء؟", "Nguồn mua hàng là gì?", "Tedarik kaynağı nedir?"], "s140": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s141": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s142": ["طلب عرض سعر", "yêu cầu báo giá", "teklif talebi"], "s143": ["غير مُلزِم", "không ràng buộc", "bağlayıcı olmayan"], "s144": ["طلب عام (كتالوج/قائمة أسعار)", "yêu cầu chung (catalogue, bảng giá)", "genel talep (katalog, fiyat listesi)"], "s145": ["طلب محدد لسلعة معينة", "yêu cầu cụ thể cho một món hàng", "belirli bir ürün için talep"], "s146": ["شرط التوريد", "điều kiện giao hàng", "teslimat koşulu"], "s147": ["شرط الدفع", "điều kiện thanh toán", "ödeme koşulu"], "s148": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s149": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s150": ["ما البضائع الجديدة التي يريد متجر المنظفات إضافتها؟", "Siêu thị hóa mỹ phẩm muốn thêm hàng gì mới?", "Drogeri marketi hangi yeni ürünleri almak istiyor?"], "s151": ["ماذا يجب أن تُحضّر ميلينا حتى الأسبوع القادم؟", "Melina phải chuẩn bị gì đến tuần sau?", "Melina gelecek haftaya kadar ne hazırlamalı?"], "s152": ["ماذا تحكي الزبونات الأكبر سناً؟", "Các khách hàng lớn tuổi kể gì?", "Yaşlı müşteriler ne anlatıyor?"], "s153": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s154": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s155": ["تحصل ميلينا على نظرة عامة من خلال …", "Melina có cái nhìn tổng quan bằng cách …", "Melina … yaparak genel bir bakış elde eder."], "s156": ["في طلب العرض تسأل عن …", "Trong yêu cầu báo giá, cô ấy hỏi về …", "Teklif talebinde … soruyor."], "s157": ["طلب العرض غير مُلزِم، أي …", "Yêu cầu báo giá không ràng buộc, nghĩa là …", "Teklif talebi bağlayıcı değildir, yani …"], "s158": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s159": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s160": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s161": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s162": ["يرسل مورّد بضاعة فوراً بعد طلب عرض. هل يجب على التاجر قبولها ودفع ثمنها؟ علّل.", "Sau một yêu cầu báo giá, nhà cung cấp gửi hàng ngay. Người bán có phải nhận và trả tiền không? Giải thích.", "Bir tedarikçi teklif talebinden sonra hemen mal gönderiyor. Satıcı bunu kabul edip ödemek zorunda mı? Gerekçelendirin."], "s163": ["نقاط", "điểm", "puan"], "s164": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s165": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s166": ["قارن البريد الإلكتروني والرسالة الورقية لطلب العرض: ميزة وعيب لكل منهما.", "So sánh email và thư giấy cho yêu cầu báo giá: mỗi loại một ưu điểm và một nhược điểm.", "Teklif talebi için e-posta ile mektubu karşılaştırın: her birinin bir avantajı ve bir dezavantajı."], "s167": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s168": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s169": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s170": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s171": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s172": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s173": ["رفض الاستلام", "từ chối nhận hàng", "teslim almayı reddetmek"], "s174": ["وسيلة التواصل", "phương tiện liên lạc", "iletişim aracı"], "s175": ["تقدير النتائج القانونية للعرض", "Đánh giá hậu quả pháp lý của một lời chào hàng", "Bir teklifin hukuki sonuçlarını değerlendirmek"], "s176": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s177": ["أستطيع التمييز بين العرض الملزِم والإعلان.", "Tôi có thể phân biệt lời chào hàng với quảng cáo.", "Bağlayıcı teklifi reklamdan ayırt edebilirim."], "s178": ["أعرف مُهَل الالتزام بالعرض وشروط التوريد.", "Tôi biết thời hạn ràng buộc và điều kiện giao hàng.", "Bağlılık sürelerini ve teslimat koşullarını biliyorum."], "s179": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s180": ["هل طلب العرض مُلزِم؟", "Yêu cầu báo giá có ràng buộc không?", "Teklif talebi bağlayıcı mı?"], "s181": ["ماذا يوجد في طلب العرض؟", "Trong yêu cầu báo giá có gì?", "Teklif talebinde ne yazar?"], "s182": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s183": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s184": ["العرض (المُلزِم)", "lời chào hàng (ràng buộc)", "teklif (bağlayıcı)"], "s185": ["الإعلان / الدعوة للشراء", "lời quảng cáo", "reklam, tanıtım"], "s186": ["مدة الالتزام بالعرض", "thời hạn ràng buộc", "bağlılık süresi"], "s187": ["دون التزام", "không ràng buộc (freibleibend)", "bağlayıcı olmadan"], "s188": ["من المصنع", "giao tại xưởng", "fabrikada teslim"], "s189": ["حتى باب المشتري", "giao tận nơi miễn phí", "kapıya kadar ücretsiz"], "s190": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s191": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s192": ["من نشر الإعلان؟", "Ai đăng quảng cáo?", "İlanı kim verdi?"], "s193": ["إلى من يتوجه الإعلان؟", "Quảng cáo hướng đến ai?", "İlan kime yönelik?"], "s194": ["ما البضائع والأسعار المذكورة؟", "Trong đó có hàng và giá nào?", "İçinde hangi ürünler ve fiyatlar var?"], "s195": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s196": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s197": ["الإعلان ليس عرضاً لأن …", "Quảng cáo này không phải là lời chào hàng vì …", "İlan bir teklif değildir, çünkü …"], "s198": ["العرض يتوجه إلى …", "Lời chào hàng hướng đến …", "Teklif … yönelik olur."], "s199": ["يجب (لا يجب) على الشركة التوريد لأن …", "Công ty phải (không phải) giao hàng vì …", "Firma teslim etmek zorunda(değil), çünkü …"], "s200": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s201": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s202": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s203": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s204": ["مورّد يعرض «حتى الباب» وآخر «من المصنع». اشرح الفرق.", "Một nhà cung cấp chào „frei Haus“, một nhà khác „ab Werk“. Giải thích sự khác nhau.", "Bir tedarikçi „frei Haus“, diğeri „ab Werk“ teklif ediyor. Farkı açıklayın."], "s205": ["نقاط", "điểm", "puan"], "s206": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s207": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s208": ["عرض بالبريد في 2 مايو. طلبية في 10 مايو بأسعار أقل. هل يجب على المورّد التوريد؟", "Lời chào hàng gửi thư ngày 2/5. Đặt hàng ngày 10/5 với giá thấp hơn. Nhà cung cấp có phải giao không?", "2 Mayıs'ta mektupla teklif. 10 Mayıs'ta daha düşük fiyatla sipariş. Tedarikçi teslim etmek zorunda mı?"], "s209": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s210": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s211": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s212": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s213": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s214": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s215": ["خصم الدفع المبكر", "chiết khấu thanh toán sớm", "erken ödeme indirimi"], "s216": ["الخصم", "chiết khấu, giảm giá", "indirim"], "s217": ["إجراء مقارنة بين العروض", "So sánh các lời chào hàng", "Teklif karşılaştırması yapmak"], "s218": ["موضوع متكرر في الامتحان: حساب سعر الشراء الكامل. احفظ المخطط!", "Chủ đề thi thường gặp: tính giá nhập. Học thuộc sơ đồ!", "Sınavda sık çıkar: Geliş fiyatını hesaplamak. Şemayı ezberleyin!"], "s219": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s220": ["أستطيع حساب سعر الشراء الكامل بالمخطط.", "Tôi có thể tính giá nhập theo sơ đồ.", "Şema ile geliş fiyatını hesaplayabilirim."], "s221": ["أستطيع ذكر أسباب أخرى غير السعر لاختيار المورّد.", "Tôi có thể nêu thêm lý do ngoài giá để chọn nhà cung cấp.", "Tedarikçi seçimi için fiyat dışındaki nedenleri sayabilirim."], "s222": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s223": ["ماذا يعني «حتى الباب»؟", "„Frei Haus“ nghĩa là gì?", "„Frei Haus“ ne demek?"], "s224": ["ما الفرق بين الخصم وخصم الدفع المبكر؟", "Chiết khấu (Rabatt) và chiết khấu thanh toán sớm (Skonto) khác nhau thế nào?", "Rabatt ile Skonto arasındaki fark nedir?"], "s225": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s226": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s227": ["سعر الشراء حسب القائمة", "giá mua theo bảng giá", "liste alış fiyatı"], "s228": ["سعر الشراء بعد الخصم", "giá mua sau chiết khấu", "vadeli alış fiyatı"], "s229": ["سعر الشراء النقدي", "giá mua trả tiền ngay", "peşin alış fiyatı"], "s230": ["تكاليف النقل والتغليف", "chi phí vận chuyển, đóng gói", "nakliye ve ambalaj masrafı"], "s231": ["سعر الشراء الكامل (سعر التكلفة)", "giá nhập (giá vốn)", "geliş fiyatı / maliyet fiyatı"], "s232": ["مُناسب، رخيص", "rẻ, có lợi", "uygun, ucuz"], "s233": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s234": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s235": ["كم كرسياً سيُطلب؟", "Đặt bao nhiêu cái ghế?", "Kaç sandalye sipariş edilecek?"], "s236": ["حدّد في كل عرض: السعر، الخصم، خصم الدفع، النقل، التغليف.", "Đánh dấu trong mỗi lời chào hàng: giá, chiết khấu, Skonto, vận chuyển, đóng gói.", "Her teklifte işaretleyin: fiyat, indirim, Skonto, nakliye, ambalaj."], "s237": ["أي مورّد لا يعطي خصم دفع مبكر؟", "Nhà cung cấp nào không cho Skonto?", "Hangi tedarikçi Skonto vermiyor?"], "s238": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s239": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s240": ["سعر القائمة − الخصم = سعر الشراء بعد الخصم", "Giá bảng − chiết khấu = giá mua sau chiết khấu", "Liste fiyatı − indirim = vadeli alış fiyatı"], "s241": ["سعر الشراء بعد الخصم − خصم الدفع = السعر النقدي؛ + تكاليف النقل = السعر الكامل", "Giá sau chiết khấu − Skonto = giá trả ngay; + chi phí vận chuyển = giá nhập", "Vadeli fiyat − Skonto = peşin fiyat; + nakliye = geliş fiyatı"], "s242": ["العرض الأنسب هو … لأن السعر الكامل فقط … يورو.", "Lời chào hàng rẻ nhất là … vì giá nhập chỉ … EUR.", "En uygun teklif …, çünkü geliş fiyatı sadece … EUR."], "s243": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s244": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s245": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s246": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s247": ["سعر القائمة 128,00 يورو، خصم 25٪، خصم دفع 3٪، شحن 7,30 يورو للقطعة. احسب السعر الكامل للقطعة.", "Giá bảng 128,00 EUR, chiết khấu 25 %, Skonto 3 %, cước 7,30 EUR mỗi cái. Tính giá nhập mỗi cái.", "Liste fiyatı 128,00 EUR, indirim %25, Skonto %3, nakliye adet başına 7,30 EUR. Adet başına geliş fiyatını hesaplayın."], "s248": ["نقاط", "điểm", "puan"], "s249": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s250": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s251": ["اذكر أربعة أسباب لعدم اختيار التاجر دائماً العرض الأرخص.", "Nêu bốn lý do vì sao người bán không phải lúc nào cũng chọn lời chào hàng rẻ nhất.", "Bir satıcının neden her zaman en ucuz teklifi seçmediğine dair dört neden sayın."], "s252": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s253": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s254": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s255": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s256": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s257": ["لا داعي", "Bỏ qua", "Yapılmayacak"], "s258": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s259": ["سعر التكلفة", "giá vốn", "maliyet fiyatı"], "s260": ["رسوم توريد ثابتة", "phí giao hàng trọn gói", "sabit teslimat ücreti"], "s261": ["إرسال الطلبيات وإبرام عقود البيع بشكل قانوني", "Đặt hàng và ký hợp đồng mua bán đúng luật", "Sipariş vermek ve satış sözleşmelerini hukuka uygun yapmak"], "s262": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s263": ["أستطيع أن أقول متى ينعقد عقد البيع.", "Tôi có thể nói khi nào hợp đồng mua bán được hình thành.", "Bir satış sözleşmesinin ne zaman kurulduğunu söyleyebilirim."], "s264": ["أستطيع التمييز بين أنواع عقود البيع.", "Tôi có thể phân biệt các loại hợp đồng mua bán.", "Satış sözleşmesi türlerini ayırt edebilirim."], "s265": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s266": ["ما هو مخطط حساب السعر الكامل؟", "Sơ đồ tính giá nhập là gì?", "Geliş fiyatı şeması nasıl?"], "s267": ["هل إعلان الجريدة عرض ملزم؟", "Quảng cáo trên báo có phải lời chào hàng không?", "Gazete ilanı bir teklif mi?"], "s268": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s269": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s270": ["عقد البيع", "hợp đồng mua bán", "satış sözleşmesi"], "s271": ["التعبير عن الإرادة", "tuyên bố ý chí", "irade beyanı"], "s272": ["تأكيد الطلبية", "xác nhận đơn hàng", "sipariş onayı"], "s273": ["شراء بموعد ثابت", "mua với ngày giao cố định", "kesin tarihli alım"], "s274": ["شراء تجاري بين تاجرين", "mua bán thương mại hai bên", "iki taraflı ticari satış"], "s275": ["شراء عند الطلب", "mua theo yêu cầu gọi hàng", "çağrı üzerine alım"], "s276": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s277": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s278": ["اكتب التواريخ: طلب العرض، العرض، الطلبية، التأكيد، التركيب.", "Ghi lại các ngày: yêu cầu báo giá, chào hàng, đặt hàng, xác nhận, lắp đặt.", "Tarihleri yazın: talep, teklif, sipariş, onay, montaj."], "s279": ["هل 15 نوفمبر موعد ثابت؟ لماذا؟", "Ngày 15/11 có phải ngày cố định không? Vì sao?", "15 Kasım kesin bir tarih mi? Neden?"], "s280": ["هل الطرفان تاجران؟", "Cả hai bên có phải là thương nhân không?", "İki taraf da tacir mi?"], "s281": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s282": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s283": ["انعقد عقد البيع في … لأن …", "Hợp đồng mua bán được hình thành ngày … vì …", "Satış sözleşmesi … tarihinde kuruldu, çünkü …"], "s284": ["الإيجاب هو …، والقبول هو …", "Đề nghị là …, chấp nhận là …", "İcap …, kabul …"], "s285": ["إنه شراء بموعد ثابت لأن …", "Đây là mua với ngày cố định vì …", "Bu bir kesin tarihli alımdır, çünkü …"], "s286": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s287": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s288": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s289": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s290": ["متى ينعقد عقد البيع بمجرد الطلبية؟ اذكر حالتين.", "Khi nào hợp đồng mua bán hình thành ngay khi đặt hàng? Nêu hai trường hợp.", "Satış sözleşmesi ne zaman sipariş ile kurulur? İki durum sayın."], "s291": ["نقاط", "điểm", "puan"], "s292": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s293": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s294": ["عرض 70,00 يورو، طلبية في نفس اليوم بـ 65,00 يورو، والمورّد يرسل البضاعة. هل يوجد عقد؟ وبأي سعر؟", "Chào hàng 70,00 EUR, đặt hàng cùng ngày giá 65,00 EUR, nhà cung cấp gửi hàng. Có hợp đồng không? Giá bao nhiêu?", "Teklif 70,00 EUR, aynı gün 65,00 EUR'dan sipariş, tedarikçi malı gönderiyor. Sözleşme var mı? Hangi fiyattan?"], "s295": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s296": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s297": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s298": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s299": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s300": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s301": ["الإيجاب (العرض الأول)", "lời đề nghị", "icap (öneri)"], "s302": ["القبول", "sự chấp nhận", "kabul"], "s303": ["التعاون في الشراء", "Hợp tác trong mua hàng", "Satın almada iş birliği yapmak"], "s304": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s305": ["أستطيع شرح لماذا يشتري التجار الصغار معاً.", "Tôi có thể giải thích vì sao các cửa hàng nhỏ mua hàng chung.", "Küçük satıcıların neden birlikte alım yaptığını açıklayabilirim."], "s306": ["أعرف أشكال التعاون (تعاونية الشراء، الامتياز التجاري).", "Tôi biết các hình thức hợp tác (hợp tác xã mua hàng, nhượng quyền).", "İş birliği biçimlerini biliyorum (satın alma kooperatifi, franchise)."], "s307": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s308": ["كيف ينعقد عقد البيع؟", "Hợp đồng mua bán hình thành thế nào?", "Satış sözleşmesi nasıl kurulur?"], "s309": ["ما هو خصم الكمية؟", "Chiết khấu theo số lượng là gì?", "Miktar indirimi nedir?"], "s310": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s311": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s312": ["التعاون", "sự hợp tác", "iş birliği"], "s313": ["تعاونية الشراء", "hợp tác xã mua hàng", "satın alma kooperatifi"], "s314": ["الشروط (السعر والخصم…)", "điều kiện (giá, chiết khấu…)", "koşullar (fiyat, indirim…)"], "s315": ["قادر على المنافسة", "có khả năng cạnh tranh", "rekabet edebilir"], "s316": ["الامتياز التجاري", "nhượng quyền thương mại", "franchise"], "s317": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s318": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s319": ["ماذا يبيع متجر Ultra Fantastic Sports؟", "Ultra Fantastic Sports bán gì?", "Ultra Fantastic Sports ne satıyor?"], "s320": ["مع من يجب أن ينافس المتجر في السعر؟", "Cửa hàng phải cạnh tranh giá với ai?", "Mağaza fiyatta kiminle rekabet etmeli?"], "s321": ["ماذا يَعِد الإعلان؟", "Quảng cáo hứa hẹn gì?", "İlan ne vaat ediyor?"], "s322": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s323": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s324": ["يستطيع المتجر المتخصص تقديم أسعار مناسبة من خلال …", "Cửa hàng chuyên doanh có thể đưa ra giá tốt bằng cách …", "Bir uzman mağaza … yaparak uygun fiyat sunabilir."], "s325": ["بالشراء المشترك يحصل المرء على …", "Nhờ mua chung, ta nhận được …", "Ortak alımla … elde edilir."], "s326": ["ميزة مقارنة بالتجارة الإلكترونية هي …", "Một ưu điểm so với bán hàng trực tuyến là …", "Online ticarete karşı bir avantaj …"], "s327": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s328": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s329": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s330": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s331": ["اذكر ثلاث مزايا لتعاونية الشراء لتاجر تجزئة صغير.", "Nêu ba lợi ích của hợp tác xã mua hàng cho một cửa hàng nhỏ.", "Küçük bir perakendeci için satın alma kooperatifinin üç avantajını sayın."], "s332": ["نقاط", "điểm", "puan"], "s333": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s334": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s335": ["«صاحب الامتياز موظف جزئياً وتاجر مستقل جزئياً». أبدِ رأيك.", "„Bên nhận nhượng quyền một phần là nhân viên, một phần là thương nhân độc lập.“ Hãy nêu ý kiến.", "„Franchise alan kişi kısmen çalışan, kısmen bağımsız tacirdir.“ Görüşünüzü belirtin."], "s336": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s337": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s338": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s339": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s340": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s341": ["لا داعي", "Bỏ qua", "Yapılmayacak"], "s342": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s343": ["التعاون في الشراء", "hợp tác mua hàng", "satın alma iş birliği"], "s344": ["المركز التجاري", "trung tâm mua sắm", "alışveriş merkezi"]};var LANGS=["ar", "vi", "tr"];var LANGNAME={"ar": "العربية", "vi": "Tiếng Việt", "tr": "Türkçe"};var KEY="begleitkarten_lf6";</script><script>(function(){
+  var lang = "de", mode = "tip", cur = null, shownAt = 0;
+  var tip = document.getElementById("tip");
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  var spans = Array.prototype.slice.call(document.querySelectorAll(".tr[data-k]"));
+  function text(k){ var t = TR[k]; var i = LANGS.indexOf(lang); return (t && i >= 0) ? t[i] : ""; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({lang:lang, mode:mode})); }catch(e){} }
+  function apply(){
+    document.body.setAttribute("data-mode", mode);
+    document.body.setAttribute("data-lang", lang);
+    spans.forEach(function(s){
+      if (mode === "inline" && lang !== "de") s.setAttribute("data-cur", text(s.getAttribute("data-k")));
+      else s.removeAttribute("data-cur");
+      s.setAttribute("tabindex", (mode === "tip" && lang !== "de") ? "0" : "-1");
+    });
+    document.querySelectorAll("[data-setlang]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-setlang") === lang ? "true" : "false"); });
+    document.querySelectorAll("[data-setmode]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-setmode") === mode ? "true" : "false"); });
+    hide(); save();
+  }
+  function show(el){
+    if (mode !== "tip" || lang === "de") return;
+    cur = el; shownAt = Date.now();
+    tip.className = lang; tip.setAttribute("lang", lang);
+    tip.innerHTML = '<span class="fl"></span>';
+    tip.querySelector(".fl").textContent = LANGNAME[lang];
+    tip.appendChild(document.createTextNode(text(el.getAttribute("data-k"))));
+    tip.style.display = "block";
+    document.querySelectorAll(".tr.aktiv").forEach(function(x){ x.classList.remove("aktiv"); });
+    el.classList.add("aktiv");
+    var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(10, Math.min(r.left, vw - tw - 10)), top = r.bottom + 8;
+    if (top + th > vh - 10) top = Math.max(10, r.top - th - 8);
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hide(){ tip.style.display = "none"; cur = null; document.querySelectorAll(".tr.aktiv").forEach(function(x){ x.classList.remove("aktiv"); }); }
+  spans.forEach(function(s){
+    if (canHover){
+      s.addEventListener("mouseenter", function(){ show(s); });
+      s.addEventListener("mouseleave", hide);
+      s.addEventListener("focus", function(){ show(s); });
+      s.addEventListener("blur", hide);
+    } else {
+      s.addEventListener("click", function(ev){
+        if (mode !== "tip" || lang === "de") return;
+        if (s.closest("summary")) return;
+        if (cur === s) hide(); else show(s);
+      });
+    }
+  });
+  document.addEventListener("click", function(ev){ if (!ev.target.closest(".tr") && !ev.target.closest(".leiste")) hide(); });
+  window.addEventListener("scroll", function(){ if (!canHover && Date.now() - shownAt > 500) hide(); }, {passive:true});
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") hide(); });
+  document.querySelectorAll("[data-setlang]").forEach(function(b){ b.addEventListener("click", function(){ lang = b.getAttribute("data-setlang"); if (lang !== "de" && mode === "off") mode = "tip"; apply(); }); });
+  document.querySelectorAll("[data-setmode]").forEach(function(b){ b.addEventListener("click", function(){ mode = b.getAttribute("data-setmode"); apply(); }); });
+  try{ var st = JSON.parse(localStorage.getItem(KEY) || "null"); if (st){ if (st.lang === "de" || LANGS.indexOf(st.lang) >= 0) lang = st.lang; if (["tip","inline","off"].indexOf(st.mode) >= 0) mode = st.mode; } }catch(e){}
+  apply();
+})();
+</script><script src="../qr_button.js"></script></body></html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Begleitkarten LF 7 – Waren annehmen, lagern und pflegen (DE · AR · VI · TR)</title><style>:root{
+  --bg:#ffffff; --fg:#14181d; --muted:#586270; --line:#c9d1da;
+  --blau:#1F4E79; --blauhell:#9DC3E6; --blauflaeche:#EAF1F8;
+  --gelb:#FFF8E1; --gelblinie:#E7C766; --merke:#F7EBEA; --merkelinie:#C98E8B;
+  --acc:#7A3E00; --accbg:#FFF1D6; --accline:#D9A441;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151b; --fg:#e8edf2; --muted:#9aa6b4; --line:#2e3946;
+    --blau:#8fc1ee; --blauhell:#2d5a85; --blauflaeche:#16222e;
+    --gelb:#2a2412; --gelblinie:#7a6420; --merke:#2c1c1c; --merkelinie:#8a5753;
+    --acc:#ffd9a0; --accbg:#3a2a12; --accline:#9a7330;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:120px}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--serif); font-size:18px; line-height:1.6}
+.blatt{max-width:860px; margin:0 auto; padding:0 16px 90px}
+.leiste{position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:2px solid var(--blauhell); padding:8px 16px; margin:0 -16px 20px; font-family:var(--sans)}
+.leiste .zeile{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:3px 0}
+.leiste .lbl{font-size:12.5px; color:var(--muted); min-width:86px}
+.leiste button{font:600 14.5px var(--sans); min-height:40px; padding:6px 12px; border-radius:20px; border:2px solid var(--blau); background:var(--bg); color:var(--blau); cursor:pointer}
+.leiste button[aria-pressed="true"]{background:var(--blau); color:var(--bg)}
+.leiste button.druck{margin-left:auto; border-style:dashed}
+header.kopf{border:1px solid var(--fg); display:flex; margin-bottom:24px; font-family:var(--sans)}
+header.kopf .li{flex:0 0 30%; padding:12px 14px; border-right:1px solid var(--fg); font-size:14px}
+header.kopf .mi{flex:1; padding:12px 14px; text-align:center}
+header.kopf .lf{font-weight:700; font-size:17px}
+header.kopf .lftxt{font-size:14px; padding-bottom:8px; border-bottom:1px solid var(--fg); margin-bottom:8px}
+header.kopf .mod{font-weight:700; font-size:16px}
+h1{font-family:var(--sans); color:var(--blau); font-size:26px; line-height:1.25; margin:0 0 6px; border-bottom:2px solid var(--blauhell); padding-bottom:8px}
+h2{font-family:var(--sans); color:var(--blau); font-size:22px; margin:0 0 4px; line-height:1.3}
+h2 .nr{display:inline-block; background:var(--blau); color:var(--bg); border-radius:6px; padding:1px 9px; font-size:16px; margin-right:6px; vertical-align:2px}
+h3{font-family:var(--sans); color:var(--blau); font-size:17.5px; margin:24px 0 6px}
+.unter{font-family:var(--sans); font-size:14px; color:var(--muted); margin:0 0 10px}
+p{margin:0 0 10px}
+.toc ol{font-family:var(--sans); font-size:15.5px; padding-left:22px; columns:2; column-gap:28px}
+.toc li{margin:3px 0; break-inside:avoid}
+.toc a{color:var(--blau)} .toc .s{color:var(--muted); font-size:13px}
+@media (max-width:640px){ .toc ol{columns:1} }
+.karte{border-top:4px solid var(--blau); margin-top:40px; padding-top:14px}
+.box{border:1px solid var(--line); border-radius:6px; padding:10px 16px; margin:12px 0}
+.box.blau{background:var(--blauflaeche); border-color:var(--blauhell)}
+.box.gelb{background:var(--gelb); border-color:var(--gelblinie)}
+.box.merke{background:var(--merke); border-color:var(--merkelinie)}
+.box .bt{font-family:var(--sans); font-weight:700; color:var(--blau); margin-bottom:4px}
+ul.chk{list-style:none; padding-left:0; margin:0} ul.chk li{margin:4px 0}
+ol.aufg, ol.abc{padding-left:26px} ol.aufg li, ol.abc li{margin:0 0 8px}
+ol.abc{list-style:upper-alpha}
+ul.satz{padding-left:22px} ul.satz li{margin:0 0 8px; font-style:italic}
+.woerter{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px}
+.wk{border:1px solid var(--gelblinie); background:var(--gelb); border-radius:8px; padding:6px 10px}
+.wk .wo{font-family:var(--sans); font-weight:700; font-size:16px; display:inline}
+.wk .erk{display:block; font-size:14.5px; color:var(--muted); font-family:var(--sans)}
+.hint{font-size:15px; color:var(--muted); font-family:var(--sans); font-style:italic}
+.pkt{font-family:var(--sans); font-size:14px; color:var(--muted); white-space:nowrap}
+details{margin:6px 0 4px}
+summary{cursor:pointer; font-family:var(--sans); font-size:14.5px; color:var(--blau); font-weight:600; min-height:32px}
+.lsg{font-family:var(--sans); font-size:15.5px; background:var(--bg); border-left:3px solid var(--blauhell); padding:6px 12px; margin:6px 0}
+ol.lsg, ul.lsg{padding-left:30px}
+.oben{font-family:var(--sans); font-size:13px; text-align:right} .oben a{color:var(--muted)}
+
+/* Übersetzungs-Segmente */
+body[data-lang="de"] .tr{cursor:auto}
+body[data-mode="tip"]:not([data-lang="de"]) .tr{cursor:help; text-decoration:underline dotted var(--accline); text-underline-offset:4px; text-decoration-thickness:1.5px; border-radius:3px}
+body[data-mode="tip"]:not([data-lang="de"]) .tr:hover, body[data-mode="tip"] .tr.aktiv{background:var(--accbg)}
+body[data-mode="inline"] .tr[data-cur]::after{content:attr(data-cur); display:block; font-family:var(--sans); font-size:.86em; line-height:1.5; color:var(--acc); background:var(--accbg); border-radius:4px; padding:2px 8px; margin:3px 0 4px; font-weight:400; font-style:normal; white-space:normal}
+body[data-mode="inline"][data-lang="ar"] .tr[data-cur]::after{direction:rtl; text-align:right; unicode-bidi:plaintext; font-size:.98em}
+body[data-mode="inline"] .wk .tr.wo[data-cur]::after{display:block}
+#tip{position:fixed; display:none; z-index:50; max-width:min(420px, calc(100vw - 20px)); background:var(--fg); color:var(--bg); font-family:var(--sans); font-size:16px; line-height:1.5; padding:8px 12px; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#tip .fl{display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; opacity:.7; margin-bottom:2px}
+#tip.ar{direction:rtl; text-align:right; font-size:18px}
+
+@media print{
+  .leiste, #tip, .oben, details{display:none}
+  body{font-size:12pt}
+  .karte{break-before:page; border-top:none}
+  .karte:first-of-type{break-before:auto}
+  .toc{break-after:page}
+  .lsg{border-left:1px solid #999}
+}
+.box.wa{background:#f4f7f2;border-left:5px solid #5a8a3a}
+table.wat{width:100%;border-collapse:collapse;margin:.4em 0 .6em}
+table.wat th{text-align:left;vertical-align:top;width:13em;padding:.35em .5em;font-weight:600}
+table.wat td{padding:.35em .5em}
+table.wat tr{border-bottom:1px solid #dde5d6}
+tr.wp th{color:#2e6b1f} tr.ww th{color:#8a6a00} tr.we th{color:#9a2a2a} tr.we td{color:#666;text-decoration:none}
+@media print{.box.wa{break-inside:avoid}}
+</style></head><body data-mode="tip" data-lang="de"><div class="blatt"><div class="leiste" role="toolbar"><div class="zeile"><span class="lbl">Sprache</span><button data-setlang="de">Deutsch</button><button data-setlang="ar" lang="ar">العربية</button><button data-setlang="vi" lang="vi">Tiếng Việt</button><button data-setlang="tr" lang="tr">Türkçe</button></div><div class="zeile"><span class="lbl">Übersetzung</span><button data-setmode="tip">beim Antippen</button><button data-setmode="inline">unter jedem Satz</button><button data-setmode="off">aus</button><button class="druck" onclick="window.print()">Drucken</button></div></div><header class="kopf"><div class="li">Name:<br><br>Datum:</div><div class="mi"><div class="lf">Lernfeld 7</div><div class="lftxt">Waren annehmen, lagern und pflegen</div><div class="mod">Begleitkarten zum Arbeitsheft</div></div></header>
+<h1 id="inhalt">Begleitkarten LF 7 · Waren annehmen, lagern und pflegen</h1>
+<p class="unter">Zu jeder Lernsituation im Arbeitsheft „Kompetenz im Einzelhandel 2“ (Merkur). Sprache oben wählen: Die Übersetzung erscheint beim Antippen oder unter jedem Satz.</p>
+<div class="box blau intro"><div class="bt"><span class="tr" data-k="s1">So arbeiten Sie mit der Begleitkarte</span></div><ol class="aufg">
+<li><span class="tr" data-k="s2">Die Karte ersetzt das Arbeitsheft nicht. Sie hilft Ihnen, die Lernsituation im Heft zu lösen.</span></li>
+<li><span class="tr" data-k="s3">Suchen Sie im Inhalt das Kapitel, das Sie heute bearbeiten. Lesen Sie zuerst: „Das kann ich danach“.</span></li>
+<li><span class="tr" data-k="s4">Arbeiten Sie die Schritte der Reihe nach: 1 Abruf (ohne Heft) → 2 Wörter → 3 Lesen im Heft → 4 Antwort schreiben mit den Satzanfängen → 5 Selbstkontrolle.</span></li>
+<li><span class="tr" data-k="s5">Schreiben Sie Ihre Antworten ins Arbeitsheft, nicht auf die Karte.</span></li>
+<li><span class="tr" data-k="s6">Öffnen Sie die Lösung erst, wenn Sie selbst eine Antwort haben. Vergleichen und verbessern Sie mit einer anderen Farbe.</span></li>
+<li><span class="tr" data-k="s7">Dann: 6 Prüfungsaufgabe (wie bei der IHK). Wer fertig ist: 7 Vertiefung und 8 Weitere Aufgaben im Heft (erst Pflicht, dann Wahl).</span></li>
+<li><span class="tr" data-k="s8">Übersetzung: Sprache oben wählen. Versuchen Sie zuerst den deutschen Satz. Die Übersetzung ist eine Hilfe – in der Prüfung ist alles auf Deutsch.</span></li>
+</ol></div>
+<nav class="toc"><ol>
+<li><a href="#k7-1">Kap. 1 · Ware annehmen</a> <span class="s">S. 44–45</span></li>
+<li><a href="#k7-2">Kap. 2 · Mit einer mangelhaften Lieferung (Schlechtleistung) umgehen</a> <span class="s">S. 48–53</span></li>
+<li><a href="#k7-3">Kap. 3 · Mit einem Lieferungsverzug umgehen</a> <span class="s">S. 54–58</span></li>
+<li><a href="#k7-4">Kap. 4 · Ware lagern und pflegen</a> <span class="s">S. 59–64</span></li>
+<li><a href="#k7-5">Kap. 5 · Lagerhaltung optimieren</a> <span class="s">S. 65–77</span></li>
+<li><a href="#k7-6">Kap. 6 · Eine Inventur ordnungsgerecht durchführen</a> <span class="s">S. 78–82</span></li>
+</ol></nav>
+<section class="karte" id="k7-1">
+<h2><span class="nr">Kap. 1</span> <span class="tr" data-k="s9">Ware annehmen</span></h2>
+<p class="unter">Arbeitsheft S. 44–45 · Schulbuch Kap. 1</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s10">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s11">Ich kann sagen, was ich bei der Anlieferung sofort prüfe.</span></li>
+<li>☐ <span class="tr" data-k="s12">Ich kann richtig handeln, wenn ein Paket beschädigt ist.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s13">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s14">Was ist ein Lieferschein?</span></li>
+<li><span class="tr" data-k="s15">Wann kommt ein Kaufvertrag zustande?</span></li>
+</ol><details><summary><span class="tr" data-k="s16">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Papier, das mit der Ware kommt: Was wurde in welcher Menge geliefert?</li>
+<li>Durch Antrag und Annahme.</li>
+</ol></details>
+<h3><span class="tr" data-k="s17">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s18">die Warenannahme</span><span class="erk">Ware vom Fahrer übernehmen und prüfen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s19">der Lieferschein</span><span class="erk">Liste der gelieferten Ware.</span></div>
+<div class="wk"><span class="tr wo" data-k="s20">das Packstück</span><span class="erk">Ein Karton, eine Kiste, ein Paket.</span></div>
+<div class="wk"><span class="tr wo" data-k="s21">beschädigt</span><span class="erk">Kaputt, eingedrückt, nass.</span></div>
+<div class="wk"><span class="tr wo" data-k="s22">unverzüglich</span><span class="erk">So schnell wie möglich, ohne schuldhaftes Zögern.</span></div>
+<div class="wk"><span class="tr wo" data-k="s23">der Vermerk</span><span class="erk">Kurze Notiz, z. B. auf dem Lieferschein: „Karton eingedrückt“.</span></div>
+</div>
+<h3><span class="tr" data-k="s24">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 44–45)</h3>
+<p><span class="tr" data-k="s25">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s26">Warum hat Corinna keine Zeit?</span></li>
+<li><span class="tr" data-k="s27">Was möchte der Fahrer?</span></li>
+<li><span class="tr" data-k="s28">Was unterschreibt Corinna? Was ist mit einem Karton?</span></li>
+</ol>
+<h3><span class="tr" data-k="s29">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s30">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s31">Corinna hat falsch gehandelt, weil …</span></li>
+<li><span class="tr" data-k="s32">Sie hätte im Beisein des Fahrers … prüfen müssen.</span></li>
+<li><span class="tr" data-k="s33">Den Schaden muss man auf dem Lieferschein …</span></li>
+</ul>
+<h3><span class="tr" data-k="s34">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s35">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s36">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Corinna handelt <b>falsch</b>: Sie unterschreibt ohne Prüfung und lässt einen beschädigten Karton ungeprüft in den Flur stellen.</li>
+<li>Richtig: Kollegen um Hilfe bitten. <b>Sofort, im Beisein des Fahrers</b> prüfen: Anschrift, Anzahl der Packstücke, Verpackung außen. Schaden auf dem Lieferschein <b>vermerken und vom Fahrer bestätigen lassen</b> – oder die Annahme des beschädigten Kartons verweigern.</li>
+<li>„Sofort“ = äußere Prüfung bei der Anlieferung. „Unverzüglich“ = inhaltliche Prüfung (Art, Menge, Qualität) ohne schuldhaftes Zögern nach der Annahme.</li>
+</ul></details>
+<h3><span class="tr" data-k="s37">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s38">Nennen Sie drei Prüfungen, die bei der Anlieferung im Beisein des Fahrers erfolgen.</span> <span class="pkt">(3 <span class="tr" data-k="s39">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s40">Lösung anzeigen</span></summary><div class="lsg">Stimmt die <b>Anschrift</b> (sind wir Empfänger)?<br>Stimmt die <b>Anzahl der Packstücke</b> mit dem Lieferschein überein?<br>Ist die <b>Verpackung</b> äußerlich unbeschädigt? (Gibt es eine Bestellung?)</div></details></div>
+<h3><span class="tr" data-k="s41">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s42">Warum lässt man sich einen Transportschaden vom Fahrer bestätigen?</span></p>
+<details><summary><span class="tr" data-k="s43">Lösung anzeigen</span></summary><div class="lsg">Als <b>Beweis</b>: Später kann man zeigen, dass der Schaden schon beim Transport entstanden ist – sonst kann der Händler keine Rechte gegenüber Lieferer oder Spedition durchsetzen.</div></details></div>
+<h3><span class="tr" data-k="s44">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 45–47 · <span class="tr" data-k="s45">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s46">Pflicht – prüfungsnah</span></th><td>1 beschädigte Verpackung · 3 „Bitte unterschreiben, alles in Ordnung“ · 4.1/4.2 Zeitraum, Bestätigung</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s47">Wahl / Vertiefung</span></th><td>2 Unterlagen für die Prüfung · 5 Lieferschein und Rechnung prüfen</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s48">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s49">die Rechnung</span></div>
+<div class="wk"><span class="tr wo" data-k="s50">der Transportschaden</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k7-2">
+<h2><span class="nr">Kap. 2</span> <span class="tr" data-k="s51">Mit einer mangelhaften Lieferung (Schlechtleistung) umgehen</span></h2>
+<p class="unter">Arbeitsheft S. 48–53 · Schulbuch Kap. 2</p>
+<p class="hint"><span class="tr" data-k="s52">Prüfungsthema: Mängelarten und Rechte des Käufers.</span></p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s53">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s54">Ich kann Mängelarten erkennen.</span></li>
+<li>☐ <span class="tr" data-k="s55">Ich kenne die Rechte des Käufers bei Mängeln und die Rügefristen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s56">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s57">Was prüft man sofort bei der Anlieferung?</span></li>
+<li><span class="tr" data-k="s58">Was bedeutet „unverzüglich“?</span></li>
+</ol><details><summary><span class="tr" data-k="s59">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Anschrift, Anzahl der Packstücke, Verpackung</li>
+<li>Ohne schuldhaftes Zögern, so schnell wie möglich.</li>
+</ol></details>
+<h3><span class="tr" data-k="s60">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s61">der Mangel</span><span class="erk">Die Ware ist nicht so, wie vereinbart.</span></div>
+<div class="wk"><span class="tr wo" data-k="s62">die Falschlieferung</span><span class="erk">Eine andere Ware als bestellt.</span></div>
+<div class="wk"><span class="tr wo" data-k="s63">die Mängelrüge</span><span class="erk">Dem Lieferer den Mangel mitteilen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s64">die Nacherfüllung</span><span class="erk">Reparatur oder neue, mangelfreie Ware.</span></div>
+<div class="wk"><span class="tr wo" data-k="s65">der Rücktritt</span><span class="erk">Ware zurück, Geld zurück.</span></div>
+<div class="wk"><span class="tr wo" data-k="s66">die Minderung</span><span class="erk">Ware behalten, weniger bezahlen.</span></div>
+</div>
+<h3><span class="tr" data-k="s67">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 48–53)</h3>
+<p><span class="tr" data-k="s68">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s69">Was prüft Corinna zuerst, im Beisein des Fahrers?</span></li>
+<li><span class="tr" data-k="s70">Welche drei Probleme findet sie danach im Paket?</span></li>
+<li><span class="tr" data-k="s71">Was antwortet die Junior OHG nach einer Woche?</span></li>
+</ol>
+<h3><span class="tr" data-k="s72">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s73">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s74">Bei … handelt es sich um einen Mangel in der Art / Menge / Qualität.</span></li>
+<li><span class="tr" data-k="s75">Die Mängelrüge war rechtzeitig, weil …</span></li>
+<li><span class="tr" data-k="s76">Die Aussage der Junior OHG ist falsch, weil …</span></li>
+</ul>
+<h3><span class="tr" data-k="s77">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s78">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s79">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Eulen statt Pferde = <b>Falschlieferung</b> (Mangel in der Art). Zu wenige Sets = <b>Mangel in der Menge</b>. Verfärbte Kopfkissen = <b>Mangel in der Qualität (Güte)</b>.</li>
+<li>Beide sind Kaufleute → <b>zweiseitiger Handelskauf</b>: Offene Mängel müssen <b>unverzüglich</b> geprüft und gerügt werden (§ 377 HGB).</li>
+<li>Corinna hat sofort geprüft, Frau Möbius hat <b>umgehend</b> angerufen → Rüge rechtzeitig. Die Junior OHG <b>muss</b> den Schaden beheben – nicht aus Kulanz, sondern weil die Gewährleistungsrechte bestehen.</li>
+</ul></details>
+<h3><span class="tr" data-k="s80">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s81">Nennen Sie die Rechte des Käufers bei einer mangelhaften Lieferung. Welches Recht hat Vorrang?</span> <span class="pkt">(4 <span class="tr" data-k="s82">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s83">Lösung anzeigen</span></summary><div class="lsg"><b>Vorrangig: Nacherfüllung</b> – Nachbesserung (Reparatur) oder Ersatzlieferung.<br>Nach erfolgloser Frist: <b>Rücktritt</b> oder <b>Minderung</b>, zusätzlich <b>Schadensersatz</b> (bei Verschulden) bzw. Ersatz vergeblicher Aufwendungen.</div></details></div>
+<h3><span class="tr" data-k="s84">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s85">Ein Möbelhaus schreibt in die AGB: „Für Materialfehler haftet nur der Hersteller.“ Ist das gegenüber Privatkunden wirksam?</span></p>
+<details><summary><span class="tr" data-k="s86">Lösung anzeigen</span></summary><div class="lsg"><b>Nein.</b> Beim Verbrauchsgüterkauf haftet der <b>Verkäufer</b> (Händler) 2 Jahre. Diese Rechte dürfen durch AGB nicht ausgeschlossen werden – die Klausel ist unwirksam.</div></details></div>
+<h3><span class="tr" data-k="s87">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 49–53 · <span class="tr" data-k="s88">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s89">Pflicht – prüfungsnah</span></th><td>1 Mangelart bestimmen · 3.1/3.2 Stühle · 7 Schreibtisch mit Kratzern (Rechte)</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s90">Wahl / Vertiefung</span></th><td>2 Getreide · 3.3 · 4 Beweislast (§§ 477, 446 BGB) · 5 AGB Möbelhaus · 6 Rasenmäher</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s91">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s92">die Gewährleistung</span></div>
+<div class="wk"><span class="tr wo" data-k="s93">die Beweislast</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k7-3">
+<h2><span class="nr">Kap. 3</span> <span class="tr" data-k="s94">Mit einem Lieferungsverzug umgehen</span></h2>
+<p class="unter">Arbeitsheft S. 54–58 · Schulbuch Kap. 3</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s95">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s96">Ich kann prüfen, ob ein Lieferungsverzug vorliegt.</span></li>
+<li>☐ <span class="tr" data-k="s97">Ich kenne die Rechte des Käufers beim Lieferungsverzug.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s98">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s99">Nennen Sie drei Mängelarten.</span></li>
+<li><span class="tr" data-k="s100">Welches Recht hat bei Mängeln Vorrang?</span></li>
+</ol><details><summary><span class="tr" data-k="s101">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Mangel in der Art (Falschlieferung), in der Menge, in der Qualität</li>
+<li>Nacherfüllung (Reparatur oder neue Ware)</li>
+</ol></details>
+<h3><span class="tr" data-k="s102">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s103">der Lieferungsverzug</span><span class="erk">Der Lieferer liefert nicht rechtzeitig.</span></div>
+<div class="wk"><span class="tr wo" data-k="s104">fällig</span><span class="erk">Der Zeitpunkt, an dem geliefert werden muss.</span></div>
+<div class="wk"><span class="tr wo" data-k="s105">die Mahnung</span><span class="erk">Aufforderung: „Bitte liefern Sie jetzt!“</span></div>
+<div class="wk"><span class="tr wo" data-k="s106">das Verschulden</span><span class="erk">Der Lieferer ist schuld (Absicht oder Fahrlässigkeit).</span></div>
+<div class="wk"><span class="tr wo" data-k="s107">die Nachfrist</span><span class="erk">Neue, angemessene Frist für die Lieferung.</span></div>
+<div class="wk"><span class="tr wo" data-k="s108">der Fixkauf</span><span class="erk">Liefertermin genau festgelegt – Mahnung nicht nötig.</span></div>
+</div>
+<h3><span class="tr" data-k="s109">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 54–58)</h3>
+<p><span class="tr" data-k="s110">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s111">Was hat das Bekleidungshaus bestellt? Bei wem?</span></li>
+<li><span class="tr" data-k="s112">Welcher Liefertermin war vereinbart?</span></li>
+<li><span class="tr" data-k="s113">Was sagt die MAC Room GmbH am 17. November?</span></li>
+</ol>
+<h3><span class="tr" data-k="s114">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s115">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s116">Der Lieferer ist in Verzug, weil …</span></li>
+<li><span class="tr" data-k="s117">Ohne Nachfrist kann das Geschäft …</span></li>
+<li><span class="tr" data-k="s118">Nach einer Nachfrist kann es …</span></li>
+</ul>
+<h3><span class="tr" data-k="s119">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s120">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s121">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Voraussetzungen Lieferungsverzug: Lieferung <b>fällig</b>, <b>nicht geliefert</b>, <b>Verschulden</b> des Lieferers, <b>Mahnung</b> – entfällt, weil der Termin kalendermäßig bestimmt war (15.11.).</li>
+<li>Rechte <b>ohne Nachfrist</b>: auf Lieferung bestehen und ggf. <b>Verzugsschaden</b> verlangen. <b>Nach angemessener Nachfrist</b>: <b>Rücktritt</b> und/oder <b>Schadensersatz statt der Leistung</b>.</li>
+<li>Ohne vereinbarten Termin: Der Käufer kann <b>sofort</b> Lieferung verlangen; Verzug erst nach Mahnung.</li>
+<li>Schadensersatz nur, wenn ein Schaden entstanden ist und der Lieferer schuld ist (z. B. entgangener Gewinn durch spätere Eröffnung).</li>
+</ul></details>
+<h3><span class="tr" data-k="s122">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s123">Nennen Sie vier Voraussetzungen für einen Lieferungsverzug.</span> <span class="pkt">(4 <span class="tr" data-k="s124">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s125">Lösung anzeigen</span></summary><div class="lsg">1. Fälligkeit der Lieferung<br>2. Nichtlieferung<br>3. Mahnung (nicht nötig bei kalendermäßig bestimmtem Termin, z. B. Fixkauf)<br>4. Verschulden des Lieferers</div></details></div>
+<h3><span class="tr" data-k="s126">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s127">Der Lieferer kann wegen eines mehrwöchigen Streiks nicht liefern. Ist er im Verzug?</span></p>
+<details><summary><span class="tr" data-k="s128">Lösung anzeigen</span></summary><div class="lsg">Nein, es fehlt das <b>Verschulden</b> (Streik = höhere Gewalt, nicht vorhersehbar). Der Käufer kann aber nach einer Nachfrist vom Vertrag zurücktreten, Schadensersatz bekommt er nicht.</div></details></div>
+<h3><span class="tr" data-k="s129">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 55–58 · <span class="tr" data-k="s130">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s131">Pflicht – prüfungsnah</span></th><td>1.1–1.3 Holzhandlung: Verzug? Rechte · 3.2/3.3 Matratzen · 5 Mahnung nötig?</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s132">Wahl / Vertiefung</span></th><td>1.4 · 2 Wann welches Recht? · 3.1 · 3.4 · 4 Streik</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s133">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s134">der Verzugsschaden</span></div>
+<div class="wk"><span class="tr wo" data-k="s135">Schadensersatz statt der Leistung</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k7-4">
+<h2><span class="nr">Kap. 4</span> <span class="tr" data-k="s136">Ware lagern und pflegen</span></h2>
+<p class="unter">Arbeitsheft S. 59–64 · Schulbuch Kap. 4</p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s137">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s138">Ich kann Vor- und Nachteile eines eigenen Lagers nennen.</span></li>
+<li>☐ <span class="tr" data-k="s139">Ich kenne Grundsätze der Lagerung (z. B. Fifo).</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s140">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s141">Wann ist ein Lieferer im Verzug?</span></li>
+<li><span class="tr" data-k="s142">Was bedeutet „Just in time“?</span></li>
+</ol><details><summary><span class="tr" data-k="s143">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Fällig + nicht geliefert + Verschulden + (Mahnung)</li>
+<li>Ware kommt genau dann, wenn sie gebraucht wird – fast kein Lager.</li>
+</ol></details>
+<h3><span class="tr" data-k="s144">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s145">das Lager</span><span class="erk">Raum, in dem Ware aufbewahrt wird.</span></div>
+<div class="wk"><span class="tr wo" data-k="s146">die Lagerkapazität</span><span class="erk">Wie viel Ware ins Lager passt.</span></div>
+<div class="wk"><span class="tr wo" data-k="s147">der Saisonartikel</span><span class="erk">Ware nur für eine Jahreszeit, z. B. Ski.</span></div>
+<div class="wk"><span class="tr wo" data-k="s148">das Fifo-Prinzip</span><span class="erk">First in – first out: Alte Ware zuerst verkaufen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s149">warengerecht</span><span class="erk">Richtig für die Ware: Temperatur, Licht, Feuchtigkeit.</span></div>
+<div class="wk"><span class="tr wo" data-k="s150">der Schwund</span><span class="erk">Ware verschwindet (Diebstahl, Verderb).</span></div>
+</div>
+<h3><span class="tr" data-k="s151">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 59–64)</h3>
+<p><span class="tr" data-k="s152">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s153">Welches Problem hat das Sportgeschäft?</span></li>
+<li><span class="tr" data-k="s154">Welche Vorteile sieht Herr Ersoy im neuen Lager?</span></li>
+<li><span class="tr" data-k="s155">Welche Bedenken hat Herr Lindemann?</span></li>
+</ol>
+<h3><span class="tr" data-k="s156">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s157">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s158">Ein Vorteil eines eigenen Lagers ist …</span></li>
+<li><span class="tr" data-k="s159">Ein Nachteil ist, dass …</span></li>
+<li><span class="tr" data-k="s160">Just in time ist (nicht) sinnvoll, weil …</span></li>
+</ul>
+<h3><span class="tr" data-k="s161">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s162">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s163">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Vorteile eigenes Lager: Mengenrabatte nutzen, Saisonware einlagern statt billig abverkaufen, immer lieferbereit.</li>
+<li>Nachteile: Miete/Kauf, Personal, Versicherung, gebundenes Kapital, Risiko (Verderb, Mode veraltet, Diebstahl).</li>
+<li>Just in time: wenig Lagerkosten und Kapitalbindung – <b>aber</b> Gefahr von Lieferengpässen, keine Mengenrabatte, viele Bestellungen. Für Saisonware wie Windsurfbretter eher ungeeignet.</li>
+</ul></details>
+<h3><span class="tr" data-k="s164">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s165">Nennen Sie drei Grundsätze einer warengerechten Lagerung.</span> <span class="pkt">(3 <span class="tr" data-k="s166">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s167">Lösung anzeigen</span></summary><div class="lsg">richtige Temperatur, Luftfeuchtigkeit und Licht je nach Ware<br>Schutz vor Schmutz, Schädlingen, Gerüchen, Diebstahl<br>Fifo (alte Ware zuerst), Übersichtlichkeit, Sicherheit (schwere Ware unten)</div></details></div>
+<h3><span class="tr" data-k="s168">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s169">Ein Modegeschäft in der Innenstadt hat „kein Lager“. Stimmt das wirklich? Begründen Sie.</span></p>
+<details><summary><span class="tr" data-k="s170">Lösung anzeigen</span></summary><div class="lsg">Nicht ganz: Die Ware lagert im <b>Verkaufsraum</b> (Verkaufslager, Regale, Schubladen unter Tischen). Es fehlt nur ein separates Reservelager.</div></details></div>
+<h3><span class="tr" data-k="s171">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 60–64 · <span class="tr" data-k="s172">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s173">Pflicht – prüfungsnah</span></th><td>5 Fifo/Lifo · Extra-Tour 1 warengerechte Lagerung · Extra-Tour 5 Soll- und Istbestand</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s174">Wahl / Vertiefung</span></th><td>1.1–1.3 · 2 Harry Fleiner · 3 Lagerplatzordnung · 4 Umweltschutz · Extra-Tour 2, 3, 6–9</td></tr>
+<tr class="we"><th>✖ <span class="tr" data-k="s175">Entfällt</span></th><td>Extra-Tour 4 (eigener Betrieb, mündlich)</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s176">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s177">der Sollbestand / Istbestand</span></div>
+<div class="wk"><span class="tr wo" data-k="s178">das Reservelager</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k7-5">
+<h2><span class="nr">Kap. 5</span> <span class="tr" data-k="s179">Lagerhaltung optimieren</span></h2>
+<p class="unter">Arbeitsheft S. 65–77 · Schulbuch Kap. 5</p>
+<p class="hint"><span class="tr" data-k="s180">Prüfungs-Dauerbrenner: Lagerkennzahlen und Meldebestand berechnen!</span></p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s181">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s182">Ich kann Mindest-, Melde- und Höchstbestand erklären und berechnen.</span></li>
+<li>☐ <span class="tr" data-k="s183">Ich kann durchschnittlichen Lagerbestand, Umschlagshäufigkeit und Lagerdauer berechnen.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s184">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s185">Was bedeutet Fifo?</span></li>
+<li><span class="tr" data-k="s186">Nennen Sie zwei Lagerkosten.</span></li>
+</ol><details><summary><span class="tr" data-k="s187">Lösung anzeigen</span></summary><ol class="lsg">
+<li>First in – first out: Was zuerst kommt, wird zuerst verkauft.</li>
+<li>z. B. Miete, Energie, Personal, Versicherung, Zinsen für gebundenes Kapital</li>
+</ol></details>
+<h3><span class="tr" data-k="s188">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s189">der Mindestbestand</span><span class="erk">Eiserne Reserve – darf nicht unterschritten werden.</span></div>
+<div class="wk"><span class="tr wo" data-k="s190">der Meldebestand</span><span class="erk">Tagesabsatz × Lieferzeit + Mindestbestand</span></div>
+<div class="wk"><span class="tr wo" data-k="s191">der durchschnittliche Lagerbestand</span><span class="erk">(Anfangsbestand + Schlussbestand) : 2</span></div>
+<div class="wk"><span class="tr wo" data-k="s192">die Umschlagshäufigkeit</span><span class="erk">Wareneinsatz : durchschnittlicher Lagerbestand</span></div>
+<div class="wk"><span class="tr wo" data-k="s193">die Lagerdauer</span><span class="erk">360 : Umschlagshäufigkeit (in Tagen)</span></div>
+<div class="wk"><span class="tr wo" data-k="s194">der Wareneinsatz</span><span class="erk">Verkaufte Ware, bewertet zum Einstandspreis.</span></div>
+</div>
+<h3><span class="tr" data-k="s195">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 65–77)</h3>
+<p><span class="tr" data-k="s196">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s197">Welche Ware steht zu lange im Lager?</span></li>
+<li><span class="tr" data-k="s198">Welches Problem gibt es mit dem Mindesthaltbarkeitsdatum?</span></li>
+<li><span class="tr" data-k="s199">Nach welchem Prinzip wollen sie lagern?</span></li>
+</ol>
+<h3><span class="tr" data-k="s200">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s201">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s202">Das MHD läuft ab, weil …</span></li>
+<li><span class="tr" data-k="s203">Die Umschlagshäufigkeit steigt, wenn …</span></li>
+<li><span class="tr" data-k="s204">Eine hohe Lagerdauer bedeutet …</span></li>
+</ul>
+<h3><span class="tr" data-k="s205">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s206">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s207">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Ursache: Fifo wird nicht eingehalten – neue Kisten werden vorne/oben gestapelt, alte bleiben hinten → MHD läuft ab. Außerdem zu viel bestellt.</li>
+<li>Lagerung verbessern: alte Ware nach vorne, neue nach hinten; kühl, trocken, dunkel; feste Lagerplätze statt Stapel im Gang.</li>
+<li>Umschlagshäufigkeit erhöhen: <b>weniger, aber öfter bestellen</b> (kleinerer Durchschnittsbestand), Absatz steigern (Platzierung, Aktion, Verkostung), schlecht laufende Sorten auslisten.</li>
+</ul></details>
+<h3><span class="tr" data-k="s208">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s209">Anfangsbestand 10.780 EUR, Schlussbestand 24.220 EUR, Wareneinsatz 126.000 EUR. Berechnen Sie ⌀ Lagerbestand, Umschlagshäufigkeit und ⌀ Lagerdauer.</span> <span class="pkt">(6 <span class="tr" data-k="s210">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s211">Lösung anzeigen</span></summary><div class="lsg">⌀ Lagerbestand = (10.780 + 24.220) : 2 = <b>17.500 EUR</b><br>Umschlagshäufigkeit = 126.000 : 17.500 = <b>7,2</b><br>⌀ Lagerdauer = 360 : 7,2 = <b>50 Tage</b></div></details></div>
+<h3><span class="tr" data-k="s212">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s213">Die Umschlagshäufigkeit steigt von 6 auf 8, Wareneinsatz 680.400 EUR. Wie viel Kapital wird frei?</span></p>
+<details><summary><span class="tr" data-k="s214">Lösung anzeigen</span></summary><div class="lsg">⌀ Lagerbestand vorher: 680.400 : 6 = 113.400 EUR; nachher: 680.400 : 8 = 85.050 EUR.<br>→ <b>28.350 EUR</b> weniger Kapital im Lager gebunden (weniger Zinsen, weniger Risiko).</div></details></div>
+<h3><span class="tr" data-k="s215">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 66–77 · <span class="tr" data-k="s216">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s217">Pflicht – prüfungsnah</span></th><td>1.1/1.3/1.4 Bestände · 2.1 Meldebestand Tagescreme · 3.1 · 5.1–5.3 Kennzahlen · 7.1 T-Shirts · 8 · 9</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s218">Wahl / Vertiefung</span></th><td>1.2 · 1.5 · 2.2 · 4 · 5.4/5.5 · 6 · 7.2–7.5 · 10 · Extra-Tour 1–6</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s219">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s220">der Höchstbestand</span></div>
+<div class="wk"><span class="tr wo" data-k="s221">die Kapitalbindung</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section>
+<section class="karte" id="k7-6">
+<h2><span class="nr">Kap. 6</span> <span class="tr" data-k="s222">Eine Inventur ordnungsgerecht durchführen</span></h2>
+<p class="unter">Arbeitsheft S. 78–82 · Schulbuch Kap. 6</p>
+<p class="hint"><span class="tr" data-k="s223">Prüfungs-Dauerbrenner: Inventur, Inventurarten, Inventurdifferenz.</span></p>
+<div class="box blau"><div class="bt"><span class="tr" data-k="s224">Das kann ich danach</span></div><ul class="chk">
+<li>☐ <span class="tr" data-k="s225">Ich kann Ziel und Ablauf einer Inventur erklären.</span></li>
+<li>☐ <span class="tr" data-k="s226">Ich kenne Stichtags- und permanente Inventur.</span></li>
+</ul></div>
+<h3><span class="tr" data-k="s227">1 Abruf: aus dem Kopf, ohne Heft (5 Minuten)</span></h3><ol class="aufg">
+<li><span class="tr" data-k="s228">Wie berechnet man die Umschlagshäufigkeit?</span></li>
+<li><span class="tr" data-k="s229">Was ist der Sollbestand?</span></li>
+</ol><details><summary><span class="tr" data-k="s230">Lösung anzeigen</span></summary><ol class="lsg">
+<li>Wareneinsatz : durchschnittlicher Lagerbestand</li>
+<li>Der Bestand laut Warenwirtschaftssystem (Buchbestand).</li>
+</ol></details>
+<h3><span class="tr" data-k="s231">2 Wortspeicher: Diese Wörter brauchen Sie</span></h3><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s232">die Inventur</span><span class="erk">Alle Waren und Werte zählen, messen, wiegen.</span></div>
+<div class="wk"><span class="tr wo" data-k="s233">das Inventar</span><span class="erk">Liste aller Vermögenswerte und Schulden nach der Inventur.</span></div>
+<div class="wk"><span class="tr wo" data-k="s234">der Stichtag</span><span class="erk">Ein bestimmter Tag, meist der 31.12.</span></div>
+<div class="wk"><span class="tr wo" data-k="s235">die Inventurdifferenz</span><span class="erk">Unterschied zwischen Ist- und Sollbestand.</span></div>
+<div class="wk"><span class="tr wo" data-k="s236">die körperliche Inventur</span><span class="erk">Zählen, Messen, Wiegen von Waren.</span></div>
+<div class="wk"><span class="tr wo" data-k="s237">die Buchinventur</span><span class="erk">Werte aus Unterlagen, z. B. Bankguthaben, Schulden.</span></div>
+</div>
+<h3><span class="tr" data-k="s238">3 Lesen: Handlungssituation im Arbeitsheft</span> (S. 78–82)</h3>
+<p><span class="tr" data-k="s239">Lesen Sie die Handlungssituation. Beantworten Sie beim Lesen diese Fragen kurz:</span></p><ol class="abc">
+<li><span class="tr" data-k="s240">Warum kann Tobias am Wochenende nicht mitkommen?</span></li>
+<li><span class="tr" data-k="s241">Wer muss eine Inventur machen?</span></li>
+<li><span class="tr" data-k="s242">Was machen die Teams bei der Inventur?</span></li>
+</ol>
+<h3><span class="tr" data-k="s243">4 Satzanfänge für die Arbeitsaufträge</span></h3><p class="hint"><span class="tr" data-k="s244">Erst Auftrag 1 gemeinsam mit der Lehrkraft, dann allein weiter.</span></p><ul class="satz">
+<li><span class="tr" data-k="s245">Ziel der Inventur ist …</span></li>
+<li><span class="tr" data-k="s246">Jeder Kaufmann muss … eine Inventur machen.</span></li>
+<li><span class="tr" data-k="s247">Eine Inventurdifferenz entsteht durch …</span></li>
+</ul>
+<h3><span class="tr" data-k="s248">5 Selbstkontrolle</span></h3><p class="hint"><span class="tr" data-k="s249">Vergleichen Sie Ihre Antworten erst, wenn Sie fertig sind.</span></p><details><summary><span class="tr" data-k="s250">Lösung anzeigen</span></summary><ul class="lsg">
+<li>Ziel: tatsächliche Bestände (Istbestand) ermitteln → Inventar und Bilanz aufstellen; Soll- und Istbestand vergleichen, <b>Inventurdifferenzen</b> (Diebstahl, Verderb, Fehler) aufdecken.</li>
+<li>Pflicht: Jeder Kaufmann – bei Gründung und am Ende jedes Geschäftsjahres (HGB).</li>
+<li>Ablauf: Inventurlisten verteilen → zählen, messen, wiegen (Teams, einer zählt, einer schreibt) → Stichproben → Vergleich Ist/Soll → Bestände im Warenwirtschaftssystem korrigieren (Buchbestand an Istbestand anpassen).</li>
+</ul></details>
+<h3><span class="tr" data-k="s251">6 Prüfungsaufgabe wie bei der IHK</span></h3><div class="box gelb"><p><span class="tr" data-k="s252">Unterscheiden Sie Stichtagsinventur und permanente Inventur. Nennen Sie je einen Vorteil.</span> <span class="pkt">(4 <span class="tr" data-k="s253">Punkte</span>)</span></p>
+<details><summary><span class="tr" data-k="s254">Lösung anzeigen</span></summary><div class="lsg"><b>Stichtagsinventur:</b> Zählung an einem Tag (31.12. ± 10 Tage) – Vorteil: genaues Bild an einem Tag.<br><b>Permanente Inventur:</b> Bestand laufend im WWS fortgeschrieben, Zählung im Laufe des Jahres – Vorteil: kein Großeinsatz am Jahresende, Geschäft bleibt offen.</div></details></div>
+<h3><span class="tr" data-k="s255">7 Vertiefung: für alle, die schon fertig sind</span></h3><div class="box merke"><p><span class="tr" data-k="s256">Sollbestand 120 Stück, Istbestand 112 Stück. Welcher Wert wird weitergeführt? Nennen Sie zwei Ursachen.</span></p>
+<details><summary><span class="tr" data-k="s257">Lösung anzeigen</span></summary><div class="lsg">Der <b>Istbestand</b> (112) wird übernommen – das Lager muss die Wirklichkeit zeigen.<br>Ursachen: Diebstahl, Bruch/Verderb, falsch gebuchter Wareneingang oder Verkauf, Zählfehler.</div></details></div>
+<h3><span class="tr" data-k="s258">8 Weitere Aufgaben im Arbeitsheft</span></h3>
+<div class="box wa"><p class="hint">S. 79–82 · <span class="tr" data-k="s259">Reihenfolge: erst Pflicht, dann Wahl. Rechnen immer mit Rechenweg. Wörtliche Rede mit „…“ schreiben.</span></p><table class="wat">
+<tr class="wp"><th>✔ <span class="tr" data-k="s260">Pflicht – prüfungsnah</span></th><td>1 körperliche Inventur/Buchinventur · 2.1/2.2 Inventurdifferenz · 3 Reihenfolge · 4 · 5</td></tr>
+<tr class="ww"><th>★ <span class="tr" data-k="s261">Wahl / Vertiefung</span></th><td>6 Inventar aufstellen (Max Weber)</td></tr>
+<tr class="we"><th>✖ <span class="tr" data-k="s262">Entfällt</span></th><td>Arbeitsauftrag 3 (eigener Betrieb) nur mündlich</td></tr>
+</table>
+<div class="bt"><span class="tr" data-k="s263">Hilfe-Wörter für diese Aufgaben</span></div><div class="woerter">
+<div class="wk"><span class="tr wo" data-k="s264">das Vermögen</span></div>
+<div class="wk"><span class="tr wo" data-k="s265">die Schulden</span></div>
+</div></div>
+<p class="oben"><a href="#inhalt">↑ Inhalt</a></p></section></div><div id="tip" role="tooltip"></div><script>var TR={"s1": ["هكذا تعمل مع البطاقة المرافقة", "Cách làm việc với thẻ đồng hành", "Eşlik kartıyla böyle çalışırsınız"], "s2": ["البطاقة لا تحل محل كراسة العمل. إنها تساعدك على حل الموقف التعليمي في الكراسة.", "Thẻ không thay thế vở bài tập. Thẻ giúp bạn giải tình huống học tập trong vở.", "Kart çalışma kitabının yerine geçmez. Kitaptaki öğrenme durumunu çözmenize yardım eder."], "s3": ["ابحث في الفهرس عن الفصل الذي تعمل عليه اليوم. اقرأ أولاً: «هذا ما أستطيع فعله بعد ذلك».", "Tìm trong mục lục chương bạn học hôm nay. Đọc trước: „Sau bài này tôi có thể“.", "İçindekilerde bugün çalışacağınız bölümü bulun. Önce okuyun: „Bundan sonra bunu yapabilirim“."], "s4": ["اعمل بالترتيب: ١ التذكّر (بدون كراسة) ← ٢ الكلمات ← ٣ القراءة في الكراسة ← ٤ كتابة الإجابة ببدايات الجمل ← ٥ التصحيح الذاتي.", "Làm theo thứ tự: 1 Nhớ lại (không xem vở) → 2 Từ vựng → 3 Đọc trong vở → 4 Viết câu trả lời với các mẫu câu → 5 Tự kiểm tra.", "Adımları sırayla yapın: 1 Hatırlama (kitapsız) → 2 Kelimeler → 3 Kitapta okuma → 4 Cümle başlangıçlarıyla cevap yazma → 5 Kendini kontrol."], "s5": ["اكتب إجاباتك في كراسة العمل، وليس على البطاقة.", "Viết câu trả lời vào vở bài tập, không viết lên thẻ.", "Cevaplarınızı karta değil, çalışma kitabına yazın."], "s6": ["افتح الحل فقط بعد أن تكتب إجابتك. قارن وصحّح بلون آخر.", "Chỉ mở lời giải khi bạn đã có câu trả lời. So sánh và sửa bằng màu khác.", "Çözümü ancak kendi cevabınız varken açın. Karşılaştırın ve başka renkle düzeltin."], "s7": ["ثم: ٦ مهمة الامتحان (مثل غرفة التجارة). من انتهى: ٧ التعمق و٨ المهام الإضافية في الكراسة (أولاً الإلزامي ثم الاختياري).", "Sau đó: 6 Bài thi (giống IHK). Ai xong: 7 Nâng cao và 8 Bài tập thêm trong vở (bắt buộc trước, tự chọn sau).", "Sonra: 6 Sınav görevi (IHK gibi). Bitiren: 7 Derinleştirme ve 8 Kitaptaki diğer görevler (önce zorunlu, sonra seçmeli)."], "s8": ["الترجمة: اختر اللغة في الأعلى. حاول أولاً فهم الجملة الألمانية. الترجمة مساعدة فقط – في الامتحان كل شيء بالألمانية.", "Dịch: chọn ngôn ngữ ở trên. Hãy thử câu tiếng Đức trước. Bản dịch chỉ là trợ giúp – trong kỳ thi mọi thứ đều bằng tiếng Đức.", "Çeviri: dili yukarıdan seçin. Önce Almanca cümleyi deneyin. Çeviri sadece yardımdır – sınavda her şey Almancadır."], "s9": ["استلام البضاعة", "Nhận hàng", "Malı teslim almak"], "s10": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s11": ["أستطيع أن أقول ماذا أفحص فوراً عند التسليم.", "Tôi có thể nói khi nhận hàng tôi kiểm tra ngay những gì.", "Teslimatta hemen neyi kontrol ettiğimi söyleyebilirim."], "s12": ["أستطيع التصرف بشكل صحيح إذا كان الطرد تالفاً.", "Tôi có thể xử lý đúng khi kiện hàng bị hỏng.", "Bir paket hasarlıysa doğru davranabilirim."], "s13": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s14": ["ما هو إيصال التسليم؟", "Phiếu giao hàng là gì?", "İrsaliye nedir?"], "s15": ["متى ينعقد عقد البيع؟", "Khi nào hợp đồng mua bán được hình thành?", "Satış sözleşmesi ne zaman kurulur?"], "s16": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s17": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s18": ["استلام البضاعة", "việc nhận hàng", "mal kabulü"], "s19": ["إيصال التسليم", "phiếu giao hàng", "irsaliye"], "s20": ["الطرد، القطعة المشحونة", "kiện hàng", "koli, parça"], "s21": ["تالف", "bị hư hỏng", "hasarlı"], "s22": ["دون تأخير", "không chậm trễ", "gecikmeden"], "s23": ["ملاحظة مكتوبة", "ghi chú", "not, şerh"], "s24": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s25": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s26": ["لماذا ليس لدى كورينا وقت؟", "Vì sao Corinna không có thời gian?", "Corinna'nın neden zamanı yok?"], "s27": ["ماذا يريد السائق؟", "Tài xế muốn gì?", "Şoför ne istiyor?"], "s28": ["على ماذا توقّع كورينا؟ وما مشكلة أحد الكراتين؟", "Corinna ký vào cái gì? Một thùng hàng bị sao?", "Corinna neyi imzalıyor? Bir kolide ne sorun var?"], "s29": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s30": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s31": ["تصرفت كورينا بشكل خاطئ لأن …", "Corinna đã làm sai vì …", "Corinna yanlış davrandı, çünkü …"], "s32": ["كان يجب أن تفحص … بحضور السائق.", "Cô ấy lẽ ra phải kiểm tra … khi có mặt tài xế.", "Şoförün yanında … kontrol etmeliydi."], "s33": ["يجب … الضرر على إيصال التسليم.", "Phải … hư hỏng trên phiếu giao hàng.", "Hasarı irsaliyeye …"], "s34": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s35": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s36": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s37": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s38": ["اذكر ثلاثة فحوص تتم عند التسليم بحضور السائق.", "Nêu ba việc kiểm tra khi nhận hàng có mặt tài xế.", "Teslimatta şoförün yanında yapılan üç kontrolü sayın."], "s39": ["نقاط", "điểm", "puan"], "s40": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s41": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s42": ["لماذا يُطلب من السائق تأكيد ضرر النقل؟", "Vì sao phải nhờ tài xế xác nhận hư hỏng do vận chuyển?", "Taşıma hasarı neden şoföre onaylatılır?"], "s43": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s44": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s45": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s46": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s47": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s48": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s49": ["الفاتورة", "hóa đơn", "fatura"], "s50": ["ضرر النقل", "hư hỏng do vận chuyển", "taşıma hasarı"], "s51": ["التعامل مع توريد معيب", "Xử lý giao hàng bị lỗi", "Kusurlu teslimatla başa çıkmak"], "s52": ["موضوع امتحان: أنواع العيوب وحقوق المشتري.", "Chủ đề thi: các loại lỗi và quyền của người mua.", "Sınav konusu: Kusur türleri ve alıcının hakları."], "s53": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s54": ["أستطيع التعرف على أنواع العيوب.", "Tôi có thể nhận biết các loại lỗi.", "Kusur türlerini tanıyabilirim."], "s55": ["أعرف حقوق المشتري عند العيوب ومُهَل الشكوى.", "Tôi biết quyền của người mua khi có lỗi và thời hạn khiếu nại.", "Kusur durumunda alıcının haklarını ve ihbar sürelerini biliyorum."], "s56": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s57": ["ماذا يُفحص فوراً عند التسليم؟", "Khi nhận hàng, kiểm tra ngay những gì?", "Teslimatta hemen ne kontrol edilir?"], "s58": ["ماذا تعني «دون تأخير»؟", "„Unverzüglich“ nghĩa là gì?", "„Unverzüglich“ ne demek?"], "s59": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s60": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s61": ["العيب", "lỗi, khuyết tật", "kusur"], "s62": ["توريد سلعة خاطئة", "giao nhầm hàng", "yanlış ürün teslimatı"], "s63": ["الشكوى من العيب", "khiếu nại về lỗi", "ayıp ihbarı"], "s64": ["الإصلاح أو التوريد البديل", "khắc phục (sửa hoặc giao lại)", "sonradan ifa (onarım/yenisi)"], "s65": ["فسخ العقد", "hủy hợp đồng", "sözleşmeden dönme"], "s66": ["تخفيض السعر", "giảm giá", "bedel indirimi"], "s67": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s68": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s69": ["ماذا تفحص كورينا أولاً بحضور السائق؟", "Corinna kiểm tra gì trước, khi có mặt tài xế?", "Corinna önce şoförün yanında neyi kontrol ediyor?"], "s70": ["ما المشكلات الثلاث التي تجدها في الطرد بعد ذلك؟", "Sau đó cô ấy thấy ba vấn đề nào trong kiện hàng?", "Sonra pakette hangi üç sorunu buluyor?"], "s71": ["بماذا تجيب شركة Junior OHG بعد أسبوع؟", "Sau một tuần, Junior OHG trả lời gì?", "Junior OHG bir hafta sonra ne cevap veriyor?"], "s72": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s73": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s74": ["في … يتعلق الأمر بعيب في النوع / الكمية / الجودة.", "Ở … đó là lỗi về loại / số lượng / chất lượng.", "… durumunda tür / miktar / kalite kusuru var."], "s75": ["كانت الشكوى في الوقت المناسب لأن …", "Khiếu nại đã kịp thời vì …", "İhbar zamanında yapıldı, çünkü …"], "s76": ["قول شركة Junior OHG خاطئ لأن …", "Lời của Junior OHG là sai vì …", "Junior OHG'nin ifadesi yanlış, çünkü …"], "s77": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s78": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s79": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s80": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s81": ["اذكر حقوق المشتري عند التوريد المعيب. أي حق له الأولوية؟", "Nêu các quyền của người mua khi giao hàng bị lỗi. Quyền nào được ưu tiên?", "Kusurlu teslimatta alıcının haklarını sayın. Hangi hak önceliklidir?"], "s82": ["نقاط", "điểm", "puan"], "s83": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s84": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s85": ["كتب متجر أثاث في شروطه العامة: «عن عيوب المواد يُسأل المُصنِّع فقط». هل هذا ساري المفعول تجاه الزبائن الأفراد؟", "Một cửa hàng nội thất ghi trong điều kiện chung: „Lỗi vật liệu chỉ nhà sản xuất chịu trách nhiệm.“ Điều này có hiệu lực với khách hàng cá nhân không?", "Bir mobilya mağazası genel şartlarına „Malzeme hatalarından yalnızca üretici sorumludur“ yazıyor. Bu, özel müşterilere karşı geçerli mi?"], "s86": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s87": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s88": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s89": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s90": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s91": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s92": ["الضمان القانوني", "bảo hành theo luật", "yasal garanti (ayıptan sorumluluk)"], "s93": ["عبء الإثبات", "nghĩa vụ chứng minh", "ispat yükü"], "s94": ["التعامل مع التأخر في التوريد", "Xử lý giao hàng chậm trễ", "Teslimat gecikmesiyle başa çıkmak"], "s95": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s96": ["أستطيع فحص ما إذا كان هناك تأخر في التوريد.", "Tôi có thể kiểm tra có giao hàng chậm trễ hay không.", "Teslimat gecikmesi olup olmadığını kontrol edebilirim."], "s97": ["أعرف حقوق المشتري عند التأخر في التوريد.", "Tôi biết quyền của người mua khi giao hàng chậm.", "Teslimat gecikmesinde alıcının haklarını biliyorum."], "s98": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s99": ["اذكر ثلاثة أنواع من العيوب.", "Nêu ba loại lỗi.", "Üç kusur türü sayın."], "s100": ["أي حق له الأولوية عند العيوب؟", "Khi có lỗi, quyền nào được ưu tiên?", "Kusurda hangi hak önceliklidir?"], "s101": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s102": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s103": ["التأخر في التوريد", "giao hàng chậm trễ", "teslimat gecikmesi"], "s104": ["مستحق", "đến hạn", "vadesi gelmiş"], "s105": ["الإنذار، التذكير", "thư nhắc nhở", "ihtar"], "s106": ["الخطأ (المسؤولية)", "lỗi (do ai gây ra)", "kusur (kabahat)"], "s107": ["مهلة إضافية", "thời hạn bổ sung", "ek süre"], "s108": ["شراء بموعد ثابت", "mua với ngày giao cố định", "kesin tarihli alım"], "s109": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s110": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s111": ["ماذا طلب محل الملابس؟ ومن مَن؟", "Cửa hàng quần áo đã đặt gì? Của ai?", "Giyim mağazası ne sipariş etti? Kimden?"], "s112": ["ما موعد التوريد المتفق عليه؟", "Ngày giao hàng đã thỏa thuận là ngày nào?", "Hangi teslim tarihi kararlaştırılmıştı?"], "s113": ["ماذا تقول شركة MAC Room في 17 نوفمبر؟", "Ngày 17/11, MAC Room GmbH nói gì?", "MAC Room GmbH 17 Kasım'da ne diyor?"], "s114": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s115": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s116": ["المورّد متأخر لأن …", "Nhà cung cấp chậm giao vì …", "Tedarikçi gecikmede, çünkü …"], "s117": ["بدون مهلة إضافية يستطيع المحل …", "Không cần thời hạn bổ sung, cửa hàng có thể …", "Ek süre vermeden mağaza … yapabilir."], "s118": ["بعد مهلة إضافية يستطيع …", "Sau thời hạn bổ sung, cửa hàng có thể …", "Ek süreden sonra … yapabilir."], "s119": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s120": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s121": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s122": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s123": ["اذكر أربعة شروط للتأخر في التوريد.", "Nêu bốn điều kiện của việc giao hàng chậm trễ.", "Teslimat gecikmesi için dört koşul sayın."], "s124": ["نقاط", "điểm", "puan"], "s125": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s126": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s127": ["لا يستطيع المورّد التوريد بسبب إضراب لعدة أسابيع. هل هو متأخر قانونياً؟", "Nhà cung cấp không giao được vì đình công nhiều tuần. Họ có bị coi là chậm giao không?", "Tedarikçi haftalarca süren grev nedeniyle teslim edemiyor. Gecikmede mi?"], "s128": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s129": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s130": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s131": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s132": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s133": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s134": ["ضرر التأخير", "thiệt hại do chậm trễ", "gecikme zararı"], "s135": ["تعويض بدل التنفيذ", "bồi thường thay cho việc giao hàng", "ifa yerine tazminat"], "s136": ["تخزين البضاعة والعناية بها", "Lưu kho và bảo quản hàng", "Malı depolamak ve korumak"], "s137": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s138": ["أستطيع ذكر مزايا وعيوب امتلاك مخزن خاص.", "Tôi có thể nêu ưu và nhược điểm của kho riêng.", "Kendi deposuna sahip olmanın avantaj ve dezavantajlarını sayabilirim."], "s139": ["أعرف مبادئ التخزين (مثل الوارد أولاً يصرف أولاً).", "Tôi biết các nguyên tắc lưu kho (ví dụ Fifo).", "Depolama ilkelerini biliyorum (ör. Fifo)."], "s140": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s141": ["متى يكون المورّد متأخراً؟", "Khi nào nhà cung cấp bị coi là chậm giao?", "Tedarikçi ne zaman gecikmededir?"], "s142": ["ماذا يعني «في الوقت المحدد تماماً»؟", "„Just in time“ nghĩa là gì?", "„Just in time“ ne demek?"], "s143": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s144": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s145": ["المخزن", "kho hàng", "depo"], "s146": ["سعة المخزن", "sức chứa của kho", "depo kapasitesi"], "s147": ["سلعة موسمية", "hàng theo mùa", "sezon ürünü"], "s148": ["مبدأ الوارد أولاً يصرف أولاً", "nguyên tắc nhập trước xuất trước", "ilk giren ilk çıkar ilkesi"], "s149": ["مناسب لطبيعة البضاعة", "phù hợp với loại hàng", "ürüne uygun"], "s150": ["النقص، الفاقد", "hao hụt", "fire, kayıp"], "s151": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s152": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s153": ["ما المشكلة التي يواجهها متجر الرياضة؟", "Cửa hàng thể thao gặp vấn đề gì?", "Spor mağazasının sorunu ne?"], "s154": ["ما المزايا التي يراها السيد إرسوي في المخزن الجديد؟", "Ông Ersoy thấy lợi ích gì ở kho mới?", "Bay Ersoy yeni depoda hangi avantajları görüyor?"], "s155": ["ما هي مخاوف السيد ليندمان؟", "Ông Lindemann có những lo ngại gì?", "Bay Lindemann'ın endişeleri neler?"], "s156": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s157": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s158": ["ميزة امتلاك مخزن خاص هي …", "Một ưu điểm của kho riêng là …", "Kendi deposunun bir avantajı …"], "s159": ["العيب هو أن …", "Một nhược điểm là …", "Bir dezavantaj şu ki …"], "s160": ["«في الوقت المحدد» مفيد (غير مفيد) لأن …", "Just in time (không) hợp lý vì …", "Just in time mantıklı(değil), çünkü …"], "s161": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s162": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s163": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s164": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s165": ["اذكر ثلاثة مبادئ للتخزين المناسب للبضاعة.", "Nêu ba nguyên tắc lưu kho phù hợp với hàng hóa.", "Ürüne uygun depolamanın üç ilkesini sayın."], "s166": ["نقاط", "điểm", "puan"], "s167": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s168": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s169": ["متجر أزياء في وسط المدينة «ليس له مخزن». هل هذا صحيح فعلاً؟ علّل.", "Một cửa hàng thời trang ở trung tâm „không có kho“. Điều đó có thật đúng không? Giải thích.", "Şehir merkezindeki bir moda mağazasının „deposu yok“. Bu gerçekten doğru mu? Gerekçelendirin."], "s170": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s171": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s172": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s173": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s174": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s175": ["لا داعي", "Bỏ qua", "Yapılmayacak"], "s176": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s177": ["المخزون الدفتري / الفعلي", "tồn kho sổ sách / thực tế", "kayıtlı stok / gerçek stok"], "s178": ["المخزن الاحتياطي", "kho dự trữ", "yedek depo"], "s179": ["تحسين إدارة المخزون", "Tối ưu hóa việc lưu kho", "Stok yönetimini iyileştirmek"], "s180": ["موضوع متكرر في الامتحان: حساب مؤشرات المخزون ومخزون الإبلاغ!", "Chủ đề thi thường gặp: tính các chỉ số kho và mức tồn kho báo đặt hàng!", "Sınavda sık çıkar: Stok göstergelerini ve sipariş noktasını hesaplamak!"], "s181": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s182": ["أستطيع شرح وحساب الحد الأدنى ومخزون الإبلاغ والحد الأعلى.", "Tôi có thể giải thích và tính tồn kho tối thiểu, mức báo đặt hàng và tồn kho tối đa.", "Minimum, sipariş noktası ve maksimum stoku açıklayıp hesaplayabilirim."], "s183": ["أستطيع حساب متوسط المخزون ومعدل الدوران ومدة التخزين.", "Tôi có thể tính tồn kho bình quân, số vòng quay kho và thời gian lưu kho.", "Ortalama stok, stok devir hızı ve depolama süresini hesaplayabilirim."], "s184": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s185": ["ماذا يعني Fifo؟", "Fifo nghĩa là gì?", "Fifo ne demek?"], "s186": ["اذكر نوعين من تكاليف التخزين.", "Nêu hai loại chi phí lưu kho.", "İki depolama maliyeti sayın."], "s187": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s188": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s189": ["الحد الأدنى للمخزون", "tồn kho tối thiểu", "minimum stok"], "s190": ["مخزون الإبلاغ", "mức tồn kho báo đặt hàng", "sipariş noktası stoku"], "s191": ["متوسط المخزون", "tồn kho bình quân", "ortalama stok"], "s192": ["معدل دوران المخزون", "số vòng quay kho", "stok devir hızı"], "s193": ["مدة التخزين", "thời gian lưu kho", "depolama süresi"], "s194": ["تكلفة البضاعة المباعة", "giá vốn hàng bán", "satılan malın maliyeti"], "s195": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s196": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s197": ["ما البضاعة التي تبقى في المخزن طويلاً؟", "Hàng nào nằm trong kho quá lâu?", "Hangi ürün depoda çok uzun kalıyor?"], "s198": ["ما مشكلة تاريخ انتهاء الصلاحية الأدنى؟", "Có vấn đề gì với hạn sử dụng tối thiểu?", "Son tüketim tarihiyle ilgili sorun ne?"], "s199": ["حسب أي مبدأ يريدون التخزين؟", "Họ muốn lưu kho theo nguyên tắc nào?", "Hangi ilkeye göre depolamak istiyorlar?"], "s200": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s201": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s202": ["ينتهي تاريخ الصلاحية لأن …", "Hạn sử dụng sắp hết vì …", "Son tüketim tarihi geçiyor, çünkü …"], "s203": ["يرتفع معدل الدوران عندما …", "Số vòng quay kho tăng khi …", "Devir hızı … artar."], "s204": ["مدة التخزين الطويلة تعني …", "Thời gian lưu kho dài nghĩa là …", "Uzun depolama süresi … demektir."], "s205": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s206": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s207": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s208": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s209": ["مخزون البداية 10.780 يورو، مخزون النهاية 24.220 يورو، تكلفة البضاعة المباعة 126.000 يورو. احسب متوسط المخزون ومعدل الدوران ومتوسط مدة التخزين.", "Tồn đầu kỳ 10.780 EUR, tồn cuối kỳ 24.220 EUR, giá vốn hàng bán 126.000 EUR. Tính tồn kho bình quân, số vòng quay và thời gian lưu kho bình quân.", "Dönem başı stok 10.780 EUR, dönem sonu stok 24.220 EUR, satılan malın maliyeti 126.000 EUR. Ortalama stok, devir hızı ve ortalama depolama süresini hesaplayın."], "s210": ["نقاط", "điểm", "puan"], "s211": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s212": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s213": ["يرتفع معدل الدوران من 6 إلى 8، وتكلفة البضاعة المباعة 680.400 يورو. كم من رأس المال يتحرر؟", "Số vòng quay tăng từ 6 lên 8, giá vốn hàng bán 680.400 EUR. Bao nhiêu vốn được giải phóng?", "Devir hızı 6'dan 8'e çıkıyor, satılan malın maliyeti 680.400 EUR. Ne kadar sermaye serbest kalır?"], "s214": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s215": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s216": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s217": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s218": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s219": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s220": ["الحد الأعلى للمخزون", "tồn kho tối đa", "maksimum stok"], "s221": ["تجميد رأس المال", "vốn bị đọng", "sermaye bağlılığı"], "s222": ["إجراء الجرد بشكل صحيح", "Kiểm kê đúng quy định", "Envanter sayımını usulüne uygun yapmak"], "s223": ["موضوع متكرر في الامتحان: الجرد وأنواعه وفروق الجرد.", "Chủ đề thi thường gặp: kiểm kê, các loại kiểm kê, chênh lệch kiểm kê.", "Sınavda sık çıkar: Envanter, envanter türleri, envanter farkı."], "s224": ["هذا ما أستطيع فعله بعد ذلك", "Sau bài này tôi có thể", "Bundan sonra bunu yapabilirim"], "s225": ["أستطيع شرح هدف الجرد وخطواته.", "Tôi có thể giải thích mục đích và quy trình kiểm kê.", "Envanterin amacını ve işleyişini açıklayabilirim."], "s226": ["أعرف الجرد في يوم محدد والجرد المستمر.", "Tôi biết kiểm kê theo ngày chốt và kiểm kê liên tục.", "Belirli gün envanterini ve sürekli envanteri biliyorum."], "s227": ["١ التذكّر: من الذاكرة، بدون كراسة (٥ دقائق)", "1 Nhớ lại: không xem vở (5 phút)", "1 Hatırlama: deftere bakmadan (5 dakika)"], "s228": ["كيف يُحسب معدل الدوران؟", "Tính số vòng quay kho như thế nào?", "Devir hızı nasıl hesaplanır?"], "s229": ["ما هو المخزون الدفتري؟", "Tồn kho sổ sách là gì?", "Kayıtlı stok nedir?"], "s230": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s231": ["٢ بنك الكلمات: تحتاج هذه الكلمات", "2 Từ vựng: Bạn cần những từ này", "2 Kelime deposu: Bu kelimelere ihtiyacınız var"], "s232": ["الجرد", "kiểm kê", "envanter sayımı"], "s233": ["قائمة الجرد", "bảng kê tài sản", "envanter listesi"], "s234": ["اليوم المحدد", "ngày chốt", "belirlenen gün"], "s235": ["فرق الجرد", "chênh lệch kiểm kê", "envanter farkı"], "s236": ["الجرد الفعلي (العدّ)", "kiểm kê thực tế", "fiziki envanter"], "s237": ["الجرد الدفتري", "kiểm kê sổ sách", "kayıt envanteri"], "s238": ["٣ القراءة: الموقف في كراسة العمل", "3 Đọc: tình huống trong vở bài tập", "3 Okuma: çalışma kitabındaki durum"], "s239": ["اقرأ الموقف. أجب أثناء القراءة عن هذه الأسئلة باختصار:", "Đọc tình huống. Khi đọc, hãy trả lời ngắn các câu hỏi này:", "Durumu okuyun. Okurken bu soruları kısaca cevaplayın:"], "s240": ["لماذا لا يستطيع توبياس الذهاب في عطلة نهاية الأسبوع؟", "Vì sao Tobias không đi chơi cuối tuần được?", "Tobias hafta sonu neden gelemiyor?"], "s241": ["من يجب عليه إجراء الجرد؟", "Ai phải kiểm kê?", "Envanteri kim yapmak zorunda?"], "s242": ["ماذا تفعل الفرق أثناء الجرد؟", "Các nhóm làm gì khi kiểm kê?", "Ekipler envanterde ne yapıyor?"], "s243": ["٤ بدايات جمل لمهام العمل", "4 Mẫu câu cho các nhiệm vụ", "4 Görevler için cümle başlangıçları"], "s244": ["المهمة ١ أولاً مع المعلم، ثم تابع وحدك.", "Làm nhiệm vụ 1 cùng giáo viên trước, sau đó tự làm tiếp.", "Önce 1. görev öğretmenle birlikte, sonra tek başınıza devam edin."], "s245": ["هدف الجرد هو …", "Mục đích của kiểm kê là …", "Envanterin amacı …"], "s246": ["يجب على كل تاجر إجراء الجرد …", "Mỗi thương nhân phải kiểm kê …", "Her tacir … envanter yapmak zorundadır."], "s247": ["ينشأ فرق الجرد بسبب …", "Chênh lệch kiểm kê phát sinh do …", "Envanter farkı … nedeniyle oluşur."], "s248": ["٥ التحقق الذاتي", "5 Tự kiểm tra", "5 Kendini kontrol"], "s249": ["قارن إجاباتك فقط عندما تنتهي.", "Chỉ so sánh câu trả lời khi bạn đã làm xong.", "Cevaplarınızı ancak bitirdiğinizde karşılaştırın."], "s250": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s251": ["٦ مهمة امتحان مثل غرفة التجارة", "6 Bài thi giống kỳ thi IHK", "6 IHK sınavı gibi görev"], "s252": ["ميّز بين الجرد في يوم محدد والجرد المستمر. اذكر ميزة لكل منهما.", "Phân biệt kiểm kê theo ngày chốt và kiểm kê liên tục. Nêu mỗi loại một ưu điểm.", "Belirli gün envanteri ile sürekli envanteri ayırt edin. Her birinin bir avantajını sayın."], "s253": ["نقاط", "điểm", "puan"], "s254": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s255": ["٧ تعمق: لمن انتهى", "7 Nâng cao: cho người đã làm xong", "7 Derinleştirme: bitirenler için"], "s256": ["المخزون الدفتري 120 قطعة، والفعلي 112 قطعة. أي قيمة تُعتمد؟ اذكر سببين.", "Tồn kho sổ sách 120 cái, thực tế 112 cái. Giá trị nào được dùng tiếp? Nêu hai nguyên nhân.", "Kayıtlı stok 120 adet, gerçek stok 112 adet. Hangi değer devam ettirilir? İki neden sayın."], "s257": ["إظهار الحل", "Xem lời giải", "Çözümü göster"], "s258": ["٨ مهام إضافية في كراسة العمل", "8 Bài tập thêm trong vở bài tập", "8 Çalışma kitabındaki diğer görevler"], "s259": ["الترتيب: أولاً الإلزامي ثم الاختياري. الحساب دائماً مع خطوات الحل. اكتب الكلام المباشر بين „…“.", "Thứ tự: làm bài bắt buộc trước, rồi bài tự chọn. Tính toán luôn ghi cách tính. Lời nói trực tiếp viết trong „…“.", "Sıra: önce zorunlu, sonra seçmeli. Hesaplarda işlem yolunu yazın. Doğrudan konuşmayı „…“ içinde yazın."], "s260": ["إلزامي – قريب من الامتحان", "Bắt buộc – sát với kỳ thi", "Zorunlu – sınava yakın"], "s261": ["اختياري / تعمق", "Tự chọn / Nâng cao", "Seçmeli / Derinleştirme"], "s262": ["لا داعي", "Bỏ qua", "Yapılmayacak"], "s263": ["كلمات مساعدة لهذه المهام", "Từ hỗ trợ cho các bài này", "Bu görevler için yardımcı kelimeler"], "s264": ["الأصول (الممتلكات)", "tài sản", "varlıklar"], "s265": ["الديون", "các khoản nợ", "borçlar"]};var LANGS=["ar", "vi", "tr"];var LANGNAME={"ar": "العربية", "vi": "Tiếng Việt", "tr": "Türkçe"};var KEY="begleitkarten_lf7";</script><script>(function(){
+  var lang = "de", mode = "tip", cur = null, shownAt = 0;
+  var tip = document.getElementById("tip");
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  var spans = Array.prototype.slice.call(document.querySelectorAll(".tr[data-k]"));
+  function text(k){ var t = TR[k]; var i = LANGS.indexOf(lang); return (t && i >= 0) ? t[i] : ""; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({lang:lang, mode:mode})); }catch(e){} }
+  function apply(){
+    document.body.setAttribute("data-mode", mode);
+    document.body.setAttribute("data-lang", lang);
+    spans.forEach(function(s){
+      if (mode === "inline" && lang !== "de") s.setAttribute("data-cur", text(s.getAttribute("data-k")));
+      else s.removeAttribute("data-cur");
+      s.setAttribute("tabindex", (mode === "tip" && lang !== "de") ? "0" : "-1");
+    });
+    document.querySelectorAll("[data-setlang]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-setlang") === lang ? "true" : "false"); });
+    document.querySelectorAll("[data-setmode]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-setmode") === mode ? "true" : "false"); });
+    hide(); save();
+  }
+  function show(el){
+    if (mode !== "tip" || lang === "de") return;
+    cur = el; shownAt = Date.now();
+    tip.className = lang; tip.setAttribute("lang", lang);
+    tip.innerHTML = '<span class="fl"></span>';
+    tip.querySelector(".fl").textContent = LANGNAME[lang];
+    tip.appendChild(document.createTextNode(text(el.getAttribute("data-k"))));
+    tip.style.display = "block";
+    document.querySelectorAll(".tr.aktiv").forEach(function(x){ x.classList.remove("aktiv"); });
+    el.classList.add("aktiv");
+    var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.max(10, Math.min(r.left, vw - tw - 10)), top = r.bottom + 8;
+    if (top + th > vh - 10) top = Math.max(10, r.top - th - 8);
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hide(){ tip.style.display = "none"; cur = null; document.querySelectorAll(".tr.aktiv").forEach(function(x){ x.classList.remove("aktiv"); }); }
+  spans.forEach(function(s){
+    if (canHover){
+      s.addEventListener("mouseenter", function(){ show(s); });
+      s.addEventListener("mouseleave", hide);
+      s.addEventListener("focus", function(){ show(s); });
+      s.addEventListener("blur", hide);
+    } else {
+      s.addEventListener("click", function(ev){
+        if (mode !== "tip" || lang === "de") return;
+        if (s.closest("summary")) return;
+        if (cur === s) hide(); else show(s);
+      });
+    }
+  });
+  document.addEventListener("click", function(ev){ if (!ev.target.closest(".tr") && !ev.target.closest(".leiste")) hide(); });
+  window.addEventListener("scroll", function(){ if (!canHover && Date.now() - shownAt > 500) hide(); }, {passive:true});
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") hide(); });
+  document.querySelectorAll("[data-setlang]").forEach(function(b){ b.addEventListener("click", function(){ lang = b.getAttribute("data-setlang"); if (lang !== "de" && mode === "off") mode = "tip"; apply(); }); });
+  document.querySelectorAll("[data-setmode]").forEach(function(b){ b.addEventListener("click", function(){ mode = b.getAttribute("data-setmode"); apply(); }); });
+  try{ var st = JSON.parse(localStorage.getItem(KEY) || "null"); if (st){ if (st.lang === "de" || LANGS.indexOf(st.lang) >= 0) lang = st.lang; if (["tip","inline","off"].indexOf(st.mode) >= 0) mode = st.mode; } }catch(e){}
+  apply();
+})();
+</script><script src="../qr_button.js"></script></body></html>
