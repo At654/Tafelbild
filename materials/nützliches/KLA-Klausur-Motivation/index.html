@@ -613,14 +613,15 @@ const SCENES=[
     c.globalCompositeOperation='source-over'}}},
 
 /* 34 Weihnachtsmarkt */
-{n:'Weihnachtsmarkt',f:['advent'],s:['winter'],make(c,W,H){const rnd=seeded(35);const[L,l]=layer(W,H);const st=makeStars(rnd,W,H,120,.4);
+{n:'Weihnachtsmarkt',f:['advent'],s:['winter'],make(c,W,H){const rnd=seeded(35);const[L,l]=layer(W,H);const st=makeStars(rnd,W,H,120,.4);const gr=H*.09;
   const Bd=[];let x=-W*.02;while(x<W){const w=W*R(.12,.18);Bd.push({x,w,h:H*R(.16,.22),col:['#6a3a22','#5a2e1c','#7a4428'][Math.floor(rnd()*3)]});x+=w+W*.01}
-  for(const b of Bd){const y=H-b.h;l.fillStyle=b.col;l.fillRect(b.x,y,b.w,b.h);l.fillStyle='#ffcf7a';l.fillRect(b.x+b.w*.08,y+b.h*.22,b.w*.84,b.h*.38);l.fillStyle='rgba(120,60,20,.5)';for(let k=0;k<5;k++)l.fillRect(b.x+b.w*(.12+k*.16),y+b.h*.4,b.w*.08,b.h*.2);
+  for(const b of Bd){const y=H-gr-b.h;l.fillStyle=b.col;l.fillRect(b.x,y,b.w,b.h);l.fillStyle='#ffcf7a';l.fillRect(b.x+b.w*.08,y+b.h*.22,b.w*.84,b.h*.38);l.fillStyle='rgba(120,60,20,.5)';for(let k=0;k<5;k++)l.fillRect(b.x+b.w*(.12+k*.16),y+b.h*.4,b.w*.08,b.h*.2);
     l.fillStyle='#3a1e12';l.fillRect(b.x,y+b.h*.6,b.w,b.h*.06);l.fillStyle='#2a140c';l.beginPath();l.moveTo(b.x-b.w*.06,y);l.lineTo(b.x+b.w/2,y-b.h*.45);l.lineTo(b.x+b.w*1.06,y);l.fill();
     l.fillStyle='#f4f8ff';l.beginPath();l.moveTo(b.x-b.w*.06,y);l.lineTo(b.x+b.w/2,y-b.h*.45);l.lineTo(b.x+b.w*1.06,y);l.lineTo(b.x+b.w*.9,y-b.h*.03);l.lineTo(b.x+b.w/2,y-b.h*.36);l.lineTo(b.x+b.w*.1,y-b.h*.03);l.fill()}
+  l.fillStyle=vgrad(l,H-gr*1.15,H,[[0,'#f4f8ff'],[1,'#b8c6e0']]);l.beginPath();l.moveTo(0,H);for(let i=0;i<=40;i++){const u=i/40;l.lineTo(u*W,H-gr*(1+.12*Math.sin(u*17)+.06*Math.sin(u*41)))}l.lineTo(W,H);l.fill();
   const Fl=[];for(let i=0;i<160;i++)Fl.push({x:R(0,W),y:R(0,H),r:R(.8,3),p:R(0,7)});
   return t=>{sky(c,W,H,['#070b22','#141c44','#2a2550']);drawStars(c,st,t*.5,.6);glow(c,W*.5,H,H*.6,'rgba(255,170,80,A)',.3);c.drawImage(L,0,0);
-    c.globalCompositeOperation='lighter';for(const b of Bd){const y=H-b.h;for(let k=0;k<=8;k++){const u=k/8,lx=b.x+u*b.w,ly=y+b.h*.2+Math.sin(u*Math.PI)*b.h*.05,a=.55+.45*Math.sin(t*.9+k+b.x);glow(c,lx,ly,H*.018,'rgba(255,210,120,A)',.6*a)}
+    c.globalCompositeOperation='lighter';for(const b of Bd){const y=H-gr-b.h;for(let k=0;k<=8;k++){const u=k/8,lx=b.x+u*b.w,ly=y+b.h*.2+Math.sin(u*Math.PI)*b.h*.05,a=.55+.45*Math.sin(t*.9+k+b.x);glow(c,lx,ly,H*.018,'rgba(255,210,120,A)',.6*a)}
       const sx=b.x+b.w/2,sy=y-b.h*.5;glow(c,sx,sy,H*.03,'rgba(255,240,180,A)',.6+.2*Math.sin(t+b.x))}c.globalCompositeOperation='source-over';
     c.fillStyle='#fff';for(const f of Fl){const y=((f.y+t*f.r*10)%(H+10))-5,x=((f.x+Math.sin(t*.3+f.p)*25)%W+W)%W;c.globalAlpha=.35+f.r/6;c.beginPath();c.arc(x,y,f.r,0,7);c.fill()}c.globalAlpha=1}}},
 
@@ -652,7 +653,7 @@ const SCENES=[
 /* 37 Christbaumkugeln */
 {n:'Christbaumkugeln',f:['advent','weihnachten'],s:['winter'],make(c,W,H){const rnd=seeded(38);const[L,l]=layer(W,H);
   for(let i=0;i<700;i++){const x=rnd()*W,y=rnd()*H*.1;l.strokeStyle='hsl('+(120+rnd()*25)+',45%,'+(14+rnd()*18)+'%)';l.lineWidth=2.5;l.beginPath();l.moveTo(x,y);l.lineTo(x+R(-25,25),y+R(5,H*.06));l.stroke()}
-  const K=[];const xs=[.06,.15,.25,.36,.64,.75,.85,.94];xs.forEach((u,i)=>{const lang=Math.abs(u-.5)>.3&&i%2===0;K.push({x:W*u,len:H*(lang?R(.66,.74):R(.04,.12)),r:H*R(.045,.075),h:[0,45,210,140,350,280][i%6],p:rnd()*7})});
+  const K=[];const xs=[.06,.15,.25,.36,.64,.75,.85,.94];xs.forEach((u,i)=>{const lang=Math.abs(u-.5)>.3&&i%2===0;K.push({x:W*u,len:H*(lang?R(.56,.62):R(.04,.12)),r:H*R(.045,.075),h:[0,45,210,140,350,280][i%6],p:rnd()*7})});
   const B=[];for(let i=0;i<30;i++)B.push({x:R(0,W),y:R(0,H),r:R(H*.03,H*.09),h:R(0,60),p:R(0,7)});
   return t=>{sky(c,W,H,['#160a10','#2a0f18','#120a14']);c.globalCompositeOperation='lighter';for(const b of B)glow(c,b.x,b.y,b.r,'hsla('+b.h+',80%,55%,A)',.08+.05*Math.sin(t*.3+b.p));c.globalCompositeOperation='source-over';
     for(const k of K){const sw=Math.sin(t*.35+k.p)*.05,x=k.x+Math.sin(sw)*k.len,y=H*.05+Math.cos(sw)*k.len;c.strokeStyle='rgba(230,200,120,.7)';c.lineWidth=1.2;c.beginPath();c.moveTo(k.x,H*.05);c.lineTo(x,y);c.stroke();
