@@ -2100,9 +2100,9 @@ function tafelApp(){
   const settings=()=>Object.assign({mode:"live",teams:0,rd:5,rank:1,joker:1,rn:0},store(SETK)||{});
 
   /* ---------- Spiel anlegen ---------- */
-  function newGame(base,sel,old){
+  function newGame(base,sel,old,fix){
     const s=old?{mode:old.mode,teams:old.teams,rd:old.rd,rank:old.rank,joker:old.joker,rn:old.rn}:settings();
-    G=Object.assign({code:old?old.code:codeGen(),seq:Math.max(Date.now(),old?old.seq+10:0),qv:Date.now(),qid:base.id,sel:sel||null,ph:"lobby",qi:-1,qStart:0,qDur:0,rdEnd:0,pa:false,paT:0,
+    G=Object.assign({code:fix||(old?old.code:codeGen()),seq:Math.max(Date.now(),old?old.seq+10:0),qv:Date.now(),qid:base.id,sel:sel||null,ph:"lobby",qi:-1,qStart:0,qDur:0,rdEnd:0,pa:false,paT:0,
       pl:{},ans:{},ideas:{},votes:{},bp:"c",il:[],rv:null,perm:{},kick:old?old.kick:[],rj:{}},s);
     if(old){for(const id in old.pl){const o=old.pl[id];G.pl[id]={n:o.n,a:o.a,l:o.l,t:-1,pts:0,st:0,j:0};}}
     bindQuiz();
@@ -2704,17 +2704,19 @@ ${GEN.text.trim()?`<<<\n${GEN.text.trim().slice(0,40000)}\n>>>`:"Siehe angehäng
   if(G&&G.ph==="lobby")G.pa=false;
   if(G){pubQz();pubState();Object.keys(G.pl).forEach(markP);}
   /* Direktlink: index.html?quiz=Quizze/Name.json lädt das Quiz und öffnet die Lobby (aus dem Stundenplan verlinkbar) */
-  function loadFolderQuiz(url){
+  function loadFolderQuiz(url,fix){
     fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Datei nicht gefunden ("+r.status+")");return r.json();}).then(j=>{
       const qz=sanitizeQuiz(j);if(!qz.id)qz.id="quiz-"+rnd(5);
       lib=lib.filter(x=>x.id!==qz.id);lib.push(qz);saveLib();
       try{history.replaceState(null,"",location.pathname);}catch(e){}
-      if(G&&G.qid===qz.id){render();return;} /* dasselbe Quiz läuft schon: weiterspielen */
-      newGame(qz);
+      if(G&&G.qid===qz.id&&(!fix||G.code===fix)){render();return;} /* dasselbe Quiz läuft schon: weiterspielen */
+      newGame(qz,null,null,fix);
     }).catch(err=>window.alert("Das Quiz konnte nicht geladen werden: "+err.message+"\nTipp: Die Datei muss im selben Ordner-Aufbau liegen (Quizze/…json). Beim Öffnen direkt von der Festplatte geht das nicht, bitte über die Webseite öffnen."));}
   window.__klaLoadFolder=loadFolderQuiz;
   const qUrl=params.get("quiz");
-  if(qUrl)loadFolderQuiz(qUrl); /* auch wenn noch ein altes Spiel offen ist: Direktlink aus Stundenplan/Tagesplan öffnet das gewählte Quiz */
+  /* raum=CODE: fester Raum aus dem Tagesplan (dort steht der QR-Code schon vor dem Start an der Tafel) */
+  const RAUM=(()=>{const r=(params.get("raum")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);return r.length>=4?r:"";})();
+  if(qUrl)loadFolderQuiz(qUrl,RAUM); /* auch wenn noch ein altes Spiel offen ist: Direktlink aus Stundenplan/Tagesplan öffnet das gewählte Quiz */
   /* Alle fertigen Quizze aus dem Ordner Quizze/ (Liste: Quizze/liste.json) auf der Startseite zeigen */
   fetch("Quizze/liste.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.quizze)){FOLDER=j.quizze;if(view==="home"||!G)render();}}).catch(()=>{});
   window.__klaq={get G(){return G;},get Q(){return Q;}};
@@ -2747,7 +2749,7 @@ function phoneApp(){
     draw();}
   function send(m,ok){m.p=P.pid;const it={m,ok:ok||(()=>false),n:0};pend.push(it);net.pub(roomCode+"/in",Object.assign({},m));return it;}
   function sendHi(){net.pub(roomCode+"/in",{k:"hi",p:P.pid,n:P.n,a:P.a,l:P.l});}
-  setInterval(()=>{pend=pend.filter(x=>!x.ok());pend.forEach(x=>{if(x.n++<40)net.pub(roomCode+"/in",Object.assign({},x.m));});
+  setInterval(()=>{pend=pend.filter(x=>!x.ok());pend.forEach(x=>{if(!S||x.n++<40)net.pub(roomCode+"/in",Object.assign({},x.m));});
     if(S&&!QZ)net.pub(roomCode+"/in",{k:"rq",p:P.pid});
     if(S&&QZ&&curQi()>=0){const q=QZ.qs[curQi()];if(q&&q.hi&&!IMG[curQi()]&&Date.now()-(imgAsk[curQi()]||0)>6000){imgAsk[curQi()]=Date.now();net.pub(roomCode+"/in",{k:"ri",p:P.pid,i:curQi()});}}},2500);
 
