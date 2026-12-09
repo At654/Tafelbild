@@ -128,6 +128,7 @@ body { font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; color: #000; -webkit
 .abschn .ue { font-size: 8pt; font-weight: 400; margin-left: 2mm; }
 .reihe { display: flex; justify-content: space-between; margin-top: 2mm; }
 .karte { width: 28mm; height: 42mm; position: relative; }
+.karte.klappe { height: 50mm; }
 .klappe { border: 0.45mm solid #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.2mm; }
 .klappe .emo { font-size: 17pt; line-height: 1.1; }
 .klappe b { font-size: 10.5pt; line-height: 1.15; margin-top: 1mm; hyphens: manual; }
@@ -191,7 +192,7 @@ def fuss(rechts=''):
     return f'<div class="fuss"><span>LF2 M4–M15 · Treppe des Verkaufsgesprächs – Bastelbogen</span><span>{rechts}</span></div>'
 
 
-def treppe(w, h, modus, ue=False, kw=28.0, kh=42.0):
+def treppe(w, h, modus, ue=False, kw=28.0, kh=50.0):
     """Treppe mit 9 Stufen, Maße in mm. modus: 'druck' (leere Klebeplätze), 'fertig' (Klappen zu), 'loesung'."""
     sw = w / 9
     top0, top8 = h - (kh + 8), 12.5
@@ -329,7 +330,7 @@ def seite_board(modus):
             else 'Unter jeder Klappe klebt der passende Satz (Buchstabe unten rechts).')
     return (f'<div class="page board">{kopf(rechts, name=False).replace("Die Treppe des Verkaufsgesprächs", titel)}'
             f'<div style="font-size:12pt;margin-top:2mm">{hint}</div>'
-            f'<div style="margin-top:4mm">{treppe(316.67, 148, modus, kw=32.5, kh=46 if modus == "fertig" else 58)}</div></div>')
+            f'<div style="margin-top:4mm">{treppe(316.67, 148, modus, kw=32.5, kh=54 if modus == "fertig" else 58)}</div></div>')
 
 
 def doc(pages, extra=''):
