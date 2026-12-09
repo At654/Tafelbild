@@ -214,8 +214,28 @@ function transLine(){ /* übersetzter Modultitel unter der Leitfrage */
  if(LANG==='de')return '';
  return KP.map(x=>x.d.tt&&x.d.tt[LANG]).filter(Boolean).join(' · ');
 }
-/* Tafel-Links (Kahoot-Quiz in der Quiz-Arena, Lern-App starten, Glücksrad) startet die Lehrkraft am Smartboard – ohne QR-Code, die Schüler kommen über den QR-Code der App */
+/* Tafel-Links (Kahoot-Quiz in der Quiz-Arena, Lern-App starten, Glücksrad) startet die Lehrkraft am Smartboard. Glücksrad ohne QR-Code;
+   Lern-App und Quiz-Arena bekommen einen QR-Code zum Beitreten (siehe liveRoom) */
 const TAFEL_ONLY=it=>/\btafel\)/i.test(String(it[0]||''))||/[?&]tafel=1|KLA-Quiz-Arena\/index\.html\?quiz=|Gluecksrad_/i.test(String(it[1]||''));
+/* Lern-App und Quiz-Arena an der Tafel: fester Raum-Code je Plan und App. Der Link startet die Tafel in diesem Raum (raum=CODE),
+   der QR-Code daneben führt die Handys direkt hinein – wer vor dem Start scannt, wartet, bis die Lehrkraft die Tafel startet. */
+/* Lösungen und Lehrkraft-Material: am Smartboard antippbar, aber ohne QR-Code (Schüler sollen sie nicht vorab aufs Handy holen) */
+const SOLUTION=it=>/\bl[öo]e?sung|musterl|\(lehrkraft\)/i.test(String(it[0]||''))||/_L(oe|ö)sung|Musterl/i.test(String(it[1]||'').split('?')[0]);
+function roomCode(it){
+ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',src=[PLAN.k,PLAN.d,PLAN.h,it[1]].join('|');let h=2166136261>>>0,s='';
+ for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+ for(let i=0;i<6;i++){s+=a[h%32];h=Math.imul(h^(h>>>15),2246822519)>>>0;}
+ return s;
+}
+function liveRoom(it,u){ /* → {href, join} oder null */
+ if(!u)return null;let x;try{x=new URL(u);}catch(e){return null;}
+ const p=x.searchParams,code=roomCode(it),base=x.origin+x.pathname,keep=k=>p.get(k)?'&'+k+'='+encodeURIComponent(p.get(k)):'';
+ if(/KLA-Lern-Apps\/(index\.html)?$/i.test(x.pathname)&&p.get('tafel')==='1'&&p.get('a')){
+  p.set('raum',code);return {href:x.href,join:base+'?s='+code+'&a='+encodeURIComponent(p.get('a'))+keep('aus')+keep('skip')+keep('broker')+'&w=1'};}
+ if(/KLA-Quiz-Arena\/(index\.html)?$/i.test(x.pathname)&&p.get('quiz')){
+  p.set('raum',code);return {href:x.href,join:base+'?s='+code+keep('broker')};}
+ return null;
+}
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
  items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
@@ -225,7 +245,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
   const tS=tState();
   items.forEach((it,idx)=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
-   if(u){const a=el('a','lab',it[0]);a.href=u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
+   if(u){const lr=liveRoom(it,u),a=el('a','lab',it[0]);a.href=lr?lr.href:u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(lr?drawQr(cv,lr.join):!TAFEL_ONLY(it)&&!SOLUTION(it)&&drawQr(cv,u))li.appendChild(cv);}
    else li.appendChild(el('span','lab',it[0]));
    const k=(open?'o|':kind==='rep'?'r|':'')+itemKey(it),cb=el('button','chk','✓');cb.type='button';cb.setAttribute('role','checkbox');cb.title=T('done');cb.setAttribute('aria-label',T('done')+': '+it[0]);
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};

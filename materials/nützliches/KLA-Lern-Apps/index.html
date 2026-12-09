@@ -2677,7 +2677,9 @@ function tafelApp(app){
   const r=$("tafel");r.hidden=false;
   $("logoImg").src=LOGO;
   $("tTitle").textContent=tx(app.titel,"de");
-  const code=codeGen();
+  /* raum=CODE: fester Raum aus dem Tagesplan (dort steht der QR-Code schon vor dem Start an der Tafel) */
+  const fix=(params.get("raum")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+  const code=fix.length>=4?fix:codeGen();
   const ref=app.__ref||appId(app);
   const joinUrl=linkFuer(Object.assign({s:code,a:ref},einstPar({aus:[...AUS],skip:SKIP})));
   const spieler=new Map();
@@ -2956,7 +2958,7 @@ function liveApp(app,code,zust){
       try{
         const warte=new Promise(res=>{
           const n=netz((t,p)=>{if(t.endsWith("/s")&&p&&p.st)res(p);},()=>{});
-          n.sub("r/"+code+"/s");setTimeout(()=>res(null),ref?2500:12000);
+          n.sub("r/"+code+"/s");if(params.get("w")!=="1")setTimeout(()=>res(null),ref?2500:12000); /* w=1 (QR aus dem Tagesplan): warten, bis die Lehrkraft die Tafel startet */
         });
         const zust=await warte;
         let app=null;
