@@ -1,5 +1,6 @@
 /* QR-Button für Smartboard: Schüler fotografieren den Code und öffnen das Spiel direkt am Handy.
-   Einbinden mit <script src="qr_button.js"></script> vor </body>. Nutzt uebersicht_qr.js (liegt im selben Ordner). */
+   Einbinden mit <script src="qr_button.js"></script> vor </body>. Nutzt uebersicht_qr.js (liegt im selben Ordner).
+   Optional: window.QR_URL (Text oder Funktion) legt eine andere Adresse fest, z. B. den Beitritts-Link eines Live-Spiels. */
 (function(){
   if(window.__qrBtn)return;window.__qrBtn=1;
   var me=document.currentScript,base=me&&me.src?me.src.replace(/[^\/]*$/,''):'';
@@ -15,7 +16,7 @@
   var b=document.createElement('button');b.id='qrfab';b.type='button';b.textContent='QR';b.title='QR-Code zum Fotografieren';b.setAttribute('aria-label','QR-Code anzeigen');
   b.onclick=show;document.body.appendChild(b);
   function show(){
-    var url=location.href.split('#')[0];
+    var u=window.QR_URL;try{u=typeof u==='function'?u():u;}catch(e){u='';}var url=u||location.href.split('#')[0];
     var ov=document.createElement('div');ov.id='qrov';
     ov.innerHTML='<div class="bx"><h2>📱 Mit dem Handy fotografieren</h2><canvas id="qrcv" width="400" height="400"></canvas><p></p><button type="button">Schließen</button></div>';
     ov.querySelector('p').textContent=/^file:/.test(url)?'Hinweis: Die Datei ist nur lokal geöffnet – der Code funktioniert erst, wenn das Spiel online (GitHub Pages) geöffnet ist.':url;
