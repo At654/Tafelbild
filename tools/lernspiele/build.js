@@ -72,6 +72,8 @@ function build(g) {
     .replace('<div>${L(it.w)}</div></div>`;\n    h+=S.r.k', '${it.w?`<div>${L(it.w)}</div>`:""}</div>`;\n    h+=S.r.k');
   if (/UX=/.test(eng)) throw new Error('Engine-Umbau (UX) fehlgeschlagen');
   if (!/it\.w\?/.test(eng)) throw new Error('Engine-Umbau (w optional) fehlgeschlagen');
+  /* optional: Zufallsdesign für die Kärtchen (g.design = true) */
+  if (g.design) head = head.replace('</head>', fs.readFileSync(path.join(__dirname, 'design.html'), 'utf8') + '</head>');
   const out = head + '\n<script>\nconst LANGSET=' + JSON.stringify(langset) + ';\nconst U=' + JSON.stringify(U) + ';\nconst GAME=' + JSON.stringify(GAME) + ';\n' + eng;
   fs.writeFileSync(path.join(ROOT, g.file), out);
   return { file: g.file, langs, h1: g.h1, key: g.key };
