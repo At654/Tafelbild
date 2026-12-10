@@ -88,7 +88,10 @@ input:focus,select:focus{outline:3px solid var(--gold);border-color:var(--gold2)
 .bon .head .meta{font-size:13px;color:var(--muted)}
 .bon .x{border:0;background:#eee3c8;border-radius:50%;width:38px;height:38px;font-size:22px;cursor:pointer;flex:none}
 .q{white-space:pre-line;font-weight:600}
-.tr{display:none;white-space:pre-line;color:#30508a;font-size:15px;margin-top:4px;padding-left:10px;border-left:3px solid #9fb7e8}
+.ue{display:block;font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;font-style:normal;font-size:.88em;line-height:1.3;color:#8a2c8f;margin-top:2px;text-align:start}
+.btn .ue,button .ue{color:inherit;opacity:.9}
+.rules .ue,#sub .ue{color:#ffd6f3}
+.tr{display:none;white-space:pre-line;color:#8a2c8f;font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;font-size:15px;margin-top:4px;padding-left:10px;border-left:3px solid #9fb7e8}
 .showtr .tr{display:block}
 .tr[dir=rtl]{border-left:0;border-right:3px solid #9fb7e8;padding-left:0;padding-right:10px}
 .opts{display:flex;flex-direction:column;gap:8px;margin:12px 0}
@@ -1505,8 +1508,9 @@ const NS="kla-kka26/";
 const params=new URLSearchParams(location.search);
 const BROKERS=params.get("broker")?[params.get("broker")]:["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const $=id=>document.getElementById(id);
+function LDx(L,k){const d=(typeof UIX!=="undefined"&&UIX.de&&UIX.de[k])||UI.de[k]||k,t=L(k);return h(d)+(t&&t!==d?'<span class="ue" dir="auto">'+h(t)+'</span>':"");}
 function infoHtml(n,lang,L){const t=(INFO[n]&&(INFO[n][lang]||INFO[n].de))||"";const rtl=lang==="ar"&&INFO[n]&&INFO[n].ar;
- return `<details class="info"><summary>${h(L("info_h"))}</summary>${t?`<p ${rtl?'dir="rtl"':""}>${h(t)}</p>`:""}${(WS[n]||[]).map(w=>`<a class="ilink" href="${h(WSBASE+(w[1][lang]||w[1].de))}" target="_blank" rel="noopener">${h(L("ws_l"))}<small>${h(w[0])}</small></a>`).join("")}</details>`;}
+ return `<details class="info"><summary>${LDx(L,"info_h")}</summary>${t?`<p ${rtl?'dir="rtl"':""}>${h(t)}</p>`:""}${(WS[n]||[]).map(w=>`<a class="ilink" href="${h(WSBASE+(w[1][lang]||w[1].de))}" target="_blank" rel="noopener">${LDx(L,"ws_l")}<small>${h(w[0])}</small></a>`).join("")}</details>`;}
 function h(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function rnd(n){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s;}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -1585,17 +1589,17 @@ function runStudent(){
  function bindLang(){document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;if(me){me.lang=lang;store(PK+"me",me);}render();});}
 
  function render(){
-  $("sub").textContent=L("sub");
+  $("sub").innerHTML=LDx(L,"sub");
   document.documentElement.dir="ltr";
   if(!me){
-   $("view").innerHTML=`<div class="rules">${h(L("rules"))}</div>
-   <div class="card"><h2>🎁 ${h(L("login_h"))}</h2>
-    <label>${h(L("lang_l"))}</label>${langBtns()}
-    <label for="fn">${h(L("name_l"))}</label><input id="fn" maxlength="30" autocomplete="off">
-    <label for="fk">${h(L("cls_l"))}</label><select id="fk"><option value=""></option>${CLASSES.map(k=>`<option>${h(k)}</option>`).join("")}</select>
-    <label for="fp">${h(L("pin_l"))}</label><input id="fp" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off">
-    <div class="hint">${h(L("pin_hint"))}</div>
-    <div class="row"><button class="btn green" id="go">${h(L("start"))} 🎄</button></div><div class="msg bad" id="lm"></div></div>`;
+   $("view").innerHTML=`<div class="rules">${LDx(L,"rules")}</div>
+   <div class="card"><h2>🎁 ${LDx(L,"login_h")}</h2>
+    <label>${LDx(L,"lang_l")}</label>${langBtns()}
+    <label for="fn">${LDx(L,"name_l")}</label><input id="fn" maxlength="30" autocomplete="off">
+    <label for="fk">${LDx(L,"cls_l")}</label><select id="fk"><option value=""></option>${CLASSES.map(k=>`<option>${h(k)}</option>`).join("")}</select>
+    <label for="fp">${LDx(L,"pin_l")}</label><input id="fp" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off">
+    <div class="hint">${LDx(L,"pin_hint")}</div>
+    <div class="row"><button class="btn green" id="go">${LDx(L,"start")} 🎄</button></div><div class="msg bad" id="lm"></div></div>`;
    bindLang();
    $("go").onclick=()=>{const n=clean($("fn").value,30),k=$("fk").value,pin=$("fp").value.replace(/\D/g,"");
     if(n.length<2||!k||pin.length!==4){$("lm").textContent=L("fill");return;}
@@ -1604,16 +1608,16 @@ function runStudent(){
   }
   const sc=scoreOf(ans);
   const tabs=[["cal","🗓️ "+L("calendar")],["board","🏆 "+L("board")],["app","📲 "+L("app_tab")]];
-  let html=`<div class="bar"><span class="chip">👤 ${h(me.n)} · ${h(me.k)}</span><span class="chip">🔔 ${h(L("points"))}: <b>${sc.p}</b></span><span class="chip">⭐ ${h(L("stars"))}: <b>${sc.s}</b></span><span id="connS">${connHtml(conn)}</span>${PREVIEW?'<span class="chip">👀 Vorschau</span>':""}</div>
-  <div class="tabs">${tabs.map(t=>`<button class="tab ${tab===t[0]?"on":""}" data-tab="${t[0]}">${h(t[1])}</button>`).join("")}<button class="tab" id="out">${h(L("logout"))}</button></div>`;
+  let html=`<div class="bar"><span class="chip">👤 ${h(me.n)} · ${h(me.k)}</span><span class="chip">🔔 ${LDx(L,"points")}: <b>${sc.p}</b></span><span class="chip">⭐ ${LDx(L,"stars")}: <b>${sc.s}</b></span><span id="connS">${connHtml(conn)}</span>${PREVIEW?'<span class="chip">👀 Vorschau</span>':""}</div>
+  <div class="tabs">${tabs.map(t=>`<button class="tab ${tab===t[0]?"on":""}" data-tab="${t[0]}">${h(t[1])}</button>`).join("")}<button class="tab" id="out">${LDx(L,"logout")}</button></div>`;
   if(tab==="cal"){
-   if(!isApp())html+=`<button class="appban" data-tab="app">📲<span>${h(L("app_ban"))}</span>⏰</button>`;
+   if(!isApp())html+=`<button class="appban" data-tab="app">📲<span>${LDx(L,"app_ban")}</span>⏰</button>`;
    html+=`<div class="grid">${ORDER.map((n,i)=>{const s=st(n),a=ans[n];let cls=s,back="",stamp="";
      if(s==="open"&&a){cls="done";back="📨";}
      if(s==="closed"){const r=evalDoor(n,a);back=a?(r.m?"✅":"❌"):"—";if(r.m&&LETTERPOS[n])back+=`<small>${h(sec()[n].l)}</small>`;if(r.p)stamp="⭐";}
      return `<button class="door ${cls}" data-n="${n}" style="--c:${COLORS[i%COLORS.length]}" aria-label="${h(L("door"))} ${n}"><div class="back"><small style="position:absolute;top:6px;left:8px;font-size:13px">${n}</small>${back}</div><div class="front"><span class="num">${n}</span></div>${stamp?`<span class="stamp">${stamp}</span>`:""}</button>`;}).join("")}</div>`;
-   html+=`<h3 style="text-align:center;margin:18px 0 0">✨ ${h(L("solword"))} ✨</h3>${solGrid()}`;
-   html+=`<div class="rules">${h(L("rules"))}</div>`;
+   html+=`<h3 style="text-align:center;margin:18px 0 0">✨ ${LDx(L,"solword")} ✨</h3>${solGrid()}`;
+   html+=`<div class="rules">${LDx(L,"rules")}</div>`;
   }else if(tab==="app"){
    html+=appHtml(L,lang);
   }else{
@@ -1641,18 +1645,18 @@ function runStudent(){
    const hint=typ==="num"?L("num_hint"):L("word_hint");
    return `<input id="in_${part}" value="${h(sel[part])}" placeholder="${h(hint)}" ${typ==="num"?'inputmode="decimal"':""} maxlength="40" autocomplete="off" ${s==="closed"?"disabled":""}>`;}
   function draw(){
-   let html=`<div class="head"><div><div class="t">🔔 ${h(L("door"))} ${n}</div><div class="meta">${h(d.lf)} · ${h(d.thema)}<br>KLINGEL-KASSE · BON-NR. ${String(n).padStart(4,"0")}</div></div><button class="x" id="cx" aria-label="Schließen">×</button></div>`;
-   if(s==="open")html+=`<div class="timer">⏰ ${h(L("due"))} ${fmt(dueAt(n))} · ${h(L("left"))} ${left(dueAt(n))}</div>`;
-   if(s==="closed")html+=`<div class="timer">🔒 ${h(L("closed"))}</div>`;
+   let html=`<div class="head"><div><div class="t">🔔 ${LDx(L,"door")} ${n}</div><div class="meta">${h(d.lf)} · ${h(d.thema)}<br>KLINGEL-KASSE · BON-NR. ${String(n).padStart(4,"0")}</div></div><button class="x" id="cx" aria-label="Schließen">×</button></div>`;
+   if(s==="open")html+=`<div class="timer">⏰ ${LDx(L,"due")} ${fmt(dueAt(n))} · ${LDx(L,"left")} ${left(dueAt(n))}</div>`;
+   if(s==="closed")html+=`<div class="timer">🔒 ${LDx(L,"closed")}</div>`;
    if(lang!=="de")html+=`<div class="row" style="margin:0 0 8px"><button class="btn small gold" id="trb">🌐 ${h(L("showTr"))}</button></div>`;
-   html+=`<div class="${showTr?"showtr":""}" id="qwrap"><div class="q">${h(d.s)}</div>${trBlock(tl&&tl[0])}<label>${h(L("yours"))}</label>${optsHtml("m")}</div>`;
+   html+=`<div class="${showTr?"showtr":""}" id="qwrap"><div class="q">${h(d.s)}</div>${trBlock(tl&&tl[0])}<label>${LDx(L,"yours")}</label>${optsHtml("m")}</div>`;
    html+=infoHtml(n,lang,L);
-   html+=`<details class="profi" ${sel.p||s==="closed"?"open":""}><summary>${h(L("profi"))}</summary><div class="q" style="margin-top:8px">${h(d.ps)}</div>${optsHtml("p")}</details>`;
-   if(s==="open"){html+=`<div class="row"><button class="btn" id="send">📨 ${h(L("send"))}</button></div><div class="msg" id="sm">${a.m?"✓ "+h(L("saved")):""}</div><div class="small" style="margin-top:6px">${h(L("results_after"))}</div>`;}
+   html+=`<details class="profi" ${sel.p||s==="closed"?"open":""}><summary>${LDx(L,"profi")}</summary><div class="q" style="margin-top:8px">${h(d.ps)}</div>${optsHtml("p")}</details>`;
+   if(s==="open"){html+=`<div class="row"><button class="btn" id="send">📨 ${LDx(L,"send")}</button></div><div class="msg" id="sm">${a.m?"✓ "+h(L("saved")):""}</div><div class="small" style="margin-top:6px">${LDx(L,"results_after")}</div>`;}
    if(s==="closed"){const r=evalDoor(n,ans[n]),S=sec()[n];
-    html+=`<div class="res ${!ans[n]?"none":r.m?"ok":"bad"}"><b>${!ans[n]?h(L("none")):r.m?"✅ "+h(L("right")):"❌ "+h(L("wrong"))}</b>${ans[n]?` · ${h(L("yours"))}: <b>${h(ans[n].m||"–")}</b>`:""}<br>${h(L("solution"))}: <b>${h(S.show)}</b><br><span class="small" style="color:#333">${h(S.e)}</span>
-     ${r.m&&LETTERPOS[n]?`<div style="margin-top:8px">${h(L("letter"))} (Nr. ${LETTERPOS[n]}): <span class="bigletter">${h(S.l)}</span></div>`:""}</div>
-     <div class="res ${ans[n]&&ans[n].p?(r.p?"ok":"bad"):"none"}">⭐ ${ans[n]&&ans[n].p?(r.p?h(L("right")):h(L("wrong"))+" · "+h(ans[n].p)):h(L("none"))}<br>${h(L("solution"))}: <b>${h(S.pshow)}</b><br><span class="small" style="color:#333">${h(S.pe)}</span></div>`;}
+    html+=`<div class="res ${!ans[n]?"none":r.m?"ok":"bad"}"><b>${!ans[n]?h(L("none")):r.m?"✅ "+h(L("right")):"❌ "+h(L("wrong"))}</b>${ans[n]?` · ${LDx(L,"yours")}: <b>${h(ans[n].m||"–")}</b>`:""}<br>${LDx(L,"solution")}: <b>${h(S.show)}</b><br><span class="small" style="color:#333">${h(S.e)}</span>
+     ${r.m&&LETTERPOS[n]?`<div style="margin-top:8px">${LDx(L,"letter")} (Nr. ${LETTERPOS[n]}): <span class="bigletter">${h(S.l)}</span></div>`:""}</div>
+     <div class="res ${ans[n]&&ans[n].p?(r.p?"ok":"bad"):"none"}">⭐ ${ans[n]&&ans[n].p?(r.p?h(L("right")):h(L("wrong"))+" · "+h(ans[n].p)):h(L("none"))}<br>${LDx(L,"solution")}: <b>${h(S.pshow)}</b><br><span class="small" style="color:#333">${h(S.pe)}</span></div>`;}
    $("bon").innerHTML=html;$("bon").dir="ltr";
    $("cx").onclick=close;
    if($("trb"))$("trb").onclick=()=>{showTr=!showTr;$("qwrap").classList.toggle("showtr",showTr);};
@@ -1681,23 +1685,23 @@ function gcal(hh,title,det){const t=new Date(now()),d=new Date(Math.max(new Date
  const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+ymd+"T"+hh+"0000/"+ymd+"T"+hh+"1000&ctz=Europe/Berlin&recur="+encodeURIComponent("RRULE:FREQ=DAILY;UNTIL="+YEAR+"1224T230000Z")+"&details="+encodeURIComponent(det+" "+WSBASE+"advent.html");}
 function appHtml(L,lang){const rtl=lang==="ar"?' dir="rtl"':"";const ios=isIOS();
- const pi=`<div class="plat ${ios?"me":""}"><h3>🍎 ${h(L("ios_h"))}</h3><ol class="steps"><li>${h(L("ios_1"))}</li><li>${h(L("ios_2"))}</li><li>${h(L("ios_3"))}</li></ol></div>`;
- const pa=`<div class="plat ${ios?"":"me"}"><h3>🤖 ${h(L("and_h"))}</h3><button class="btn green small ${deferredPrompt?"":"hide"}" id="instB">📲 ${h(L("inst_btn"))}</button><ol class="steps"><li>${h(L("and_1"))}</li><li>${h(L("and_2"))}</li><li>${h(L("and_3"))}</li></ol></div>`;
- const inst=isApp()?`<p class="msg ok">✅ ${h(L("app_done"))}</p>`:(ios?pi+pa:pa+pi);
- const ri=`<div class="plat ${ios?"me":""}"><h3>🍎 ${h(L("ios_h"))}</h3><a class="btn gold" href="erinnerung.ics">📅 ${h(L("rem_ios"))}</a><p class="small">${h(L("rem_ios_h"))}</p></div>`;
- const ra=`<div class="plat ${ios?"":"me"}"><h3>🤖 ${h(L("and_h"))}</h3><a class="btn" target="_blank" rel="noopener" href="${h(gcal("07","🔔 Klingel-Kasse: Neues Türchen ist offen!","Heute gibt es eine neue Knobelei. Abgabe bis morgen 6:00 Uhr."))}">⏰ ${h(L("rem_g_m"))}</a><a class="btn" target="_blank" rel="noopener" href="${h(gcal("19","🎄 Klingel-Kasse: Türchen schon gelöst?","Letzte Chance: Das heutige Türchen schließt morgen um 6:00 Uhr."))}">🌙 ${h(L("rem_g_e"))}</a><p class="small">${h(L("rem_and_h"))}</p></div>`;
- return `<div class="card"${rtl}><h2>📲 ${h(L("app_h"))}</h2>${inst}</div>
- <div class="card"${rtl} style="margin-top:14px"><h2>⏰ ${h(L("rem_h"))}</h2><p>${h(L("rem_txt"))}</p>${ios?ri+ra:ra+ri}<p class="small" style="margin-top:12px">${h(L("rem_off"))}</p></div>`;}
+ const pi=`<div class="plat ${ios?"me":""}"><h3>🍎 ${LDx(L,"ios_h")}</h3><ol class="steps"><li>${LDx(L,"ios_1")}</li><li>${LDx(L,"ios_2")}</li><li>${LDx(L,"ios_3")}</li></ol></div>`;
+ const pa=`<div class="plat ${ios?"":"me"}"><h3>🤖 ${LDx(L,"and_h")}</h3><button class="btn green small ${deferredPrompt?"":"hide"}" id="instB">📲 ${LDx(L,"inst_btn")}</button><ol class="steps"><li>${LDx(L,"and_1")}</li><li>${LDx(L,"and_2")}</li><li>${LDx(L,"and_3")}</li></ol></div>`;
+ const inst=isApp()?`<p class="msg ok">✅ ${LDx(L,"app_done")}</p>`:(ios?pi+pa:pa+pi);
+ const ri=`<div class="plat ${ios?"me":""}"><h3>🍎 ${LDx(L,"ios_h")}</h3><a class="btn gold" href="erinnerung.ics">📅 ${LDx(L,"rem_ios")}</a><p class="small">${LDx(L,"rem_ios_h")}</p></div>`;
+ const ra=`<div class="plat ${ios?"":"me"}"><h3>🤖 ${LDx(L,"and_h")}</h3><a class="btn" target="_blank" rel="noopener" href="${h(gcal("07","🔔 Klingel-Kasse: Neues Türchen ist offen!","Heute gibt es eine neue Knobelei. Abgabe bis morgen 6:00 Uhr."))}">⏰ ${LDx(L,"rem_g_m")}</a><a class="btn" target="_blank" rel="noopener" href="${h(gcal("19","🎄 Klingel-Kasse: Türchen schon gelöst?","Letzte Chance: Das heutige Türchen schließt morgen um 6:00 Uhr."))}">🌙 ${LDx(L,"rem_g_e")}</a><p class="small">${LDx(L,"rem_and_h")}</p></div>`;
+ return `<div class="card"${rtl}><h2>📲 ${LDx(L,"app_h")}</h2>${inst}</div>
+ <div class="card"${rtl} style="margin-top:14px"><h2>⏰ ${LDx(L,"rem_h")}</h2><p>${LDx(L,"rem_txt")}</p>${ios?ri+ra:ra+ri}<p class="small" style="margin-top:12px">${LDx(L,"rem_off")}</p></div>`;}
 function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fffaf0;color:#1f2430;padding:10px 16px;border-radius:12px;font-weight:700;z-index:40;box-shadow:0 8px 20px rgba(0,0,0,.4)";document.body.appendChild(el);}el.textContent=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2600);}
 function ding(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[1318,1760,2093].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,A.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.25,A.currentTime+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+i*.09+.5);o.connect(g).connect(A.destination);o.start(A.currentTime+i*.09);o.stop(A.currentTime+i*.09+.55);});}catch(e){}}
 
 function boardHtml(board,L){
- if(!board||!Array.isArray(board.top)||!board.top.length)return `<div class="card"><h2>🏆 ${h(L("board"))}</h2><p>${h(L("noBoard"))}</p></div>`;
+ if(!board||!Array.isArray(board.top)||!board.top.length)return `<div class="card"><h2>🏆 ${LDx(L,"board")}</h2><p>${h(L("noBoard"))}</p></div>`;
  const med=["🥇","🥈","🥉"];
- let html=`<div class="card"><h2>🏆 ${h(L("board"))}</h2><div class="small">Stand: ${h(fmt(board.ts))} · ${board.days} von 24 Türchen ausgewertet</div>
+ let html=`<div class="card"><h2>🏆 ${LDx(L,"board")}</h2><div class="small">Stand: ${h(fmt(board.ts))} · ${board.days} von 24 Türchen ausgewertet</div>
  <table class="lb"><tr><th>#</th><th>Name</th><th>Klasse</th><th style="text-align:right">🔔</th><th style="text-align:right">⭐</th></tr>
  ${board.top.map((r,i)=>`<tr><td>${med[r.r-1]?`<span class="medal">${med[r.r-1]}</span>`:r.r}</td><td>${h(r.n)}</td><td>${h(r.k)}</td><td class="n">${+r.p||0}</td><td class="n">${+r.s||0}</td></tr>`).join("")}</table></div>`;
- html+=`<div class="card" style="margin-top:14px"><h2>⚔️ ${h(L("duel"))}</h2>${duelHtml(board.duel||[])}</div>`;
+ html+=`<div class="card" style="margin-top:14px"><h2>⚔️ ${LDx(L,"duel")}</h2>${duelHtml(board.duel||[])}</div>`;
  return html;}
 function duelHtml(duel){const mx=Math.max(1,...duel.map(d=>+d.avg||0));
  return `<div class="duel">${duel.map(d=>`<div class="d"><div class="k">${h(d.k)}</div><div class="b"><i style="width:${Math.round((+d.avg||0)/mx*100)}%"></i></div><div class="v">Ø ${(+d.avg||0).toFixed(1)} · ${+d.n||0} 👤</div></div>`).join("")}</div><div class="small" style="margin-top:6px">Ø = durchschnittliche Punkte pro mitspielender Person</div>`;}
