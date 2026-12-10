@@ -94,6 +94,18 @@ b,.hl{color:#c2410c}
 #prog i b{position:absolute;inset:0;width:0;background:var(--gold)}
 #num{min-width:70px;text-align:center}
 #hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fca311;color:#14213d;font-weight:700;padding:8px 18px;border-radius:30px;font-size:18px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5}
+/* Übersetzung unter dem deutschen Text */
+.tr{display:block;font-size:.62em;font-weight:500;font-style:normal;color:#0f766e;margin-top:4px;line-height:1.3;text-decoration:none}
+.dark .tr,.side .tr,.pyr .tr{color:#9ff0e6}
+.merke .tr{color:#3b2a00}
+.opt .tr{color:#0f766e}
+h1 .tr{font-size:.5em}h2 .tr{font-size:.5em;margin-top:2px}
+.tr[dir=rtl]{text-align:right;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif}
+.merke .tr[dir=rtl]{text-align:right}
+.slide.bi .merke{flex-wrap:wrap}.slide.bi .merke:before{flex-basis:100%}
+.tr[dir=rtl]{font-size:.7em}.cheat .tr{font-size:.78em}
+.measure .a{animation:none!important;opacity:1!important}
+#lang{background:#1d2f57;color:#fff;border:none;border-radius:12px;height:46px;font-size:18px;padding:0 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -106,239 +118,425 @@ b,.hl{color:#c2410c}
   <button id="bNext" title="Weiter (→)">▶</button>
   <div id="prog"></div>
   <span id="num"></span>
+  <select id="lang" title="Sprache / Übersetzung"></select>
   <button id="bSpeed" title="Tempo ändern">🚶 normal</button>
   <button id="bFull" title="Vollbild">⛶</button>
 </div>
 <script>
 /* ===== Folien ===== Jede Folie: html (Text mit class="a" erscheint nacheinander), sek = Anzeigedauer bei normalem Tempo.
-   Quiz-Folien: quiz:{q,opts,right,why}. */
+   data-t="schlüssel" = Übersetzung aus T wird darunter eingeblendet. Quiz-Folien: quiz:{id,q,opts,right,why}. */
 const SLIDES=[
 {dark:1,sek:12,html:`
   <div style="margin:auto 0">
     <div class="big-emoji float a">📜💶</div>
-    <h1 class="a">Der Tarifvertrag</h1>
-    <p class="a" style="font-size:44px">Wer bestimmt eigentlich <b>mein Gehalt</b> und <b>meinen Urlaub</b>?</p>
+    <h1 class="a" data-t="t0a">Der Tarifvertrag</h1>
+    <p class="a" style="font-size:44px" data-t="t0b">Wer bestimmt eigentlich <b>mein Gehalt</b> und <b>meinen Urlaub</b>?</p>
     <p class="small a">WiSo · 1. Ausbildungsjahr · Modul 8 · Alles, was du für die Prüfung brauchst</p>
   </div>`},
 
 {sek:22,html:`
-  <h2 class="a"><span class="tag">Start</span>Drei Azubis – drei Verträge 🤔</h2>
+  <h2 class="a" data-t="t1h"><span class="tag">Start</span>Drei Azubis – drei Verträge 🤔</h2>
   <div class="row">
-    <div class="azubi a"><div class="face">👩‍🦰</div><h3>Lina</h3><p>Modehaus Kröger</p><div class="money">1.150 €</div><p>36 Urlaubstage</p></div>
-    <div class="azubi a"><div class="face">👩🏽</div><h3>Aylin</h3><p>Nordstadt-Kauf</p><div class="money">1.150 €</div><p>36 Urlaubstage</p></div>
-    <div class="azubi a"><div class="face">👦🏼</div><h3>Tom</h3><p>Kiosk &amp; More</p><div class="money low">viel weniger</div><p>nur Mindesturlaub</p></div>
+    <div class="azubi a"><div class="face">👩‍🦰</div><h3>Lina</h3><p>Modehaus Kröger</p><div class="money">1.150 €</div><p data-t="t1c">36 Urlaubstage</p></div>
+    <div class="azubi a"><div class="face">👩🏽</div><h3>Aylin</h3><p>Nordstadt-Kauf</p><div class="money">1.150 €</div><p data-t="t1c">36 Urlaubstage</p></div>
+    <div class="azubi a"><div class="face">👦🏼</div><h3>Tom</h3><p>Kiosk &amp; More</p><div class="money low" data-t="t1d">viel weniger</div><p data-t="t1e">nur Mindesturlaub</p></div>
   </div>
-  <p class="a" style="margin-top:34px;font-size:42px">Gleicher Beruf, gleiches Jahr – <b>warum</b> bekommt Tom weniger?<br><span class="small">Die Antwort heißt: <b>Tarifvertrag</b>. Am Ende weißt du es!</span></p>`},
+  <p class="a" style="margin-top:34px;font-size:42px" data-t="t1a">Gleicher Beruf, gleiches Jahr – <b>warum</b> bekommt Tom weniger?</p>
+  <p class="small a" data-t="t1b">Die Antwort heißt: <b>Tarifvertrag</b>. Am Ende weißt du es!</p>`},
 
 {sek:20,html:`
-  <h2 class="a"><span class="tag">1</span>Was ist ein Tarifvertrag?</h2>
+  <h2 class="a" data-t="t2h"><span class="tag">1</span>Was ist ein Tarifvertrag?</h2>
   <div class="row">
     <div class="a" style="flex:1.4">
-      <p>Ein Tarifvertrag ist ein <b>schriftlicher Vertrag</b>.</p>
-      <p>Er regelt die <b>Arbeitsbedingungen</b> für <b>viele</b> Beschäftigte auf einmal – zum Beispiel für den ganzen Einzelhandel.</p>
-      <p>Zum Beispiel: Gehalt 💶, Urlaub 🏖️, Arbeitszeit ⏰.</p>
+      <p data-t="t2a">Ein Tarifvertrag ist ein <b>schriftlicher Vertrag</b>.</p>
+      <p data-t="t2b">Er regelt die <b>Arbeitsbedingungen</b> für <b>viele</b> Beschäftigte auf einmal – zum Beispiel für den ganzen Einzelhandel.</p>
+      <p data-t="t2c">Zum Beispiel: Gehalt 💶, Urlaub 🏖️, Arbeitszeit ⏰.</p>
     </div>
     <div class="big-emoji float a" style="font-size:200px;align-self:center">📜</div>
   </div>
-  <div class="merke a">Arbeitsvertrag = für <u>eine</u> Person. Tarifvertrag = für <u>viele</u>.</div>`},
+  <div class="merke a" data-t="t2m">Arbeitsvertrag = für <u>eine</u> Person. Tarifvertrag = für <u>viele</u>.</div>`},
 
 {sek:24,html:`
-  <h2 class="a"><span class="tag">2</span>Wer macht den Tarifvertrag?</h2>
-  <p class="a">Die <b>Tarifpartner</b> (auch: <b>Sozialpartner</b>). Das sind zwei Seiten:</p>
+  <h2 class="a" data-t="t3h"><span class="tag">2</span>Wer macht den Tarifvertrag?</h2>
+  <p class="a" data-t="t3a">Die <b>Tarifpartner</b> (auch: <b>Sozialpartner</b>). Das sind zwei Seiten:</p>
   <div class="vs">
-    <div class="side an a"><div class="big-emoji">✊</div><h3>Arbeitnehmer</h3><p><b style="color:#fff">Gewerkschaft</b></p><p>im Einzelhandel: <b style="color:#fff">ver.di</b></p></div>
+    <div class="side an a" data-t="t3b"><div class="big-emoji">✊</div><h3>Arbeitnehmer</h3><p><b style="color:#fff">Gewerkschaft</b></p><p>im Einzelhandel: <b style="color:#fff">ver.di</b></p></div>
     <div class="mid a bounce">🤝</div>
-    <div class="side ag a"><div class="big-emoji">🏢</div><h3>Arbeitgeber</h3><p><b style="color:#fff">Arbeitgeberverband</b></p><p>im Einzelhandel: <b style="color:#fff">Handelsverband (HDE)</b><br>oder ein einzelner Arbeitgeber</p></div>
+    <div class="side ag a" data-t="t3c"><div class="big-emoji">🏢</div><h3>Arbeitgeber</h3><p><b style="color:#fff">Arbeitgeberverband</b></p><p>im Einzelhandel: <b style="color:#fff">Handelsverband (HDE)</b><br>oder ein einzelner Arbeitgeber</p></div>
   </div>
   <div class="pruef a">Prüfung!</div>`},
 
 {dark:1,sek:22,html:`
-  <h2 class="a"><span class="tag">3</span>Tarifautonomie 🗽</h2>
-  <p class="a"><b>Autonomie</b> heißt: <b>selbst bestimmen</b>.</p>
-  <p class="a">Die Tarifpartner verhandeln <b>allein</b> über Löhne und Arbeitsbedingungen.</p>
-  <p class="a">Der <b>Staat mischt sich nicht ein</b>. 🙅 Die Regierung legt keine Gehälter im Einzelhandel fest.</p>
-  <p class="a">Grundlage: <b>Grundgesetz Artikel 9 Absatz 3</b> – die <b>Koalitionsfreiheit</b>. Jeder darf sich in Gewerkschaften oder Verbänden zusammenschließen.</p>
+  <h2 class="a" data-t="t4h"><span class="tag">3</span>Tarifautonomie 🗽</h2>
+  <p class="a" data-t="t4a"><b>Autonomie</b> heißt: <b>selbst bestimmen</b>.</p>
+  <p class="a" data-t="t4b">Die Tarifpartner verhandeln <b>allein</b> über Löhne und Arbeitsbedingungen.</p>
+  <p class="a" data-t="t4c">Der <b>Staat mischt sich nicht ein</b>. 🙅 Die Regierung legt keine Gehälter im Einzelhandel fest.</p>
+  <p class="a" data-t="t4d">Grundlage: <b>Grundgesetz Artikel 9 Absatz 3</b> – die <b>Koalitionsfreiheit</b>. Jeder darf sich in Gewerkschaften oder Verbänden zusammenschließen.</p>
   <div class="pruef a">Prüfung!</div>`},
 
-{quiz:{q:'Wer schließt im Einzelhandel einen Flächentarifvertrag ab?',opts:['Der Betriebsrat und der Chef','ver.di und der Handelsverband','Die Bundesregierung'],right:1,why:'Tarifpartner sind Gewerkschaft (ver.di) und Arbeitgeberverband (Handelsverband). Der Staat ist nicht dabei → Tarifautonomie.'}},
+{quiz:{id:'q1',q:'Wer schließt im Einzelhandel einen Flächentarifvertrag ab?',opts:['Der Betriebsrat und der Chef','ver.di und der Handelsverband','Die Bundesregierung'],right:1,why:'Tarifpartner sind Gewerkschaft (ver.di) und Arbeitgeberverband (Handelsverband). Der Staat ist nicht dabei → Tarifautonomie.'}},
 
 {sek:22,html:`
-  <h2 class="a"><span class="tag">4</span>Die Arten: Manteltarifvertrag 🧥</h2>
+  <h2 class="a" data-t="t6h"><span class="tag">4</span>Die Arten: Manteltarifvertrag 🧥</h2>
   <div class="row">
-    <div class="card gold a" style="flex:1.5"><h3>Was steht drin?</h3><ul>
-      <li>Arbeitszeit pro Woche ⏰</li><li>Urlaub 🏖️</li><li>Kündigungsfristen 📨</li><li>Zuschläge, z. B. für Nachtarbeit oder Sonntage 🌙</li><li>Probezeit</li></ul></div>
-    <div class="card mint a"><h3>Wie lange gilt er?</h3><p><b>lange</b> – meistens <b>mehrere Jahre</b> ⏳</p><p class="small">Diese Dinge ändern sich selten.</p></div>
+    <div class="card gold a" style="flex:1.5"><h3 data-t="tWas">Was steht drin?</h3><ul>
+      <li data-t="t6b">Arbeitszeit pro Woche ⏰</li><li data-t="t6c">Urlaub 🏖️</li><li data-t="t6d">Kündigungsfristen 📨</li><li data-t="t6e">Zuschläge, z. B. für Nachtarbeit oder Sonntage 🌙</li><li data-t="t6f">Probezeit</li></ul></div>
+    <div class="card mint a"><h3 data-t="tWie">Wie lange gilt er?</h3><p data-t="t6g"><b>lange</b> – meistens <b>mehrere Jahre</b> ⏳</p><p class="small" data-t="t6i">Diese Dinge ändern sich selten.</p></div>
   </div>
-  <div class="merke a">Mantel = der „Rahmen“ – die allgemeinen Arbeitsbedingungen.</div>`},
+  <div class="merke a" data-t="t6m">Mantel = der „Rahmen“ – die allgemeinen Arbeitsbedingungen.</div>`},
 
 {sek:22,html:`
-  <h2 class="a"><span class="tag">5</span>Die Arten: Entgelttarifvertrag 💶</h2>
-  <p class="small a" style="margin-top:-18px">auch: Lohn- und Gehaltstarifvertrag</p>
+  <h2 class="a" data-t="t7h"><span class="tag">5</span>Die Arten: Entgelttarifvertrag 💶</h2>
+  <p class="small a" style="margin-top:-18px" data-t="t7s">auch: Lohn- und Gehaltstarifvertrag</p>
   <div class="row">
-    <div class="card green a" style="flex:1.5"><h3>Was steht drin?</h3><ul>
-      <li>Höhe von <b>Lohn</b> und <b>Gehalt</b></li><li>Höhe der <b>Ausbildungsvergütung</b> 🎓</li><li>z. B. Weihnachtsgeld, Urlaubsgeld</li></ul></div>
-    <div class="card red a"><h3>Wie lange gilt er?</h3><p><b>kurz</b> – meistens <b>1 bis 2 Jahre</b> ⌛</p><p class="small">Preise steigen – also wird oft neu verhandelt.</p></div>
+    <div class="card green a" style="flex:1.5"><h3 data-t="tWas">Was steht drin?</h3><ul>
+      <li data-t="t7b">Höhe von <b>Lohn</b> und <b>Gehalt</b></li><li data-t="t7c">Höhe der <b>Ausbildungsvergütung</b> 🎓</li><li data-t="t7d">z. B. Weihnachtsgeld, Urlaubsgeld</li></ul></div>
+    <div class="card red a"><h3 data-t="tWie">Wie lange gilt er?</h3><p data-t="t7g"><b>kurz</b> – meistens <b>1 bis 2 Jahre</b> ⌛</p><p class="small" data-t="t7i">Preise steigen – also wird oft neu verhandelt.</p></div>
   </div>
-  <div class="merke a">Entgelt = Euro 💶. Geht es ums Geld → Entgelttarifvertrag.</div>`},
+  <div class="merke a" data-t="t7m">Entgelt = Euro 💶. Geht es ums Geld → Entgelttarifvertrag.</div>`},
 
 {sek:20,html:`
-  <h2 class="a"><span class="tag">6</span>Gut zu wissen: Rahmentarifvertrag 🗂️</h2>
-  <p class="a">Im <b>Entgeltrahmentarifvertrag</b> (Lohn- und Gehaltsrahmen) steht, <b>welche Tätigkeit</b> in <b>welche Gehaltsgruppe</b> gehört.</p>
+  <h2 class="a" data-t="t8h"><span class="tag">6</span>Gut zu wissen: Rahmentarifvertrag 🗂️</h2>
+  <p class="a" data-t="t8a">Im <b>Entgeltrahmentarifvertrag</b> (Lohn- und Gehaltsrahmen) steht, <b>welche Tätigkeit</b> in <b>welche Gehaltsgruppe</b> gehört.</p>
   <div class="row a" style="margin-top:10px">
-    <div class="card"><h3>Gruppe 1</h3><p>einfache Tätigkeiten, z. B. Ware auffüllen</p></div>
-    <div class="card gold"><h3>Gruppe 2</h3><p>Verkäuferin / Verkäufer mit Abschluss</p></div>
-    <div class="card green"><h3>Gruppe 3</h3><p>mehr Verantwortung, z. B. Abteilungsleitung</p></div>
+    <div class="card"><h3>Gruppe 1</h3><p data-t="t8b">einfache Tätigkeiten, z. B. Ware auffüllen</p></div>
+    <div class="card gold"><h3>Gruppe 2</h3><p data-t="t8c">Verkäuferin / Verkäufer mit Abschluss</p></div>
+    <div class="card green"><h3>Gruppe 3</h3><p data-t="t8d">mehr Verantwortung, z. B. Abteilungsleitung</p></div>
   </div>
-  <p class="small a" style="margin-top:24px">Das nennt man <b>Eingruppierung</b>. Je mehr Verantwortung, desto höher die Gruppe – und das Gehalt. (Beispiel vereinfacht)</p>`},
+  <p class="small a" style="margin-top:24px" data-t="t8e">Das nennt man <b>Eingruppierung</b>. Je mehr Verantwortung, desto höher die Gruppe – und das Gehalt. (Beispiel vereinfacht)</p>`},
 
-{quiz:{q:'Du willst wissen, wie viele Urlaubstage du hast. In welchem Tarifvertrag schaust du nach?',opts:['Im Entgelttarifvertrag','Im Manteltarifvertrag','Im Kaufvertrag'],right:1,why:'Urlaub, Arbeitszeit und Kündigungsfristen stehen im Manteltarifvertrag. Geld steht im Entgelttarifvertrag.'}},
+{quiz:{id:'q2',q:'Du willst wissen, wie viele Urlaubstage du hast. In welchem Tarifvertrag schaust du nach?',opts:['Im Entgelttarifvertrag','Im Manteltarifvertrag','Im Kaufvertrag'],right:1,why:'Urlaub, Arbeitszeit und Kündigungsfristen stehen im Manteltarifvertrag. Geld steht im Entgelttarifvertrag.'}},
 
-{quiz:{q:'Die Ausbildungsvergütung soll steigen. Welcher Tarifvertrag wird neu verhandelt?',opts:['Der Entgelttarifvertrag','Der Manteltarifvertrag','Der Arbeitsvertrag'],right:0,why:'Ausbildungsvergütung = Geld = Entgelt. Darum der Entgelttarifvertrag (Lohn- und Gehaltstarifvertrag).'}},
+{quiz:{id:'q3',q:'Die Ausbildungsvergütung soll steigen. Welcher Tarifvertrag wird neu verhandelt?',opts:['Der Entgelttarifvertrag','Der Manteltarifvertrag','Der Arbeitsvertrag'],right:0,why:'Ausbildungsvergütung = Geld = Entgelt. Darum der Entgelttarifvertrag (Lohn- und Gehaltstarifvertrag).'}},
 
 {sek:22,html:`
-  <h2 class="a"><span class="tag">7</span>Für welches Gebiet gilt er? 🗺️</h2>
+  <h2 class="a" data-t="t11h"><span class="tag">7</span>Für welches Gebiet gilt er? 🗺️</h2>
   <div class="row">
-    <div class="card a"><h3>🗺️ Flächentarifvertrag</h3><p>Gewerkschaft + <b>Arbeitgeberverband</b></p><p>gilt für eine <b>ganze Branche</b> in einer <b>Region</b> (z. B. Einzelhandel in Bremen).</p></div>
-    <div class="card pink a"><h3>🏠 Haustarifvertrag</h3><p class="small" style="margin-top:-8px">auch: Firmentarifvertrag</p><p>Gewerkschaft + <b>ein einzelnes Unternehmen</b></p><p>gilt nur für <b>dieses eine Unternehmen</b>.</p></div>
+    <div class="card a"><h3 data-t="t11f">🗺️ Flächentarifvertrag</h3><p data-t="t11a">Gewerkschaft + <b>Arbeitgeberverband</b></p><p data-t="t11b">gilt für eine <b>ganze Branche</b> in einer <b>Region</b> (z. B. Einzelhandel in Bremen).</p></div>
+    <div class="card pink a"><h3 data-t="t11g">🏠 Haustarifvertrag</h3><p class="small" style="margin-top:-8px">auch: Firmentarifvertrag</p><p data-t="t11d">Gewerkschaft + <b>ein einzelnes Unternehmen</b></p><p data-t="t11e">gilt nur für <b>dieses eine Unternehmen</b>.</p></div>
   </div>
-  <div class="merke a">Fläche = viele Betriebe. Haus = ein Betrieb.</div>`},
+  <div class="merke a" data-t="t11m">Fläche = viele Betriebe. Haus = ein Betrieb.</div>`},
 
 {dark:1,sek:12,html:`
   <div style="margin:auto 0;text-align:center">
     <div class="big-emoji bounce a">❓</div>
-    <h1 class="a" style="font-size:80px">Und jetzt die wichtigste Frage:</h1>
-    <p class="a" style="font-size:52px">Für <b>wen</b> gilt der Tarifvertrag?</p>
-    <p class="small a">Wir lösen das Rätsel von Lina, Aylin und Tom.</p>
+    <h1 class="a" style="font-size:80px" data-t="t12a">Und jetzt die wichtigste Frage:</h1>
+    <p class="a" style="font-size:52px" data-t="t12b">Für <b>wen</b> gilt der Tarifvertrag?</p>
+    <p class="small a" data-t="t12c">Wir lösen das Rätsel von Lina, Aylin und Tom.</p>
   </div>`},
 
 {sek:24,html:`
-  <h2 class="a"><span class="tag">8</span>Weg 1: Tarifbindung – beide sind Mitglied</h2>
+  <h2 class="a" data-t="t13h"><span class="tag">8</span>Weg 1: Tarifbindung – beide sind Mitglied</h2>
   <div class="row" style="align-items:center">
     <div class="azubi a" style="flex:.8"><div class="face">👩‍🦰</div><h3>Lina</h3><div class="stamp">Tarif gilt ✔</div></div>
     <div style="flex:2">
-      <p class="a">✊ Lina ist Mitglied der <b>Gewerkschaft ver.di</b>.</p>
-      <p class="a">🏢 Ihr Betrieb ist Mitglied im <b>Handelsverband</b>.</p>
-      <p class="a">➡️ <b>Beide</b> sind Mitglied in einem Tarifpartner. Dann gilt der Tarifvertrag <b>direkt</b>.</p>
+      <p class="a" data-t="t13a">✊ Lina ist Mitglied der <b>Gewerkschaft ver.di</b>.</p>
+      <p class="a" data-t="t13b">🏢 Ihr Betrieb ist Mitglied im <b>Handelsverband</b>.</p>
+      <p class="a" data-t="t13c">➡️ <b>Beide</b> sind Mitglied in einem Tarifpartner. Dann gilt der Tarifvertrag <b>direkt</b>.</p>
     </div>
   </div>
-  <div class="merke a">Tarifgebunden = Arbeitnehmer in der Gewerkschaft UND Arbeitgeber im Verband.</div>`},
+  <div class="merke a" data-t="t13m">Tarifgebunden = Arbeitnehmer in der Gewerkschaft UND Arbeitgeber im Verband.</div>`},
 
 {sek:24,html:`
-  <h2 class="a"><span class="tag">9</span>Weg 2: Es steht im Arbeitsvertrag</h2>
+  <h2 class="a" data-t="t14h"><span class="tag">9</span>Weg 2: Es steht im Arbeitsvertrag</h2>
   <div class="row" style="align-items:center">
     <div class="azubi a" style="flex:.8"><div class="face">👩🏽</div><h3>Aylin</h3><div class="stamp">Tarif gilt ✔</div></div>
     <div style="flex:2">
-      <p class="a">Aylin ist <b>nicht</b> in der Gewerkschaft. 🤷‍♀️</p>
-      <p class="a">Aber in ihrem Arbeitsvertrag steht:<br><i>„Es gelten die Tarifverträge des Einzelhandels.“</i> 📝</p>
-      <p class="a">➡️ Der Vertrag <b>verweist</b> auf den Tarifvertrag. Also gilt er auch für Aylin.</p>
+      <p class="a" data-t="t14a">Aylin ist <b>nicht</b> in der Gewerkschaft. 🤷‍♀️</p>
+      <p class="a" data-t="t14b">Aber in ihrem Arbeitsvertrag steht: <i>„Es gelten die Tarifverträge des Einzelhandels.“</i> 📝</p>
+      <p class="a" data-t="t14c">➡️ Der Vertrag <b>verweist</b> auf den Tarifvertrag. Also gilt er auch für Aylin.</p>
     </div>
   </div>
-  <div class="merke a">Viele Betriebe zahlen allen Tarif – auch Leuten ohne Gewerkschaft.</div>`},
+  <div class="merke a" data-t="t14m">Viele Betriebe zahlen allen Tarif – auch Leuten ohne Gewerkschaft.</div>`},
 
 {sek:26,html:`
-  <h2 class="a"><span class="tag">10</span>Weg 3: Allgemeinverbindlichkeit 🏛️</h2>
-  <p class="a">Das <b>Bundesministerium für Arbeit und Soziales</b> kann einen Tarifvertrag für <b>allgemeinverbindlich</b> erklären.</p>
-  <p class="a">Das passiert auf <b>Antrag</b> der Tarifpartner, wenn es im <b>öffentlichen Interesse</b> ist.</p>
-  <p class="a">➡️ Dann gilt der Tarifvertrag für <b>alle</b> Arbeitnehmer und Arbeitgeber der Branche – <b>auch ohne Mitgliedschaft</b>.</p>
-  <div class="merke a">Allgemeinverbindlich = gilt für ALLE in der Branche.</div>
+  <h2 class="a" data-t="t15h"><span class="tag">10</span>Weg 3: Allgemeinverbindlichkeit 🏛️</h2>
+  <p class="a" data-t="t15a">Das <b>Bundesministerium für Arbeit und Soziales</b> kann einen Tarifvertrag für <b>allgemeinverbindlich</b> erklären.</p>
+  <p class="a" data-t="t15b">Das passiert auf <b>Antrag</b> der Tarifpartner, wenn es im <b>öffentlichen Interesse</b> ist.</p>
+  <p class="a" data-t="t15c">➡️ Dann gilt der Tarifvertrag für <b>alle</b> Arbeitnehmer und Arbeitgeber der Branche – <b>auch ohne Mitgliedschaft</b>.</p>
+  <div class="merke a" data-t="t15m">Allgemeinverbindlich = gilt für ALLE in der Branche.</div>
   <div class="pruef a">Prüfung!</div>`},
 
 {sek:24,html:`
-  <h2 class="a"><span class="tag">11</span>Und Tom? 😕</h2>
+  <h2 class="a" data-t="t16h"><span class="tag">11</span>Und Tom? 😕</h2>
   <div class="row" style="align-items:center">
     <div class="azubi a" style="flex:.8"><div class="face">👦🏼</div><h3>Tom</h3><div class="stamp no">kein Tarif ✘</div></div>
     <div style="flex:2">
-      <p class="a">❌ Tom ist nicht in der Gewerkschaft.<br>❌ Der Kiosk ist nicht im Verband.<br>❌ Im Vertrag steht nichts vom Tarif.</p>
-      <p class="a">➡️ Für Tom gelten <b>nur die Gesetze</b>:</p>
-      <ul class="a"><li>Mindesturlaub (Bundesurlaubsgesetz / Jugendarbeitsschutzgesetz)</li><li>Mindestvergütung für Azubis (Berufsbildungsgesetz)</li></ul>
+      <p class="a" data-t="t16a">❌ Tom ist nicht in der Gewerkschaft.<br>❌ Der Kiosk ist nicht im Verband.<br>❌ Im Vertrag steht nichts vom Tarif.</p>
+      <p class="a" data-t="t16b">➡️ Für Tom gelten <b>nur die Gesetze</b>:</p>
+      <ul class="a"><li data-t="t16c">Mindesturlaub (Bundesurlaubsgesetz / Jugendarbeitsschutzgesetz)</li><li data-t="t16d">Mindestvergütung für Azubis (Berufsbildungsgesetz)</li></ul>
     </div>
   </div>
-  <div class="merke a">Gesetz = das Minimum. Tarifvertrag = meistens mehr.</div>`},
+  <div class="merke a" data-t="t16m">Gesetz = das Minimum. Tarifvertrag = meistens mehr.</div>`},
 
-{quiz:{q:'Jana ist in keiner Gewerkschaft. Ihr Chef ist in keinem Verband. Trotzdem gilt für sie der Tarifvertrag. Warum?',opts:['Weil sie Azubi ist','Weil der Tarifvertrag allgemeinverbindlich erklärt wurde','Weil der Betriebsrat das will'],right:1,why:'Wenn das Bundesministerium für Arbeit und Soziales den Tarifvertrag für allgemeinverbindlich erklärt, gilt er für alle in der Branche.'}},
+{quiz:{id:'q4',q:'Jana ist in keiner Gewerkschaft. Ihr Chef ist in keinem Verband. Trotzdem gilt für sie der Tarifvertrag. Warum?',opts:['Weil sie Azubi ist','Weil der Tarifvertrag allgemeinverbindlich erklärt wurde','Weil der Betriebsrat das will'],right:1,why:'Wenn das Bundesministerium für Arbeit und Soziales den Tarifvertrag für allgemeinverbindlich erklärt, gilt er für alle in der Branche.'}},
 
 {sek:26,html:`
-  <h2 class="a"><span class="tag">12</span>Zwei wichtige Regeln ⚖️</h2>
+  <h2 class="a" data-t="t18h"><span class="tag">12</span>Zwei wichtige Regeln ⚖️</h2>
   <div class="row">
-    <div class="card red a"><h3>🔒 Unabdingbarkeit</h3><p>Der Tarifvertrag ist das <b>Minimum</b>.</p><p>Der Arbeitsvertrag darf <b>nicht schlechter</b> sein.</p><p class="small">Tarif: 36 Tage Urlaub → Vertrag: 30 Tage? ❌ Gilt nicht. Du bekommst 36.</p></div>
-    <div class="card green a"><h3>👍 Günstigkeitsprinzip</h3><p>Abweichen ist <b>nur erlaubt</b>, wenn es <b>besser</b> für den Arbeitnehmer ist.</p><p class="small">Tarif: 36 Tage → Vertrag: 38 Tage? ✔ Es gelten 38.</p></div>
+    <div class="card red a"><h3 data-t="t18a">🔒 Unabdingbarkeit</h3><p data-t="t18b">Der Tarifvertrag ist das <b>Minimum</b>.</p><p data-t="t18c">Der Arbeitsvertrag darf <b>nicht schlechter</b> sein.</p><p class="small" data-t="t18d">Tarif: 36 Tage Urlaub → Vertrag: 30 Tage? ❌ Gilt nicht. Du bekommst 36.</p></div>
+    <div class="card green a"><h3 data-t="t18e">👍 Günstigkeitsprinzip</h3><p data-t="t18f">Abweichen ist <b>nur erlaubt</b>, wenn es <b>besser</b> für den Arbeitnehmer ist.</p><p class="small" data-t="t18g">Tarif: 36 Tage → Vertrag: 38 Tage? ✔ Es gelten 38.</p></div>
   </div>
-  <div class="merke a">Es gilt immer die Regel, die für dich günstiger ist.</div>
+  <div class="merke a" data-t="t18m">Es gilt immer die Regel, die für dich günstiger ist.</div>
   <div class="pruef a">Prüfung!</div>`},
 
 {sek:22,html:`
-  <h2 class="a"><span class="tag">13</span>Friedenspflicht 🕊️</h2>
-  <p class="a">Solange der Tarifvertrag <b>läuft</b>, gilt die <b>Friedenspflicht</b>.</p>
-  <p class="a">Das heißt: <b>kein Streik</b> ✊❌ und <b>keine Aussperrung</b> 🔒❌ wegen der Dinge, die im Vertrag geregelt sind.</p>
-  <p class="a">Erst wenn der Tarifvertrag <b>gekündigt</b> ist und abgelaufen ist, darf wieder gestreikt werden.</p>
-  <div class="merke a">Laufender Tarifvertrag = Ruhe. Erst danach Streik möglich.</div>`},
+  <h2 class="a" data-t="t19h"><span class="tag">13</span>Friedenspflicht 🕊️</h2>
+  <p class="a" data-t="t19a">Solange der Tarifvertrag <b>läuft</b>, gilt die <b>Friedenspflicht</b>.</p>
+  <p class="a" data-t="t19b">Das heißt: <b>kein Streik</b> ✊❌ und <b>keine Aussperrung</b> 🔒❌ wegen der Dinge, die im Vertrag geregelt sind.</p>
+  <p class="a" data-t="t19c">Erst wenn der Tarifvertrag <b>gekündigt</b> ist und abgelaufen ist, darf wieder gestreikt werden.</p>
+  <div class="merke a" data-t="t19m">Laufender Tarifvertrag = Ruhe. Erst danach Streik möglich.</div>`},
 
 {sek:24,html:`
-  <h2 class="a"><span class="tag">14</span>Was gilt zuerst? 🔺</h2>
+  <h2 class="a" data-t="t20h"><span class="tag">14</span>Was gilt zuerst? 🔺</h2>
   <div class="row" style="align-items:center">
     <div class="pyr" style="flex:1.2">
-      <div class="a" style="width:38%;background:#14213d">Grundgesetz</div>
-      <div class="a" style="width:54%;background:#1d2f57">Gesetze (z. B. BUrlG)</div>
-      <div class="a" style="width:70%;background:#c2410c">Tarifvertrag</div>
-      <div class="a" style="width:86%;background:#2a9d55">Betriebsvereinbarung</div>
-      <div class="a" style="width:100%;background:#3a86ff">Arbeitsvertrag</div>
+      <div class="a" style="width:38%;background:#14213d" data-t="t20p1">Grundgesetz</div>
+      <div class="a" style="width:54%;background:#1d2f57" data-t="t20p2">Gesetze (z. B. BUrlG)</div>
+      <div class="a" style="width:70%;background:#c2410c" data-t="t20p3">Tarifvertrag</div>
+      <div class="a" style="width:86%;background:#2a9d55" data-t="t20p4">Betriebsvereinbarung</div>
+      <div class="a" style="width:100%;background:#3a86ff" data-t="t20p5">Arbeitsvertrag</div>
     </div>
     <div style="flex:1">
-      <p class="a">Oben steht das <b>höhere</b> Recht.</p>
-      <p class="a">Was unten steht, darf <b>nicht schlechter</b> sein als das, was oben steht.</p>
-      <p class="a">Besser darf es immer sein 👍 (<b>Günstigkeitsprinzip</b>).</p>
+      <p class="a" data-t="t20a">Oben steht das <b>höhere</b> Recht.</p>
+      <p class="a" data-t="t20b">Was unten steht, darf <b>nicht schlechter</b> sein als das, was oben steht.</p>
+      <p class="a" data-t="t20c">Besser darf es immer sein 👍 (<b>Günstigkeitsprinzip</b>).</p>
     </div>
   </div>`},
 
-{quiz:{q:'Im Tarifvertrag stehen 36 Werktage Urlaub. In Mios Arbeitsvertrag stehen 30. Wie viele Tage bekommt Mio?',opts:['30 Tage – der Arbeitsvertrag zählt','24 Tage – das Gesetz zählt','36 Tage – der Tarifvertrag ist das Minimum'],right:2,why:'Der Arbeitsvertrag darf nicht schlechter sein als der Tarifvertrag (Unabdingbarkeit). Mio bekommt 36 Tage – wenn der Tarifvertrag für ihn gilt.'}},
+{quiz:{id:'q5',q:'Im Tarifvertrag stehen 36 Werktage Urlaub. In Mios Arbeitsvertrag stehen 30. Wie viele Tage bekommt Mio?',opts:['30 Tage – der Arbeitsvertrag zählt','24 Tage – das Gesetz zählt','36 Tage – der Tarifvertrag ist das Minimum'],right:2,why:'Der Arbeitsvertrag darf nicht schlechter sein als der Tarifvertrag (Unabdingbarkeit). Mio bekommt 36 Tage – wenn der Tarifvertrag für ihn gilt.'}},
 
-{quiz:{q:'Der Tarifvertrag läuft noch 8 Monate. ver.di will jetzt für mehr Geld streiken. Geht das?',opts:['Ja, streiken ist immer erlaubt','Nein, es gilt die Friedenspflicht','Ja, wenn der Chef zustimmt'],right:1,why:'Während der Laufzeit gilt die Friedenspflicht: kein Streik und keine Aussperrung über geregelte Themen.'}},
+{quiz:{id:'q6',q:'Der Tarifvertrag läuft noch 8 Monate. ver.di will jetzt für mehr Geld streiken. Geht das?',opts:['Ja, streiken ist immer erlaubt','Nein, es gilt die Friedenspflicht','Ja, wenn der Chef zustimmt'],right:1,why:'Während der Laufzeit gilt die Friedenspflicht: kein Streik und keine Aussperrung über geregelte Themen.'}},
 
 {sek:22,html:`
-  <h2 class="a"><span class="tag">Ausblick</span>Wenn der Tarifvertrag abläuft … ⏰</h2>
+  <h2 class="a" data-t="t23h"><span class="tag">Ausblick</span>Wenn der Tarifvertrag abläuft … ⏰</h2>
   <div class="flow">
-    <div class="st a">📨 Kündigung</div><div class="ar a">➜</div>
-    <div class="st a">🗣️ Verhandlung</div><div class="ar a">➜</div>
-    <div class="st a">🧑‍⚖️ Schlichtung</div><div class="ar a">➜</div>
-    <div class="st a">🗳️ Urabstimmung</div><div class="ar a">➜</div>
-    <div class="st a">✊ Streik</div><div class="ar a">➜</div>
-    <div class="st a">📜 neuer Tarifvertrag</div>
+    <div class="st a" data-t="t23s1">📨 Kündigung</div><div class="ar a">➜</div>
+    <div class="st a" data-t="t23s2">🗣️ Verhandlung</div><div class="ar a">➜</div>
+    <div class="st a" data-t="t23s3">🧑‍⚖️ Schlichtung</div><div class="ar a">➜</div>
+    <div class="st a" data-t="t23s4">🗳️ Urabstimmung</div><div class="ar a">➜</div>
+    <div class="st a" data-t="t23s5">✊ Streik</div><div class="ar a">➜</div>
+    <div class="st a" data-t="t23s6">📜 neuer Tarifvertrag</div>
   </div>
-  <p class="a" style="margin-top:40px">Wie Streik und Arbeitskampf genau funktionieren, lernst du in <b>Modul 9</b>. 🚀</p>`},
+  <p class="a" style="margin-top:40px" data-t="t23a">Wie Streik und Arbeitskampf genau funktionieren, lernst du in <b>Modul 9</b>. 🚀</p>`},
 
 {sek:40,html:`
-  <h2 class="a" style="margin-bottom:16px;font-size:54px">📝 Dein Spickzettel für die Prüfung</h2>
+  <h2 class="a" style="margin-bottom:16px;font-size:54px" data-t="t24h">📝 Dein Spickzettel für die Prüfung</h2>
   <div class="cheat">
-    <div class="a"><b>Tarifpartner:</b> Gewerkschaft (ver.di) + Arbeitgeberverband (Handelsverband) oder einzelner Arbeitgeber</div>
-    <div class="a"><b>Tarifautonomie:</b> Tarifpartner verhandeln ohne Staat (Art. 9 Abs. 3 GG)</div>
-    <div class="a"><b>Manteltarifvertrag:</b> Arbeitszeit, Urlaub, Kündigungsfristen, Zuschläge – lange Laufzeit</div>
-    <div class="a"><b>Entgelttarifvertrag:</b> Lohn, Gehalt, Ausbildungsvergütung – kurze Laufzeit</div>
-    <div class="a"><b>Rahmentarifvertrag:</b> Gehaltsgruppen, Eingruppierung</div>
-    <div class="a"><b>Fläche / Haus:</b> ganze Branche in einer Region / ein Unternehmen</div>
-    <div class="a"><b>Gilt für:</b> Mitglieder beider Seiten, Verweis im Arbeitsvertrag, Allgemeinverbindlichkeit</div>
-    <div class="a"><b>Allgemeinverbindlich:</b> Arbeitsministerium – dann gilt er für alle in der Branche</div>
-    <div class="a"><b>Unabdingbarkeit:</b> Arbeitsvertrag nicht schlechter als Tarif</div>
-    <div class="a"><b>Günstigkeitsprinzip:</b> besser für Arbeitnehmer ist erlaubt</div>
-    <div class="a"><b>Friedenspflicht:</b> kein Streik während der Laufzeit</div>
-    <div class="a"><b>Ohne Tarif:</b> nur die Gesetze (Mindeststandard)</div>
+    <div class="a" data-t="c1"><b>Tarifpartner:</b> Gewerkschaft (ver.di) + Arbeitgeberverband (Handelsverband) oder einzelner Arbeitgeber</div>
+    <div class="a" data-t="c2"><b>Tarifautonomie:</b> Tarifpartner verhandeln ohne Staat (Art. 9 Abs. 3 GG)</div>
+    <div class="a" data-t="c3"><b>Manteltarifvertrag:</b> Arbeitszeit, Urlaub, Kündigungsfristen, Zuschläge – lange Laufzeit</div>
+    <div class="a" data-t="c4"><b>Entgelttarifvertrag:</b> Lohn, Gehalt, Ausbildungsvergütung – kurze Laufzeit</div>
+    <div class="a" data-t="c5"><b>Rahmentarifvertrag:</b> Gehaltsgruppen, Eingruppierung</div>
+    <div class="a" data-t="c6"><b>Fläche / Haus:</b> ganze Branche in einer Region / ein Unternehmen</div>
+    <div class="a" data-t="c7"><b>Gilt für:</b> Mitglieder beider Seiten, Verweis im Arbeitsvertrag, Allgemeinverbindlichkeit</div>
+    <div class="a" data-t="c8"><b>Allgemeinverbindlich:</b> Arbeitsministerium – dann gilt er für alle in der Branche</div>
+    <div class="a" data-t="c9"><b>Unabdingbarkeit:</b> Arbeitsvertrag nicht schlechter als Tarif</div>
+    <div class="a" data-t="c10"><b>Günstigkeitsprinzip:</b> besser für Arbeitnehmer ist erlaubt</div>
+    <div class="a" data-t="c11"><b>Friedenspflicht:</b> kein Streik während der Laufzeit</div>
+    <div class="a" data-t="c12"><b>Ohne Tarif:</b> nur die Gesetze (Mindeststandard)</div>
   </div>`},
 
 {dark:1,sek:14,end:1,html:`
   <div style="margin:auto 0;text-align:center">
     <div class="big-emoji bounce a">🏆</div>
-    <h1 class="a">Super – du bist prüfungsfit!</h1>
-    <p class="a" style="font-size:44px">Jetzt weißt du, warum Lina und Aylin mehr bekommen als Tom. 😉</p>
+    <h1 class="a" data-t="t25a">Super – du bist prüfungsfit!</h1>
+    <p class="a" style="font-size:44px" data-t="t25b">Jetzt weißt du, warum Lina und Aylin mehr bekommen als Tom. 😉</p>
     <p class="small a">Weiter üben: Selbsttest und Tarifvertrag-Quiz zu Modul 8 · Die Präsentation startet gleich von vorn.</p>
   </div>`}
 ];
+
+/* ===== Übersetzungen ===== Reihenfolge: vi, ar, tr, uk, ru, es, pt */
+const LANGS=[['de','🇩🇪 Deutsch'],['vi','🇻🇳 Tiếng Việt'],['ar','🇸🇾 العربية'],['tr','🇹🇷 Türkçe'],['uk','🇺🇦 Українська'],['ru','Русский'],['es','🇪🇸 Español'],['pt','🇵🇹 Português']];
+const LI={vi:0,ar:1,tr:2,uk:3,ru:4,es:5,pt:6};
+const T={
+tQ:['Bạn nghĩ sao?','ما رأيك؟','Sence?','Як ти думаєш?','Как ты думаешь?','¿Qué opinas?','O que achas?'],
+t0a:['Hợp đồng lao động tập thể','الاتفاقية الجماعية للأجور','Toplu iş sözleşmesi','Тарифна угода','Тарифное соглашение','El convenio colectivo','A convenção coletiva de trabalho'],
+t0b:['Ai quyết định lương và ngày nghỉ phép của tôi?','من يحدد راتبي وإجازتي؟','Maaşımı ve iznimi aslında kim belirliyor?','Хто визначає мою зарплату і мою відпустку?','Кто определяет мою зарплату и мой отпуск?','¿Quién decide mi sueldo y mis vacaciones?','Quem decide o meu salário e as minhas férias?'],
+t1h:['Ba người học nghề – ba hợp đồng','ثلاثة متدربين – ثلاثة عقود','Üç çırak – üç sözleşme','Троє учнів – три договори','Трое учеников – три договора','Tres aprendices – tres contratos','Três aprendizes – três contratos'],
+t1c:['36 ngày nghỉ phép','36 يوم إجازة','36 gün izin','36 днів відпустки','36 дней отпуска','36 días de vacaciones','36 dias de férias'],
+t1d:['ít hơn nhiều','أقل بكثير','çok daha az','набагато менше','намного меньше','mucho menos','muito menos'],
+t1e:['chỉ nghỉ phép tối thiểu','الحد الأدنى من الإجازة فقط','sadece asgari izin','лише мінімальна відпустка','только минимальный отпуск','solo vacaciones mínimas','só férias mínimas'],
+t1a:['Cùng nghề, cùng năm – tại sao Tom nhận ít hơn?','نفس المهنة، نفس السنة – لماذا يحصل توم على أقل؟','Aynı meslek, aynı yıl – Tom neden daha az alıyor?','Та сама професія, той самий рік – чому Том отримує менше?','Та же профессия, тот же год – почему Том получает меньше?','Misma profesión, mismo año: ¿por qué Tom recibe menos?','Mesma profissão, mesmo ano – porque é que o Tom recebe menos?'],
+t1b:['Câu trả lời là: hợp đồng tập thể. Cuối bài bạn sẽ biết!','الجواب هو: الاتفاقية الجماعية. في النهاية ستعرف!','Cevap: toplu iş sözleşmesi. Sonunda öğreneceksin!','Відповідь: тарифна угода. Наприкінці ти це знатимеш!','Ответ: тарифное соглашение. В конце ты это узнаешь!','La respuesta es: el convenio colectivo. ¡Al final lo sabrás!','A resposta é: a convenção coletiva. No fim vais saber!'],
+t2h:['Hợp đồng tập thể là gì?','ما هي الاتفاقية الجماعية؟','Toplu iş sözleşmesi nedir?','Що таке тарифна угода?','Что такое тарифное соглашение?','¿Qué es un convenio colectivo?','O que é uma convenção coletiva?'],
+t2a:['Hợp đồng tập thể là một hợp đồng bằng văn bản.','الاتفاقية الجماعية هي عقد مكتوب.','Toplu iş sözleşmesi yazılı bir sözleşmedir.','Тарифна угода – це письмовий договір.','Тарифное соглашение – это письменный договор.','Un convenio colectivo es un contrato por escrito.','Uma convenção coletiva é um contrato escrito.'],
+t2b:['Nó quy định điều kiện làm việc cho nhiều người lao động cùng lúc – ví dụ cho toàn ngành bán lẻ.','تنظّم شروط العمل لكثير من العاملين في وقت واحد – مثلاً لكل قطاع تجارة التجزئة.','Birçok çalışanın çalışma koşullarını aynı anda düzenler – örneğin tüm perakende sektörü için.','Вона регулює умови праці для багатьох працівників одразу – наприклад, для всієї роздрібної торгівлі.','Оно регулирует условия труда сразу для многих работников – например, для всей розничной торговли.','Regula las condiciones de trabajo de muchos trabajadores a la vez, por ejemplo de todo el comercio minorista.','Regula as condições de trabalho de muitos trabalhadores ao mesmo tempo – por exemplo, de todo o comércio a retalho.'],
+t2c:['Ví dụ: lương, nghỉ phép, giờ làm việc.','مثلاً: الراتب، الإجازة، ساعات العمل.','Örneğin: maaş, izin, çalışma süresi.','Наприклад: зарплата, відпустка, робочий час.','Например: зарплата, отпуск, рабочее время.','Por ejemplo: sueldo, vacaciones, horario de trabajo.','Por exemplo: salário, férias, horário de trabalho.'],
+t2m:['Hợp đồng lao động = cho một người. Hợp đồng tập thể = cho nhiều người.','عقد العمل = لشخص واحد. الاتفاقية الجماعية = لكثير من الناس.','İş sözleşmesi = bir kişi için. Toplu iş sözleşmesi = birçok kişi için.','Трудовий договір = для однієї людини. Тарифна угода = для багатьох.','Трудовой договор = для одного человека. Тарифное соглашение = для многих.','Contrato de trabajo = para una persona. Convenio colectivo = para muchas.','Contrato de trabalho = para uma pessoa. Convenção coletiva = para muitas.'],
+t3h:['Ai làm ra hợp đồng tập thể?','من يضع الاتفاقية الجماعية؟','Toplu iş sözleşmesini kim yapar?','Хто укладає тарифну угоду?','Кто заключает тарифное соглашение?','¿Quién hace el convenio colectivo?','Quem faz a convenção coletiva?'],
+t3a:['Các bên đối tác tập thể (cũng gọi là đối tác xã hội). Đó là hai bên:','أطراف الاتفاقية (أو: الشركاء الاجتماعيون). وهما طرفان:','Toplu sözleşme tarafları (sosyal taraflar). İki taraf vardır:','Сторони тарифної угоди (соціальні партнери). Це дві сторони:','Стороны тарифного соглашения (социальные партнёры). Это две стороны:','Los interlocutores sociales. Son dos partes:','Os parceiros sociais. São duas partes:'],
+t3b:['Người lao động – công đoàn – trong ngành bán lẻ: ver.di','العمال – النقابة – في تجارة التجزئة: ver.di','Çalışanlar – sendika – perakendede: ver.di','Працівники – профспілка – у роздрібній торгівлі: ver.di','Работники – профсоюз – в розничной торговле: ver.di','Trabajadores – sindicato – en el comercio: ver.di','Trabalhadores – sindicato – no comércio: ver.di'],
+t3c:['Người sử dụng lao động – hiệp hội giới chủ – trong bán lẻ: Hiệp hội Thương mại (HDE) hoặc một công ty riêng lẻ','أصحاب العمل – اتحاد أصحاب العمل – في تجارة التجزئة: اتحاد التجارة (HDE) أو صاحب عمل واحد','İşverenler – işveren derneği – perakendede: Ticaret Birliği (HDE) veya tek bir işveren','Роботодавці – об’єднання роботодавців – у роздрібній торгівлі: Торговельна спілка (HDE) або окремий роботодавець','Работодатели – союз работодателей – в рознице: Торговый союз (HDE) или отдельный работодатель','Empleadores – asociación empresarial – en el comercio: Handelsverband (HDE) o un solo empleador','Empregadores – associação patronal – no comércio: Handelsverband (HDE) ou um único empregador'],
+t4h:['Quyền tự chủ thương lượng tập thể','استقلالية التفاوض الجماعي','Toplu pazarlık özerkliği','Тарифна автономія','Тарифная автономия','Autonomía de negociación colectiva','Autonomia da negociação coletiva'],
+t4a:['Tự chủ nghĩa là: tự quyết định.','الاستقلالية تعني: أن تقرر بنفسك.','Özerklik: kendi karar vermek demektir.','Автономія означає: вирішувати самому.','Автономия значит: решать самим.','Autonomía significa: decidir por sí mismo.','Autonomia significa: decidir por si próprio.'],
+t4b:['Các bên tự thương lượng về tiền lương và điều kiện làm việc.','يتفاوض الطرفان وحدهما على الأجور وشروط العمل.','Taraflar ücretleri ve çalışma koşullarını kendi aralarında pazarlık eder.','Сторони самі домовляються про зарплату та умови праці.','Стороны сами договариваются о зарплате и условиях труда.','Las partes negocian solas los salarios y las condiciones de trabajo.','As partes negoceiam sozinhas os salários e as condições de trabalho.'],
+t4c:['Nhà nước không can thiệp. Chính phủ không quy định lương trong ngành bán lẻ.','الدولة لا تتدخل. الحكومة لا تحدد الرواتب في تجارة التجزئة.','Devlet karışmaz. Hükümet perakendede maaşları belirlemez.','Держава не втручається. Уряд не встановлює зарплати в роздрібній торгівлі.','Государство не вмешивается. Правительство не устанавливает зарплаты в рознице.','El Estado no interviene. El Gobierno no fija los sueldos del comercio.','O Estado não interfere. O Governo não fixa os salários do comércio.'],
+t4d:['Cơ sở: Hiến pháp Đức, Điều 9 Khoản 3 – quyền tự do lập hội. Mọi người được phép tham gia công đoàn hoặc hiệp hội.','الأساس: الدستور الألماني، المادة 9 الفقرة 3 – حرية تكوين الجمعيات. يحق للجميع الانضمام إلى النقابات أو الاتحادات.','Dayanak: Anayasa madde 9 fıkra 3 – örgütlenme özgürlüğü. Herkes sendikalara veya derneklere katılabilir.','Основа: Основний закон, стаття 9, частина 3 – свобода об’єднань. Кожен може вступати до профспілок або спілок.','Основа: Основной закон, статья 9, часть 3 – свобода объединений. Каждый может вступать в профсоюзы или союзы.','Base: Ley Fundamental, artículo 9, apartado 3 – libertad de asociación. Todos pueden unirse a sindicatos o asociaciones.','Base: Lei Fundamental, artigo 9.º, n.º 3 – liberdade de associação. Todos podem juntar-se a sindicatos ou associações.'],
+tWas:['Trong đó có gì?','ماذا يحتوي؟','İçinde ne var?','Що там написано?','Что там написано?','¿Qué contiene?','O que contém?'],
+tWie:['Có hiệu lực bao lâu?','كم مدة سريانها؟','Ne kadar süre geçerli?','Як довго вона діє?','Как долго оно действует?','¿Cuánto tiempo vale?','Quanto tempo vale?'],
+t6h:['Các loại: hợp đồng khung về điều kiện làm việc','الأنواع: الاتفاقية الإطارية العامة','Türleri: çerçeve toplu sözleşme','Види: рамкова тарифна угода','Виды: рамочное тарифное соглашение','Tipos: convenio marco','Tipos: convenção-quadro'],
+t6b:['Giờ làm mỗi tuần','ساعات العمل في الأسبوع','Haftalık çalışma süresi','Робочий час на тиждень','Рабочее время в неделю','Horas de trabajo por semana','Horário de trabalho por semana'],
+t6c:['Nghỉ phép','الإجازة','İzin','Відпустка','Отпуск','Vacaciones','Férias'],
+t6d:['Thời hạn báo trước khi chấm dứt hợp đồng','مهل إنهاء العقد','Fesih bildirim süreleri','Строки звільнення','Сроки увольнения','Plazos de preaviso','Prazos de aviso prévio'],
+t6e:['Phụ cấp, ví dụ làm đêm hoặc Chủ nhật','علاوات، مثلاً للعمل الليلي أو أيام الأحد','Ek ödemeler, örn. gece veya pazar çalışması için','Доплати, напр. за нічну роботу чи неділі','Надбавки, напр. за ночную работу или воскресенья','Pluses, p. ej. por trabajo nocturno o domingos','Suplementos, p. ex. por trabalho noturno ou aos domingos'],
+t6f:['Thời gian thử việc','فترة التجربة','Deneme süresi','Випробувальний термін','Испытательный срок','Período de prueba','Período experimental'],
+t6g:['lâu – thường nhiều năm','طويلة – غالباً عدة سنوات','uzun – çoğunlukla birkaç yıl','довго – зазвичай кілька років','долго – обычно несколько лет','mucho – normalmente varios años','muito – normalmente vários anos'],
+t6i:['Những điều này ít khi thay đổi.','هذه الأمور نادراً ما تتغير.','Bunlar nadiren değişir.','Ці речі змінюються рідко.','Эти вещи меняются редко.','Estas cosas cambian pocas veces.','Estas coisas mudam raramente.'],
+t6m:['Mantel = "khung" – các điều kiện làm việc chung.','Mantel = «الإطار» – شروط العمل العامة.','Mantel = "çerçeve" – genel çalışma koşulları.','Mantel = «рамка» – загальні умови праці.','Mantel = «рамка» – общие условия труда.','Mantel = el «marco»: las condiciones generales de trabajo.','Mantel = o «quadro»: as condições gerais de trabalho.'],
+t7h:['Các loại: hợp đồng về tiền lương','الأنواع: اتفاقية الأجور','Türleri: ücret toplu sözleşmesi','Види: угода про оплату праці','Виды: соглашение об оплате труда','Tipos: convenio salarial','Tipos: convenção salarial'],
+t7s:['còn gọi: hợp đồng về tiền công và tiền lương','ويسمى أيضاً: اتفاقية الأجور والرواتب','diğer adı: ücret ve maaş sözleşmesi','також: угода про заробітну плату','также: соглашение о заработной плате','también: convenio de salarios y sueldos','também: convenção de salários e ordenados'],
+t7b:['Mức tiền công và tiền lương','مقدار الأجر والراتب','Ücret ve maaş miktarı','Розмір заробітної плати','Размер заработной платы','Cuantía del salario y del sueldo','Valor do salário e do ordenado'],
+t7c:['Mức trợ cấp học nghề','مقدار مكافأة التدريب المهني','Çıraklık ücretinin miktarı','Розмір оплати під час навчання','Размер оплаты во время обучения','Cuantía de la remuneración de aprendiz','Valor da remuneração do aprendiz'],
+t7d:['ví dụ tiền thưởng Giáng sinh, tiền nghỉ phép','مثلاً مكافأة عيد الميلاد، بدل الإجازة','örn. Noel ikramiyesi, izin parası','напр. різдвяна премія, відпускні','напр. рождественская премия, отпускные','p. ej. paga de Navidad, paga de vacaciones','p. ex. subsídio de Natal, subsídio de férias'],
+t7g:['ngắn – thường 1 đến 2 năm','قصيرة – غالباً سنة إلى سنتين','kısa – çoğunlukla 1–2 yıl','коротко – зазвичай 1–2 роки','недолго – обычно 1–2 года','poco – normalmente 1 a 2 años','pouco – normalmente 1 a 2 anos'],
+t7i:['Giá cả tăng – vì vậy thường phải thương lượng lại.','الأسعار ترتفع – لذلك يتم التفاوض من جديد كثيراً.','Fiyatlar artıyor – bu yüzden sık sık yeniden pazarlık yapılır.','Ціни зростають – тому часто домовляються заново.','Цены растут – поэтому часто договариваются заново.','Los precios suben, por eso se negocia a menudo de nuevo.','Os preços sobem – por isso negoceia-se muitas vezes de novo.'],
+t7m:['Entgelt = tiền Euro. Nếu là chuyện tiền → Entgelttarifvertrag.','Entgelt = اليورو. إذا كان الأمر عن المال ← Entgelttarifvertrag.','Entgelt = Euro. Konu para ise → Entgelttarifvertrag.','Entgelt = євро. Якщо йдеться про гроші → Entgelttarifvertrag.','Entgelt = евро. Если речь о деньгах → Entgelttarifvertrag.','Entgelt = euros. Si se trata de dinero → Entgelttarifvertrag.','Entgelt = euros. Se é sobre dinheiro → Entgelttarifvertrag.'],
+t8h:['Nên biết: hợp đồng khung về bậc lương','من المفيد معرفته: الاتفاقية الإطارية لفئات الأجور','Bilmekte fayda var: ücret çerçeve sözleşmesi','Корисно знати: рамкова угода про тарифні групи','Полезно знать: рамочное соглашение о тарифных группах','Bueno saberlo: convenio marco de categorías','É bom saber: convenção-quadro de categorias'],
+t8a:['Trong đó có ghi công việc nào thuộc bậc lương nào.','فيها مكتوب أي عمل ينتمي إلى أي فئة راتب.','Bu sözleşmede hangi işin hangi maaş grubuna ait olduğu yazar.','У ній написано, яка робота належить до якої тарифної групи.','В нём написано, какая работа относится к какой тарифной группе.','Dice qué trabajo pertenece a qué categoría salarial.','Diz que trabalho pertence a que categoria salarial.'],
+t8b:['công việc đơn giản, ví dụ xếp hàng lên kệ','أعمال بسيطة، مثلاً ملء الرفوف بالبضائع','basit işler, örn. raf doldurmak','проста робота, напр. викладати товар','простая работа, напр. выкладывать товар','tareas simples, p. ej. reponer mercancía','tarefas simples, p. ex. repor mercadoria'],
+t8c:['nhân viên bán hàng đã có bằng','بائعة / بائع بشهادة','diplomalı satış elemanı','продавчиня / продавець з дипломом','продавщица / продавец с дипломом','vendedora / vendedor con título','vendedora / vendedor com diploma'],
+t8d:['nhiều trách nhiệm hơn, ví dụ trưởng bộ phận','مسؤولية أكبر، مثلاً رئاسة قسم','daha fazla sorumluluk, örn. reyon şefliği','більше відповідальності, напр. керівник відділу','больше ответственности, напр. руководитель отдела','más responsabilidad, p. ej. jefatura de sección','mais responsabilidade, p. ex. chefe de secção'],
+t8e:['Điều này gọi là xếp bậc (Eingruppierung). Càng nhiều trách nhiệm, bậc càng cao – và lương cũng cao hơn.','هذا يسمى التصنيف (Eingruppierung). كلما زادت المسؤولية، ارتفعت الفئة – والراتب.','Buna gruplandırma (Eingruppierung) denir. Sorumluluk arttıkça grup ve maaş yükselir.','Це називається Eingruppierung (віднесення до групи). Більше відповідальності – вища група і зарплата.','Это называется Eingruppierung (отнесение к группе). Больше ответственности – выше группа и зарплата.','Esto se llama Eingruppierung (clasificación). Más responsabilidad = categoría y sueldo más altos.','Chama-se Eingruppierung (classificação). Mais responsabilidade = categoria e salário mais altos.'],
+t11h:['Áp dụng cho khu vực nào?','لأي منطقة تسري؟','Hangi alan için geçerli?','Для якої території вона діє?','Для какой территории оно действует?','¿Para qué ámbito vale?','Para que âmbito vale?'],
+t11f:['Hợp đồng tập thể theo ngành và vùng','اتفاقية جماعية للقطاع في منطقة','Bölgesel sektör toplu sözleşmesi','Галузева тарифна угода','Отраслевое тарифное соглашение','Convenio sectorial','Convenção setorial'],
+t11a:['Công đoàn + hiệp hội giới chủ','النقابة + اتحاد أصحاب العمل','Sendika + işveren derneği','Профспілка + об’єднання роботодавців','Профсоюз + союз работодателей','Sindicato + asociación empresarial','Sindicato + associação patronal'],
+t11b:['áp dụng cho cả một ngành trong một vùng (ví dụ bán lẻ ở Bremen).','تسري على قطاع كامل في منطقة (مثلاً تجارة التجزئة في بريمن).','bir bölgedeki tüm sektör için geçerlidir (örn. Bremen’de perakende).','діє для всієї галузі в регіоні (напр. роздрібна торгівля в Бремені).','действует для всей отрасли в регионе (напр. розница в Бремене).','vale para todo un sector en una región (p. ej. el comercio en Bremen).','vale para todo um setor numa região (p. ex. o comércio em Bremen).'],
+t11g:['Hợp đồng tập thể của một công ty','اتفاقية جماعية خاصة بشركة واحدة','Şirket toplu sözleşmesi','Тарифна угода підприємства','Тарифное соглашение предприятия','Convenio de empresa','Convenção de empresa'],
+t11d:['Công đoàn + một công ty','النقابة + شركة واحدة','Sendika + tek bir şirket','Профспілка + одне підприємство','Профсоюз + одно предприятие','Sindicato + una sola empresa','Sindicato + uma única empresa'],
+t11e:['chỉ áp dụng cho công ty đó.','تسري فقط على هذه الشركة.','sadece bu şirket için geçerlidir.','діє тільки для цього підприємства.','действует только для этого предприятия.','vale solo para esa empresa.','vale só para essa empresa.'],
+t11m:['Fläche = nhiều công ty. Haus = một công ty.','Fläche = شركات كثيرة. Haus = شركة واحدة.','Fläche = birçok işletme. Haus = tek işletme.','Fläche = багато підприємств. Haus = одне підприємство.','Fläche = много предприятий. Haus = одно предприятие.','Fläche = muchas empresas. Haus = una empresa.','Fläche = muitas empresas. Haus = uma empresa.'],
+t12a:['Và bây giờ là câu hỏi quan trọng nhất:','والآن السؤال الأهم:','Ve şimdi en önemli soru:','А тепер найважливіше питання:','А теперь самый важный вопрос:','Y ahora la pregunta más importante:','E agora a pergunta mais importante:'],
+t12b:['Hợp đồng tập thể áp dụng cho ai?','على من تسري الاتفاقية الجماعية؟','Toplu sözleşme kimler için geçerli?','Для кого діє тарифна угода?','Для кого действует тарифное соглашение?','¿Para quién vale el convenio colectivo?','Para quem vale a convenção coletiva?'],
+t12c:['Chúng ta giải câu đố của Lina, Aylin và Tom.','سنحل لغز لينا وآيلين وتوم.','Lina, Aylin ve Tom’un bilmecesini çözüyoruz.','Розгадаймо загадку Ліни, Айлін і Тома.','Разгадаем загадку Лины, Айлин и Тома.','Resolvemos el enigma de Lina, Aylin y Tom.','Vamos resolver o enigma da Lina, da Aylin e do Tom.'],
+t13h:['Cách 1: ràng buộc tập thể – cả hai đều là thành viên','الطريقة 1: الالتزام بالاتفاقية – كلاهما عضو','Yol 1: sözleşmeye bağlılık – ikisi de üye','Шлях 1: обидва є членами','Путь 1: оба являются членами','Vía 1: los dos son miembros','Via 1: os dois são membros'],
+t13a:['Lina là thành viên công đoàn ver.di.','لينا عضوة في نقابة ver.di.','Lina, ver.di sendikasının üyesi.','Ліна – членкиня профспілки ver.di.','Лина – член профсоюза ver.di.','Lina es miembro del sindicato ver.di.','A Lina é membro do sindicato ver.di.'],
+t13b:['Công ty của cô ấy là thành viên của Hiệp hội Thương mại.','شركتها عضو في اتحاد التجارة.','İşyeri Ticaret Birliği’nin üyesi.','Її підприємство – член Торговельної спілки.','Её предприятие – член Торгового союза.','Su empresa es miembro del Handelsverband.','A empresa dela é membro do Handelsverband.'],
+t13c:['Cả hai đều là thành viên. Khi đó hợp đồng tập thể áp dụng trực tiếp.','كلاهما عضو. عندها تسري الاتفاقية مباشرة.','İkisi de üye. O zaman sözleşme doğrudan geçerlidir.','Обидва є членами. Тоді угода діє безпосередньо.','Оба являются членами. Тогда соглашение действует напрямую.','Los dos son miembros. Entonces el convenio vale directamente.','Os dois são membros. Então a convenção vale diretamente.'],
+t13m:['Ràng buộc = người lao động trong công đoàn VÀ chủ trong hiệp hội.','ملتزم بالاتفاقية = العامل في النقابة وصاحب العمل في الاتحاد.','Bağlı = çalışan sendikada VE işveren dernekte.','Зв’язаність = працівник у профспілці І роботодавець у спілці.','Связанность = работник в профсоюзе И работодатель в союзе.','Vinculado = trabajador en el sindicato Y empleador en la asociación.','Vinculado = trabalhador no sindicato E empregador na associação.'],
+t14h:['Cách 2: có ghi trong hợp đồng lao động','الطريقة 2: مكتوب في عقد العمل','Yol 2: iş sözleşmesinde yazıyor','Шлях 2: це написано в трудовому договорі','Путь 2: это написано в трудовом договоре','Vía 2: está en el contrato de trabajo','Via 2: está no contrato de trabalho'],
+t14a:['Aylin không ở trong công đoàn.','آيلين ليست في النقابة.','Aylin sendikada değil.','Айлін не в профспілці.','Айлин не в профсоюзе.','Aylin no está en el sindicato.','A Aylin não está no sindicato.'],
+t14b:['Nhưng trong hợp đồng của cô ấy có ghi: "Áp dụng các hợp đồng tập thể của ngành bán lẻ."','لكن في عقد عملها مكتوب: «تسري الاتفاقيات الجماعية لتجارة التجزئة.»','Ama iş sözleşmesinde şöyle yazıyor: "Perakende toplu sözleşmeleri geçerlidir."','Але в її договорі написано: «Діють тарифні угоди роздрібної торгівлі».','Но в её договоре написано: «Действуют тарифные соглашения розничной торговли».','Pero en su contrato pone: «Se aplican los convenios colectivos del comercio».','Mas no contrato dela está escrito: «Aplicam-se as convenções coletivas do comércio».'],
+t14c:['Hợp đồng dẫn chiếu đến hợp đồng tập thể. Vì vậy nó cũng áp dụng cho Aylin.','العقد يحيل إلى الاتفاقية الجماعية. لذلك تسري على آيلين أيضاً.','Sözleşme toplu sözleşmeye atıf yapıyor. Yani Aylin için de geçerli.','Договір посилається на тарифну угоду. Отже, вона діє і для Айлін.','Договор ссылается на тарифное соглашение. Значит, оно действует и для Айлин.','El contrato remite al convenio. Por eso también vale para Aylin.','O contrato remete para a convenção. Por isso também vale para a Aylin.'],
+t14m:['Nhiều công ty trả theo thỏa ước cho tất cả – cả người không ở công đoàn.','كثير من الشركات تدفع للجميع حسب الاتفاقية – حتى لغير أعضاء النقابة.','Birçok işletme herkese toplu sözleşmeye göre öder – sendikasız olanlara da.','Багато підприємств платять усім за тарифом – і тим, хто не в профспілці.','Многие предприятия платят всем по тарифу – и тем, кто не в профсоюзе.','Muchas empresas pagan a todos según convenio, también a quien no está en el sindicato.','Muitas empresas pagam a todos pela convenção – também a quem não é sindicalizado.'],
+t15h:['Cách 3: tuyên bố có hiệu lực chung','الطريقة 3: الإلزام العام','Yol 3: genel bağlayıcılık','Шлях 3: загальнообов’язковість','Путь 3: общеобязательность','Vía 3: eficacia general','Via 3: eficácia geral'],
+t15a:['Bộ Lao động và Xã hội Liên bang có thể tuyên bố hợp đồng tập thể có hiệu lực chung.','يمكن لوزارة العمل والشؤون الاجتماعية الاتحادية أن تعلن الاتفاقية ملزمة للجميع.','Federal Çalışma ve Sosyal İşler Bakanlığı bir toplu sözleşmeyi genel bağlayıcı ilan edebilir.','Федеральне міністерство праці та соціальних справ може оголосити угоду загальнообов’язковою.','Федеральное министерство труда и социальных вопросов может объявить соглашение общеобязательным.','El Ministerio Federal de Trabajo y Asuntos Sociales puede declarar un convenio de eficacia general.','O Ministério Federal do Trabalho e Assuntos Sociais pode declarar uma convenção de eficácia geral.'],
+t15b:['Điều này xảy ra khi các bên yêu cầu và vì lợi ích công cộng.','يحدث ذلك بطلب من الطرفين، إذا كان في المصلحة العامة.','Bu, tarafların başvurusuyla ve kamu yararı varsa olur.','Це відбувається на прохання сторін, якщо це в суспільних інтересах.','Это происходит по заявлению сторон, если это в общественных интересах.','Ocurre a petición de las partes, si hay interés público.','Acontece a pedido das partes, se houver interesse público.'],
+t15c:['Khi đó hợp đồng áp dụng cho tất cả người lao động và chủ trong ngành – kể cả không phải thành viên.','عندها تسري الاتفاقية على جميع العمال وأصحاب العمل في القطاع – حتى بدون عضوية.','O zaman sözleşme sektördeki tüm çalışan ve işverenler için geçerlidir – üye olmasalar bile.','Тоді угода діє для всіх працівників і роботодавців галузі – навіть без членства.','Тогда соглашение действует для всех работников и работодателей отрасли – даже без членства.','Entonces vale para todos los trabajadores y empleadores del sector, aunque no sean miembros.','Então vale para todos os trabalhadores e empregadores do setor – mesmo sem serem membros.'],
+t15m:['Hiệu lực chung = áp dụng cho TẤT CẢ trong ngành.','ملزمة للجميع = تسري على الجميع في القطاع.','Genel bağlayıcı = sektördeki HERKES için geçerli.','Загальнообов’язкова = діє для ВСІХ у галузі.','Общеобязательное = действует для ВСЕХ в отрасли.','Eficacia general = vale para TODOS en el sector.','Eficácia geral = vale para TODOS no setor.'],
+t16h:['Còn Tom thì sao?','وماذا عن توم؟','Peki ya Tom?','А Том?','А Том?','¿Y Tom?','E o Tom?'],
+t16a:['Tom không ở công đoàn. Ki-ốt không ở hiệp hội. Hợp đồng không ghi gì về thỏa ước.','توم ليس في النقابة. الكشك ليس في الاتحاد. العقد لا يذكر الاتفاقية.','Tom sendikada değil. Büfe dernekte değil. Sözleşmede toplu sözleşme yazmıyor.','Том не в профспілці. Кіоск не в спілці. У договорі нічого про тариф.','Том не в профсоюзе. Киоск не в союзе. В договоре ничего о тарифе.','Tom no está en el sindicato. El quiosco no está en la asociación. El contrato no dice nada del convenio.','O Tom não está no sindicato. O quiosque não está na associação. O contrato não fala da convenção.'],
+t16b:['Với Tom chỉ áp dụng luật:','تسري على توم القوانين فقط:','Tom için sadece yasalar geçerli:','Для Тома діють лише закони:','Для Тома действуют только законы:','Para Tom solo valen las leyes:','Para o Tom só valem as leis:'],
+t16c:['Nghỉ phép tối thiểu (Luật nghỉ phép / Luật bảo vệ lao động thanh thiếu niên)','الحد الأدنى للإجازة (قانون الإجازات / قانون حماية عمل الشباب)','Asgari izin (İzin Yasası / Gençlerin Çalışmasını Koruma Yasası)','Мінімальна відпустка (закон про відпустки / закон про захист праці молоді)','Минимальный отпуск (закон об отпусках / закон об охране труда молодёжи)','Vacaciones mínimas (ley de vacaciones / ley de protección de jóvenes)','Férias mínimas (lei das férias / lei de proteção dos jovens)'],
+t16d:['Trợ cấp tối thiểu cho người học nghề (Luật đào tạo nghề)','الحد الأدنى لمكافأة المتدربين (قانون التدريب المهني)','Çıraklar için asgari ücret (Mesleki Eğitim Yasası)','Мінімальна оплата для учнів (закон про професійну освіту)','Минимальная оплата для учеников (закон о профобучении)','Remuneración mínima de aprendices (Ley de Formación Profesional)','Remuneração mínima dos aprendizes (Lei da Formação Profissional)'],
+t16m:['Luật = mức tối thiểu. Hợp đồng tập thể = thường nhiều hơn.','القانون = الحد الأدنى. الاتفاقية الجماعية = غالباً أكثر.','Yasa = asgari. Toplu sözleşme = çoğunlukla daha fazla.','Закон = мінімум. Тарифна угода = зазвичай більше.','Закон = минимум. Тарифное соглашение = обычно больше.','Ley = el mínimo. Convenio = normalmente más.','Lei = o mínimo. Convenção = normalmente mais.'],
+t18h:['Hai quy tắc quan trọng','قاعدتان مهمتان','İki önemli kural','Два важливі правила','Два важных правила','Dos reglas importantes','Duas regras importantes'],
+t18a:['Không được làm kém hơn (Unabdingbarkeit)','عدم جواز الانتقاص','Vazgeçilmezlik','Не можна гірше (Unabdingbarkeit)','Нельзя хуже (Unabdingbarkeit)','Inderogabilidad','Inderrogabilidade'],
+t18b:['Hợp đồng tập thể là mức tối thiểu.','الاتفاقية الجماعية هي الحد الأدنى.','Toplu sözleşme asgari düzeydir.','Тарифна угода – це мінімум.','Тарифное соглашение – это минимум.','El convenio es el mínimo.','A convenção é o mínimo.'],
+t18c:['Hợp đồng lao động không được kém hơn.','لا يجوز أن يكون عقد العمل أسوأ.','İş sözleşmesi daha kötü olamaz.','Трудовий договір не може бути гіршим.','Трудовой договор не может быть хуже.','El contrato de trabajo no puede ser peor.','O contrato de trabalho não pode ser pior.'],
+t18d:['Thỏa ước: 36 ngày → hợp đồng: 30 ngày? Không hợp lệ. Bạn được 36.','الاتفاقية: 36 يوماً ← العقد: 30 يوماً؟ غير صالح. تحصل على 36.','Toplu sözleşme: 36 gün → sözleşme: 30 gün? Geçersiz. 36 gün alırsın.','Угода: 36 днів → договір: 30? Не діє. Ти отримуєш 36.','Соглашение: 36 дней → договор: 30? Не действует. Ты получаешь 36.','Convenio: 36 días → contrato: 30? No vale. Recibes 36.','Convenção: 36 dias → contrato: 30? Não vale. Recebes 36.'],
+t18e:['Nguyên tắc có lợi hơn','مبدأ الأفضلية للعامل','Lehe olma ilkesi','Принцип сприятливості','Принцип благоприятствования','Principio de norma más favorable','Princípio do tratamento mais favorável'],
+t18f:['Chỉ được khác đi nếu có lợi hơn cho người lao động.','المخالفة مسموحة فقط إذا كانت أفضل للعامل.','Farklılık sadece çalışanın lehine ise izinlidir.','Відхилення дозволене лише на користь працівника.','Отклонение разрешено только в пользу работника.','Solo se puede cambiar si es mejor para el trabajador.','Só se pode mudar se for melhor para o trabalhador.'],
+t18g:['Thỏa ước: 36 ngày → hợp đồng: 38 ngày? Áp dụng 38.','الاتفاقية: 36 ← العقد: 38؟ تسري 38.','Toplu sözleşme: 36 → sözleşme: 38? 38 geçerli.','Угода: 36 → договір: 38? Діють 38.','Соглашение: 36 → договор: 38? Действуют 38.','Convenio: 36 → contrato: 38? Valen 38.','Convenção: 36 → contrato: 38? Valem 38.'],
+t18m:['Luôn áp dụng quy định có lợi hơn cho bạn.','تسري دائماً القاعدة الأفضل لك.','Her zaman senin için daha avantajlı olan kural geçerlidir.','Завжди діє правило, яке для тебе вигідніше.','Всегда действует правило, которое для тебя выгоднее.','Siempre vale la regla más favorable para ti.','Vale sempre a regra mais favorável para ti.'],
+t19h:['Nghĩa vụ hòa bình (không đình công)','واجب السلم (عدم الإضراب)','Barış yükümlülüğü','Обов’язок миру','Обязанность сохранять мир','Deber de paz','Dever de paz'],
+t19a:['Khi hợp đồng tập thể còn hiệu lực thì phải giữ hòa bình.','ما دامت الاتفاقية سارية، يسري واجب السلم.','Toplu sözleşme sürdüğü sürece barış yükümlülüğü geçerlidir.','Поки діє тарифна угода, діє обов’язок миру.','Пока действует соглашение, действует обязанность мира.','Mientras el convenio está vigente, rige el deber de paz.','Enquanto a convenção está em vigor, vale o dever de paz.'],
+t19b:['Nghĩa là: không đình công và không đóng cửa không cho làm việc về những điều đã quy định trong hợp đồng.','يعني: لا إضراب ولا إغلاق (منع العمال من العمل) بسبب الأمور المنظمة في الاتفاقية.','Yani: sözleşmede düzenlenen konular için grev ve lokavt yok.','Тобто: ні страйку, ні локауту щодо питань, врегульованих угодою.','То есть: ни забастовки, ни локаута по вопросам, урегулированным соглашением.','Es decir: ni huelga ni cierre patronal por los temas regulados en el convenio.','Ou seja: nem greve nem lock-out sobre os temas regulados na convenção.'],
+t19c:['Chỉ khi hợp đồng bị chấm dứt và hết hạn thì mới được đình công lại.','فقط عندما تُنهى الاتفاقية وتنتهي مدتها، يجوز الإضراب من جديد.','Ancak sözleşme feshedilip süresi dolunca tekrar grev yapılabilir.','Лише коли угоду розірвано і вона закінчилась, можна знову страйкувати.','Только когда соглашение расторгнуто и истекло, снова можно бастовать.','Solo cuando el convenio se denuncia y termina, se puede volver a hacer huelga.','Só quando a convenção é denunciada e termina se pode voltar a fazer greve.'],
+t19m:['Hợp đồng còn hiệu lực = yên bình. Sau đó mới có thể đình công.','اتفاقية سارية = هدوء. الإضراب ممكن بعد ذلك فقط.','Süren sözleşme = sükûnet. Grev ancak sonra mümkün.','Чинна угода = спокій. Страйк – лише потім.','Действующее соглашение = покой. Забастовка – только потом.','Convenio vigente = calma. La huelga, solo después.','Convenção em vigor = calma. A greve, só depois.'],
+t20h:['Cái gì có hiệu lực trước?','ما الذي يسري أولاً؟','Önce hangisi geçerli?','Що діє в першу чергу?','Что действует в первую очередь?','¿Qué vale primero?','O que vale primeiro?'],
+t20p1:['Hiến pháp','الدستور','Anayasa','Основний закон','Основной закон','Ley Fundamental','Lei Fundamental'],
+t20p2:['Luật (ví dụ luật nghỉ phép)','القوانين (مثلاً قانون الإجازات)','Yasalar (örn. İzin Yasası)','Закони (напр. про відпустки)','Законы (напр. об отпусках)','Leyes (p. ej. de vacaciones)','Leis (p. ex. das férias)'],
+t20p3:['Hợp đồng tập thể','الاتفاقية الجماعية','Toplu sözleşme','Тарифна угода','Тарифное соглашение','Convenio colectivo','Convenção coletiva'],
+t20p4:['Thỏa thuận trong công ty','اتفاقية المنشأة','İşyeri anlaşması','Угода на підприємстві','Соглашение на предприятии','Acuerdo de empresa','Acordo com a comissão de trabalhadores'],
+t20p5:['Hợp đồng lao động','عقد العمل','İş sözleşmesi','Трудовий договір','Трудовой договор','Contrato de trabajo','Contrato de trabalho'],
+t20a:['Ở trên là luật cao hơn.','في الأعلى القانون الأعلى مرتبة.','Üstte daha yüksek hukuk var.','Угорі – вище право.','Наверху – более высокое право.','Arriba está la norma superior.','Em cima está a norma superior.'],
+t20b:['Cái ở dưới không được kém hơn cái ở trên.','ما في الأسفل لا يجوز أن يكون أسوأ مما في الأعلى.','Alttaki, üsttekinden daha kötü olamaz.','Те, що внизу, не може бути гіршим за те, що вгорі.','То, что внизу, не может быть хуже того, что наверху.','Lo de abajo no puede ser peor que lo de arriba.','O que está em baixo não pode ser pior do que o que está em cima.'],
+t20c:['Tốt hơn thì luôn được phép (nguyên tắc có lợi hơn).','الأفضل مسموح دائماً (مبدأ الأفضلية).','Daha iyisi her zaman olabilir (lehe olma ilkesi).','Краще – завжди можна (принцип сприятливості).','Лучше – всегда можно (принцип благоприятствования).','Mejor siempre se permite (norma más favorable).','Melhor é sempre permitido (tratamento mais favorável).'],
+t23h:['Khi hợp đồng tập thể hết hạn …','عندما تنتهي الاتفاقية …','Toplu sözleşme sona erince …','Коли тарифна угода закінчується …','Когда тарифное соглашение истекает …','Cuando el convenio termina …','Quando a convenção termina …'],
+t23s1:['Chấm dứt','الإنهاء','Fesih','Розірвання','Расторжение','Denuncia','Denúncia'],
+t23s2:['Thương lượng','التفاوض','Pazarlık','Переговори','Переговоры','Negociación','Negociação'],
+t23s3:['Hòa giải','الوساطة','Arabuluculuk','Примирення','Примирение','Mediación','Mediação'],
+t23s4:['Bỏ phiếu của đoàn viên','تصويت الأعضاء','Üye oylaması','Голосування членів','Голосование членов','Votación de afiliados','Votação dos sócios'],
+t23s5:['Đình công','الإضراب','Grev','Страйк','Забастовка','Huelga','Greve'],
+t23s6:['hợp đồng tập thể mới','اتفاقية جديدة','yeni toplu sözleşme','нова тарифна угода','новое тарифное соглашение','nuevo convenio','nova convenção'],
+t23a:['Đình công hoạt động thế nào, bạn sẽ học ở Mô-đun 9.','كيف يعمل الإضراب بالتفصيل، ستتعلمه في الوحدة 9.','Grevin tam olarak nasıl işlediğini Modül 9’da öğreneceksin.','Як саме працює страйк, ти дізнаєшся в модулі 9.','Как именно работает забастовка, ты узнаешь в модуле 9.','Cómo funciona la huelga lo aprenderás en el módulo 9.','Como funciona a greve vais aprender no módulo 9.'],
+t24h:['Phiếu tóm tắt cho kỳ thi','ورقة الملخص للامتحان','Sınav için özet kâğıdın','Твоя шпаргалка до іспиту','Твоя шпаргалка к экзамену','Tu chuleta para el examen','A tua cábula para o exame'],
+c1:['Các bên: công đoàn (ver.di) + hiệp hội giới chủ hoặc một công ty','الطرفان: النقابة (ver.di) + اتحاد أصحاب العمل أو صاحب عمل واحد','Taraflar: sendika (ver.di) + işveren derneği veya tek işveren','Сторони: профспілка (ver.di) + об’єднання роботодавців або один роботодавець','Стороны: профсоюз (ver.di) + союз работодателей или один работодатель','Partes: sindicato (ver.di) + asociación empresarial o un empleador','Partes: sindicato (ver.di) + associação patronal ou um empregador'],
+c2:['Tự chủ: các bên thương lượng không có nhà nước (Hiến pháp Điều 9)','الاستقلالية: التفاوض بدون الدولة (الدستور م 9)','Özerklik: devletsiz pazarlık (Anayasa md. 9)','Автономія: переговори без держави (ст. 9 Основного закону)','Автономия: переговоры без государства (ст. 9 Основного закона)','Autonomía: negociar sin el Estado (art. 9 LF)','Autonomia: negociar sem o Estado (art. 9.º LF)'],
+c3:['Mantel: giờ làm, nghỉ phép, báo trước, phụ cấp – thời hạn dài','Mantel: ساعات العمل، الإجازة، مهل الإنهاء، العلاوات – مدة طويلة','Mantel: çalışma süresi, izin, fesih süreleri, ek ödemeler – uzun süreli','Mantel: робочий час, відпустка, строки, доплати – діє довго','Mantel: рабочее время, отпуск, сроки, надбавки – действует долго','Mantel: horario, vacaciones, preaviso, pluses – larga duración','Mantel: horário, férias, aviso prévio, suplementos – longa duração'],
+c4:['Entgelt: lương, trợ cấp học nghề – thời hạn ngắn','Entgelt: الأجر، الراتب، مكافأة التدريب – مدة قصيرة','Entgelt: ücret, maaş, çıraklık ücreti – kısa süreli','Entgelt: зарплата, оплата учнів – діє коротко','Entgelt: зарплата, оплата учеников – действует недолго','Entgelt: salario, sueldo, remuneración de aprendiz – corta duración','Entgelt: salário, remuneração do aprendiz – curta duração'],
+c5:['Khung: bậc lương, xếp bậc','الإطار: فئات الرواتب، التصنيف','Çerçeve: maaş grupları, gruplandırma','Рамкова: тарифні групи','Рамочное: тарифные группы','Marco: categorías salariales','Quadro: categorias salariais'],
+c6:['Cả ngành trong một vùng / một công ty','قطاع كامل في منطقة / شركة واحدة','Bölgedeki tüm sektör / tek şirket','Вся галузь у регіоні / одне підприємство','Вся отрасль в регионе / одно предприятие','Sector en una región / una empresa','Setor numa região / uma empresa'],
+c7:['Áp dụng cho: thành viên cả hai bên, dẫn chiếu trong hợp đồng, hiệu lực chung','تسري على: أعضاء الطرفين، إحالة في العقد، الإلزام العام','Geçerli: iki tarafın üyeleri, sözleşmede atıf, genel bağlayıcılık','Діє для: членів обох сторін, посилання в договорі, загальнообов’язковість','Действует для: членов обеих сторон, ссылка в договоре, общеобязательность','Vale para: miembros de ambas partes, remisión en el contrato, eficacia general','Vale para: membros das duas partes, remissão no contrato, eficácia geral'],
+c8:['Hiệu lực chung: Bộ Lao động – áp dụng cho tất cả trong ngành','الإلزام العام: وزارة العمل – تسري على الجميع في القطاع','Genel bağlayıcı: Çalışma Bakanlığı – sektörde herkes için','Загальнообов’язкова: Мінпраці – для всіх у галузі','Общеобязательное: Минтруд – для всех в отрасли','Eficacia general: Ministerio de Trabajo – vale para todos','Eficácia geral: Ministério do Trabalho – vale para todos'],
+c9:['Hợp đồng lao động không được kém hơn thỏa ước','عقد العمل لا يكون أسوأ من الاتفاقية','İş sözleşmesi toplu sözleşmeden kötü olamaz','Договір не гірший за угоду','Договор не хуже соглашения','El contrato no puede ser peor que el convenio','O contrato não pode ser pior do que a convenção'],
+c10:['Có lợi hơn cho người lao động thì được phép','الأفضل للعامل مسموح','Çalışanın lehine olan izinlidir','Краще для працівника – дозволено','Лучше для работника – разрешено','Lo más favorable al trabajador está permitido','O mais favorável ao trabalhador é permitido'],
+c11:['Không đình công khi hợp đồng còn hiệu lực','لا إضراب خلال مدة الاتفاقية','Sözleşme süresince grev yok','Без страйку, поки діє угода','Без забастовки, пока действует соглашение','Sin huelga mientras el convenio está vigente','Sem greve enquanto a convenção vigora'],
+c12:['Không có thỏa ước: chỉ có luật (mức tối thiểu)','بدون اتفاقية: القوانين فقط (الحد الأدنى)','Toplu sözleşme yoksa: sadece yasalar (asgari)','Без угоди: лише закони (мінімум)','Без соглашения: только законы (минимум)','Sin convenio: solo las leyes (mínimo)','Sem convenção: só as leis (mínimo)'],
+t25a:['Tuyệt vời – bạn đã sẵn sàng cho kỳ thi!','رائع – أنت جاهز للامتحان!','Süper – sınava hazırsın!','Супер – ти готовий до іспиту!','Супер – ты готов к экзамену!','¡Genial, estás listo para el examen!','Fantástico – estás pronto para o exame!'],
+t25b:['Bây giờ bạn biết tại sao Lina và Aylin nhận nhiều hơn Tom.','الآن تعرف لماذا تحصل لينا وآيلين على أكثر من توم.','Artık Lina ve Aylin’in neden Tom’dan fazla aldığını biliyorsun.','Тепер ти знаєш, чому Ліна й Айлін отримують більше, ніж Том.','Теперь ты знаешь, почему Лина и Айлин получают больше, чем Том.','Ahora sabes por qué Lina y Aylin reciben más que Tom.','Agora sabes porque é que a Lina e a Aylin recebem mais do que o Tom.']
+};
+/* Quiz: [Frage, Antwort A, B, C, Erklärung] je Sprache */
+const QT={
+q1:[['Ai ký hợp đồng tập thể theo ngành trong bán lẻ?','Hội đồng công nhân và ông chủ','ver.di và Hiệp hội Thương mại','Chính phủ liên bang','Các bên là công đoàn (ver.di) và hiệp hội giới chủ (Hiệp hội Thương mại). Nhà nước không tham gia → quyền tự chủ.'],
+ ['من يبرم الاتفاقية الجماعية للقطاع في تجارة التجزئة؟','مجلس العمال والمدير','ver.di واتحاد التجارة','الحكومة الاتحادية','الطرفان هما النقابة (ver.di) واتحاد أصحاب العمل (اتحاد التجارة). الدولة ليست طرفاً ← استقلالية التفاوض.'],
+ ['Perakendede bölgesel toplu sözleşmeyi kim yapar?','İşyeri temsilciler kurulu ve patron','ver.di ve Ticaret Birliği','Federal hükümet','Taraflar sendika (ver.di) ve işveren derneğidir (Ticaret Birliği). Devlet yoktur → toplu pazarlık özerkliği.'],
+ ['Хто укладає галузеву тарифну угоду в роздрібній торгівлі?','Виробнича рада і начальник','ver.di і Торговельна спілка','Федеральний уряд','Сторони – профспілка (ver.di) і об’єднання роботодавців (Торговельна спілка). Держава не бере участі → тарифна автономія.'],
+ ['Кто заключает отраслевое тарифное соглашение в рознице?','Производственный совет и начальник','ver.di и Торговый союз','Федеральное правительство','Стороны – профсоюз (ver.di) и союз работодателей (Торговый союз). Государство не участвует → тарифная автономия.'],
+ ['¿Quién firma el convenio sectorial en el comercio?','El comité de empresa y el jefe','ver.di y el Handelsverband','El Gobierno federal','Las partes son el sindicato (ver.di) y la asociación empresarial (Handelsverband). El Estado no participa → autonomía.'],
+ ['Quem assina a convenção setorial no comércio?','A comissão de trabalhadores e o chefe','ver.di e o Handelsverband','O Governo federal','As partes são o sindicato (ver.di) e a associação patronal (Handelsverband). O Estado não participa → autonomia.']],
+q2:[['Bạn muốn biết mình có bao nhiêu ngày nghỉ phép. Bạn xem ở hợp đồng tập thể nào?','Hợp đồng về lương (Entgelt)','Hợp đồng khung (Mantel)','Hợp đồng mua bán','Nghỉ phép, giờ làm và thời hạn báo trước nằm trong Manteltarifvertrag. Tiền nằm trong Entgelttarifvertrag.'],
+ ['تريد أن تعرف كم يوم إجازة لديك. في أي اتفاقية تبحث؟','اتفاقية الأجور (Entgelt)','الاتفاقية الإطارية (Mantel)','عقد البيع','الإجازة وساعات العمل ومهل الإنهاء موجودة في Manteltarifvertrag. المال موجود في Entgelttarifvertrag.'],
+ ['Kaç gün iznin olduğunu öğrenmek istiyorsun. Hangi sözleşmeye bakarsın?','Ücret sözleşmesi (Entgelt)','Çerçeve sözleşme (Mantel)','Satış sözleşmesi','İzin, çalışma süresi ve fesih süreleri Manteltarifvertrag’da yazar. Para Entgelttarifvertrag’da yazar.'],
+ ['Ти хочеш дізнатися, скільки маєш днів відпустки. Яку угоду подивишся?','Угоду про оплату (Entgelt)','Рамкову угоду (Mantel)','Договір купівлі-продажу','Відпустка, робочий час і строки звільнення – у Manteltarifvertrag. Гроші – в Entgelttarifvertrag.'],
+ ['Ты хочешь узнать, сколько у тебя дней отпуска. Какое соглашение посмотришь?','Соглашение об оплате (Entgelt)','Рамочное соглашение (Mantel)','Договор купли-продажи','Отпуск, рабочее время и сроки увольнения – в Manteltarifvertrag. Деньги – в Entgelttarifvertrag.'],
+ ['Quieres saber cuántos días de vacaciones tienes. ¿Qué convenio miras?','Convenio salarial (Entgelt)','Convenio marco (Mantel)','Contrato de compraventa','Vacaciones, horario y preaviso están en el Manteltarifvertrag. El dinero está en el Entgelttarifvertrag.'],
+ ['Queres saber quantos dias de férias tens. Que convenção consultas?','Convenção salarial (Entgelt)','Convenção-quadro (Mantel)','Contrato de compra e venda','Férias, horário e prazos de aviso estão no Manteltarifvertrag. O dinheiro está no Entgelttarifvertrag.']],
+q3:[['Trợ cấp học nghề cần tăng. Hợp đồng nào được thương lượng lại?','Hợp đồng về lương (Entgelt)','Hợp đồng khung (Mantel)','Hợp đồng lao động','Trợ cấp học nghề = tiền = Entgelt. Vì vậy là Entgelttarifvertrag.'],
+ ['يجب أن ترتفع مكافأة التدريب. أي اتفاقية يُعاد التفاوض عليها؟','اتفاقية الأجور (Entgelt)','الاتفاقية الإطارية (Mantel)','عقد العمل','مكافأة التدريب = مال = Entgelt. لذلك Entgelttarifvertrag.'],
+ ['Çıraklık ücreti artmalı. Hangi sözleşme yeniden görüşülür?','Ücret sözleşmesi (Entgelt)','Çerçeve sözleşme (Mantel)','İş sözleşmesi','Çıraklık ücreti = para = Entgelt. Bu yüzden Entgelttarifvertrag.'],
+ ['Оплата учнів має зрости. Яку угоду переукладають?','Угоду про оплату (Entgelt)','Рамкову угоду (Mantel)','Трудовий договір','Оплата учнів = гроші = Entgelt. Тому Entgelttarifvertrag.'],
+ ['Оплата учеников должна вырасти. Какое соглашение пересматривают?','Соглашение об оплате (Entgelt)','Рамочное соглашение (Mantel)','Трудовой договор','Оплата учеников = деньги = Entgelt. Поэтому Entgelttarifvertrag.'],
+ ['La remuneración de aprendices debe subir. ¿Qué convenio se negocia de nuevo?','Convenio salarial (Entgelt)','Convenio marco (Mantel)','Contrato de trabajo','Remuneración = dinero = Entgelt. Por eso el Entgelttarifvertrag.'],
+ ['A remuneração dos aprendizes deve subir. Que convenção se negoceia de novo?','Convenção salarial (Entgelt)','Convenção-quadro (Mantel)','Contrato de trabalho','Remuneração = dinheiro = Entgelt. Por isso o Entgelttarifvertrag.']],
+q4:[['Jana không ở công đoàn nào. Chủ của cô không ở hiệp hội nào. Nhưng hợp đồng tập thể vẫn áp dụng cho cô. Tại sao?','Vì cô là người học nghề','Vì hợp đồng đã được tuyên bố có hiệu lực chung','Vì hội đồng công nhân muốn vậy','Khi Bộ Lao động tuyên bố hợp đồng có hiệu lực chung, nó áp dụng cho tất cả trong ngành.'],
+ ['يانا ليست في أي نقابة. مديرها ليس في أي اتحاد. ومع ذلك تسري عليها الاتفاقية. لماذا؟','لأنها متدربة','لأن الاتفاقية أُعلنت ملزمة للجميع','لأن مجلس العمال يريد ذلك','عندما تعلن وزارة العمل الاتفاقية ملزمة للجميع، تسري على الجميع في القطاع.'],
+ ['Jana hiçbir sendikada değil. Patronu hiçbir dernekte değil. Yine de toplu sözleşme onun için geçerli. Neden?','Çırak olduğu için','Sözleşme genel bağlayıcı ilan edildiği için','İşyeri kurulu öyle istediği için','Bakanlık sözleşmeyi genel bağlayıcı ilan ederse, sektördeki herkes için geçerli olur.'],
+ ['Яна не в профспілці. Її начальник не в спілці. Але угода для неї діє. Чому?','Бо вона учениця','Бо угоду оголошено загальнообов’язковою','Бо так хоче виробнича рада','Якщо міністерство оголошує угоду загальнообов’язковою, вона діє для всіх у галузі.'],
+ ['Яна не в профсоюзе. Её начальник не в союзе. Но соглашение для неё действует. Почему?','Потому что она ученица','Потому что соглашение объявлено общеобязательным','Потому что так хочет производственный совет','Если министерство объявляет соглашение общеобязательным, оно действует для всех в отрасли.'],
+ ['Jana no está en ningún sindicato. Su jefe no está en ninguna asociación. Aun así, el convenio vale para ella. ¿Por qué?','Porque es aprendiz','Porque el convenio se declaró de eficacia general','Porque el comité de empresa lo quiere','Si el Ministerio declara el convenio de eficacia general, vale para todos en el sector.'],
+ ['A Jana não está em nenhum sindicato. O chefe dela não está em nenhuma associação. Mesmo assim a convenção vale para ela. Porquê?','Porque é aprendiz','Porque a convenção foi declarada de eficácia geral','Porque a comissão de trabalhadores quer','Se o Ministério declarar a convenção de eficácia geral, vale para todos no setor.']],
+q5:[['Hợp đồng tập thể ghi 36 ngày nghỉ phép. Hợp đồng của Mio ghi 30. Mio được bao nhiêu ngày?','30 ngày – hợp đồng lao động quyết định','24 ngày – luật quyết định','36 ngày – hợp đồng tập thể là mức tối thiểu','Hợp đồng lao động không được kém hơn hợp đồng tập thể. Mio được 36 ngày – nếu hợp đồng tập thể áp dụng cho Mio.'],
+ ['في الاتفاقية الجماعية 36 يوم إجازة. في عقد ميو 30. كم يوماً يحصل ميو؟','30 يوماً – عقد العمل هو المهم','24 يوماً – القانون هو المهم','36 يوماً – الاتفاقية هي الحد الأدنى','لا يجوز أن يكون عقد العمل أسوأ من الاتفاقية. يحصل ميو على 36 يوماً – إذا كانت الاتفاقية تسري عليه.'],
+ ['Toplu sözleşmede 36 gün izin yazıyor. Mio’nun sözleşmesinde 30. Mio kaç gün alır?','30 gün – iş sözleşmesi geçerli','24 gün – yasa geçerli','36 gün – toplu sözleşme asgaridir','İş sözleşmesi toplu sözleşmeden kötü olamaz. Mio 36 gün alır – toplu sözleşme onun için geçerliyse.'],
+ ['У тарифній угоді – 36 днів відпустки. У договорі Міо – 30. Скільки днів отримає Міо?','30 днів – діє трудовий договір','24 дні – діє закон','36 днів – угода є мінімумом','Трудовий договір не може бути гіршим за угоду. Міо отримає 36 днів – якщо угода для нього діє.'],
+ ['В тарифном соглашении – 36 дней отпуска. В договоре Мио – 30. Сколько дней получит Мио?','30 дней – действует трудовой договор','24 дня – действует закон','36 дней – соглашение является минимумом','Трудовой договор не может быть хуже соглашения. Мио получит 36 дней – если соглашение для него действует.'],
+ ['El convenio dice 36 días de vacaciones. El contrato de Mio dice 30. ¿Cuántos días recibe Mio?','30 días – cuenta el contrato','24 días – cuenta la ley','36 días – el convenio es el mínimo','El contrato no puede ser peor que el convenio. Mio recibe 36 días, si el convenio vale para él.'],
+ ['A convenção diz 36 dias de férias. O contrato do Mio diz 30. Quantos dias recebe o Mio?','30 dias – conta o contrato','24 dias – conta a lei','36 dias – a convenção é o mínimo','O contrato não pode ser pior do que a convenção. O Mio recebe 36 dias – se a convenção valer para ele.']],
+q6:[['Hợp đồng tập thể còn 8 tháng. ver.di muốn đình công ngay để đòi thêm tiền. Có được không?','Được, đình công luôn được phép','Không, phải giữ nghĩa vụ hòa bình','Được, nếu ông chủ đồng ý','Khi hợp đồng còn hiệu lực phải giữ hòa bình: không đình công, không đóng cửa về các vấn đề đã quy định.'],
+ ['الاتفاقية سارية لـ 8 أشهر أخرى. تريد ver.di الإضراب الآن من أجل مال أكثر. هل هذا ممكن؟','نعم، الإضراب مسموح دائماً','لا، يسري واجب السلم','نعم، إذا وافق المدير','خلال مدة الاتفاقية يسري واجب السلم: لا إضراب ولا إغلاق في الأمور المنظمة.'],
+ ['Toplu sözleşmenin bitmesine 8 ay var. ver.di şimdi daha fazla para için grev yapmak istiyor. Olur mu?','Evet, grev her zaman serbest','Hayır, barış yükümlülüğü geçerli','Evet, patron kabul ederse','Sözleşme süresince barış yükümlülüğü geçerlidir: düzenlenen konularda grev ve lokavt yok.'],
+ ['Тарифна угода діє ще 8 місяців. ver.di хоче зараз страйкувати за більші гроші. Чи можна?','Так, страйкувати можна завжди','Ні, діє обов’язок миру','Так, якщо начальник погодиться','Поки угода діє, діє обов’язок миру: ні страйку, ні локауту з урегульованих питань.'],
+ ['Тарифное соглашение действует ещё 8 месяцев. ver.di хочет сейчас бастовать за большие деньги. Можно?','Да, бастовать можно всегда','Нет, действует обязанность мира','Да, если начальник согласен','Пока соглашение действует, действует обязанность мира: ни забастовки, ни локаута по урегулированным вопросам.'],
+ ['Al convenio le quedan 8 meses. ver.di quiere hacer huelga ahora por más dinero. ¿Se puede?','Sí, la huelga siempre está permitida','No, rige el deber de paz','Sí, si el jefe está de acuerdo','Mientras el convenio está vigente rige el deber de paz: ni huelga ni cierre patronal en los temas regulados.'],
+ ['A convenção ainda vale 8 meses. O ver.di quer fazer greve agora por mais dinheiro. Pode?','Sim, a greve é sempre permitida','Não, vale o dever de paz','Sim, se o chefe concordar','Durante a vigência vale o dever de paz: nem greve nem lock-out sobre os temas regulados.']]
+};
 
 /* ===== Steuerung ===== */
 const QZ_THINK=15, QZ_SHOW=9;               /* Sekunden: Nachdenken / Lösung zeigen */
 const SPEEDS=[{f:1,l:'🚶 normal'},{f:0.75,l:'🐢 langsam'},{f:1.35,l:'🐇 schnell'}];
 let sp=0,cur=0,playing=true,elapsed=0,total=0,last=performance.now(),qState=null;
-const stage=document.getElementById('stage'),prog=document.getElementById('prog');
+let lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('wiso1_m8_praes_lang')||'de';
+if(!LANGS.some(l=>l[0]===lang))lang='de';
+const stage=document.getElementById('stage'),prog=document.getElementById('prog'),langSel=document.getElementById('lang');
+langSel.innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');langSel.value=lang;
+langSel.onchange=()=>{lang=langSel.value;localStorage.setItem('wiso1_m8_praes_lang',lang);render();hint(lang==='de'?'Nur Deutsch':'Deutsch + '+langSel.options[langSel.selectedIndex].text);};
 SLIDES.forEach((s,i)=>{const e=document.createElement('i');e.innerHTML='<b></b>';e.title='Folie '+(i+1);e.onclick=()=>go(i);prog.appendChild(e);});
 
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tr(txt){return txt?`<span class="tr" lang="${lang}" dir="${lang==='ar'?'rtl':'ltr'}">${esc(txt)}</span>`:'';}
+function bi(){return lang!=='de';}
 function dur(s){return s.quiz?QZ_THINK+QZ_SHOW:s.sek;}
 function fit(){const w=innerWidth,h=innerHeight-64;const k=Math.min(w/1600,h/900)*0.97;stage.style.transform='scale('+k+')';}
 addEventListener('resize',fit);fit();
@@ -347,23 +545,34 @@ function render(){
   const s=SLIDES[cur];qState=null;
   let html;
   if(s.quiz){
-    const q=s.quiz;
-    html=`<div class="slide dark quiz"><h2 class="a"><span class="tag">Quiz</span>Was meinst du? 🤔</h2>
+    const q=s.quiz,x=bi()?QT[q.id][LI[lang]]:null;
+    html=`<div class="slide dark quiz"><h2 class="a"><span class="tag">Quiz</span>Was meinst du? 🤔${x?tr(T.tQ[LI[lang]]):''}</h2>
       <div class="timer a"><span id="tnum">${QZ_THINK}</span></div>
-      <div class="q a">${q.q}</div>
-      <div class="opts">${q.opts.map((o,i)=>`<div class="opt a" data-i="${i}"><span class="k">${'ABC'[i]}</span>${o}</div>`).join('')}</div>
-      <div class="why" id="why">✅ ${q.why}</div></div>`;
+      <div class="q a">${q.q}${x?tr(x[0]):''}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<div class="opt a" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${o}${x?tr(x[i+1]):''}</span></div>`).join('')}</div>
+      <div class="why" id="why">✅ ${q.why}${x?tr(x[4]):''}</div></div>`;
     qState={revealed:false};
   }else html=`<div class="slide${s.dark?' dark':''}">${s.html}</div>`;
   stage.innerHTML=html;
-  stage.querySelectorAll('.a').forEach((e,i)=>e.style.animationDelay=(0.25+i*(s.quiz?0.35:0.9)/speedF())+'s');
-  stage.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(qState.revealed)return;stage.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));o.classList.add('pick');});
+  const sl=stage.firstChild;
+  sl.classList.toggle('bi',bi());
+  if(bi())sl.querySelectorAll('[data-t]').forEach(e=>{const a=T[e.dataset.t];if(a)e.insertAdjacentHTML('beforeend',tr(a[LI[lang]]));});
+  sl.querySelectorAll('.a').forEach((e,i)=>e.style.animationDelay=(0.25+i*(s.quiz?0.35:0.9)/speedF())+'s');
+  sl.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(qState.revealed)return;sl.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));o.classList.add('pick');});
+  fitSlide(sl);
   if(s.end)confetti();
   elapsed=0;total=dur(s);
   [...prog.children].forEach((e,i)=>{e.classList.toggle('done',i<cur);e.firstChild.style.width='0';});
   document.getElementById('num').textContent=(cur+1)+' / '+SLIDES.length;
 }
-function speedF(){return SPEEDS[sp].f;}
+/* Folie verkleinern, falls sie (mit Übersetzung) nicht auf die Seite passt */
+function fitSlide(sl){
+  sl.classList.add('measure');let z=1;sl.style.zoom=1;
+  while(sl.scrollHeight>sl.clientHeight+2&&z>0.5){z-=0.04;sl.style.zoom=z;}
+  void sl.offsetHeight;sl.classList.remove('measure');
+}
+/* Mit Übersetzung gibt es mehr zu lesen → alles läuft etwas langsamer */
+function speedF(){return SPEEDS[sp].f/(bi()?1.4:1);}
 function reveal(){
   if(!qState||qState.revealed)return;qState.revealed=true;
   const r=SLIDES[cur].quiz.right;
@@ -400,6 +609,7 @@ document.getElementById('bPlay').onclick=()=>setPlay(!playing);
 document.getElementById('bSpeed').onclick=()=>{sp=(sp+1)%SPEEDS.length;document.getElementById('bSpeed').textContent=SPEEDS[sp].l;hint('Tempo: '+SPEEDS[sp].l);};
 document.getElementById('bFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
 addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
   if(e.key===' '){e.preventDefault();setPlay(!playing);}
   else if(e.key==='ArrowRight'||e.key==='PageDown')next();
   else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
@@ -407,6 +617,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='f')document.getElementById('bFull').click();
 });
 render();requestAnimationFrame(t=>{last=t;tick(t);});
+
 </script>
 <script src="qr_button.js"></script>
 </body>
