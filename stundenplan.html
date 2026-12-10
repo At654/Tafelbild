@@ -1221,6 +1221,7 @@ function renderModal(){
  let mat='',plan='';
  o.segs.forEach(g=>{
   if(g.ins){mat+=`<p class="small" style="margin:4px 0"><b>${esc(g.ins.name)}</b> · eingeplant · ${g.n===1?'1 Stunde':'Doppelstunde'}</p>`;return;}
+  if(g.exam||!g.unit){if(g.exam)mat+=`<p class="small" style="margin:4px 0"><b>Klausur</b> · ${g.exam.h===2?'2.':'1.'} Stunde · 45 min</p>`;return;}
   const u=g.unit,pm=matOf(u.part.id).links.filter(x=>isLink(x.u)&&!(STUDENT&&TEACHER_ONLY(x)));
   const btns=matButtons(u,0,'',o.klasse)+pm.map(x=>`<a class="btn sm ${matCls(x.l)}" href="${esc(stuHref(x.u))}" target="_blank" rel="noopener">${esc(x.l||'Link')} (${esc(u.part.tag)})</a>`).join('');
   mat+=`<p class="small" style="margin:4px 0"><b>${esc(unitTag(u))}</b>${u.item.lab?': '+esc(u.item.name):''} · Doppelstunde ${u.dsNo}/${u.total}${o.segs.length>1?' · '+g.n*45+' min':''}</p>${btns?`<div class="acts" style="margin:0 0 8px">${btns}</div>`:''}`;
