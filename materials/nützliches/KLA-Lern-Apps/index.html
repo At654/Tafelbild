@@ -271,8 +271,11 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .prog i{display:block;height:100%;background:var(--brand);transition:width .3s}
 .statline{display:flex;gap:14px;font-size:.9rem;color:var(--muted);font-weight:700}
 .q{font-size:1.25rem;font-weight:700;margin:14px 0 4px;line-height:1.3}
-.tr{color:var(--muted);font-style:italic;font-size:1rem;line-height:1.35}
+.tr{font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;color:#8a2c8f;font-style:normal;font-size:1rem;line-height:1.35}
 .tr[dir="rtl"]{text-align:right}
+button.pri .tr,button.on .tr{color:#fff4a8}
+:root[data-theme="dark"] button.pri .tr,:root[data-theme="dark"] button.on .tr{color:#4a0d63}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri .tr,:root:not([data-theme="light"]) button.on .tr{color:#4a0d63}}
 .opt{display:block;width:100%;text-align:start;margin:8px 0;padding:14px;border-radius:14px;font-size:1.08rem;font-weight:400;min-height:0;position:static;gap:0;color:var(--ink);border:2px solid var(--line);background:var(--surface)}
 .opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--surface))}
@@ -372,6 +375,10 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:90}
 .pre{white-space:pre-line}
 @media(max-width:560px){.pc{font-size:.92rem;padding:10px;min-height:58px}.ecken{grid-template-columns:1fr}.ecken.e3{grid-template-columns:1fr}}
 @media print{.topbar,.acts{display:none}}
+
+/* Übersetzung: andere Schrift und Farbe */
+:root[data-theme="dark"] .tr{color:#e3a6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tr{color:#e3a6ff}}
 </style>
 </head>
 <body>
@@ -1901,6 +1908,8 @@ function ttInline(o,l){
   return `${h(de)}<div class="tr"${rtl}>${h(tx(o,l))}</div>`;
 }
 const T=(l,k)=>tr(l,k);
+const D=(l,k)=>{const d=UI.de[k]||k,t=tr(l,k);return h(d)+(l!=="de"&&t&&t!==d?`<span class="tr" style="display:block" dir="auto" lang="${l}">${h(t)}</span>`:"");};
+const DE=(l,k)=>h(UI.de[k]||k);
 
 /* =========================================================
    Apps: eingebaut, aus Datei, aus dem Browser-Speicher
@@ -2007,16 +2016,16 @@ function runner(host,app,opt){
   function kopf(){
     const pr=Math.round(i/total*100);
     return `<div class="prog"><i style="width:${pr}%"></i></div>
-      <div class="statline"><span>${h(T(L,"aufgabe"))} ${Math.min(i+1,total)} ${h(T(L,"von"))} ${total}</span>
-      <span>★ ${pts} ${h(T(L,"punkte"))}</span><span id="rkInfo" class="grow"></span></div>`;
+      <div class="statline"><span>${DE(L,"aufgabe")} ${Math.min(i+1,total)} ${DE(L,"von")} ${total}</span>
+      <span>★ ${pts} ${DE(L,"punkte")}</span><span id="rkInfo" class="grow"></span></div>`;
   }
   function weiterKnopf(fn){
     const b=document.createElement("button");b.className="pri";b.style.cssText="width:100%;margin-top:16px;padding:14px;font-size:1.1rem";
-    b.textContent=T(L,"weiter");b.onclick=fn;return b;
+    b.innerHTML=D(L,"weiter");b.onclick=fn;return b;
   }
   function fb(el,ok,txtKey,why){
     const d=document.createElement("div");d.className="fb "+(ok?"ok":"bad");
-    d.innerHTML=(ok?"✅ ":"❌ ")+h(T(L,txtKey))+(why?`<div class="why">${ttInline(why,L)}</div>`:"");
+    d.innerHTML=(ok?"✅ ":"❌ ")+D(L,txtKey)+(why?`<div class="why">${ttInline(why,L)}</div>`:"");
     el.appendChild(d);return d;
   }
 
@@ -2038,16 +2047,16 @@ function runner(host,app,opt){
       if(prof){profiFrage(prof,()=>{i++;melde();zeige();});}
       else{i++;melde();
         if(fehler===0){const d=document.createElement("div");d.className="fb ok";
-          d.innerHTML=`⭐ ${h(T(L,"alleRichtig"))} <span class="why">+20 ${h(T(L,"bonus"))}</span>`;box.appendChild(d);}
+          d.innerHTML=`⭐ ${D(L,"alleRichtig")} <span class="why">+20 ${DE(L,"bonus")}</span>`;box.appendChild(d);}
         box.appendChild(weiterKnopf(()=>zeige()));window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});}
     };
-    const punkt=(erst)=>{pts+=erst?10:5;melde();host.querySelector(".statline span:nth-child(2)").textContent="★ "+pts+" "+T(L,"punkte");};
+    const punkt=(erst)=>{pts+=erst?10:5;melde();host.querySelector(".statline span:nth-child(2)").textContent="★ "+pts+" "+(UI.de.punkte||"Punkte");};
     const merkFehler=()=>{fehler++;};
     const direkt=()=>{i++;melde();zeige();};
     if(SKIP&&a.typ!=="info"){
       skipB=document.createElement("button");skipB.className="skip";
       skipB.style.cssText="display:block;width:100%;margin-top:22px;padding:10px;font-size:.95rem;border-style:dashed;color:var(--muted);background:transparent";
-      skipB.textContent="⏭ "+T(L,"skip");
+      skipB.innerHTML="⏭ "+D(L,"skip");
       skipB.onclick=()=>{pts=ptsStart;uebersprungen++;i++;melde();zeige();};
     }
     const ctx={L,LV,box,body,fertig,direkt,punkt,merkFehler,fb,weiterKnopf};
@@ -2058,7 +2067,7 @@ function runner(host,app,opt){
 
   function profiFrage(p,next){
     const box=document.createElement("div");box.className="box";box.style.marginTop="16px";
-    box.innerHTML=`<div class="badge t">${h(T(L,"profiFrage"))}</div>`+tt(p.frage,L,"q");
+    box.innerHTML=`<div class="badge t">${D(L,"profiFrage")}</div>`+tt(p.frage,L,"q");
     host.appendChild(box);
     (p.optionen||[]).forEach((o,k)=>{
       const b=document.createElement("button");b.className="opt";b.innerHTML=ttInline(o,L);
@@ -2082,13 +2091,13 @@ function runner(host,app,opt){
   function ende(){
     melde(true);
     host.innerHTML=`<div class="box" style="text-align:center">
-      <div class="big">🎉 ${h(T(L,"fertig"))}</div>
-      <div style="font-size:1.3rem;margin:10px 0"><b>${pts}</b> ${h(T(L,"punkte"))}</div>
-      ${uebersprungen?`<div class="muted">⏭ ${uebersprungen} ${h(T(L,"skipped"))}</div>`:""}
+      <div class="big">🎉 ${D(L,"fertig")}</div>
+      <div style="font-size:1.3rem;margin:10px 0"><b>${pts}</b> ${DE(L,"punkte")}</div>
+      ${uebersprungen?`<div class="muted">⏭ ${uebersprungen} ${D(L,"skipped")}</div>`:""}
       <div id="rkEnd" class="muted"></div></div>`;
-    if(app.merksatz)host.insertAdjacentHTML("beforeend",`<div class="merk" style="margin-top:14px"><b>${h(T(L,"merksatz"))}:</b> ${ttInline(app.merksatz,L)}</div>`);
+    if(app.merksatz)host.insertAdjacentHTML("beforeend",`<div class="merk" style="margin-top:14px"><b>${DE(L,"merksatz")}:</b> ${ttInline(app.merksatz,L)}</div>`);
     const b=document.createElement("button");b.style.cssText="width:100%;margin-top:16px;padding:14px";
-    b.textContent=T(L,"weiterUeben");b.onclick=()=>{i=0;pts=0;uebersprungen=0;melde();zeige();};
+    b.innerHTML=D(L,"weiterUeben");b.onclick=()=>{i=0;pts=0;uebersprungen=0;melde();zeige();};
     host.appendChild(b);
     konfetti(4000);piep(true);
     if(opt.onDone)opt.onDone(pts);
@@ -2096,7 +2105,7 @@ function runner(host,app,opt){
 
   zeige();
   return {platzZeigen(txt){const e=document.getElementById("rkInfo");if(e)e.textContent=txt;const e2=document.getElementById("rkEnd");if(e2)e2.textContent=txt;},
-          beenden(){host.innerHTML=`<div class="box" style="text-align:center"><div class="big">${h(T(L,"ende"))}</div><div style="font-size:1.2rem;margin-top:8px"><b>${pts}</b> ${h(T(L,"punkte"))}</div></div>`;}};
+          beenden(){host.innerHTML=`<div class="box" style="text-align:center"><div class="big">${D(L,"ende")}</div><div style="font-size:1.2rem;margin-top:8px"><b>${pts}</b> ${DE(L,"punkte")}</div></div>`;}};
 }
 
 /* ---------- die einzelnen App-Typen ---------- */
@@ -2109,7 +2118,7 @@ TYP.info=function(a,c){
 
 TYP.sortier=function(a,c){
   const karten=shuffle(a.karten||[]);let k=0;
-  c.body.insertAdjacentHTML("beforebegin",`<div class="muted">${h(T(c.L,"wohin"))}</div>`);
+  c.body.insertAdjacentHTML("beforebegin",`<div class="muted">${D(c.L,"wohin")}</div>`);
   const kartenBox=document.createElement("div");c.body.appendChild(kartenBox);
   const eckenBox=document.createElement("div");
   eckenBox.className="ecken"+((a.ecken||[]).length===3?" e3":"");
@@ -2144,7 +2153,7 @@ TYP.sortier=function(a,c){
 
 TYP.paare=function(a,c){
   const paare=(a.paare||[]);
-  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${h(T(c.L,"paareTxt"))}</div>`);
+  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${D(c.L,"paareTxt")}</div>`);
   const g=document.createElement("div");g.className="pairs";g.style.marginTop="10px";c.body.appendChild(g);
   const fbBox=document.createElement("div");c.body.appendChild(fbBox);
   const links=shuffle(paare.map((p,n)=>({n,o:p.a}))),rechts=shuffle(paare.map((p,n)=>({n,o:p.b})));
@@ -2180,7 +2189,7 @@ TYP.paare=function(a,c){
 TYP.fehler=function(a,c){
   c.body.insertAdjacentHTML("beforeend",
     (a.szene?`<div class="box" style="margin:8px 0">${(a.g||a.bild)?`<div style="font-size:3rem;text-align:center">${bildVon({g:a.g,emoji:a.bild})}</div>`:""}${tt(a.szene,c.L,"")}</div>`:"")+
-    `<div class="muted">${h(T(c.L,"fehlerTxt"))}</div>`);
+    `<div class="muted">${D(c.L,"fehlerTxt")}</div>`);
   const liste=document.createElement("div");c.body.appendChild(liste);
   const gew=new Set();
   (a.aussagen||[]).forEach((s,n)=>{
@@ -2190,7 +2199,7 @@ TYP.fehler=function(a,c){
   });
   const fbBox=document.createElement("div");c.body.appendChild(fbBox);
   const pb=document.createElement("button");pb.className="pri";pb.style.cssText="width:100%;margin-top:14px;padding:13px";
-  pb.textContent=T(c.L,"pruefen");
+  pb.innerHTML=D(c.L,"pruefen");
   let versuch=0;
   pb.onclick=()=>{
     versuch++;
@@ -2219,7 +2228,7 @@ TYP.fehler=function(a,c){
 };
 
 TYP.reihenfolge=function(a,c){
-  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${h(T(c.L,"reihenTxt"))}</div>`);
+  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${D(c.L,"reihenTxt")}</div>`);
   let ord=shuffle((a.schritte||[]).map((s,n)=>n));
   if(ord.every((v,n)=>v===n)&&ord.length>1)ord=ord.reverse();
   const liste=document.createElement("div");c.body.appendChild(liste);
@@ -2241,7 +2250,7 @@ TYP.reihenfolge=function(a,c){
   }
   mal();
   const pb=document.createElement("button");pb.className="pri";pb.style.cssText="width:100%;margin-top:14px;padding:13px";
-  pb.textContent=T(c.L,"pruefen");
+  pb.innerHTML=D(c.L,"pruefen");
   pb.onclick=()=>{
     versuch++;
     const rows=[...liste.children];let ok=true;
@@ -2257,7 +2266,7 @@ TYP.reihenfolge=function(a,c){
 };
 
 TYP.luecke=function(a,c){
-  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${h(T(c.L,"lueckeTxt"))}</div>`);
+  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${D(c.L,"lueckeTxt")}</div>`);
   const satzDe=tx(a.satz,"de"),satzL=tx(a.satz,c.L);
   const loes=(a.loesungen||[]);
   const satzBox=document.createElement("div");satzBox.className="satz";satzBox.style.marginTop="10px";
@@ -2291,7 +2300,7 @@ TYP.luecke=function(a,c){
     pool.appendChild(b);
   });
   const pb=document.createElement("button");pb.className="pri";pb.style.cssText="width:100%;margin-top:16px;padding:13px";
-  pb.textContent=T(c.L,"pruefen");let versuch=0;
+  pb.innerHTML=D(c.L,"pruefen");let versuch=0;
   pb.onclick=()=>{
     const gaps=[...satzBox.querySelectorAll(".gap")];
     if(gaps.some(g=>!g.dataset.w))return;
@@ -2311,7 +2320,7 @@ TYP.luecke=function(a,c){
 
 TYP.quiz=function(a,c){
   const mehr=Array.isArray(a.richtig)&&a.richtig.length>1;
-  if(mehr)c.body.insertAdjacentHTML("beforeend",`<div class="muted">${h(T(c.L,"multi"))}</div>`);
+  if(mehr)c.body.insertAdjacentHTML("beforeend",`<div class="muted">${D(c.L,"multi")}</div>`);
   const richtig=Array.isArray(a.richtig)?a.richtig:[a.richtig];
   const gew=new Set();const fbBox=document.createElement("div");
   const btns=[];
@@ -2327,7 +2336,7 @@ TYP.quiz=function(a,c){
   c.body.appendChild(fbBox);
   let versuch=0;
   if(mehr){const pb=document.createElement("button");pb.className="pri";pb.style.cssText="width:100%;margin-top:14px;padding:13px";
-    pb.textContent=T(c.L,"pruefen");pb.onclick=()=>{if(gew.size)werte([...gew],pb);};c.body.appendChild(pb);}
+    pb.innerHTML=D(c.L,"pruefen");pb.onclick=()=>{if(gew.size)werte([...gew],pb);};c.body.appendChild(pb);}
   function werte(sel,pb){
     versuch++;
     const ok=richtig.length===sel.length&&sel.every(x=>richtig.includes(x));
@@ -2485,7 +2494,7 @@ ${SZ_T(200,240,10,"Vielen Dank für Ihren Einkauf!",GB.ln,700,"middle")}`
 };
 
 TYP.bild=function(a,c){
-  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${h(T(c.L,"bildTxt"))}</div>`);
+  c.body.insertAdjacentHTML("beforeend",`<div class="muted">${D(c.L,"bildTxt")}</div>`);
   const pk=a.punkte||[],BU="ABCDEFGHIJ";
   const wrap=document.createElement("div");wrap.className="szwrap";
   wrap.innerHTML=`<svg class="szene" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">${SZENE[a.szene]||""}${pk.map((p,n)=>
@@ -2851,21 +2860,21 @@ function spielerStart(app,opt){
     r.innerHTML=`<div class="phead"><img src="${LOGO}" style="height:34px"><b>${h(tx(app.titel,"de"))}</b></div>
       ${app.foto?`<div class="titelfoto"><img src="${fotoUrl(app,900)}" alt=""><div class="tt">${h(tx(app.titel,"de"))}</div><div class="cr">${h(app.foto.cr||"Unsplash")}</div></div>`:""}
       <div class="box">
-        <label>${h(T(L,"lang"))}</label>
+        <label>${D(L,"lang")}</label>
         <div class="row" id="lgs">${spr.map(l=>`<button class="chip${l===L?" on":""}" data-l="${l}">${FLAG[l]||""} ${h(LANGS.find(x=>x[0]===l)[1])}</button>`).join("")}</div>
-        ${opt.live?`<label>${h(T(L,"nick"))}</label>
+        ${opt.live?`<label>${D(L,"nick")}</label>
         <div class="row"><input id="nm" value="${h(nm)}" maxlength="18" class="grow"><button id="rnd">🎲</button></div>
-        <label>${h(T(L,"pick"))}</label>
+        <label>${D(L,"pick")}</label>
         <div class="avgrid" id="avg">${Array.from({length:12},(_,k)=>`<button data-a="${k}" class="${+an===k?"on":""}">${animalSVG(k,+fa)}</button>`).join("")}</div>
         <div class="cols" id="cls">${BGS.map((c,k)=>`<button data-c="${k}" style="background:${c}" class="${+fa===k?"on":""}"></button>`).join("")}</div>`:""}
-        ${opt.live&&opt.team?`<label>${h(T(L,"teamwahl"))}</label>
+        ${opt.live&&opt.team?`<label>${D(L,"teamwahl")}</label>
         <div class="teamwahl" id="tmw">${TEAMS.map((t,k)=>`<button data-t="${k}" class="${tm===k?"on":""}" style="background:color-mix(in srgb,${t[1]} 18%,var(--surface));border-color:${t[1]}">${h(t[0])}</button>`).join("")}</div>`:""}
-        ${app.profi!==false?`<label>${h(T(L,"stufe"))}</label>
+        ${app.profi!==false?`<label>${D(L,"stufe")}</label>
         <div class="lvl" id="lv">
-          <button data-v="basis" class="${lv==="basis"?"on":""}">🙂 ${h(T(L,"basis"))}<br><span class="muted" style="font-weight:400">${h(T(L,"basisTxt"))}</span></button>
-          <button data-v="profi" class="${lv==="profi"?"on":""}">🚀 ${h(T(L,"profi"))}<br><span class="muted" style="font-weight:400">${h(T(L,"profiTxt"))}</span></button>
+          <button data-v="basis" class="${lv==="basis"?"on":""}">🙂 ${D(L,"basis")}<br><span class="muted" style="font-weight:400">${D(L,"basisTxt")}</span></button>
+          <button data-v="profi" class="${lv==="profi"?"on":""}">🚀 ${D(L,"profi")}<br><span class="muted" style="font-weight:400">${D(L,"profiTxt")}</span></button>
         </div>`:""}
-        <button class="pri" id="go" style="width:100%;padding:15px;font-size:1.15rem;margin-top:12px">${h(T(L,"startBtn"))}</button>
+        <button class="pri" id="go" style="width:100%;padding:15px;font-size:1.15rem;margin-top:12px">${D(L,"startBtn")}</button>
         <div id="warn"></div>
       </div>`;
     r.querySelectorAll("#lgs button").forEach(b=>b.onclick=()=>{L=b.dataset.l;store("klalern_lang",L);mal();});
@@ -2878,9 +2887,9 @@ function spielerStart(app,opt){
     r.querySelector("#go").onclick=()=>{
       if(opt.live){
         nm=clean(r.querySelector("#nm").value,18)||randName();
-        if(badName(nm)){r.querySelector("#warn").innerHTML='<div class="fb bad">'+h(T(L,"badname"))+"</div>";return;}
+        if(badName(nm)){r.querySelector("#warn").innerHTML='<div class="fb bad">'+D(L,"badname")+"</div>";return;}
         store("klalern_name",nm);
-        if(opt.team&&tm<0){r.querySelector("#warn").innerHTML='<div class="fb bad">'+h(T(L,"teamwahl"))+"</div>";return;}
+        if(opt.team&&tm<0){r.querySelector("#warn").innerHTML='<div class="fb bad">'+D(L,"teamwahl")+"</div>";return;}
       }
       gestartet=true;opt.start({lang:L,level:lv,name:nm,av,tm});
     };
@@ -2953,7 +2962,7 @@ function liveApp(app,code,zust){
   const ref=params.get("a")||"";
   const fehler=(msg)=>{const r=$("phone");r.hidden=false;r.innerHTML=`<div class="box"><h3>Das hat nicht geklappt</h3><p>${h(msg)}</p><button onclick="location.href=location.origin+location.pathname">Zur Übersicht</button></div>`;};
   if(code){
-    const r=$("phone");r.hidden=false;r.innerHTML='<div class="box"><p>'+h(T(guessLang(),"wartenTafel"))+"</p></div>";
+    const r=$("phone");r.hidden=false;r.innerHTML='<div class="box"><p>'+D(guessLang(),"wartenTafel")+"</p></div>";
     (async()=>{
       try{
         const warte=new Promise(res=>{

@@ -1861,22 +1861,23 @@
      "#etbH .x{border:0;background:#13275a;color:#fff;border-radius:999px;min-width:30px;height:30px;font-size:15px;cursor:pointer;padding:0 10px}"+
      "#etbH .q{margin:6px 0 0;font-size:19px;line-height:1.35;font-weight:700}"+
      "#etbH .o{margin:6px 0 0;font-size:14px;line-height:1.35;color:#555}"+
+     "#etbH .o.ue{margin:4px 0 0;font-size:17px;line-height:1.35;font-weight:500;color:#8a2c8f;font-family:Georgia,'Noto Naskh Arabic','Noto Serif',serif;text-align:start}"+
      "#etbH .s{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}"+
      "#etbH .s button{border:1px solid #c9b46b;background:#fff;color:#13275a;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}"+
      "#etbH .s button.on{background:#13275a;color:#fff;border-color:#13275a}"+
      "#etbH.zu .q,#etbH.zu .o,#etbH.zu .s{display:none}"+
-     "@media(prefers-color-scheme:dark){#etbH{background:#2b2410;color:#fff2c4;border-color:#8a6200}#etbH .o{color:#cbbf95}#etbH .s button{background:#1c1a12;color:#fff2c4}}";
+     "@media(prefers-color-scheme:dark){#etbH{background:#2b2410;color:#fff2c4;border-color:#8a6200}#etbH .o{color:#cbbf95}#etbH .o.ue{color:#e3a6ff}#etbH .s button{background:#1c1a12;color:#fff2c4}}";
     var box=document.createElement("div");box.id="etbH";box.lang="de";
     function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
     function zeichne(){
       box.innerHTML="";box.className=zu?"zu":"";
-      var k=mk("div","k");var lab=mk("span",null,"💬 "+(LAB[L]||LAB.de));lab.dir=L==="ar"?"rtl":"ltr";
+      var k=mk("div","k");var lab=mk("span",null,"💬 "+LAB.de+(L!=="de"&&LAB[L]?" · "+LAB[L]:""));lab.dir="ltr";
       var x=mk("button","x",zu?"▾":"×");x.type="button";x.setAttribute("aria-label",zu?"Frage zeigen":"Frage einklappen");
       x.onclick=function(){zu=!zu;try{sessionStorage.setItem(ZK,zu?"1":"0");}catch(e){}zeichne();};
       k.appendChild(lab);k.appendChild(x);box.appendChild(k);
       var tr=L!=="de"&&T[L];
-      var q=mk("p","q",tr||d.q);q.lang=tr?L:(EN?"en":"de");q.dir=tr&&L==="ar"?"rtl":"ltr";box.appendChild(q);
-      if(tr){var o=mk("p","o",d.q);o.lang=EN?"en":"de";box.appendChild(o);}
+      var q=mk("p","q",d.q);q.lang=EN?"en":"de";q.dir="ltr";box.appendChild(q);
+      if(tr){var o=mk("p","o ue",tr);o.lang=L;o.dir="auto";box.appendChild(o);}
       var s=mk("div","s");
       ["de","ar","vi","uk","es","pt"].forEach(function(c){var b=mk("button",c===L?"on":"",c==="de"&&EN?"English":NAMEN[c]);b.type="button";b.lang=c;b.setAttribute("data-etb","1");b.onclick=function(){setze(c);};s.appendChild(b);});
       box.appendChild(s);
