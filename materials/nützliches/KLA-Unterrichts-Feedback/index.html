@@ -58,6 +58,10 @@ table.h{width:100%;border-collapse:collapse}
 table.h td{padding:6px 4px;border-top:1px solid var(--line)}
 @media(max-width:560px){.row{grid-template-columns:100px 1fr 62px}}
 @media print{header.top,.noprint,button{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+.ue{display:block;font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;font-style:normal;font-size:.88em;line-height:1.3;color:#8a2c8f;margin-top:2px;text-align:start}
+button.sel .ue,button.pri .ue{color:inherit;opacity:.9}
+button .ue{text-align:inherit}
+#hTitle .ue{font-size:.8em}
 </style>
 </head>
 <body>
@@ -1488,32 +1492,33 @@ function runStudent(){
   net.sub(code+"/ctl");
   if(store(doneKey))state="done";
   const tr=k=>(I18N[lang]&&I18N[lang][k])||I18N.de[k]||k;
+  const TD=k=>{const d=I18N.de[k]||k,t=tr(k);return h(d)+(lang!=="de"&&t&&t!==d?`<span class="ue" dir="auto" lang="${lang}">${h(t)}</span>`:"");};
   function setLang(l){lang=l;store("klafb_lang",l);render();}
   function btn(group,val,inner,sel){return `<button type="button" data-g="${group}" data-v="${val}" class="${sel?"sel":""}">${inner}</button>`;}
   function render(){
-    const root=$("sBody");root.setAttribute("dir",lang==="ar"?"rtl":"ltr");root.setAttribute("lang",lang);
-    $("hTitle").textContent=tr("title");
+    const root=$("sBody");root.setAttribute("dir","ltr");root.setAttribute("lang",lang);
+    $("hTitle").innerHTML=TD("title");
     if(!code){root.innerHTML=`<div class="msg">?</div>`;return;}
-    if(state==="done"){$("pg").style.width="100%";root.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3rem">🙏</div><h2>${h(tr("thanks"))}</h2><p>${h(tr("thanks2"))}</p></div>`;return;}
-    if(closed){root.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3rem">🔒</div><h2>${h(tr("closed"))}</h2></div>`;return;}
+    if(state==="done"){$("pg").style.width="100%";root.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3rem">🙏</div><h2>${TD("thanks")}</h2><p>${TD("thanks2")}</p></div>`;return;}
+    if(closed){root.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3rem">🔒</div><h2>${TD("closed")}</h2></div>`;return;}
     let o=`<div class="chips" style="margin-bottom:12px">`+langs.map(l=>`<button type="button" class="sm ${l===lang?"sel":""}" data-lang="${l}">${h(I18N[l].name)}</button>`).join("")+`</div>`;
-    o+=`<div class="anon"><span style="font-size:1.4rem">🔒</span><span>${h(tr("intro"))}</span></div>`;
+    o+=`<div class="anon"><span style="font-size:1.4rem">🔒</span><span>${TD("intro")}</span></div>`;
     QS.forEach(q=>{
-      o+=`<div class="q"><p class="t">${h(tr(q.t))}</p>`;
+      o+=`<div class="q"><p class="t">${TD(q.t)}</p>`;
       if(q.ty==="ag"){
-        o+=`<div class="grid">`+[1,2,3,4].map(v=>btn(q.id,v,`<span class="em">${EMO[v-1]}</span>${h(tr("ag"+v))}`,A[q.id]===v)).join("");
-        if(q.na)o+=btn(q.id,0,h(tr("na")),A[q.id]===0);
+        o+=`<div class="grid">`+[1,2,3,4].map(v=>btn(q.id,v,`<span class="em">${EMO[v-1]}</span>${TD("ag"+v)}`,A[q.id]===v)).join("");
+        if(q.na)o+=btn(q.id,0,TD("na"),A[q.id]===0);
         o+=`</div>`;
       }else{
-        o+=`<div class="grid ${q.o.length>3?"v":""}">`+q.o.map((k,i)=>btn(q.id,i+1,h(tr(k)),A[q.id]===i+1)).join("")+`</div>`;
+        o+=`<div class="grid ${q.o.length>3?"v":""}">`+q.o.map((k,i)=>btn(q.id,i+1,TD(k),A[q.id]===i+1)).join("")+`</div>`;
       }
       o+=`</div>`;
     });
-    o+=`<div class="q"><p class="t">${h(tr("q_chips"))}</p><div class="chips">`+CHIPS.map(c=>`<button type="button" data-chip="${c}" class="${CH.has(c)?"sel":""}">${h(tr(c))}</button>`).join("")+`</div></div>`;
-    o+=`<div class="q"><p class="t">${h(tr("q_keep"))}</p><textarea id="tKeep" maxlength="400">${h(T.keep)}</textarea></div>`;
-    o+=`<div class="q"><p class="t">${h(tr("q_change"))}</p><textarea id="tChange" maxlength="400">${h(T.change)}</textarea></div>`;
+    o+=`<div class="q"><p class="t">${TD("q_chips")}</p><div class="chips">`+CHIPS.map(c=>`<button type="button" data-chip="${c}" class="${CH.has(c)?"sel":""}">${TD(c)}</button>`).join("")+`</div></div>`;
+    o+=`<div class="q"><p class="t">${TD("q_keep")}</p><textarea id="tKeep" maxlength="400">${h(T.keep)}</textarea></div>`;
+    o+=`<div class="q"><p class="t">${TD("q_change")}</p><textarea id="tChange" maxlength="400">${h(T.change)}</textarea></div>`;
     if(warn)o+=`<div class="msg">${h(warn)}</div>`;
-    o+=`<div class="bigsend"><button type="button" class="pri" id="bSend">${h(tr("send"))}</button></div>`;
+    o+=`<div class="bigsend"><button type="button" class="pri" id="bSend">${TD("send")}</button></div>`;
     root.innerHTML=o;progress();
   }
   function progress(){const n=QS.filter(q=>A[q.id]!==undefined).length;$("pg").style.width=Math.round(100*n/QS.length)+"%";}
