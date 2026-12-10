@@ -1277,11 +1277,28 @@ function renderFach(){
  const src='uebersicht.html?embed=1&only=FACH'+(STUDENT?'&stu=1':'')+'&lang='+encodeURIComponent(lg);
  return `<div class="card" style="padding:0;overflow:hidden"><iframe title="Fachlageristen" src="${src}" style="width:100%;height:calc(100vh - 170px);min-height:560px;border:0;display:block;background:transparent" loading="lazy"></iframe></div><p class="small" style="text-align:center"><a href="uebersicht.html?only=FACH${STUDENT?'&stu=1':''}" target="_blank" rel="noopener">↗ ${STUDENT?'':'In eigenem Tab öffnen / '}uebersicht.html?only=FACH</a></p>`;
 }
+/* Abgleich Lehrer-/Schüleransicht: Die Schüleransicht liest stundenplan_backup.json aus dem Repository.
+   Weicht der Plan im Browser davon ab, zeigt die Lehreransicht einen Hinweis mit Export-Knopf. */
+let REMOTE_PLAN=null;
+const SYNC_SKIP=new Set(['mat','matBuilt','bearbeitet']);
+const SYNC_NAMES={chains:'Themenketten',slots:'Stundenraster',exams:'Klausuren',exkursionen:'Exkursionen',absences:'Fehltage',customDays:'freie Tage',inserts:'Einschübe',texts:'Einträge/Texte',wechsel:'Wochen-Umstellungen',tagesplaene:'Tagespläne',settings:'Einstellungen',trainer:'Klausurtrainer'};
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+function syncProj(st,k){const v=st[k];if(k==='tagesplaene'&&v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([d,t])=>[d,Object.assign({},t,{note:''})]));return v;}
+function syncDiff(){
+ if(STUDENT||!REMOTE_PLAN)return [];
+ const keys=new Set(Object.keys(state).concat(Object.keys(REMOTE_PLAN)));
+ return [...keys].filter(k=>!SYNC_SKIP.has(k)&&!/^seed/.test(k)&&canon(syncProj(state,k))!==canon(syncProj(REMOTE_PLAN,k)));
+}
+function syncBanner(){
+ const d=syncDiff();if(!d.length)return '';
+ const n=d.map(k=>SYNC_NAMES[k]||k).join(', ');
+ return `<div class="warn" style="margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span><b>Schüleransicht ist nicht aktuell.</b> Dein Plan weicht von <code>stundenplan_backup.json</code> im Repository ab (${esc(n)}). Bitte „Planungsdaten exportieren“ und die Datei im Repository ersetzen.</span><button class="btn pri" data-act="export">Planungsdaten exportieren</button></div>`;
+}
 function renderAll(){
  KV_EV=kvBuildEvents();renderHeader();renderTabs();
  const a=document.getElementById('app');
  if(LOAD_ERR)a.innerHTML='<div class="warn">Die Datei <b>stundenplan_backup.json</b> konnte nicht geladen werden. Sie muss im Repository neben der index.html liegen.</div>';
- else a.innerHTML=ui.tab==='lernstoff'?renderLernstoff():ui.tab==='fach'?renderFach():ui.tab==='woche'?renderWoche():ui.tab==='status'?renderStatus():ui.tab==='verlauf'?renderVerlauf():renderAdmin();
+ else a.innerHTML=syncBanner()+(ui.tab==='lernstoff'?renderLernstoff():ui.tab==='fach'?renderFach():ui.tab==='woche'?renderWoche():ui.tab==='status'?renderStatus():ui.tab==='verlauf'?renderVerlauf():renderAdmin());
  if(ui.tab==='admin')fillAdminForms();
  renderFoot();renderModal();kvLangFab();
 }
@@ -1483,6 +1500,7 @@ async function init(){
  }else{
   state=loadLocal();
   if(!state){try{state=await fetchJson();save();}catch(e){state=defaultState();}}
+  try{REMOTE_PLAN=await fetchJson();}catch(e){REMOTE_PLAN=null;}
   try{if(!localStorage.getItem('ueb_bearbeitet_v1')&&state.bearbeitet)localStorage.setItem('ueb_bearbeitet_v1',JSON.stringify(state.bearbeitet));}catch(e){}
  }
  await Promise.all([syncMat(state),loadEV()]);if(!STUDENT)save();

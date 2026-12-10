@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiSo 1 · Modul 8 – Der Tarifvertrag (Präsentation, läuft von allein)</title>
+<style>
+:root{--navy:#14213d;--navy2:#1d2f57;--gold:#fca311;--mint:#2ec4b6;--red:#e63946;--green:#2a9d55;--paper:#fffaf0;--ink:#14213d;--muted:#5b6785;--blue:#3a86ff;--pink:#ff5d8f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1428;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:var(--paper);border-radius:28px;overflow:hidden;box-shadow:0 20px 60px #0008}
+.slide{position:absolute;inset:0;padding:70px 90px;display:flex;flex-direction:column;color:var(--ink)}
+.slide.dark{background:radial-gradient(circle at 20% 20%,#28407a,var(--navy) 60%);color:#fff}
+h1{font-size:92px;line-height:1.05;margin:0 0 24px}
+h2{font-size:64px;margin:0 0 30px;line-height:1.1}
+h2 .tag{display:inline-block;font-size:28px;vertical-align:middle;background:var(--gold);color:var(--navy);padding:6px 16px;border-radius:30px;margin-right:16px;transform:translateY(-6px)}
+p,li{font-size:38px;line-height:1.35;margin:0 0 18px}
+ul{margin:0;padding-left:46px}
+b,.hl{color:#c2410c}
+.dark b,.dark .hl{color:var(--gold)}
+.small{font-size:28px;color:var(--muted)}
+.dark .small{color:#c9d3ee}
+.row{display:flex;gap:40px;align-items:stretch}
+.card{flex:1;background:#fff;border-radius:26px;padding:30px 34px;box-shadow:0 8px 24px #14213d22;border-top:12px solid var(--blue)}
+.card h3{font-size:38px;margin:0 0 14px}
+.card p,.card li{font-size:32px}
+.card.gold{border-color:var(--gold)}.card.mint{border-color:var(--mint)}.card.red{border-color:var(--red)}.card.green{border-color:var(--green)}.card.pink{border-color:var(--pink)}
+.big-emoji{font-size:120px;line-height:1}
+.merke{margin-top:auto;background:var(--gold);color:var(--navy);border-radius:22px;padding:22px 32px;font-size:36px;font-weight:700;display:flex;gap:20px;align-items:center;transform:rotate(-1deg)}
+.merke:before{content:"💡 Merke:";white-space:nowrap}
+.pruef{position:absolute;top:34px;right:40px;background:var(--red);color:#fff;font-weight:800;font-size:26px;padding:10px 20px;border-radius:14px;transform:rotate(4deg);box-shadow:0 6px 16px #e6394655}
+.pruef:before{content:"🎯 "}
+/* Einblenden nacheinander */
+.a{opacity:0;animation:pop .7s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.95)}to{opacity:1;transform:none}}
+.paused .a,.paused .float,.paused .bounce{animation-play-state:paused}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-16px)}}
+.bounce{display:inline-block;animation:bounce 1.4s ease-in-out infinite}
+@keyframes bounce{50%{transform:scale(1.15) rotate(-6deg)}}
+/* Personen */
+.azubi{flex:1;background:#fff;border-radius:26px;padding:26px;text-align:center;box-shadow:0 8px 24px #14213d22}
+.azubi .face{font-size:110px}
+.azubi h3{font-size:44px;margin:6px 0}
+.azubi p{font-size:28px;margin:6px 0}
+.azubi .money{font-size:44px;font-weight:800;color:var(--green)}
+.azubi .money.low{color:var(--red)}
+.stamp{display:inline-block;border:6px solid var(--green);color:var(--green);font-weight:900;font-size:34px;padding:6px 18px;border-radius:12px;transform:rotate(-8deg);margin-top:10px}
+.stamp.no{border-color:var(--red);color:var(--red)}
+/* Tauziehen */
+.vs{display:flex;align-items:center;gap:30px;margin-top:10px}
+.vs .side{flex:1;border-radius:30px;padding:30px;text-align:center;color:#fff}
+.vs .an{background:linear-gradient(135deg,#e63946,#ff7b54)}
+.vs .ag{background:linear-gradient(135deg,#3a86ff,#2ec4b6)}
+.vs .side .big-emoji{font-size:100px}
+.vs .side h3{font-size:46px;margin:10px 0}
+.vs .side p{font-size:30px;margin:6px 0}
+.vs .mid{font-size:90px;font-weight:900;color:var(--gold)}
+/* Pyramide */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.pyr div{color:#fff;font-weight:700;font-size:32px;padding:14px 0;text-align:center;border-radius:12px}
+/* Ablauf */
+.flow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.flow .st{background:#fff;border-radius:20px;padding:20px 22px;font-size:30px;font-weight:700;box-shadow:0 6px 18px #14213d22;text-align:center;min-width:200px}
+.flow .ar{font-size:44px;color:var(--gold)}
+/* Quiz */
+.quiz .q{font-size:52px;font-weight:800;margin:0 0 34px;line-height:1.2}
+.opts{display:flex;flex-direction:column;gap:20px}
+.opt{font-size:38px;background:#fff;color:var(--ink);border-radius:20px;padding:22px 30px;border:5px solid transparent;cursor:pointer;display:flex;gap:22px;align-items:center;transition:.4s}
+.opt .k{display:inline-flex;width:62px;height:62px;border-radius:50%;background:var(--navy2);color:#fff;align-items:center;justify-content:center;font-weight:800;flex:none}
+.opt.pick{border-color:var(--gold)}
+.opt.right{background:#d9f7e3;border-color:var(--green);transform:scale(1.03)}
+.opt.right .k{background:var(--green)}
+.opt.wrong{opacity:.35}
+.timer{position:absolute;top:60px;right:90px;width:130px;height:130px;border-radius:50%;background:conic-gradient(var(--gold) var(--p,100%),#ffffff22 0);display:flex;align-items:center;justify-content:center}
+.timer span{width:104px;height:104px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:900;color:#fff}
+.why{margin-top:26px;font-size:34px;background:#ffffff1a;border-left:10px solid var(--green);padding:18px 26px;border-radius:14px;opacity:0;transition:opacity .6s}
+.why.show{opacity:1}
+/* Spickzettel */
+.cheat{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.cheat div{font-size:25px;background:#fff;border-radius:14px;padding:10px 18px;box-shadow:0 4px 12px #14213d18;line-height:1.3}
+.cheat div b{color:#c2410c}
+/* Konfetti */
+.conf{position:absolute;top:-30px;width:16px;height:26px;border-radius:4px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(980px) rotate(720deg)}}
+/* Leiste */
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#0b1428;display:flex;align-items:center;gap:10px;padding:0 90px 0 16px;color:#fff;font-size:18px}
+#bar button{background:#1d2f57;color:#fff;border:none;border-radius:12px;height:46px;min-width:52px;font-size:22px;cursor:pointer;padding:0 14px}
+#bar button:hover{background:#28407a}
+#prog{flex:1;height:12px;background:#1d2f57;border-radius:8px;overflow:hidden;display:flex;gap:3px}
+#prog i{flex:1;background:#28407a;position:relative;cursor:pointer}
+#prog i.done{background:var(--gold)}
+#prog i b{position:absolute;inset:0;width:0;background:var(--gold)}
+#num{min-width:70px;text-align:center}
+#hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fca311;color:#14213d;font-weight:700;padding:8px 18px;border-radius:30px;font-size:18px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<div id="hint"></div>
+<div id="wrap"><div id="stage"></div></div>
+<div id="bar">
+  <button id="bFirst" title="Von vorn">⏮</button>
+  <button id="bPrev" title="Zurück (←)">◀</button>
+  <button id="bPlay" title="Pause / Weiter (Leertaste)">⏸</button>
+  <button id="bNext" title="Weiter (→)">▶</button>
+  <div id="prog"></div>
+  <span id="num"></span>
+  <button id="bSpeed" title="Tempo ändern">🚶 normal</button>
+  <button id="bFull" title="Vollbild">⛶</button>
+</div>
+<script>
+/* ===== Folien ===== Jede Folie: html (Text mit class="a" erscheint nacheinander), sek = Anzeigedauer bei normalem Tempo.
+   Quiz-Folien: quiz:{q,opts,right,why}. */
+const SLIDES=[
+{dark:1,sek:12,html:`
+  <div style="margin:auto 0">
+    <div class="big-emoji float a">📜💶</div>
+    <h1 class="a">Der Tarifvertrag</h1>
+    <p class="a" style="font-size:44px">Wer bestimmt eigentlich <b>mein Gehalt</b> und <b>meinen Urlaub</b>?</p>
+    <p class="small a">WiSo · 1. Ausbildungsjahr · Modul 8 · Alles, was du für die Prüfung brauchst</p>
+  </div>`},
+
+{sek:22,html:`
+  <h2 class="a"><span class="tag">Start</span>Drei Azubis – drei Verträge 🤔</h2>
+  <div class="row">
+    <div class="azubi a"><div class="face">👩‍🦰</div><h3>Lina</h3><p>Modehaus Kröger</p><div class="money">1.150 €</div><p>36 Urlaubstage</p></div>
+    <div class="azubi a"><div class="face">👩🏽</div><h3>Aylin</h3><p>Nordstadt-Kauf</p><div class="money">1.150 €</div><p>36 Urlaubstage</p></div>
+    <div class="azubi a"><div class="face">👦🏼</div><h3>Tom</h3><p>Kiosk &amp; More</p><div class="money low">viel weniger</div><p>nur Mindesturlaub</p></div>
+  </div>
+  <p class="a" style="margin-top:34px;font-size:42px">Gleicher Beruf, gleiches Jahr – <b>warum</b> bekommt Tom weniger?<br><span class="small">Die Antwort heißt: <b>Tarifvertrag</b>. Am Ende weißt du es!</span></p>`},
+
+{sek:20,html:`
+  <h2 class="a"><span class="tag">1</span>Was ist ein Tarifvertrag?</h2>
+  <div class="row">
+    <div class="a" style="flex:1.4">
+      <p>Ein Tarifvertrag ist ein <b>schriftlicher Vertrag</b>.</p>
+      <p>Er regelt die <b>Arbeitsbedingungen</b> für <b>viele</b> Beschäftigte auf einmal – zum Beispiel für den ganzen Einzelhandel.</p>
+      <p>Zum Beispiel: Gehalt 💶, Urlaub 🏖️, Arbeitszeit ⏰.</p>
+    </div>
+    <div class="big-emoji float a" style="font-size:200px;align-self:center">📜</div>
+  </div>
+  <div class="merke a">Arbeitsvertrag = für <u>eine</u> Person. Tarifvertrag = für <u>viele</u>.</div>`},
+
+{sek:24,html:`
+  <h2 class="a"><span class="tag">2</span>Wer macht den Tarifvertrag?</h2>
+  <p class="a">Die <b>Tarifpartner</b> (auch: <b>Sozialpartner</b>). Das sind zwei Seiten:</p>
+  <div class="vs">
+    <div class="side an a"><div class="big-emoji">✊</div><h3>Arbeitnehmer</h3><p><b style="color:#fff">Gewerkschaft</b></p><p>im Einzelhandel: <b style="color:#fff">ver.di</b></p></div>
+    <div class="mid a bounce">🤝</div>
+    <div class="side ag a"><div class="big-emoji">🏢</div><h3>Arbeitgeber</h3><p><b style="color:#fff">Arbeitgeberverband</b></p><p>im Einzelhandel: <b style="color:#fff">Handelsverband (HDE)</b><br>oder ein einzelner Arbeitgeber</p></div>
+  </div>
+  <div class="pruef a">Prüfung!</div>`},
+
+{dark:1,sek:22,html:`
+  <h2 class="a"><span class="tag">3</span>Tarifautonomie 🗽</h2>
+  <p class="a"><b>Autonomie</b> heißt: <b>selbst bestimmen</b>.</p>
+  <p class="a">Die Tarifpartner verhandeln <b>allein</b> über Löhne und Arbeitsbedingungen.</p>
+  <p class="a">Der <b>Staat mischt sich nicht ein</b>. 🙅 Die Regierung legt keine Gehälter im Einzelhandel fest.</p>
+  <p class="a">Grundlage: <b>Grundgesetz Artikel 9 Absatz 3</b> – die <b>Koalitionsfreiheit</b>. Jeder darf sich in Gewerkschaften oder Verbänden zusammenschließen.</p>
+  <div class="pruef a">Prüfung!</div>`},
+
+{quiz:{q:'Wer schließt im Einzelhandel einen Flächentarifvertrag ab?',opts:['Der Betriebsrat und der Chef','ver.di und der Handelsverband','Die Bundesregierung'],right:1,why:'Tarifpartner sind Gewerkschaft (ver.di) und Arbeitgeberverband (Handelsverband). Der Staat ist nicht dabei → Tarifautonomie.'}},
+
+{sek:22,html:`
+  <h2 class="a"><span class="tag">4</span>Die Arten: Manteltarifvertrag 🧥</h2>
+  <div class="row">
+    <div class="card gold a" style="flex:1.5"><h3>Was steht drin?</h3><ul>
+      <li>Arbeitszeit pro Woche ⏰</li><li>Urlaub 🏖️</li><li>Kündigungsfristen 📨</li><li>Zuschläge, z. B. für Nachtarbeit oder Sonntage 🌙</li><li>Probezeit</li></ul></div>
+    <div class="card mint a"><h3>Wie lange gilt er?</h3><p><b>lange</b> – meistens <b>mehrere Jahre</b> ⏳</p><p class="small">Diese Dinge ändern sich selten.</p></div>
+  </div>
+  <div class="merke a">Mantel = der „Rahmen“ – die allgemeinen Arbeitsbedingungen.</div>`},
+
+{sek:22,html:`
+  <h2 class="a"><span class="tag">5</span>Die Arten: Entgelttarifvertrag 💶</h2>
+  <p class="small a" style="margin-top:-18px">auch: Lohn- und Gehaltstarifvertrag</p>
+  <div class="row">
+    <div class="card green a" style="flex:1.5"><h3>Was steht drin?</h3><ul>
+      <li>Höhe von <b>Lohn</b> und <b>Gehalt</b></li><li>Höhe der <b>Ausbildungsvergütung</b> 🎓</li><li>z. B. Weihnachtsgeld, Urlaubsgeld</li></ul></div>
+    <div class="card red a"><h3>Wie lange gilt er?</h3><p><b>kurz</b> – meistens <b>1 bis 2 Jahre</b> ⌛</p><p class="small">Preise steigen – also wird oft neu verhandelt.</p></div>
+  </div>
+  <div class="merke a">Entgelt = Euro 💶. Geht es ums Geld → Entgelttarifvertrag.</div>`},
+
+{sek:20,html:`
+  <h2 class="a"><span class="tag">6</span>Gut zu wissen: Rahmentarifvertrag 🗂️</h2>
+  <p class="a">Im <b>Entgeltrahmentarifvertrag</b> (Lohn- und Gehaltsrahmen) steht, <b>welche Tätigkeit</b> in <b>welche Gehaltsgruppe</b> gehört.</p>
+  <div class="row a" style="margin-top:10px">
+    <div class="card"><h3>Gruppe 1</h3><p>einfache Tätigkeiten, z. B. Ware auffüllen</p></div>
+    <div class="card gold"><h3>Gruppe 2</h3><p>Verkäuferin / Verkäufer mit Abschluss</p></div>
+    <div class="card green"><h3>Gruppe 3</h3><p>mehr Verantwortung, z. B. Abteilungsleitung</p></div>
+  </div>
+  <p class="small a" style="margin-top:24px">Das nennt man <b>Eingruppierung</b>. Je mehr Verantwortung, desto höher die Gruppe – und das Gehalt. (Beispiel vereinfacht)</p>`},
+
+{quiz:{q:'Du willst wissen, wie viele Urlaubstage du hast. In welchem Tarifvertrag schaust du nach?',opts:['Im Entgelttarifvertrag','Im Manteltarifvertrag','Im Kaufvertrag'],right:1,why:'Urlaub, Arbeitszeit und Kündigungsfristen stehen im Manteltarifvertrag. Geld steht im Entgelttarifvertrag.'}},
+
+{quiz:{q:'Die Ausbildungsvergütung soll steigen. Welcher Tarifvertrag wird neu verhandelt?',opts:['Der Entgelttarifvertrag','Der Manteltarifvertrag','Der Arbeitsvertrag'],right:0,why:'Ausbildungsvergütung = Geld = Entgelt. Darum der Entgelttarifvertrag (Lohn- und Gehaltstarifvertrag).'}},
+
+{sek:22,html:`
+  <h2 class="a"><span class="tag">7</span>Für welches Gebiet gilt er? 🗺️</h2>
+  <div class="row">
+    <div class="card a"><h3>🗺️ Flächentarifvertrag</h3><p>Gewerkschaft + <b>Arbeitgeberverband</b></p><p>gilt für eine <b>ganze Branche</b> in einer <b>Region</b> (z. B. Einzelhandel in Bremen).</p></div>
+    <div class="card pink a"><h3>🏠 Haustarifvertrag</h3><p class="small" style="margin-top:-8px">auch: Firmentarifvertrag</p><p>Gewerkschaft + <b>ein einzelnes Unternehmen</b></p><p>gilt nur für <b>dieses eine Unternehmen</b>.</p></div>
+  </div>
+  <div class="merke a">Fläche = viele Betriebe. Haus = ein Betrieb.</div>`},
+
+{dark:1,sek:12,html:`
+  <div style="margin:auto 0;text-align:center">
+    <div class="big-emoji bounce a">❓</div>
+    <h1 class="a" style="font-size:80px">Und jetzt die wichtigste Frage:</h1>
+    <p class="a" style="font-size:52px">Für <b>wen</b> gilt der Tarifvertrag?</p>
+    <p class="small a">Wir lösen das Rätsel von Lina, Aylin und Tom.</p>
+  </div>`},
+
+{sek:24,html:`
+  <h2 class="a"><span class="tag">8</span>Weg 1: Tarifbindung – beide sind Mitglied</h2>
+  <div class="row" style="align-items:center">
+    <div class="azubi a" style="flex:.8"><div class="face">👩‍🦰</div><h3>Lina</h3><div class="stamp">Tarif gilt ✔</div></div>
+    <div style="flex:2">
+      <p class="a">✊ Lina ist Mitglied der <b>Gewerkschaft ver.di</b>.</p>
+      <p class="a">🏢 Ihr Betrieb ist Mitglied im <b>Handelsverband</b>.</p>
+      <p class="a">➡️ <b>Beide</b> sind Mitglied in einem Tarifpartner. Dann gilt der Tarifvertrag <b>direkt</b>.</p>
+    </div>
+  </div>
+  <div class="merke a">Tarifgebunden = Arbeitnehmer in der Gewerkschaft UND Arbeitgeber im Verband.</div>`},
+
+{sek:24,html:`
+  <h2 class="a"><span class="tag">9</span>Weg 2: Es steht im Arbeitsvertrag</h2>
+  <div class="row" style="align-items:center">
+    <div class="azubi a" style="flex:.8"><div class="face">👩🏽</div><h3>Aylin</h3><div class="stamp">Tarif gilt ✔</div></div>
+    <div style="flex:2">
+      <p class="a">Aylin ist <b>nicht</b> in der Gewerkschaft. 🤷‍♀️</p>
+      <p class="a">Aber in ihrem Arbeitsvertrag steht:<br><i>„Es gelten die Tarifverträge des Einzelhandels.“</i> 📝</p>
+      <p class="a">➡️ Der Vertrag <b>verweist</b> auf den Tarifvertrag. Also gilt er auch für Aylin.</p>
+    </div>
+  </div>
+  <div class="merke a">Viele Betriebe zahlen allen Tarif – auch Leuten ohne Gewerkschaft.</div>`},
+
+{sek:26,html:`
+  <h2 class="a"><span class="tag">10</span>Weg 3: Allgemeinverbindlichkeit 🏛️</h2>
+  <p class="a">Das <b>Bundesministerium für Arbeit und Soziales</b> kann einen Tarifvertrag für <b>allgemeinverbindlich</b> erklären.</p>
+  <p class="a">Das passiert auf <b>Antrag</b> der Tarifpartner, wenn es im <b>öffentlichen Interesse</b> ist.</p>
+  <p class="a">➡️ Dann gilt der Tarifvertrag für <b>alle</b> Arbeitnehmer und Arbeitgeber der Branche – <b>auch ohne Mitgliedschaft</b>.</p>
+  <div class="merke a">Allgemeinverbindlich = gilt für ALLE in der Branche.</div>
+  <div class="pruef a">Prüfung!</div>`},
+
+{sek:24,html:`
+  <h2 class="a"><span class="tag">11</span>Und Tom? 😕</h2>
+  <div class="row" style="align-items:center">
+    <div class="azubi a" style="flex:.8"><div class="face">👦🏼</div><h3>Tom</h3><div class="stamp no">kein Tarif ✘</div></div>
+    <div style="flex:2">
+      <p class="a">❌ Tom ist nicht in der Gewerkschaft.<br>❌ Der Kiosk ist nicht im Verband.<br>❌ Im Vertrag steht nichts vom Tarif.</p>
+      <p class="a">➡️ Für Tom gelten <b>nur die Gesetze</b>:</p>
+      <ul class="a"><li>Mindesturlaub (Bundesurlaubsgesetz / Jugendarbeitsschutzgesetz)</li><li>Mindestvergütung für Azubis (Berufsbildungsgesetz)</li></ul>
+    </div>
+  </div>
+  <div class="merke a">Gesetz = das Minimum. Tarifvertrag = meistens mehr.</div>`},
+
+{quiz:{q:'Jana ist in keiner Gewerkschaft. Ihr Chef ist in keinem Verband. Trotzdem gilt für sie der Tarifvertrag. Warum?',opts:['Weil sie Azubi ist','Weil der Tarifvertrag allgemeinverbindlich erklärt wurde','Weil der Betriebsrat das will'],right:1,why:'Wenn das Bundesministerium für Arbeit und Soziales den Tarifvertrag für allgemeinverbindlich erklärt, gilt er für alle in der Branche.'}},
+
+{sek:26,html:`
+  <h2 class="a"><span class="tag">12</span>Zwei wichtige Regeln ⚖️</h2>
+  <div class="row">
+    <div class="card red a"><h3>🔒 Unabdingbarkeit</h3><p>Der Tarifvertrag ist das <b>Minimum</b>.</p><p>Der Arbeitsvertrag darf <b>nicht schlechter</b> sein.</p><p class="small">Tarif: 36 Tage Urlaub → Vertrag: 30 Tage? ❌ Gilt nicht. Du bekommst 36.</p></div>
+    <div class="card green a"><h3>👍 Günstigkeitsprinzip</h3><p>Abweichen ist <b>nur erlaubt</b>, wenn es <b>besser</b> für den Arbeitnehmer ist.</p><p class="small">Tarif: 36 Tage → Vertrag: 38 Tage? ✔ Es gelten 38.</p></div>
+  </div>
+  <div class="merke a">Es gilt immer die Regel, die für dich günstiger ist.</div>
+  <div class="pruef a">Prüfung!</div>`},
+
+{sek:22,html:`
+  <h2 class="a"><span class="tag">13</span>Friedenspflicht 🕊️</h2>
+  <p class="a">Solange der Tarifvertrag <b>läuft</b>, gilt die <b>Friedenspflicht</b>.</p>
+  <p class="a">Das heißt: <b>kein Streik</b> ✊❌ und <b>keine Aussperrung</b> 🔒❌ wegen der Dinge, die im Vertrag geregelt sind.</p>
+  <p class="a">Erst wenn der Tarifvertrag <b>gekündigt</b> ist und abgelaufen ist, darf wieder gestreikt werden.</p>
+  <div class="merke a">Laufender Tarifvertrag = Ruhe. Erst danach Streik möglich.</div>`},
+
+{sek:24,html:`
+  <h2 class="a"><span class="tag">14</span>Was gilt zuerst? 🔺</h2>
+  <div class="row" style="align-items:center">
+    <div class="pyr" style="flex:1.2">
+      <div class="a" style="width:38%;background:#14213d">Grundgesetz</div>
+      <div class="a" style="width:54%;background:#1d2f57">Gesetze (z. B. BUrlG)</div>
+      <div class="a" style="width:70%;background:#c2410c">Tarifvertrag</div>
+      <div class="a" style="width:86%;background:#2a9d55">Betriebsvereinbarung</div>
+      <div class="a" style="width:100%;background:#3a86ff">Arbeitsvertrag</div>
+    </div>
+    <div style="flex:1">
+      <p class="a">Oben steht das <b>höhere</b> Recht.</p>
+      <p class="a">Was unten steht, darf <b>nicht schlechter</b> sein als das, was oben steht.</p>
+      <p class="a">Besser darf es immer sein 👍 (<b>Günstigkeitsprinzip</b>).</p>
+    </div>
+  </div>`},
+
+{quiz:{q:'Im Tarifvertrag stehen 36 Werktage Urlaub. In Mios Arbeitsvertrag stehen 30. Wie viele Tage bekommt Mio?',opts:['30 Tage – der Arbeitsvertrag zählt','24 Tage – das Gesetz zählt','36 Tage – der Tarifvertrag ist das Minimum'],right:2,why:'Der Arbeitsvertrag darf nicht schlechter sein als der Tarifvertrag (Unabdingbarkeit). Mio bekommt 36 Tage – wenn der Tarifvertrag für ihn gilt.'}},
+
+{quiz:{q:'Der Tarifvertrag läuft noch 8 Monate. ver.di will jetzt für mehr Geld streiken. Geht das?',opts:['Ja, streiken ist immer erlaubt','Nein, es gilt die Friedenspflicht','Ja, wenn der Chef zustimmt'],right:1,why:'Während der Laufzeit gilt die Friedenspflicht: kein Streik und keine Aussperrung über geregelte Themen.'}},
+
+{sek:22,html:`
+  <h2 class="a"><span class="tag">Ausblick</span>Wenn der Tarifvertrag abläuft … ⏰</h2>
+  <div class="flow">
+    <div class="st a">📨 Kündigung</div><div class="ar a">➜</div>
+    <div class="st a">🗣️ Verhandlung</div><div class="ar a">➜</div>
+    <div class="st a">🧑‍⚖️ Schlichtung</div><div class="ar a">➜</div>
+    <div class="st a">🗳️ Urabstimmung</div><div class="ar a">➜</div>
+    <div class="st a">✊ Streik</div><div class="ar a">➜</div>
+    <div class="st a">📜 neuer Tarifvertrag</div>
+  </div>
+  <p class="a" style="margin-top:40px">Wie Streik und Arbeitskampf genau funktionieren, lernst du in <b>Modul 9</b>. 🚀</p>`},
+
+{sek:40,html:`
+  <h2 class="a" style="margin-bottom:16px;font-size:54px">📝 Dein Spickzettel für die Prüfung</h2>
+  <div class="cheat">
+    <div class="a"><b>Tarifpartner:</b> Gewerkschaft (ver.di) + Arbeitgeberverband (Handelsverband) oder einzelner Arbeitgeber</div>
+    <div class="a"><b>Tarifautonomie:</b> Tarifpartner verhandeln ohne Staat (Art. 9 Abs. 3 GG)</div>
+    <div class="a"><b>Manteltarifvertrag:</b> Arbeitszeit, Urlaub, Kündigungsfristen, Zuschläge – lange Laufzeit</div>
+    <div class="a"><b>Entgelttarifvertrag:</b> Lohn, Gehalt, Ausbildungsvergütung – kurze Laufzeit</div>
+    <div class="a"><b>Rahmentarifvertrag:</b> Gehaltsgruppen, Eingruppierung</div>
+    <div class="a"><b>Fläche / Haus:</b> ganze Branche in einer Region / ein Unternehmen</div>
+    <div class="a"><b>Gilt für:</b> Mitglieder beider Seiten, Verweis im Arbeitsvertrag, Allgemeinverbindlichkeit</div>
+    <div class="a"><b>Allgemeinverbindlich:</b> Arbeitsministerium – dann gilt er für alle in der Branche</div>
+    <div class="a"><b>Unabdingbarkeit:</b> Arbeitsvertrag nicht schlechter als Tarif</div>
+    <div class="a"><b>Günstigkeitsprinzip:</b> besser für Arbeitnehmer ist erlaubt</div>
+    <div class="a"><b>Friedenspflicht:</b> kein Streik während der Laufzeit</div>
+    <div class="a"><b>Ohne Tarif:</b> nur die Gesetze (Mindeststandard)</div>
+  </div>`},
+
+{dark:1,sek:14,end:1,html:`
+  <div style="margin:auto 0;text-align:center">
+    <div class="big-emoji bounce a">🏆</div>
+    <h1 class="a">Super – du bist prüfungsfit!</h1>
+    <p class="a" style="font-size:44px">Jetzt weißt du, warum Lina und Aylin mehr bekommen als Tom. 😉</p>
+    <p class="small a">Weiter üben: Selbsttest und Tarifvertrag-Quiz zu Modul 8 · Die Präsentation startet gleich von vorn.</p>
+  </div>`}
+];
+
+/* ===== Steuerung ===== */
+const QZ_THINK=15, QZ_SHOW=9;               /* Sekunden: Nachdenken / Lösung zeigen */
+const SPEEDS=[{f:1,l:'🚶 normal'},{f:0.75,l:'🐢 langsam'},{f:1.35,l:'🐇 schnell'}];
+let sp=0,cur=0,playing=true,elapsed=0,total=0,last=performance.now(),qState=null;
+const stage=document.getElementById('stage'),prog=document.getElementById('prog');
+SLIDES.forEach((s,i)=>{const e=document.createElement('i');e.innerHTML='<b></b>';e.title='Folie '+(i+1);e.onclick=()=>go(i);prog.appendChild(e);});
+
+function dur(s){return s.quiz?QZ_THINK+QZ_SHOW:s.sek;}
+function fit(){const w=innerWidth,h=innerHeight-64;const k=Math.min(w/1600,h/900)*0.97;stage.style.transform='scale('+k+')';}
+addEventListener('resize',fit);fit();
+
+function render(){
+  const s=SLIDES[cur];qState=null;
+  let html;
+  if(s.quiz){
+    const q=s.quiz;
+    html=`<div class="slide dark quiz"><h2 class="a"><span class="tag">Quiz</span>Was meinst du? 🤔</h2>
+      <div class="timer a"><span id="tnum">${QZ_THINK}</span></div>
+      <div class="q a">${q.q}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<div class="opt a" data-i="${i}"><span class="k">${'ABC'[i]}</span>${o}</div>`).join('')}</div>
+      <div class="why" id="why">✅ ${q.why}</div></div>`;
+    qState={revealed:false};
+  }else html=`<div class="slide${s.dark?' dark':''}">${s.html}</div>`;
+  stage.innerHTML=html;
+  stage.querySelectorAll('.a').forEach((e,i)=>e.style.animationDelay=(0.25+i*(s.quiz?0.35:0.9)/speedF())+'s');
+  stage.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(qState.revealed)return;stage.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));o.classList.add('pick');});
+  if(s.end)confetti();
+  elapsed=0;total=dur(s);
+  [...prog.children].forEach((e,i)=>{e.classList.toggle('done',i<cur);e.firstChild.style.width='0';});
+  document.getElementById('num').textContent=(cur+1)+' / '+SLIDES.length;
+}
+function speedF(){return SPEEDS[sp].f;}
+function reveal(){
+  if(!qState||qState.revealed)return;qState.revealed=true;
+  const r=SLIDES[cur].quiz.right;
+  stage.querySelectorAll('.opt').forEach(o=>o.classList.add(+o.dataset.i===r?'right':'wrong'));
+  document.getElementById('why').classList.add('show');
+  const t=document.getElementById('tnum');if(t)t.textContent='✔';
+}
+function go(i){cur=(i+SLIDES.length)%SLIDES.length;render();}
+function tick(now){
+  const dt=(now-last)/1000;last=now;
+  if(playing){
+    elapsed+=dt*speedF();
+    const s=SLIDES[cur];
+    if(s.quiz){
+      const left=Math.max(0,Math.ceil(QZ_THINK-elapsed));
+      const t=document.getElementById('tnum'),tm=stage.querySelector('.timer');
+      if(!qState.revealed&&t){t.textContent=left;tm.style.setProperty('--p',(100*Math.max(0,1-elapsed/QZ_THINK))+'%');}
+      if(elapsed>=QZ_THINK)reveal();
+    }
+    prog.children[cur].firstChild.style.width=Math.min(100,100*elapsed/total)+'%';
+    if(elapsed>=total)go(cur+1);
+  }
+  requestAnimationFrame(tick);
+}
+function setPlay(p){playing=p;document.getElementById('bPlay').textContent=p?'⏸':'▶️';stage.classList.toggle('paused',!p);hint(p?'▶ läuft weiter':'⏸ Pause – Leertaste drückt weiter');}
+let ht;function hint(t){const h=document.getElementById('hint');h.textContent=t;h.style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>h.style.opacity=0,1600);}
+function next(){const s=SLIDES[cur];if(s.quiz&&!qState.revealed){reveal();elapsed=QZ_THINK;return;}go(cur+1);}
+function confetti(){const c=['#fca311','#2ec4b6','#e63946','#3a86ff','#ff5d8f','#2a9d55'];for(let i=0;i<90;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*1600+'px';d.style.background=c[i%c.length];d.style.animationDuration=(2.5+Math.random()*3)+'s';d.style.animationDelay=(Math.random()*1.5)+'s';stage.firstChild.appendChild(d);}}
+
+document.getElementById('bFirst').onclick=()=>go(0);
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bNext').onclick=next;
+document.getElementById('bPlay').onclick=()=>setPlay(!playing);
+document.getElementById('bSpeed').onclick=()=>{sp=(sp+1)%SPEEDS.length;document.getElementById('bSpeed').textContent=SPEEDS[sp].l;hint('Tempo: '+SPEEDS[sp].l);};
+document.getElementById('bFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+addEventListener('keydown',e=>{
+  if(e.key===' '){e.preventDefault();setPlay(!playing);}
+  else if(e.key==='ArrowRight'||e.key==='PageDown')next();
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);
+  else if(e.key==='f')document.getElementById('bFull').click();
+});
+render();requestAnimationFrame(t=>{last=t;tick(t);});
+</script>
+<script src="qr_button.js"></script>
+</body>
+</html>
