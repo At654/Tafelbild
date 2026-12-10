@@ -1762,6 +1762,15 @@ let PSENT=null,PST=null,BSA={};
 const LT={left:null,end:0,iv:null};
 function ltFmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
 function ltTick(){const el=$("lesetimer");if(LT.end){LT.left=Math.ceil((LT.end-Date.now())/1000);if(LT.left<=0){LT.left=0;LT.end=0;clearInterval(LT.iv);}}if(el){el.textContent=ltFmt(LT.left);el.classList.toggle("zero",LT.left===0&&!LT.end);}}
+/* Lesezeit mit Bildern: öffnet die App „KLA-Lesezeit-Motivation“ als Vollbild über der Tafel (Timer läuft weiter) */
+function lzKlasse(){const c=(typeof LANGS!=="undefined"?LANGS:[]).map(x=>x[0]);return c.includes("vi")||c.includes("ar")?"V26/2":c.includes("es")||c.includes("pt")||c.includes("ru")?"V26/1":"";}
+function lzOpen(r){if(document.getElementById("lzov"))return;const left=LT.end?Math.max(0,Math.round((LT.end-Date.now())/1000)):(LT.left==null?r.min*60:LT.left);
+  const q="?embed=1&min="+r.min+"&rest="+left+"&run=1"+(lzKlasse()?"&klasse="+encodeURIComponent(lzKlasse()):"");
+  const ov=document.createElement("div");ov.id="lzov";ov.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000";
+  const f=document.createElement("iframe");f.src=encodeURI("materials/nützliches/KLA-Lesezeit-Motivation/index.html")+q;f.allow="fullscreen; autoplay";f.style.cssText="border:0;width:100%;height:100%;display:block";ov.append(f);document.body.append(ov);
+  LT.left=left;LT.end=left>0?Date.now()+left*1000:0;clearInterval(LT.iv);if(LT.end)LT.iv=setInterval(ltTick,500);ltTick();}
+window.addEventListener("message",e=>{const d=e.data;if(!d||d.lz!=="close")return;const ov=document.getElementById("lzov");if(ov)ov.remove();
+  LT.left=Math.max(0,d.left|0);clearInterval(LT.iv);LT.end=d.run&&LT.left>0?Date.now()+LT.left*1000:0;if(LT.end)LT.iv=setInterval(ltTick,500);ltTick();});
 T.info={
   noLock:true,
   phone(r,ctx,send){const box=h("div",null,h("p",{class:"karte"},r.text));if(r.sub)box.append(h("p",{class:"sub"},r.sub));
@@ -1774,7 +1783,8 @@ T.info={
       box.append(h("div",{class:"bigtimer",id:"lesetimer"},ltFmt(LT.left)),
         h("div",{class:"rundenleiste"},h("button",{class:"btn prim",onclick:()=>{if(LT.end)return;if(!LT.left)LT.left=r.min*60;LT.end=Date.now()+LT.left*1000;clearInterval(LT.iv);LT.iv=setInterval(ltTick,500);ltTick();}},"Start"),
           h("button",{class:"btn",onclick:()=>{LT.end=0;clearInterval(LT.iv);ltTick();}},"Pause"),
-          h("button",{class:"btn",onclick:()=>{LT.end=0;clearInterval(LT.iv);LT.left=r.min*60;ltTick();}},"Zurücksetzen")));}
+          h("button",{class:"btn",onclick:()=>{LT.end=0;clearInterval(LT.iv);LT.left=r.min*60;ltTick();}},"Zurücksetzen"),
+          h("button",{class:"btn",style:"background:#2f6b45;color:#fff;border-color:#7fe09a",title:"Vollbild mit wechselnden Bildern aus euren Ländern, Mut-Sprüchen, Timer und Uhrzeit",onclick:()=>lzOpen(r)},"🌄 Mit Bildern & Sprüchen")));}
     if(r.ergebnis){const per={};r.ergebnis.forEach(i=>{const a=BSA[i]||{};for(const c in a){per[c]=per[c]||0;if(a[c]===CFG.runden[i].ok)per[c]++;}});
       const n=r.ergebnis.length,cnt=new Array(n+1).fill(0);Object.values(per).forEach(k=>{if(k>=0&&k<=n)cnt[k]++;});const tot=Object.keys(per).length;
       const bars=h("div",{class:"bars"});for(let k=n;k>=0;k--){const p=tot?Math.round(cnt[k]/tot*100):0;
