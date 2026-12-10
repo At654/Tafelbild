@@ -160,7 +160,6 @@ input[type=text],input[type=number]{font:inherit;font-size:20px;padding:12px;bor
 .scorebox{margin:14px 0;padding:16px;border:2px solid var(--accent);border-radius:12px;text-align:center;background:var(--panel)}
 .scorebox .big{font-size:56px;font-weight:800;line-height:1.1;direction:ltr;unicode-bidi:isolate}
 :lang(ti){font-family:"Noto Sans Ethiopic","Kefa","Nyala","Abyssinica SIL","Ethiopia Jiret",system-ui,sans-serif}
-:lang(ru),:lang(es),:lang(pt){font-family:inherit}
 
 .chat{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-align:left}
 .chat .b{max-width:88%;padding:9px 13px;border-radius:16px;font-size:18px;line-height:1.35}
@@ -190,9 +189,12 @@ input[type=text],input[type=number]{font:inherit;font-size:20px;padding:12px;bor
 
 :lang(tr) .who{text-transform:none}
 /* Sprachen */
-.dd{display:none}
-body.showde .dd{display:block;font-size:.72em;font-weight:400;line-height:1.3;opacity:.82;margin-top:2px;direction:ltr;text-align:left;unicode-bidi:isolate}
-body.showde .chat .dd,body.showde .glied .dd{text-align:left}
+/* UE-DE-OBEN */
+.dd{display:block;font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;font-style:normal;font-size:.86em;line-height:1.3;color:#8a2c8f;margin-top:2px;unicode-bidi:isolate;text-align:start;opacity:1}
+:root[data-theme="dark"] .dd{color:#e3a6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dd{color:#e3a6ff}}
+.send .dd,.verd .dd{color:inherit;opacity:.92}
+.chip .dd{color:#ffe9a8}
 :lang(ar){font-family:"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,system-ui,sans-serif}
 .langbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:560px;margin:10px auto 0;padding-inline:16px}
 .langbar button{padding:8px 14px;border:2px solid var(--line);border-radius:99px;background:var(--panel);color:var(--fg);font-size:16px;font-weight:600}
@@ -1478,13 +1480,15 @@ let LANG="de",SHOWDE=false,LANGSET=false;
 try{const l=localStorage.getItem("lf4live:lang");if(l&&LANGS.some(x=>x[0]===l)){LANG=l;LANGSET=true;}SHOWDE=localStorage.getItem("lf4live:showde")==="1";}catch(e){}
 function saveLang(){try{localStorage.setItem("lf4live:lang",LANG);localStorage.setItem("lf4live:showde",SHOWDE?"1":"0");}catch(e){}}
 const UIT={"waehle": ["Sprache wählen", "Elige tu idioma", "Escolha seu idioma", "Выбери язык", "ቋንቋኻ ምረጽ"], "zeigeDe": ["Deutsch zeigen", "Mostrar alemán", "Mostrar alemão", "Показать немецкий", "ጀርመንኛ ኣርኢ"], "los": ["Gleich geht’s los", "Enseguida empezamos", "Já vamos começar", "Сейчас начнём", "ሕጂ ክንጅምር ኢና"], "warte": ["Warte, bis die Lehrkraft startet.", "Espera a que el profesor inicie.", "Espere até o professor iniciar.", "Подожди, пока учитель начнёт.", "ኣቲ መምህር ክሳብ ዝጅምር ተጸበ።"], "runde": ["Runde {a} von {b}", "Ronda {a} de {b}", "Rodada {a} de {b}", "Раунд {a} из {b}", "ዙር {a} ካብ {b}"], "ang": ["Antwort ist angekommen. Schau zur Tafel!", "Tu respuesta llegó. ¡Mira la pizarra!", "Sua resposta chegou. Olhe para o quadro!", "Ответ получен. Смотри на доску!", "መልስኻ በጽሔ። ናብ ሰሌዳ ርአ!"], "aufl": ["Auflösung:", "Solución:", "Solução:", "Решение:", "መፍትሒ፦"], "verb": ["verbunden", "conectado", "conectado", "подключено", "ተራኺቡ"], "keinev": ["keine Verbindung", "sin conexión", "sem conexão", "нет связи", "ርክብ የለን"], "verbinde": ["verbinde …", "conectando …", "conectando …", "подключение …", "ይራኸብ ኣሎ …"], "abweich": ["Abweichungen senden", "Enviar diferencias", "Enviar diferenças", "Отправить отличия", "ፍልልያት ለኣኽ"], "antippen": [" – antippen", " – toca", " – toque", " – нажми", " – ጠውቕ"], "abschick": ["Abschicken", "Enviar", "Enviar", "Отправить", "ልኣኽ"], "linie": ["Linie setzen", "Poner la línea", "Colocar a linha", "Поставить линию", "መስመር ኣንብር"], "tagab": ["Tag abschicken", "Enviar el día", "Enviar o dia", "Отправить день", "መዓልቲ ልኣኽ"], "markiert": ["{n} markiert", "{n} marcados", "{n} marcados", "отмечено: {n}", "{n} ምልክት ተገይሩ"], "fertig": ["Fertig – senden", "Listo – enviar", "Pronto – enviar", "Готово – отправить", "ዛዚሙ – ልኣኽ"], "wortph": ["ein bis drei Wörter", "de una a tres palabras", "de uma a três palavras", "от одного до трёх слов", "ካብ ሓደ ክሳብ ሰለስተ ቃላት"], "wortsend": ["Senden (bis zu 3 Begriffe)", "Enviar (hasta 3 términos)", "Enviar (até 3 termos)", "Отправить (до 3 понятий)", "ልኣኽ (ክሳብ 3 ቃላት)"], "ergph": ["Ergebnis", "Resultado", "Resultado", "Результат", "ውጽኢት"], "rechenweg": ["Euer Rechenweg: ", "Vuestro cálculo: ", "Seu cálculo: ", "Ваш ход вычисления: ", "መስርሕ ስሌትኩም፦ "], "ergsend": ["Ergebnis senden", "Enviar resultado", "Enviar resultado", "Отправить результат", "ውጽኢት ልኣኽ"], "rangsend": ["Reihenfolge senden", "Enviar orden", "Enviar ordem", "Отправить порядок", "ተኸተልቲ ልኣኽ"], "rangh": ["Tippe in der Reihenfolge: zuerst „{x}“.", "Toca en orden: primero «{x}».", "Toque na ordem: primeiro «{x}».", "Нажимай по порядку: сначала «{x}».", "ብተኸተልቲ ጠውቕ፦ መጀመርታ «{x}»።"], "steigt": ["↑ steigt", "↑ sube", "↑ sobe", "↑ растёт", "↑ ይዕቢ"], "sinkt": ["↓ sinkt", "↓ baja", "↓ desce", "↓ падает", "↓ ይወርድ"], "kettesend": ["Kette senden", "Enviar cadena", "Enviar cadeia", "Отправить цепочку", "ሰንሰለት ልኣኽ"], "verdsend": ["Verdacht abschicken", "Enviar sospecha", "Enviar suspeita", "Отправить догадку", "ጥርጣረ ልኣኽ"], "offen": ["Noch {n} offen", "Faltan {n}", "Faltam {n}", "Осталось: {n}", "{n} ተሪፉ"], "zuosend": ["Zuordnung senden", "Enviar asignación", "Enviar associação", "Отправить соотнесение", "ምድቢ ልኣኽ"], "team": ["Team", "Equipo", "Equipe", "Команда", "ጉጅለ"], "mitm": ["Mitmachen", "Participar", "Participar", "Участвовать", "ተሳተፍ"], "codeph": ["Code, z. B. K7QD", "Código, p. ej. K7QD", "Código, ex.: K7QD", "Код, напр. K7QD", "ኮድ፣ ንኣብነት K7QD"], "codeein": ["Code von der Tafel eingeben:", "Introduce el código de la pizarra:", "Digite o código do quadro:", "Введи код с доски:", "እቲ ካብ ሰሌዳ ዘሎ ኮድ ኣእቱ፦"], "azubi": ["Azubi", "Aprendiz", "Aprendiz", "Ученик", "ተለማማዲ"], "hint": ["Keine Anmeldung, keine Namen. Die Antworten laufen anonym über einen öffentlichen Nachrichtendienst und sind nach der Stunde weg.", "Sin registro, sin nombres. Las respuestas viajan de forma anónima por un servicio público de mensajes y desaparecen después de la clase.", "Sem cadastro, sem nomes. As respostas passam de forma anônima por um serviço público de mensagens e somem depois da aula.", "Без регистрации и без имён. Ответы передаются анонимно через открытую службу сообщений и исчезают после урока.", "ምዝገባ የለን፣ ስማት የለን። መልስታት ብዘይ ስም ብሓደ ህዝባዊ ኣገልግሎት መልእኽቲ ይሓልፉ፣ ድሕሪ እቲ ትምህርቲ ድማ ይጠፍኡ።"], "eyebrow": ["Lernfeld 4 · Modul {n} · Einstieg", "Campo de aprendizaje 4 · Módulo {n} · Introducción", "Campo de aprendizagem 4 · Módulo {n} · Introdução", "Учебная область 4 · Модуль {n} · Вступление", "ዓውዲ ትምህርቲ 4 · ሞዱል {n} · መእተዊ"], "lehr": ["Lehrkraft", "Docente", "Professor(a)", "Учитель", "መምህር"], "lehrtxt": ["Am Beamer starten. Die Tafel zeigt den QR-Code und die Antworten der Klasse.", "Iniciar en el proyector. La pizarra muestra el código QR y las respuestas de la clase.", "Iniciar no projetor. O quadro mostra o código QR e as respostas da turma.", "Запустить на проекторе. Доска показывает QR-код и ответы класса.", "ኣብ ፕሮጀክተር ጀምር። ሰሌዳ ኮድ QR ከምኡ ድማ መልስታት ክፍሊ የርእይ።"], "tafelst": ["Tafel starten", "Iniciar pizarra", "Iniciar quadro", "Запустить доску", "ሰሌዳ ጀምር"], "punkte": ["Du hast {a} von {b} richtig.", "Has acertado {a} de {b}.", "Você acertou {a} de {b}.", "Правильных ответов: {a} из {b}.", "ካብ {b} {a} ቅኑዕ መሊስካ።"], "weiterA": ["Weiter mit den Aufgaben im Arbeitsblatt.", "Sigue con las tareas de la hoja de trabajo.", "Continue com as tarefas da folha de exercícios.", "Продолжай с заданиями в рабочем листе.", "ምስ ዕዮታት ኣብ ወረቐት ስራሕ ቀጽል።"], "nochmal": ["Lies die Stellen im Text noch einmal, bevor du die Aufgaben machst.", "Lee otra vez esos pasajes del texto antes de hacer las tareas.", "Leia de novo essas partes do texto antes de fazer as tarefas.", "Перечитай эти места в тексте, прежде чем делать задания.", "ቅድሚ ዕዮታት ምስራሕካ እቲ ቦታታት ኣብ ጽሑፍ ከም ብሓድሽ ኣንብብ።"]};
-function U(k,v){const e=UIT[k];if(!e)return k;let s=e[LI[LANG]]||e[0];if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+function U(k,v){const e=UIT[k];if(!e)return k;const f=t=>{if(v)for(const x in v)t=t.split("{"+x+"}").join(v[x]);return t;};const d=f(e[0]),t=e[LI[LANG]]?f(e[LI[LANG]]):"";return LANG==="de"||!t||t===d?d:d+MARK+t;}
+function UJ(k,v){return String(U(k,v)).split(MARK).join(" · ");}
 function plain(s){if(LANG==="de"||typeof s!=="string")return s;const t=TR[s];if(!t)return s;return t[LI[LANG]-1]||s;}
-function trs(s){if(LANG==="de"||typeof s!=="string")return s;const t=TR[s];if(!t)return s;const x=t[LI[LANG]-1];if(!x||x===s)return s;return x+MARK+s;}
+function trs(s){if(LANG==="de"||typeof s!=="string")return s;const t=TR[s];if(!t)return s;const x=t[LI[LANG]-1];if(!x||x===s)return s;return s+MARK+x;}
+function blob(s){if(LANG==="de"||typeof s!=="string")return s;const x=plain(s);if(!x||x===s||/<svg|<img/i.test(s))return x;return s+'<div class="dd" dir="auto" lang="'+LANG+'">'+x+'</div>';}
 const PLAINK=new Set(["bild","daten","xLabel","yLabel","okText","svg"]);
-const SKIPK=new Set(["typ","id","farbe","ok"]);
+const SKIPK=new Set(["typ","id","farbe","ok","unit"]);
 function trObj(o,key){
-  if(typeof o==="string"){if(SKIPK.has(key))return o;return PLAINK.has(key)?plain(o):trs(o);}
+  if(typeof o==="string"){if(SKIPK.has(key))return o;if(key==="bild"||key==="daten")return blob(o);return PLAINK.has(key)?plain(o):trs(o);}
   if(Array.isArray(o))return o.map(x=>trObj(x,key));
   if(o&&typeof o==="object"){const c={};for(const k in o){
       if(k==="hot"){c[k]=o[k].map(x=>Object.assign({},x,{label:plain(x.label),erkl:x.erkl?plain(x.erkl):x.erkl}));continue;}
@@ -1494,7 +1498,7 @@ function trObj(o,key){
   return o;}
 const RTC={};
 function RT(i){const k=LANG+":"+i;return RTC[k]||(RTC[k]=LANG==="de"?CFG.runden[i]:trObj(CFG.runden[i]));}
-function mkHtml(s){s=String(s);const i=s.indexOf(MARK);if(i<0)return s;return s.slice(0,i)+'<span class="dd" dir="ltr">'+s.slice(i+1).split(MARK).join(" ")+'</span>';}
+function mkHtml(s){s=String(s);const i=s.indexOf(MARK);if(i<0)return s;return s.slice(0,i)+'<span class="dd" dir="auto" lang="'+LANG+'">'+s.slice(i+1).split(MARK).join(" ")+'</span>';}
 function mkAttr(s){return typeof s==="string"?s.split(MARK)[0]:s;}
 
 /* ---------------- Netz: MQTT über WebSocket (wie Ecken-Sortierer), Ausweich: BroadcastChannel ---------------- */
@@ -1554,7 +1558,7 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(c
     if(c.nodeType){e.append(c);continue;}
     const s=String(c),i=s.indexOf(MARK);
     if(i<0){e.append(document.createTextNode(s));continue;}
-    e.append(h("span",{class:"tt"},s.slice(0,i)),h("span",{class:"dd",dir:"ltr"},s.slice(i+1).split(MARK).join(" ")));}
+    e.append(h("span",{class:"tt"},s.slice(0,i)),h("span",{class:"dd",dir:"auto",lang:LANG},s.slice(i+1).split(MARK).join(" ")));}
   return e;}
 function store(k,v,ses){try{const st=ses?sessionStorage:localStorage;if(v===undefined)return JSON.parse(st.getItem(k));st.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function clean(s,max){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max);}
@@ -1632,7 +1636,7 @@ function kurveSvg(r,values,rev){const W=900,H=380,L=60,B=40,top=20,maxY=r.maxY;c
 T.kurve={
   phone(r,ctx,send){const out=h("div",{class:"big tabnum",style:"text-align:center"});const sc=h("div",{class:"scene"});
     const s=h("input",{type:"range",class:"slider",min:0,max:r.maxY,step:r.step||5,value:Math.round(r.maxY/2)});
-    const upd=()=>{out.textContent=s.value+" "+(r.unit||"");sc.innerHTML=kurveSvg(r,[Number(s.value)],false);};s.oninput=upd;upd();
+    const upd=()=>{out.textContent=s.value+" "+mkAttr(r.unit||"");sc.innerHTML=kurveSvg(r,[Number(s.value)],false);};s.oninput=upd;upd();
     return h("div",null,h("p",{class:"karte"},r.text),r.sub?h("p",{class:"sub"},r.sub):null,sc,out,s,h("button",{class:"send",onclick:()=>{if(ctx.sent)return;ctx.sent=true;send(Number(s.value));}},U("linie")));},
   board(r,ans,rev){const v=vals(ans).filter(x=>typeof x==="number");const m=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
     return h("div",null,h("p",{class:"karte"},r.text),h("div",{class:"scene",html:kurveSvg(r,v,rev)}),h("p",{class:"stat"},"Antworten: ",h("b",null,v.length),"  ·  Mittelwert: ",h("b",null,m==null?"–":fmt(m,0)+" "+(r.unit||""))));}
@@ -1661,7 +1665,7 @@ function sceneEl(r,sel,cnt,rev,onTap){const w=h("div",{class:"scene",html:r.svg}
   return w;}
 T.suchbild={
   phone(r,ctx,send){const sel=new Set();const box=h("div",null,h("p",{class:"karte"},r.text));
-    const tap=(id,g)=>{if(ctx.sent)return;if(sel.has(id)){sel.delete(id);g.classList.remove("sel");}else{sel.add(id);g.classList.add("sel");}zahlEl.textContent=U("markiert",{n:sel.size});};
+    const tap=(id,g)=>{if(ctx.sent)return;if(sel.has(id)){sel.delete(id);g.classList.remove("sel");}else{sel.add(id);g.classList.add("sel");}zahlEl.replaceChildren(h("span",null,U("markiert",{n:sel.size})));};
     const zahlEl=h("div",{class:"stat"},U("markiert",{n:0}));
     if(r.timer){const bar=h("i");box.append(h("div",{class:"timer"},bar));requestAnimationFrame(()=>{bar.style.transition="width "+r.timer+"s linear";bar.style.width="0%";});ctx.timeout=setTimeout(()=>{if(!ctx.sent){ctx.sent=true;send([...sel]);}},r.timer*1000);}
     box.append(sceneEl(r,sel,null,false,tap),zahlEl,h("button",{class:"send",onclick:()=>{if(ctx.sent)return;ctx.sent=true;clearTimeout(ctx.timeout);send([...sel]);}},U("fertig")));return box;},
@@ -1685,7 +1689,7 @@ T.wolke={
 /* --- duell: zwei Teams rechnen mit verschiedenen Formeln --- */
 T.duell={
   phone(r,ctx,send){const tm=ctx.team;const t=r.teams[tm];const inp=h("input",{type:"text",inputmode:"decimal",placeholder:U("ergph"),id:"d"+tm});
-    return h("div",null,h("div",{class:"chip",style:"display:inline-block;margin-bottom:8px"},U("team")+" "+t.name),h("p",{class:"karte"},r.text),h("div",{class:"daten",html:r.daten}),
+    return h("div",null,h("div",{class:"chip",style:"display:inline-block;margin-bottom:8px"},UIT.team[0]+" "+t.name),h("p",{class:"karte"},r.text),h("div",{class:"daten",html:r.daten}),
       h("p",{class:"sub",style:"margin-top:10px"},h("b",null,U("rechenweg")),t.aufgabe),inp,h("button",{class:"send",onclick:()=>{const v=zahl(inp.value);if(v==null||ctx.sent)return;ctx.sent=true;send({t:tm,v});}},U("ergsend")));},
   board(r,ans,rev){const by=[[],[]];vals(ans).forEach(a=>{if(a&&(a.t===0||a.t===1)&&typeof a.v==="number")by[a.t].push(a.v);});
     const col=(i)=>{const v=by[i],t=r.teams[i];const m=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
@@ -1739,7 +1743,7 @@ T.sortier={
       r.kats.forEach((k,j)=>{seg.append(h("button",{onclick:()=>{if(ctx.sent)return;a[i]=j;[...seg.children].forEach((c,x)=>c.classList.toggle("sel",x===j));chk();}},k));});
       row.append(seg);list.append(row);});
     const btn=h("button",{class:"send",disabled:true,onclick:()=>{if(ctx.sent||a.includes(null))return;ctx.sent=true;send(a.slice());}},"");
-    const chk=()=>{const off=a.filter(x=>x==null).length;btn.disabled=off>0;btn.textContent=off>0?U("offen",{n:off}):U("zuosend");};
+    const chk=()=>{const off=a.filter(x=>x==null).length;btn.disabled=off>0;btn.replaceChildren(h("span",null,off>0?U("offen",{n:off}):U("zuosend")));};
     box.append(list,btn);chk();return box;},
   board(r,ans,rev){const n=r.items.length,m=r.kats.length;const c=r.items.map(()=>new Array(m).fill(0));let k=0;
     vals(ans).forEach(a=>{if(Array.isArray(a)&&a.length===n){k++;a.forEach((j,i)=>{if(j>=0&&j<m)c[i][j]++;});}});
@@ -1844,7 +1848,7 @@ const MI_UI={
  ru:{dein:"Твой ответ:",ok:"Верно!",part:"Частично верно",bad:"Не совсем.",wahr:"Правильно:",zeit:"Время вышло – ответа нет",von:"{a} из {b}",keine:"ничего",mark:"Отмечено: {n}",zuv:"Лишних отметок: {n}"},
  ti:{dein:"መልስኻ:",ok:"ቅኑዕ!",part:"ከፊሉ ቅኑዕ",bad:"ኣይቅኑዕን።",wahr:"ቅኑዕ መልሲ:",zeit:"ግዜ ወዲኡ – መልሲ የለን",von:"{a} ካብ {b}",keine:"ዋላ ሓንቲ",mark:"{n} ምልክት ተገይሩ",zuv:"ዝያዳ ምልክት: {n}"}
 };
-function mU(k,v){let s=(MI_UI[typeof LANG!=="undefined"?LANG:"de"]||MI_UI.de)[k];if(s==null)s=MI_UI.de[k];if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+function mU(k,v){const L=typeof LANG!=="undefined"?LANG:"de";const f=t=>{if(t==null)return "";if(v)for(const x in v)t=t.split("{"+x+"}").join(v[x]);return t;};const d=f(MI_UI.de[k]),t=f((MI_UI[L]||{})[k]);return L==="de"||!t||t===d?d:d+'<span class="dd" dir="auto" lang="'+L+'">'+t+'</span>';}
 function mEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function mT(s){const e=mEsc(s);return typeof mkHtml==="function"?mkHtml(e):e;}
 function mN(x,d){return typeof fmt==="function"?fmt(x,d):String(x);}
@@ -1898,7 +1902,7 @@ function phone(code){
   const root=$("app");const cidKey="lf4live:cid";let cid=store(cidKey,undefined,true);if(!cid){cid="c"+rnd(9);store(cidKey,cid,true);}
   const st={rid:null,cur:-1,rev:false};const sent=store("lf4live:sent:"+CFG.id,undefined,true)||{};PSENT=sent;PST=st;
   let up=null,main=null;
-  function setNet(){const d=$("netdot"),t=$("netst");if(d)d.className="dot"+(up?" up":"");if(t&&t.lastChild)t.lastChild.textContent=up===null?U("verbinde"):(up?U("verb"):U("keinev"));}
+  function setNet(){const d=$("netdot"),t=$("netst");if(d)d.className="dot"+(up?" up":"");if(t&&t.lastChild)t.lastChild.textContent=up===null?UJ("verbinde"):(up?UJ("verb"):UJ("keinev"));}
   const net=new Net((t,p)=>{if(t===code+"/state"&&p&&p.t==="state"){const changed=p.rid!==st.rid||p.cur!==st.cur;st.rid=p.rid;st.cur=p.cur;st.rev=p.rev;if(changed)draw();else drawRev();}},
     (s)=>{up=s.up>0;setNet();if(s.up)hello(true);});
   function hello(need){net.pub(code+"/hi",need?{cid,need:true,l:LANG}:{cid,l:LANG});}
@@ -1906,13 +1910,12 @@ function phone(code){
   function key(){return st.rid+":"+st.cur;}
   function langBar(){const bar=h("div",{class:"langbar",dir:"ltr"});
     LANGS.forEach(([c,n])=>bar.append(h("button",{class:c===LANG?"on":"",lang:c,"aria-pressed":c===LANG?"true":"false",onclick:()=>{LANG=c;LANGSET=true;saveLang();build();hello(true);}},n)));
-    if(LANG!=="de"){const cb=h("input",{type:"checkbox",id:"showde"});cb.checked=SHOWDE;cb.onchange=()=>{SHOWDE=cb.checked;saveLang();document.body.classList.toggle("showde",SHOWDE);};bar.append(h("label",{dir:LANG==="ar"?"rtl":"ltr"},cb,U("zeigeDe")));}
     return bar;}
   function build(){
     root.innerHTML="";document.body.classList.toggle("showde",SHOWDE&&LANG!=="de");
     document.documentElement.lang=LANG;
-    const top=h("div",{class:"top"},h("span",{class:"chip"},"LF "+CFG.lf+" · M"+CFG.modul),h("span",{class:"name",style:"font-size:22px"},LANG==="de"?CFG.name:plain(CFG.name)),h("span",{class:"spacer"}),h("span",{class:"stat",id:"netst"},h("span",{class:"dot",id:"netdot"}),""));
-    main=h("main",{class:"phone",id:"pm",dir:LANG==="ar"?"rtl":"ltr",lang:LANG});
+    const top=h("div",{class:"top"},h("span",{class:"chip"},"LF "+CFG.lf+" · M"+CFG.modul),h("span",{class:"name",style:"font-size:22px"},trs(CFG.name)),h("span",{class:"spacer"}),h("span",{class:"stat",id:"netst"},h("span",{class:"dot",id:"netdot"}),""));
+    main=h("main",{class:"phone",id:"pm",dir:"ltr",lang:LANG});
     root.append(top,h("div",{class:"stripe"}));
     if(LANGSET)root.append(langBar());
     root.append(main);setNet();draw();}
@@ -1944,7 +1947,7 @@ function start(){
   function view(){root.innerHTML="";
   const inp=h("input",{type:"text",id:"codeIn",maxlength:6,placeholder:U("codeph"),autocomplete:"off"});
   const bar=h("div",{class:"langbar",dir:"ltr"});LANGS.forEach(([c,n])=>bar.append(h("button",{class:c===LANG?"on":"",lang:c,onclick:()=>{LANG=c;LANGSET=true;saveLang();view();}},n)));
-  root.append(h("div",{class:"stripe"}),h("div",{class:"start",dir:LANG==="ar"?"rtl":"ltr",lang:LANG},bar,h("div",{class:"leit"},U("eyebrow",{n:CFG.modul})),h("h1",{class:"frage"},LANG==="de"?CFG.name:plain(CFG.name)),h("p",{class:"sub"},LANG==="de"?CFG.intro:plain(CFG.intro)),
+  root.append(h("div",{class:"stripe"}),h("div",{class:"start",dir:"ltr",lang:LANG},bar,h("div",{class:"leit"},U("eyebrow",{n:CFG.modul})),h("h1",{class:"frage"},trs(CFG.name)),h("p",{class:"sub"},trs(CFG.intro)),
     h("div",{class:"card"},h("div",{class:"leit"},U("azubi")),h("p",null,U("codeein")),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(BR?"&broker="+encodeURIComponent(BR):""));params.set("s",c);phone(c);}}},U("mitm"))),
     h("div",{class:"card"},h("div",{class:"leit"},"Lehrkraft"),h("p",null,"Am Beamer starten. Die Tafel zeigt den QR-Code und die Antworten der Klasse."),h("button",{class:"btn prim",onclick:board},"Tafel starten")),
     h("p",{class:"hint"},U("hint"))));}

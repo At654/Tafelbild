@@ -186,8 +186,10 @@ details.pz{margin-top:12px}
 @media(max-width:520px){table.mt.lt{width:100%;table-layout:fixed;font-size:.85rem}table.mt.lt th,table.mt.lt td{padding:6px 4px;overflow-wrap:break-word;hyphens:auto}}
 
 /* Sprachen */
-.dd{display:none}
-body.showde .dd,.dd.show{display:block;font-size:.72em;font-weight:400;line-height:1.25;opacity:.85;margin-top:2px;direction:ltr;text-align:left;unicode-bidi:isolate}
+.dd,body.showde .dd,.dd.show{display:block;font-size:.86em;line-height:1.3;margin-top:2px;unicode-bidi:isolate;text-align:start;font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;font-style:normal;color:#8a2c8f}
+:root[data-theme="dark"] .dd{color:#e3a6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dd{color:#e3a6ff}}
+.pbtn .dd,button.pri .dd,.btn .dd{color:inherit;opacity:.9}
 .bg.trb button{min-height:132px;font-size:.8rem;padding:5px}
 .bg.trb button .dd{font-size:.76em;opacity:.9}
 .neg-box .dd.show,.pbtn .dd.show{font-size:.62em;font-weight:400}
@@ -1922,11 +1924,12 @@ const MERK_TR={ar:"<div class=\"merk\"><b>تذكّر:</b> اللغة هي أهم
 let LANG="de",SHOWDE=false,LANGSET=false;
 try{const l=localStorage.getItem("stoerer:lang");if(l&&["de","ar","vi","tr"].includes(l)){LANG=l;LANGSET=true;}SHOWDE=localStorage.getItem("stoerer:showde")==="1";}catch(e){}
 function saveLang(){try{localStorage.setItem("stoerer:lang",LANG);localStorage.setItem("stoerer:showde",SHOWDE?"1":"0");}catch(e){}}
-function u(k,v){const e=UIB[k];if(!e)return k;let s=e[{de:0,ar:1,vi:2,tr:3}[LANG]]||e[0];if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+function u1(k,v){const e=UIB[k];if(!e)return k;let s=e[{de:0,ar:1,vi:2,tr:3}[LANG]]||e[0];if(v)for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s;}
+function u(k,v){const e=UIB[k];if(!e)return k;const f=t=>{if(v)for(const x in v)t=t.split("{"+x+"}").join(v[x]);return t;};const d=f(e[0]),t=e[{de:0,ar:1,vi:2,tr:3}[LANG]];if(LANG==="de"||!t||t===e[0])return d;return d+'<span class="dd" dir="auto" lang="'+LANG+'">'+f(t)+'</span>';}
 function uh(k,v){return LANG==="de"?u(k,v):u(k,v);}
 function pl_(s){if(LANG==="de")return s;const t=TRB[s];return t?t[{ar:0,vi:1,tr:2}[LANG]]:s;}
-function tx(s){if(LANG==="de"||!TRB[s])return h(s);return h(pl_(s))+'<span class="dd" dir="ltr">'+h(s)+'</span>';}
-function txd(s){if(LANG==="de"||!TRB[s])return h(s);return h(pl_(s))+'<span class="dd show" dir="ltr">'+h(s)+'</span>';}
+function tx(s){if(LANG==="de"||!TRB[s])return h(s);return h(s)+'<span class="dd" dir="auto" lang="'+LANG+'">'+h(pl_(s))+'</span>';}
+function txd(s){if(LANG==="de"||!TRB[s])return h(s);return h(s)+'<span class="dd show" dir="auto" lang="'+LANG+'">'+h(pl_(s))+'</span>';}
 function phoneApp(){
   $("phone").hidden=false;
   const KEY="stoererbingo_p_"+roomCode+(params.get("t")||"");
@@ -1953,14 +1956,14 @@ function phoneApp(){
   const marks=m=>{const k=m.card.join(",");if(!me.mk||me.mk.k!==k){me.mk={k,x:[]};store(KEY,me);}return me.mk.x;};
   function keyOf(){if(!LANGSET)return "lang";if(!me.nick)return "join"+LANG+SHOWDE;if(!S)return "wait"+LANG+SHOWDE;const m=mine();
     return JSON.stringify([LANG,SHOWDE,S.ph,m,S.so,S.soOpen,S.rs,S.rv,S.rvOpen,S.rvL,S.q,S.qOpen,(S.ans||[]).includes(me.pid),S.sc?S.sc[me.pid]:0,lnEdit,rpEdit,me.mk,claim,fail]);}
-  function langbar(){return `<div class="langbar" dir="ltr">${[["de","Deutsch"],["ar","العربية"],["vi","Tiếng Việt"],["tr","Türkçe"]].map(([c,n])=>`<button data-l="${c}" lang="${c}" class="${c===LANG?"on":""}">${n}</button>`).join("")}${LANG!=="de"?`<label dir="${LANG==="ar"?"rtl":"ltr"}"><input type="checkbox" id="showde" ${SHOWDE?"checked":""}> ${u("deutschzeigen")}</label>`:""}</div>`;}
+  function langbar(){return `<div class="langbar" dir="ltr">${[["de","Deutsch"],["ar","العربية"],["vi","Tiếng Việt"],["tr","Türkçe"]].map(([c,n])=>`<button data-l="${c}" lang="${c}" class="${c===LANG?"on":""}">${n}</button>`).join("")}</div>`;}
   function render(){const k=keyOf();if(k===lastKey)return;lastKey=k;const P=$("phone");
-    P.dir=LANG==="ar"?"rtl":"ltr";P.lang=LANG;document.documentElement.lang=LANG;document.body.classList.toggle("showde",SHOWDE&&LANG!=="de");
+    P.dir="ltr";P.lang=LANG;document.documentElement.lang=LANG;document.body.classList.toggle("showde",SHOWDE&&LANG!=="de");
     if(!LANGSET){P.dir="ltr";P.innerHTML=`<h2>Sprache wählen · اختر لغتك · Chọn ngôn ngữ · Dil seç</h2><div class="chooser">${[["de","Deutsch"],["ar","العربية"],["vi","Tiếng Việt"],["tr","Türkçe"]].map(([c,n])=>`<button data-l="${c}" lang="${c}">${n}</button>`).join("")}</div>`;return;}
     const sc=S&&S.sc&&S.sc[me.pid];
     const top=`<div class="ph-top" dir="ltr"><span>${u("top",{c:roomCode})}</span><span>${h(me.nick||"")}${sc?` · ${sc[0]} ${LANG==="ar"?"نقطة":LANG==="vi"?"điểm":LANG==="tr"?"puan":"P."}`:""}</span></div>`+langbar();
     if(!me.nick){P.innerHTML=top+`<h2>${u("title")}</h2><p>${u("nickask")}</p>
-      <input id="nk" maxlength="16" placeholder="${h(u("nickph"))}" autocomplete="off"><div style="height:10px"></div><button class="pri" id="bJ" style="width:100%">${u("join")}</button>`;
+      <input id="nk" maxlength="16" placeholder="${h(u1("nickph"))}" autocomplete="off"><div style="height:10px"></div><button class="pri" id="bJ" style="width:100%">${u("join")}</button>`;
       $("bJ").onclick=()=>{const n=clean($("nk").value,16);if(!n)return;me.nick=n;store(KEY,me);hello();lastKey="";render();};return;}
     if(!S){P.innerHTML=top+`<p>${u("verb")}</p>`;return;}
     const m=mine();
@@ -1984,7 +1987,7 @@ function phoneApp(){
     P.innerHTML=top+`<h2>${u("lastbuy")}</h2><p>${u("wiewar")}</p>
       <input type="range" id="rg" min="0" max="100" value="${lnD.v}" aria-label="Meinungslinie" style="direction:ltr">
       <div class="rg-l" style="direction:ltr"><span style="color:var(--fo)">${u("super")}</span><span style="color:var(--st)">${u("nie")}</span></div>
-      <label style="display:block;margin-top:14px"><b>${u("einwort")}</b><input id="lw" maxlength="20" value="${h(lnD.w)}" placeholder="${h(u("einwortph"))}" autocomplete="off"></label>
+      <label style="display:block;margin-top:14px"><b>${u("einwort")}</b><input id="lw" maxlength="20" value="${h(lnD.w)}" placeholder="${h(u1("einwortph"))}" autocomplete="off"></label>
       <div style="height:12px"></div><button class="pri" id="bS" style="width:100%">${u("senden")}</button>`;
     $("rg").oninput=e=>{lnD.v=+e.target.value;};$("lw").oninput=e=>{lnD.w=e.target.value;};
     $("bS").onclick=()=>{const w=clean(lnD.w,20);pending={msg:{k:"ln",v:lnD.v,w},done:()=>S.ph!==1||(mine()||{}).ln};send(pending.msg);
@@ -2022,9 +2025,9 @@ function phoneApp(){
   }
 
   /* ---------- 4 Reparieren ---------- */
-  function hint(t){const out=[];if(!/\b(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer)\b/.test(t))out.push(u("hint1"));
-    if(/\b(nicht|kein|keine|keinen|nie|leider)\b/i.test(t))out.push(u("hint2"));
-    if(/\b(man)\b/.test(t))out.push(u("hint3"));
+  function hint(t){const out=[];if(!/\b(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer)\b/.test(t))out.push(u1("hint1"));
+    if(/\b(nicht|kein|keine|keinen|nie|leider)\b/i.test(t))out.push(u1("hint2"));
+    if(/\b(man)\b/.test(t))out.push(u1("hint3"));
     return t.trim().length<8?"":out.length?out.map(x=>"• "+h(x)).join("<br>"):u("hintok");}
   function rRep(P,top,m){
     const R=REP[m.rp!=null?m.rp:0];
@@ -2034,7 +2037,7 @@ function phoneApp(){
       if(m.vt){P.innerHTML=top+`<h2>${u("stimme")}</h2><p>${u("wartest")}</p>`;return;}
       P.innerHTML=top+`<h2>${u("welchrep")}</h2><div class="neg-box">„${txd(RV.t)}“</div>
         ${L.map((t,i)=>i===m.mi?`<div class="pbtn own" dir="ltr">${h(t)}<br><small class="muted">${u("deine")}</small></div>`:`<button class="pbtn ${vSel[S.rv]===i?"sel":""}" dir="ltr" data-i="${i}">${h(t)}</button>`).join("")||`<p>${u("nochkeine")}</p>`}`;
-      P.querySelectorAll("button.pbtn").forEach(b=>b.onclick=()=>{const i=S.rv,c=+b.dataset.i;vSel[i]=c;pending={msg:{k:"v",i,c},done:()=>S.rv!==i||!S.rvOpen||(mine()||{}).vt};send(pending.msg);b.textContent=u("gesendet");});return;}
+      P.querySelectorAll("button.pbtn").forEach(b=>b.onclick=()=>{const i=S.rv,c=+b.dataset.i;vSel[i]=c;pending={msg:{k:"v",i,c},done:()=>S.rv!==i||!S.rvOpen||(mine()||{}).vt};send(pending.msg);b.textContent=u1("gesendet");});return;}
     if(m.rpd&&!rpEdit){P.innerHTML=top+`<h2>${u("abgegeben")}</h2><div class="neg-box">„${txd(R.t)}“</div><div class="box" dir="ltr">${h(rpD.t)||u("antkam")}</div>
       <p class="muted">${u("gleichvote")}</p><button id="bE" style="width:100%">${u("aendern")}</button>`;$("bE").onclick=()=>{rpEdit=true;lastKey="";render();};return;}
     P.innerHTML=top+`<h2>${u("negpos")}</h2><p>${u("geht")}</p><div class="neg-box">„${txd(R.t)}“</div>
@@ -2046,7 +2049,7 @@ function phoneApp(){
       <div style="height:12px"></div><button class="pri" id="bS" style="width:100%">${u("abgeben")}</button>`;
     const ta=$("rt");ta.oninput=()=>{rpD.t=ta.value;$("hi").innerHTML=hint(ta.value);};$("rz").oninput=e=>{rpD.z=e.target.value;};
     P.querySelectorAll(".bk button").forEach(b=>b.onclick=()=>{let v=ta.value.replace(/[“"]\s*$/,"");if(!v.trim())v="„";v+=(v.endsWith("„")||v.endsWith(" ")?"":" ")+BAUK[+b.dataset.b].replace(/ …$/," ");ta.value=v;rpD.t=v;$("hi").innerHTML=hint(v);ta.focus();});
-    $("bS").onclick=()=>{const t=clean(rpD.t,180);if(t.length<4){ta.focus();return;}pending={msg:{k:"r",t,z:clean(rpD.z,220)},done:()=>S.ph!==4||S.rs!==0||(mine()||{}).rpd};send(pending.msg);rpEdit=false;$("bS").textContent=u("gesendet");};
+    $("bS").onclick=()=>{const t=clean(rpD.t,180);if(t.length<4){ta.focus();return;}pending={msg:{k:"r",t,z:clean(rpD.z,220)},done:()=>S.ph!==4||S.rs!==0||(mine()||{}).rpd};send(pending.msg);rpEdit=false;$("bS").textContent=u1("gesendet");};
   }
 
   /* ---------- 6 Prüfungs-Check ---------- */
@@ -2063,7 +2066,7 @@ function phoneApp(){
       const t=()=>{const s=Math.max(0,Math.ceil((qEnd-Date.now())/1000));if($("ptm"))$("ptm").textContent=s+" s";};t();clearInterval(window._pt);window._pt=setInterval(t,250);return;}
     const my=qSel[S.q],ok=my===Q.k;
     P.innerHTML=top+`<p class="muted">${u("fragevon",{a:S.q+1,b:QUIZ.length})}</p>
-      <div class="status ${my==null?"":ok?"ok":"bad"}">${my==null?u("keineant"):ok?"<b>"+u("richtigq")+"</b> +"+sc[2]+" "+h(u("punkte",{n:""}).trim()):"<b>"+u("falsch")+"</b>"}</div>
+      <div class="status ${my==null?"":ok?"ok":"bad"}">${my==null?u("keineant"):ok?"<b>"+u("richtigq")+"</b> +"+sc[2]+" "+h(u1("punkte",{n:""}).trim()):"<b>"+u("falsch")+"</b>"}</div>
       <p><b>${u("richtig",{x:tx(Q.o[Q.k])})}</b><br>${tx(Q.x)}</p>
       <div class="box"><div class="bigpts">${u("punkte",{n:sc[0]})}</div>${u("platzvon",{a:sc[1],b:S.np||"?"})}</div>`;
   }
