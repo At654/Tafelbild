@@ -205,6 +205,14 @@ td.f{background:color-mix(in srgb,var(--bad) 22%,var(--surface))}
 .colg button{width:38px;height:38px;border-radius:50%;padding:0;border:3px solid transparent}
 .colg button.on{border-color:var(--ink)}
 .pq{font-family:var(--display);font-weight:800;font-size:1.15rem;margin:4px 0 6px;line-height:1.2}
+.ue{display:block;font-family:Georgia,"Noto Naskh Arabic","Noto Serif",serif;font-weight:500;font-style:normal;color:#8a2c8f;font-size:.88em;line-height:1.3;margin-top:2px}
+:root[data-theme="dark"] .ue{color:#e3a6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ue{color:#e3a6ff}}
+.pbtn .ue,button.pri .ue,.banner .ue{color:#fff4a8}
+:root[data-theme="dark"] button.pri .ue{color:#4a0d63}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri .ue{color:#4a0d63}}
+.pbtn.o2 .ue{color:#6a1477}
+.ue[dir=rtl],.ue:lang(ar){font-size:1em}
 .pq2{font-size:.9rem;color:var(--muted);margin:-2px 0 6px}
 .pimg{display:block;width:100%;max-height:20vh;max-height:20dvh;object-fit:contain;border-radius:12px;background:#fff;margin-bottom:8px}
 .ptimer{height:8px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:4px 0 8px}
@@ -2735,7 +2743,7 @@ function phoneApp(){
   let S=null,M=null,QZ=null,IMG={},Sseq=-1,Mseq=-1,recvS=0,recvM=0,pend=[],L={q:null},J={err:0,langOpen:0},imgAsk={},lastKey="",rejoinT=0;
   const net=new Net(onMsg,c=>{if(c.up){net.sub(roomCode+"/st");net.sub(roomCode+"/qz");net.sub(roomCode+"/p/"+P.pid);}draw();});
   net.sub(roomCode+"/st");net.sub(roomCode+"/qz");net.sub(roomCode+"/p/"+P.pid);
-  const l=()=>P.l,T=k=>tr(P.l,k);
+  const l=()=>P.l,T=k=>tr(P.l,k),UE=t=>P.l!=="de"&&t?`<span class="ue" dir="auto" lang="${P.l}">${h(t)}</span>`:"",D=k=>h(UI.de[k]||k)+(P.l!=="de"&&UI[P.l]&&UI[P.l][k]?UE(UI[P.l][k]):""),TT=(o)=>h(tx(o,"de"))+(hasTr(o,P.l)?UE(tx(o,P.l)):"");
   const availLangs=()=>{if(!QZ||!QZ.qs)return LANGS;return LANGS.filter(([k])=>k==='de'||QZ.qs.some(q=>hasTr(q.q,k)||(q.ty==='info'&&hasTr(q.body,k))));};
 
   function onMsg(t,p){
@@ -2761,60 +2769,60 @@ function phoneApp(){
   function remaining(){ // Sekunden
     if(self()){return M&&M.qr!=null?Math.max(0,M.qr-(Date.now()-recvM)/1000):null;}
     return S&&S.rem!=null?Math.max(0,S.rem-(Date.now()-recvS)/1000):null;}
-  const dual=o=>{const t=tx(o,P.l);return `<span dir="auto" style="flex:1">${h(t)}${P.de&&P.l!=="de"&&hasTr(o,P.l)?`<small dir="ltr" style="display:block;font-weight:400;opacity:.85;font-size:.8em">${h(tx(o,"de"))}</small>`:""}</span>`;};
-  const plain=o=>h(tx(o,P.l));
+  const dual=o=>`<span dir="ltr" style="flex:1">${TT(o)}</span>`;
+  const plain=o=>TT(o);
   function top(){const ok=M&&M.ok;
-    return `<div class="ptop"><div class="me">${ok?`${avOf(P.a)}<span>${h(M.n||P.n)}</span>${M.tn?`<span class="pill" style="background:${TEAMS.find(t=>t[0]===M.tn)?TEAMS.find(t=>t[0]===M.tn)[1]:"#666"};${M.tn==="Gelb"?"color:#1a1200":""}">${h(M.tn)}</span>`:""}`:`<span>${h(T("join"))}</span>`}</div>
+    return `<div class="ptop"><div class="me">${ok?`${avOf(P.a)}<span>${h(M.n||P.n)}</span>${M.tn?`<span class="pill" style="background:${TEAMS.find(t=>t[0]===M.tn)?TEAMS.find(t=>t[0]===M.tn)[1]:"#666"};${M.tn==="Gelb"?"color:#1a1200":""}">${h(M.tn)}</span>`:""}`:`<span>${D("join")}</span>`}</div>
     <div class="row">${ok?`<span class="pts">${M.pts||0}</span>`:""}<button id="bLang" style="padding:.3em .7em">${(LANGS.find(x=>x[0]===P.l)||LANGS[0])[1]}</button></div></div>
-    ${J.langOpen?`<div class="box" style="margin-bottom:10px"><div class="lang">${availLangs().map(([k,n])=>`<button data-lang="${k}" class="${k===P.l?"on":""}">${n}</button>`).join("")}</div>${P.l!=="de"?`<label style="font-weight:400"><input type="checkbox" id="cDe" style="width:auto" ${P.de?"checked":""}> ${h(T("showDe"))}</label>`:""}</div>`:""}`;}
+    ${J.langOpen?`<div class="box" style="margin-bottom:10px"><div class="lang">${availLangs().map(([k,n])=>`<button data-lang="${k}" class="${k===P.l?"on":""}">${n}</button>`).join("")}</div></div>`:""}`;}
   function qHead(q,i){const img=IMG[i];
-    return `<div class="pq" dir="auto">${h(tx(q.q,P.l))}</div>${P.de&&P.l!=="de"&&hasTr(q.q,P.l)?`<div class="pq2" dir="ltr">${h(tx(q.q,"de"))}</div>`:""}${q.hi?(img?`<img class="pimg" src="${img}" alt="">`:`<div class="muted" style="text-align:center;padding:14px">…</div>`):""}`;}
+    return `<div class="pq" dir="ltr">${TT(q.q)}</div>${q.hi?(img?`<img class="pimg" src="${img}" alt="">`:`<div class="muted" style="text-align:center;padding:14px">…</div>`):""}`;}
   const timerBar=()=>{const q=curQ();return q&&q.time>0?`<div class="ptimer"><i id="tbar"></i></div>`:"";};
 
   /* ---------- Bildschirme ---------- */
   function vJoin(){
     const an=P.a.split(".");const a=+an[0]||0,c=+an[1]||0,x=+an[2]||0;
-    return `<h2 style="margin-top:6px">${h(T("join"))}</h2><div class="lang">${availLangs().map(([k,n])=>`<button data-lang="${k}" class="${k===P.l?"on":""}">${n}</button>`).join("")}</div>
-    <label>${h(T("nick"))}</label><div class="row"><input id="iNick" maxlength="16" value="${h(P.n)}" autocomplete="off" style="flex:1" ${S&&S.cfg&&S.cfg.rn?"readonly":""}><button id="bRnd">${h(T("rnd"))}</button></div>
-    ${(J.err||(M&&M.rj))?`<div style="color:var(--bad);font-weight:700;margin-top:6px">${h(T("badname"))}</div>`:""}
-    <label>${h(T("pick"))}</label><div class="avg">${ANIMALS.map((nm,i)=>`<button data-an="${i}" class="${i===a?"on":""}" aria-label="${nm}">${animalSVG(i,c,x)}</button>`).join("")}</div>
+    return `<h2 style="margin-top:6px">${D("join")}</h2><div class="lang">${availLangs().map(([k,n])=>`<button data-lang="${k}" class="${k===P.l?"on":""}">${n}</button>`).join("")}</div>
+    <label>${D("nick")}</label><div class="row"><input id="iNick" maxlength="16" value="${h(P.n)}" autocomplete="off" style="flex:1" ${S&&S.cfg&&S.cfg.rn?"readonly":""}><button id="bRnd">${D("rnd")}</button></div>
+    ${(J.err||(M&&M.rj))?`<div style="color:var(--bad);font-weight:700;margin-top:6px">${D("badname")}</div>`:""}
+    <label>${D("pick")}</label><div class="avg">${ANIMALS.map((nm,i)=>`<button data-an="${i}" class="${i===a?"on":""}" aria-label="${nm}">${animalSVG(i,c,x)}</button>`).join("")}</div>
     <div class="colg">${BGS.map((b,i)=>`<button data-col="${i}" class="${i===c?"on":""}" style="background:${b}"></button>`).join("")}</div>
-    <label>${h(T("acc"))}</label><div class="avg acg">${ACCS.map((nm,i)=>`<button data-acc="${i}" class="${i===x?"on":""}" aria-label="${nm}" title="${nm}">${i?animalSVG(a,c,i):`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#eef1f5"/><path d="M30 30 L70 70 M70 30 L30 70" stroke="#9aa5b4" stroke-width="7" stroke-linecap="round"/></svg>`}</button>`).join("")}</div>
-    <button class="pri" id="bJoin" style="width:100%;font-size:1.2rem;margin-top:14px;padding:.8em">${h(T("go"))}</button>`;}
-  function vWait(msg){return `<div class="wait">${M&&M.ok?`<svg class="av" viewBox="0 0 100 100">${avOf(P.a).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`:""}<h2 style="margin-top:14px">${h(msg)}</h2></div>`;}
+    <label>${D("acc")}</label><div class="avg acg">${ACCS.map((nm,i)=>`<button data-acc="${i}" class="${i===x?"on":""}" aria-label="${nm}" title="${nm}">${i?animalSVG(a,c,i):`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#eef1f5"/><path d="M30 30 L70 70 M70 30 L30 70" stroke="#9aa5b4" stroke-width="7" stroke-linecap="round"/></svg>`}</button>`).join("")}</div>
+    <button class="pri" id="bJoin" style="width:100%;font-size:1.2rem;margin-top:14px;padding:.8em">${D("go")}</button>`;}
+  function vWait(k){return `<div class="wait">${M&&M.ok?`<svg class="av" viewBox="0 0 100 100">${avOf(P.a).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`:""}<h2 style="margin-top:14px">${D(k)}</h2></div>`;}
   function vQuestion(q,i,ro){
     const done=!ro&&answered();let b="";
-    if(q.ty==="info")return `<h2 dir="auto">${h(tx(q.q,P.l))}</h2><p dir="auto" style="font-size:1.2rem">${h(tx(q.body,P.l))}</p>`;
-    if(ro)return qHead(q,i)+`<div class="wait"><h2>${h(T("ready"))}</h2><div class="bigpts" id="rdc">${Math.max(1,Math.ceil(S.rd-(Date.now()-recvS)/1000))}</div><p class="muted">${h(T("read"))}</p></div>`;
-    if(done)return qHead(q,i)+`<div class="res neu"><h2>${h(T("thanks"))}</h2><p>${h(T("sent"))}</p></div>`;
+    if(q.ty==="info")return `<h2 dir="ltr">${TT(q.q)}</h2><p dir="ltr" style="font-size:1.2rem">${TT(q.body)}</p>`;
+    if(ro)return qHead(q,i)+`<div class="wait"><h2>${D("ready")}</h2><div class="bigpts" id="rdc">${Math.max(1,Math.ceil(S.rd-(Date.now()-recvS)/1000))}</div><p class="muted">${D("read")}</p></div>`;
+    if(done)return qHead(q,i)+`<div class="res neu"><h2>${D("thanks")}</h2><p>${D("sent")}</p></div>`;
     b+=timerBar();
     switch(q.ty){
     case "mc":case "poll":{
       const hid=M&&M.jk&&M.jk.q===i?M.jk.h:[];
-      const gr=q.o.length>=3&&q.o.every(o=>(tx(o,P.l)+(P.de&&P.l!=="de"?tx(o,"de"):"")).length<=44);
-      b+=(q.multi?`<p class="muted">${h(T("multi"))}</p>`:"")+(gr?`<div class="pgrid">`:"")+q.o.map((o,k)=>`<button class="pbtn o${k} ${L.sel&&L.sel.includes(k)?"sel":""} ${hid.includes(k)?"gone":""}" data-opt="${k}">${SHAPES[k]}${dual(o)}</button>`).join("")+(gr?`</div>`:"");
-      if(q.multi)b+=`<button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${L.sel&&L.sel.length?"":"disabled"}>${h(T("send"))}</button>`;
+      const gr=q.o.length>=3&&q.o.every(o=>(tx(o,"de")+(P.l!=="de"?tx(o,P.l):"")).length<=44);
+      b+=(q.multi?`<p class="muted">${D("multi")}</p>`:"")+(gr?`<div class="pgrid">`:"")+q.o.map((o,k)=>`<button class="pbtn o${k} ${L.sel&&L.sel.includes(k)?"sel":""} ${hid.includes(k)?"gone":""}" data-opt="${k}">${SHAPES[k]}${dual(o)}</button>`).join("")+(gr?`</div>`:"");
+      if(q.multi)b+=`<button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${L.sel&&L.sel.length?"":"disabled"}>${D("send")}</button>`;
       if(S.cfg&&S.cfg.joker&&q.ty==="mc"&&!q.multi&&q.o.length>=3&&M&&!M.j)b+=`<button class="joker" data-joker="1">${h("50:50")}</button>`;
       break;}
-    case "tf":b+=`<div class="ptf"><button class="pbtn o1" data-tf="1">${SHAPES[0]}<span>${h(T("tf1"))}</span></button><button class="pbtn o0" data-tf="0">${SHAPES[3]}<span>${h(T("tf0"))}</span></button></div>`;break;
-    case "puzzle":{const ord=L.ord||(L.ord=q.o.map((_,k)=>k));b+=`<p class="muted">${h(T("order"))}</p>`+ord.map((k,pos)=>`<div class="item"><b>${pos+1}</b>${dual(q.o[k])}<button data-mv="${pos}" data-d="-1" ${pos?"":"disabled"}>↑</button><button data-mv="${pos}" data-d="1" ${pos<ord.length-1?"":"disabled"}>↓</button></div>`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:8px">${h(T("send"))}</button>`;break;}
-    case "short":b+=`<p class="muted">${h(T("typeDe"))}</p><input id="iTxt" maxlength="60" autocomplete="off" value="${h(L.txt||"")}"><button class="pri" data-submit="1" style="width:100%;margin-top:10px">${h(T("send"))}</button>`;break;
-    case "open":b+=`<p class="muted">${h(T("typeDe"))}</p><textarea id="iTxt" maxlength="240">${h(L.txt||"")}</textarea><button class="pri" data-submit="1" style="width:100%;margin-top:10px">${h(T("send"))}</button>`;break;
+    case "tf":b+=`<div class="ptf"><button class="pbtn o1" data-tf="1">${SHAPES[0]}<span>${D("tf1")}</span></button><button class="pbtn o0" data-tf="0">${SHAPES[3]}<span>${D("tf0")}</span></button></div>`;break;
+    case "puzzle":{const ord=L.ord||(L.ord=q.o.map((_,k)=>k));b+=`<p class="muted">${D("order")}</p>`+ord.map((k,pos)=>`<div class="item"><b>${pos+1}</b>${dual(q.o[k])}<button data-mv="${pos}" data-d="-1" ${pos?"":"disabled"}>↑</button><button data-mv="${pos}" data-d="1" ${pos<ord.length-1?"":"disabled"}>↓</button></div>`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:8px">${D("send")}</button>`;break;}
+    case "short":b+=`<p class="muted">${D("typeDe")}</p><input id="iTxt" maxlength="60" autocomplete="off" value="${h(L.txt||"")}"><button class="pri" data-submit="1" style="width:100%;margin-top:10px">${D("send")}</button>`;break;
+    case "open":b+=`<p class="muted">${D("typeDe")}</p><textarea id="iTxt" maxlength="240">${h(L.txt||"")}</textarea><button class="pri" data-submit="1" style="width:100%;margin-top:10px">${D("send")}</button>`;break;
     case "num":if(q.sl){const v=L.num!=null?L.num:Math.round((q.min+q.max)/2/q.step)*q.step;b+=`<div class="bigpts" style="text-align:center" id="nv">${fmtNum(v)}</div><input type="range" id="iRng" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}" style="padding:0">`;L.num=v;}
-      else b+=`<input id="iNum" inputmode="decimal" placeholder="${h(T("number"))}" value="${h(L.txt||"")}" autocomplete="off" style="font-size:1.5rem">`;
-      b+=`<button class="pri" data-submit="1" style="width:100%;margin-top:10px">${h(T("send"))}</button>`;break;
+      else b+=`<input id="iNum" inputmode="decimal" placeholder="${h(UI.de["number"]+(P.l!=="de"?" / "+T("number"):""))}" value="${h(L.txt||"")}" autocomplete="off" style="font-size:1.5rem">`;
+      b+=`<button class="pri" data-submit="1" style="width:100%;margin-top:10px">${D("send")}</button>`;break;
     case "match":{const n=q.l.length,m=L.mt||(L.mt=Array(n).fill(-1)),used=new Set(m.filter(x=>x>=0));
-      b+=`<p class="muted">${h(T("match"))}</p>`+q.l.map((lt,j)=>`<div class="mpair"><div>${dual(lt)}</div><button data-row="${j}" class="${L.cur===j?"on":""}">${m[j]>=0?dual(q.o[m[j]]):"?"}</button></div>`).join("")+`<div style="margin-top:8px">`+q.o.map((o,k)=>used.has(k)?"":`<button class="vote" data-rt="${k}">${dual(o)}</button>`).join("")+`</div><button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${m.every(x=>x>=0)?"":"disabled"}>${h(T("send"))}</button>`;break;}
-    case "pin":b+=`<p class="muted">${h(T("tap"))}</p>`;break;
-    case "cloud":case "brain":{const n=q.max||3;L.w=L.w||Array(n).fill("");b+=`<p class="muted">${h(T("typeDe"))}</p>`+L.w.map((w,k)=>`<input class="iw" data-w="${k}" maxlength="${q.ty==="cloud"?30:90}" placeholder="${h(T(q.ty==="cloud"?"word":"idea"))}" value="${h(w)}" style="margin:6px 0" autocomplete="off">`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:10px">${h(T("send"))}</button>`;break;}
+      b+=`<p class="muted">${D("match")}</p>`+q.l.map((lt,j)=>`<div class="mpair"><div>${dual(lt)}</div><button data-row="${j}" class="${L.cur===j?"on":""}">${m[j]>=0?dual(q.o[m[j]]):"?"}</button></div>`).join("")+`<div style="margin-top:8px">`+q.o.map((o,k)=>used.has(k)?"":`<button class="vote" data-rt="${k}">${dual(o)}</button>`).join("")+`</div><button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${m.every(x=>x>=0)?"":"disabled"}>${D("send")}</button>`;break;}
+    case "pin":b+=`<p class="muted">${D("tap")}</p>`;break;
+    case "cloud":case "brain":{const n=q.max||3;L.w=L.w||Array(n).fill("");b+=`<p class="muted">${D("typeDe")}</p>`+L.w.map((w,k)=>`<input class="iw" data-w="${k}" maxlength="${q.ty==="cloud"?30:90}" placeholder="${h(UI.de[q.ty==="cloud"?"word":"idea"]+(P.l!=="de"?" / "+T(q.ty==="cloud"?"word":"idea"):""))}" value="${h(w)}" style="margin:6px 0" autocomplete="off">`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:10px">${D("send")}</button>`;break;}
     }
-    if(q.ty==="pin"){const img=IMG[i];return qHead(Object.assign({},q,{hi:0}),i)+b+(img?`<div class="pinimg" id="pinBox" style="display:block"><img src="${img}" alt="" style="width:100%;max-height:none;border-radius:12px">${L.pin?`<i style="left:${L.pin[0]*100}%;top:${L.pin[1]*100}%;width:22px;height:22px;border:4px solid var(--bad);background:rgba(179,38,30,.3)"></i>`:""}</div><button class="pri" data-submit="1" style="width:100%;margin-top:10px" ${L.pin?"":"disabled"}>${h(T("send"))}</button>`:`<div class="muted" style="text-align:center;padding:20px">…</div>`);}
+    if(q.ty==="pin"){const img=IMG[i];return qHead(Object.assign({},q,{hi:0}),i)+b+(img?`<div class="pinimg" id="pinBox" style="display:block"><img src="${img}" alt="" style="width:100%;max-height:none;border-radius:12px">${L.pin?`<i style="left:${L.pin[0]*100}%;top:${L.pin[1]*100}%;width:22px;height:22px;border:4px solid var(--bad);background:rgba(179,38,30,.3)"></i>`:""}</div><button class="pri" data-submit="1" style="width:100%;margin-top:10px" ${L.pin?"":"disabled"}>${D("send")}</button>`:`<div class="muted" style="text-align:center;padding:20px">…</div>`);}
     return qHead(q,i)+b;}
   function solText(q,c){
     if(c==null)return "";
     switch(q.ty){
     case "mc":return c.map(k=>plain(q.o[k])).join(" · ");
-    case "tf":return h(T(c[0]?"tf1":"tf0"));
+    case "tf":return D(c[0]?"tf1":"tf0");
     case "puzzle":return `<ol style="text-align:start;margin:4px 0">${c.map(k=>`<li>${plain(q.o[k])}</li>`).join("")}</ol>`;
     case "short":return h(c);
     case "num":return fmtNum(c);
@@ -2824,50 +2832,50 @@ function phoneApp(){
     const fb=M&&M.fb&&M.fb.q===i?M.fb:null,sc=q.ty==="info"?0:(["poll","cloud","open","brain"].includes(q.ty)?0:1);
     const c=fb&&fb.c!==undefined?fb.c:(S&&S.rv&&S.rv.q===i?S.rv.c:null),x=fb&&fb.x?fb.x:(S&&S.rv&&S.rv.q===i?S.rv.x:null);
     let box="";
-    if(!sc)box=`<div class="res neu"><h2>${h(T("thanks"))}</h2></div>`;
-    else if(!fb)box=`<div class="res bad"><h2>${h(T("none"))}</h2></div>`;
+    if(!sc)box=`<div class="res neu"><h2>${D("thanks")}</h2></div>`;
+    else if(!fb)box=`<div class="res bad"><h2>${D("none")}</h2></div>`;
     else{const k=fb.ok===1?"ok":fb.ok===2?"mid":"bad";
-      box=`<div class="res ${k}"><h2>${h(T(fb.ok===1?"ok":fb.ok===2?"part":fb.none?"none":"bad"))}</h2>${fb.g?`<div class="bp">+${fb.g}</div>`:""}${fb.st>=2?`<div>${h(T("streak"))}: ${fb.st}</div>`:""}
-        ${fb.ok!==1&&c!=null&&solText(q,c)?`<div style="margin-top:10px"><b>${h(T("correctIs"))}</b><div style="font-size:1.15rem">${solText(q,c)}</div></div>`:""}</div>`;}
-    const ex=x&&tx(x,P.l)?`<div class="merk" style="border-left:6px solid var(--brand);background:var(--surface);border-radius:10px;padding:10px 12px;margin-top:10px">${h(tx(x,P.l))}${P.de&&P.l!=="de"&&hasTr(x,P.l)?`<div class="muted" dir="ltr" style="font-size:.85rem;margin-top:4px">${h(tx(x,"de"))}</div>`:""}</div>`:"";
-    const stat=M?`<div class="stat"><div><b>${M.pts||0}</b>${h(T("pts"))}</div><div><b>${M.rk||"–"}${M.np?` / ${M.np}`:""}</b>${h(T("place"))}</div></div>`:"";
-    return qHead(q,i)+box+ex+stat+(self()?`<button class="pri" data-next="1" style="width:100%;margin-top:14px;font-size:1.2rem;padding:.8em">${h(T("next"))}</button>`:"");}
+      box=`<div class="res ${k}"><h2>${D(fb.ok===1?"ok":fb.ok===2?"part":fb.none?"none":"bad")}</h2>${fb.g?`<div class="bp">+${fb.g}</div>`:""}${fb.st>=2?`<div>${D("streak")}: ${fb.st}</div>`:""}
+        ${fb.ok!==1&&c!=null&&solText(q,c)?`<div style="margin-top:10px"><b>${D("correctIs")}</b><div style="font-size:1.15rem">${solText(q,c)}</div></div>`:""}</div>`;}
+    const ex=x&&tx(x,"de")?`<div class="merk" dir="ltr" style="border-left:6px solid var(--brand);background:var(--surface);border-radius:10px;padding:10px 12px;margin-top:10px">${TT(x)}</div>`:"";
+    const stat=M?`<div class="stat"><div><b>${M.pts||0}</b>${D("pts")}</div><div><b>${M.rk||"–"}${M.np?` / ${M.np}`:""}</b>${D("place")}</div></div>`:"";
+    return qHead(q,i)+box+ex+stat+(self()?`<button class="pri" data-next="1" style="width:100%;margin-top:14px;font-size:1.2rem;padding:.8em">${D("next")}</button>`:"");}
   function vBrainVote(q,i){
-    if(answered())return qHead(q,i)+`<div class="res neu"><h2>${h(T("thanks"))}</h2><p>${h(T("sent"))}</p></div>`;
+    if(answered())return qHead(q,i)+`<div class="res neu"><h2>${D("thanks")}</h2><p>${D("sent")}</p></div>`;
     const sel=L.vs||(L.vs=[]);const mine=new Set((L.mine||[]));
-    return `<p class="muted">${h(T("vote"))}</p>`+(S.bi||[]).map(x=>`<button class="vote ${sel.includes(x.i)?"sel":""}" data-vote="${h(x.i)}">${h(x.t)}</button>`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${sel.length?"":"disabled"}>${h(T("send"))}</button>`;}
-  function vEnd(){return `<div class="res ok"><h2>${h(T("over"))}</h2>${M&&M.rk?`<div class="bp">${h(T("place"))} ${M.rk}</div>`:""}<div class="stat"><div><b>${M?M.pts||0:0}</b>${h(T("pts"))}</div></div></div>`;}
+    return `<p class="muted">${D("vote")}</p>`+(S.bi||[]).map(x=>`<button class="vote ${sel.includes(x.i)?"sel":""}" data-vote="${h(x.i)}">${h(x.t)}</button>`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${sel.length?"":"disabled"}>${D("send")}</button>`;}
+  function vEnd(){return `<div class="res ok"><h2>${D("over")}</h2>${M&&M.rk?`<div class="bp">${D("place")} ${M.rk}</div>`:""}<div class="stat"><div><b>${M?M.pts||0:0}</b>${D("pts")}</div></div></div>`;}
 
   /* ---------- Zeichnen ---------- */
   function currentView(){
-    if(!S)return {k:"conn",html:`<div class="wait"><h2>${h(T("wq"))}</h2></div>`};
-    if(S.ph==="closed")return {k:"closed",html:`<div class="paus">${h(T("over"))}</div>`};
-    if(M&&M.kick)return {k:"kick",html:`<div class="paus" style="font-size:1.6rem">${h(T("kicked"))}</div>`};
+    if(!S)return {k:"conn",html:`<div class="wait"><h2>${D("wq")}</h2></div>`};
+    if(S.ph==="closed")return {k:"closed",html:`<div class="paus">${D("over")}</div>`};
+    if(M&&M.kick)return {k:"kick",html:`<div class="paus" style="font-size:1.6rem">${D("kicked")}</div>`};
     if(!M||!M.ok)return {k:"join"+J.err+(M&&M.rj?"r":""),html:vJoin(),join:1};
     const q=curQ(),i=curQi();
-    if(S.pa&&!self())return {k:"pause",html:`<div class="paus">${h(T("pause"))}</div>`};
+    if(S.pa&&!self())return {k:"pause",html:`<div class="paus">${D("pause")}</div>`};
     if(self()){
       if(M.ss==="done")return {k:"done",html:vEnd()};
-      if(!q)return {k:"w",html:vWait(T("wait"))};
+      if(!q)return {k:"w",html:vWait("wait")};
       if(M.ss==="fb")return {k:"sfb"+i+(M.fb?M.fb.ok:""),html:vResult(q,i)};
       return {k:"sq"+i+(answered()?"a":"")+(IMG[i]?"i":"")+(M.jk?"j":"")+L.q,html:vQuestion(q,i,false)};}
-    if(S.ph==="lobby")return {k:"lobby"+(M.tn||""),html:vWait(T("wait"))};
+    if(S.ph==="lobby")return {k:"lobby"+(M.tn||""),html:vWait("wait")};
     if(S.ph==="end")return {k:"end",html:vEnd()};
-    if(!q)return {k:"w2",html:vWait(T("wait"))};
+    if(!q)return {k:"w2",html:vWait("wait")};
     if(S.ph==="intro")return {k:"intro"+i+(IMG[i]?"i":""),html:vQuestion(q,i,true)};
     if(S.ph==="q"){
       if(q.ty==="brain"&&S.bp==="v")return {k:"bv"+i+(answered()?"a":"")+(S.bi?S.bi.length:0),html:vBrainVote(q,i)};
       return {k:"q"+i+(answered()?"a":"")+(IMG[i]?"i":"")+(M.jk?"j":"")+L.q,html:vQuestion(q,i,false)};}
     if(S.ph==="res"||S.ph==="rank")return {k:"res"+i+(M.fb?M.fb.ok+"/"+M.fb.g:"")+(S.rv?1:0)+M.rk+(M.pts||0),html:vResult(q,i)};
-    return {k:"x",html:vWait(T("wait"))};}
+    return {k:"x",html:vWait("wait")};}
   function draw(){
     const qi=curQi(),idt=(self()?"s":"l")+qi+"/"+(QZ?QZ.v:0);if(L.q!==idt){L={q:idt};}
     if(S&&S.ph==="q"&&!self()&&S.pa===false){}
     const v=currentView();
-    root.dir=P.l==="ar"?"rtl":"ltr";root.lang=P.l;
+    root.dir="ltr";root.lang=P.l;
     const key=v.k+"|"+P.l+"|"+P.de+"|"+J.langOpen+"|"+(M&&M.tn)+"|"+(net.count().up?1:0)+"|"+(QZ?QZ.v:0);
     if(key===lastKey)return;lastKey=key;
-    root.innerHTML=top()+v.html+(net.count().up?"":`<div class="banner">${h(T("offline"))}</div>`);
+    root.innerHTML=top()+v.html+(net.count().up?"":`<div class="banner">${D("offline")}</div>`);
     bind(v);tickBar();
     if((v.k==="end"||v.k==="done")&&!draw.fx){draw.fx=1;setTimeout(()=>FX.go(),400);}else if(v.k!=="end"&&v.k!=="done")draw.fx=0;}
   function tickBar(){const el=$("tbar");if(el){const q=curQ(),r=remaining();if(q&&r!=null&&q.time>0){el.style.width=Math.max(0,Math.min(100,r/q.time*100))+"%";el.style.background=r<=5?"var(--bad)":"var(--brand)";
