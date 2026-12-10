@@ -492,9 +492,17 @@ function compute(){
     if(info){o.status=info.type;o.label=info.name;}
     else if(absent)o.status='fehlt';
     else if(exk){o.status='exkursion';o.ex=exk;if(exk.zaehlt){const n=Math.min(2,Math.max(0,all.length-u));u+=n;o.hours=n;}}
-    else if(exam){ /* nur diese eine Doppelstunde; ein geplantes Klausur-Modul der Kette wird dadurch ersetzt */
+    else if(exam){ /* nur diese eine Doppelstunde (bzw. Einzelstunde); ein geplantes Klausur-Modul der Kette wird dadurch ersetzt */
      o.status='klausur';o.exam=exam;
-     if(u<all.length&&all[u].item.k){const kk=all[u].key;let n=0;while(n<2&&u<all.length&&all[u].key===kk){u++;n++;}o.hours=n;}
+     const eh=exam.std===1?1:2;
+     if(u<all.length&&all[u].item.k){const kk=all[u].key;let n=0;while(n<2&&u<all.length&&all[u].key===kk){u++;n++;}o.hours=Math.min(n,eh);}
+     if(eh===1){ /* Klausur nur 1 Stunde: die andere Stunde dieser Doppelstunde ist normaler Unterricht */
+      const xs={exam,n:1};if(exam.h!==2)o.segs.push(xs);
+      let left=1;
+      while(left>0&&u<all.length){const el=all[u],kk=el.key;let n=0;while(left>0&&u<all.length&&all[u].key===kk){u++;left--;n++;}o.segs.push({unit:el,n});o.hours+=n;}
+      if(exam.h===2)o.segs.push(xs);
+      o.unit=(o.segs.find(g=>g.unit)||{}).unit;
+     }
     }else{
      let left=2;
      if(ins){const n=ins.std===1?1:2;o.segs.push({ins,n});left-=n;}
@@ -553,15 +561,16 @@ const insText=g=>(g.ins.text&&g.ins.text.trim())||g.ins.name;
 function exkAuto(o){const x=o.ex;return `Exkursion statt Unterricht im Fach ${o.fach}: ${x.ziel||'Ziel noch offen'}.`+(x.grund?` Grund der Exkursion: ${x.grund}.`:'');}
 const lfLabel=lf=>{const a=/^((?:LF|WISO)\d+)\.(\d)$/.exec(lf||''),m=a&&KV_META[a[1]];return m?`${m.tag} – Klausur ${a[2]}${m.scopes[a[2]]?' ('+m.scopes[a[2]].replace(/^Klausur \d+ \(|\)$/g,'')+')':''}`:'';};
 function klausurAuto(o){const l=lfLabel(o.exam&&o.exam.lf);return `Schriftliche Leistungsüberprüfung (Klausur) im Fach ${o.fach}${l?': '+l:''}.`;}
+const segAuto=(g,o)=>g.exam?klausurAuto(o):g.unit?segText(g.unit,o.fach):insText(g);
 function autoText(o){
  if(o.status==='exkursion')return exkAuto(o);
- if(o.status==='klausur')return klausurAuto(o);
- const parts=o.segs.map(g=>g.unit?segText(g.unit,o.fach):insText(g));
+ if(o.status==='klausur'&&o.segs.length<2)return klausurAuto(o);
+ const parts=o.segs.map(g=>segAuto(g,o));
  return parts.length<2?(parts[0]||''):parts.map((t,i)=>`${i+1}. Stunde: ${t}`).join(' ');
 }
 function textKey(o){
  if(o.status==='exkursion')return 'ex|'+o.ex.id;
- if(o.status==='klausur')return 'kl|'+o.exam.id;
+ if(o.status==='klausur')return 'kl|'+o.exam.id+(o.exam.std===1?'|'+o.segs.map(g=>g.unit?g.unit.key+'|'+g.unit.dsNo:'').join('|'):'');
  return [o.klasse,o.fach].concat(o.segs.map(g=>g.unit?g.unit.key+'|'+g.unit.dsNo:'ins|'+g.ins.id)).join('|');
 }
 const hasEntry=o=>o.status==='unterricht'||o.status==='klausur'||o.status==='exkursion';
@@ -664,7 +673,7 @@ function segTr(g,i){
 }
 function trEntryTxt(o,i){
  if(o.status==='exkursion')return `${ktl('exkursion',i)}: ${o.ex.ziel||''}${o.ex.grund?' · '+ktl('grund',i)+': '+o.ex.grund:''}`;
- if(o.status==='klausur')return TRD.p.klausur[i];
+ if(o.status==='klausur')return o.segs.length>1?o.segs.map(g=>g.exam?TRD.p.klausur[i]:segTr(g,i)).join(' | '):TRD.p.klausur[i];
  return o.segs.map(g=>segTr(g,i)).join(' | ');
 }
 function trLines(kind,val,k,occ){
@@ -941,6 +950,7 @@ function kvAdminCard(pid){
 
 function segHtml(g,o,multi){
  const mins=multi?`<span class="min">${g.n*45} min</span> `:'';
+ if(g.exam)return `<div class="seg">${mins}<div class="topic">${kt('klausur')}</div>${STUDENT?'':`<div class="sub">1 Stunde (45 Min.)</div>`}</div>`;
  if(g.ins)return `<div class="seg">${mins}<div class="topic">${esc(g.ins.name)}</div>${STUDENT?'':`<div class="sub">eingeplant · ${g.n===1?'1 Stunde':'Doppelstunde'}</div>`}</div>`;
  const u=g.unit;
  return `<div class="seg">${mins}<div class="topic">${unitHead(u,o.klasse)}</div><div class="sub">${unitSub(u,o.klasse)}</div></div>`;
@@ -958,7 +968,8 @@ function lessonCard(o){
   `<div class="acts">${o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,multi?2:3,o.id,o.klasse)).join('')}
   ${STUDENT?'':`<button class="btn sm c-gy" data-act="tplan" data-id="${esc(o.id)}" title="Tagesplan für das Smartboard: Material anklicken, Leitfrage, QR-Codes, Key Learning Points, Link zum Verschicken">🖥️ Tagesplan</button>`}${cp}${ent}</div>`;
  }else if(o.status==='klausur'){
-  body=`<div class="topic">${kt('klausur')}</div><div class="sub">${kt('keinStoff')}</div>${kvBox(o)}<div class="acts">${cp}${ent}</div>`;
+  if(o.segs.length>1)body=o.segs.map(g=>segHtml(g,o,true)).join('')+kvBox(o)+`<div class="acts">${o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,2,o.id,o.klasse)).join('')}${cp}${ent}</div>`;
+  else body=`<div class="topic">${kt('klausur')}</div><div class="sub">${kt('keinStoff')}</div>${kvBox(o)}<div class="acts">${cp}${ent}</div>`;
  }else if(o.status==='exkursion'){
   const x=o.ex;
   body=`<div class="topic">🚌 ${kt('exkursion')}: ${esc(x.ziel||'')}</div><div class="sub">${x.grund?kt('grund')+': '+esc(x.grund):''}</div><div class="acts">${cp}${ent}</div>`;
@@ -1034,7 +1045,9 @@ function renderVerlauf(){
    const hd=o.segs.map(g=>g.unit?`<b>${esc(unitTag(g.unit))}${g.unit.item.lab?': '+trSpan(g.unit.item.name,o.klasse):' – '+trSpan(g.unit.item.name,o.klasse)}</b>${g.unit.total>1?' · DS '+g.unit.dsNo+'/'+g.unit.total:''}${o.segs.length>1?' · '+g.n*45+' min':''}`:`<b>${esc(g.ins.name)}</b>${o.segs.length>1?' · '+g.n*45+' min':''}`).join(' + ');
    inner=`${hd}<br>${trEntryHtml(o,entryText(o))}`;
    acts=cp+o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,0,'',o.klasse||c.klasse)).join('');
-  }else if(o.status==='klausur'){inner=kt('klausurKein')+kvBox(o)+`<br>${trEntryHtml(o,entryText(o))}`;acts=cp;}
+  }else if(o.status==='klausur'){
+   if(o.segs.length>1){inner=o.segs.map(g=>g.exam?`<b>${kt('klausur')}</b> · 45 min`:`<b>${esc(unitTag(g.unit))}${g.unit.item.lab?': '+trSpan(g.unit.item.name,o.klasse):' – '+trSpan(g.unit.item.name,o.klasse)}</b> · 45 min`).join(' + ')+kvBox(o)+`<br>${trEntryHtml(o,entryText(o))}`;acts=cp+o.segs.filter(g=>g.unit).map(g=>matButtons(g.unit,0,'',o.klasse||c.klasse)).join('');}
+   else{inner=kt('klausurKein')+kvBox(o)+`<br>${trEntryHtml(o,entryText(o))}`;acts=cp;}}
   else if(o.status==='exkursion'){inner=`<b>🚌 ${kt('exkursion')}: ${esc(o.ex.ziel||'')}</b><br>${trEntryHtml(o,entryText(o))}`;acts=cp;}
   else if(o.status==='puffer')inner=kt('puffer')+' – '+kt('wdh');
   else inner=esc(o.label||(STUDENT?kt('entfaellt'):'Stoff rutscht auf die nächste Stunde'));
@@ -1148,9 +1161,9 @@ if(ui.adminSec==='fehl'){
   ${listRows(state.absences.slice().sort((a,b)=>a.from.localeCompare(b.from)),a=>`${de(a.from)}${a.to&&a.to!==a.from?' – '+de(a.to):''} ${a.note?'· '+esc(a.note):''}`,'delAbs')}</div>`;
  }
  if(ui.adminSec==='klausur'){
-  h+=`<div class="card"><h2>Klausuren</h2><p class="small">Ein Klausurtermin belegt <b>genau eine Doppelstunde</b> (nicht den ganzen Tag) und verbraucht keinen neuen Stoff; die folgenden Themen dieses Fachs in dieser Klasse rutschen um eine Doppelstunde weiter. Steht an dieser Stelle das geplante Klausur-Modul der Themenkette (z. B. „Klausur 2“), ersetzt die Klausur dieses Modul. Beim Klausurtrainer legst du fest, welche Übungen die Schüler bis zur Klausur bearbeiten können (Knopf „Klausurvorbereitung aktiv!“ im Stundenplan). Geht auch direkt im Wochenplan über „Eintrag / Planen“.</p>
-  <div class="row"><div><label>Datum</label><input type="date" id="exDate" data-role="fill"></div><div><label>Klasse</label>${klasseSelect('id="exK" data-role="fill"',ui.adminKlasse)}</div><div><label>Fach</label><select id="exF" data-role="fill"></select></div><div><label>Doppelstunde</label><select id="exP"></select></div><div><label>Klausurtrainer</label><select id="exT">${trainerOptions('')}</select></div><div><label>Notiz</label><input type="text" id="exNote" placeholder="optional"></div><button class="btn pri" data-act="addExam">Hinzufügen</button></div>
-  ${listRows(state.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)),e=>`${de(e.date)} · ${esc(e.klasse)} · ${esc(e.fach)}${Number.isInteger(e.p)?' · '+esc(periodLabel(e.p)):' · 1. Doppelstunde des Tages'} ${e.lf?'· Trainer: '+esc(e.lf==='none'?'keiner':lfLabel(e.lf)||e.lf):''} ${e.note?'· '+esc(e.note):''}`,'delExam')}</div>`;
+  h+=`<div class="card"><h2>Klausuren</h2><p class="small">Ein Klausurtermin belegt <b>genau eine Doppelstunde</b> (nicht den ganzen Tag) – oder, bei Dauer „nur 1. / 2. Stunde“, nur eine Stunde davon; in der anderen Stunde läuft der Stoff normal weiter und verbraucht keinen neuen Stoff; die folgenden Themen dieses Fachs in dieser Klasse rutschen um eine Doppelstunde weiter. Steht an dieser Stelle das geplante Klausur-Modul der Themenkette (z. B. „Klausur 2“), ersetzt die Klausur dieses Modul. Beim Klausurtrainer legst du fest, welche Übungen die Schüler bis zur Klausur bearbeiten können (Knopf „Klausurvorbereitung aktiv!“ im Stundenplan). Geht auch direkt im Wochenplan über „Eintrag / Planen“.</p>
+  <div class="row"><div><label>Datum</label><input type="date" id="exDate" data-role="fill"></div><div><label>Klasse</label>${klasseSelect('id="exK" data-role="fill"',ui.adminKlasse)}</div><div><label>Fach</label><select id="exF" data-role="fill"></select></div><div><label>Doppelstunde</label><select id="exP"></select></div><div><label>Dauer</label><select id="exD"><option value="2" selected>Doppelstunde</option><option value="1" >nur 1. Stunde (45 Min.)</option><option value="1b" >nur 2. Stunde (45 Min.)</option></select></div><div><label>Klausurtrainer</label><select id="exT">${trainerOptions('')}</select></div><div><label>Notiz</label><input type="text" id="exNote" placeholder="optional"></div><button class="btn pri" data-act="addExam">Hinzufügen</button></div>
+  ${listRows(state.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)),e=>`${de(e.date)} · ${esc(e.klasse)} · ${esc(e.fach)}${Number.isInteger(e.p)?' · '+esc(periodLabel(e.p)):' · 1. Doppelstunde des Tages'}${e.std===1?' · nur '+(e.h===2?'2.':'1.')+' Stunde':''} ${e.lf?'· Trainer: '+esc(e.lf==='none'?'keiner':lfLabel(e.lf)||e.lf):''} ${e.note?'· '+esc(e.note):''}`,'delExam')}</div>`;
  }
  if(ui.adminSec==='exk'){
   h+=`<div class="card"><h2>Exkursionen</h2><p class="small">In den gewählten Doppelstunden gibt es <b>keinen Unterricht, sondern eine Exkursion</b>. Ziel und Grund erscheinen im Wochenplan, in der Schüleransicht und im automatisch erstellten Text für Klassenbuch und Berichtsheft (im Wochenplan unter „Eintrag“ änderbar). Normalerweise rutscht der Stoff dadurch nach hinten; mit dem Haken unten zählt die Exkursion als geplante Stunde (z. B. wenn sie ein Modul der Themenkette ersetzt, etwa LF 4 „Exkursion Teil 1“).</p>
@@ -1215,7 +1228,7 @@ function renderModal(){
   }
   if(o.status!=='ferien'&&o.status!=='feiertag'&&o.status!=='frei'){
    const ex=o.exam;
-   plan+=op('exam','Klausur in dieser Doppelstunde',`<p class="small" style="margin:4px 0">Belegt nur diese eine Doppelstunde (${esc(periodLabel(o.period))}).</p><div class="row"><div><label>Klausurtrainer für die Schüler</label><select id="mxT">${trainerOptions(ex?ex.lf||'':'')}</select></div><div><label>Notiz</label><input type="text" id="mxN" value="${esc(ex?ex.note||'':'')}" placeholder="optional"></div><button class="btn pri" data-act="mExam">${ex?'Klausur ändern':'Klausur eintragen'}</button>${ex?'<button class="btn danger" data-act="mExamDel">Klausur aufheben</button>':''}</div>`);
+   plan+=op('exam','Klausur in dieser Doppelstunde',`<p class="small" style="margin:4px 0">Belegt nur diese eine Doppelstunde (${esc(periodLabel(o.period))}) – oder nur eine Stunde davon; in der anderen Stunde läuft die Themenkette weiter.</p><div class="row"><div><label>Dauer</label><select id="mxD"><option value="2" ${ex&&ex.std===1?'':'selected'}>Doppelstunde</option><option value="1" ${ex&&ex.std===1&&ex.h!==2?'selected':''}>nur 1. Stunde (45 Min.)</option><option value="1b" ${ex&&ex.std===1&&ex.h===2?'selected':''}>nur 2. Stunde (45 Min.)</option></select></div><div><label>Klausurtrainer für die Schüler</label><select id="mxT">${trainerOptions(ex?ex.lf||'':'')}</select></div><div><label>Notiz</label><input type="text" id="mxN" value="${esc(ex?ex.note||'':'')}" placeholder="optional"></div><button class="btn pri" data-act="mExam">${ex?'Klausur ändern':'Klausur eintragen'}</button>${ex?'<button class="btn danger" data-act="mExamDel">Klausur aufheben</button>':''}</div>`);
    const xk=o.ex,per=slotsOn(o.klasse,o.date);
    plan+=op('exk','Exkursion statt Unterricht',`<div class="row"><div style="flex:1;min-width:220px"><label>Ziel</label><input type="text" id="mxZ" style="width:100%" value="${esc(xk?xk.ziel||'':'')}" placeholder="wohin?"></div><div style="flex:1;min-width:220px"><label>Grund</label><input type="text" id="mxG" style="width:100%" value="${esc(xk?xk.grund||'':'')}" placeholder="wozu?"></div></div>
    <div class="row">${per.map(q=>`<label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" data-mxp="${q.p}" ${q.p===o.period||(xk&&(xk.ps||[]).includes(q.p))?'checked':''} ${q.p===o.period?'disabled':''}> ${esc(periodLabel(q.p))}</label>`).join('')}</div>
@@ -1269,6 +1282,7 @@ function refresh(){compute();renderAll();}
 
 /* ================= AKTIONEN ================= */
 /* Klausur dieser Doppelstunde (ältere Einträge ohne Doppelstunde gelten für die erste des Tages) */
+const examDur=v=>v==='1'?{std:1,h:1}:v==='1b'?{std:1,h:2}:{};
 function examHits(o,e){return e.date===o.date&&e.klasse===o.klasse&&e.fach===o.fach&&(Number.isInteger(e.p)?e.p===o.period:C.byDate[o.date].filter(x=>x.key===o.key)[0]===o);}
 function toggleAbsDay(d){
  const i=state.absences.findIndex(a=>a.from===d&&(a.to||a.from)===d);
@@ -1302,7 +1316,7 @@ document.addEventListener('click',e=>{
   case 'mCopyDate':{const o=C.occById[ui.modal];if(o)copyText(`${de(o.date)} (${periodLabel(o.period)}), ${o.fach}: ${val('entryTxt')}`);break;}
   case 'mSave':{const o=C.occById[ui.modal];if(o&&hasEntry(o)){const v=val('entryTxt').trim();if(!v||v===autoText(o))delete state.texts[textKey(o)];else state.texts[textKey(o)]=v;save();toast('Text gespeichert');renderAll();}break;}
   case 'mReset':{const o=C.occById[ui.modal];if(o&&hasEntry(o)){delete state.texts[textKey(o)];save();renderAll();}break;}
-  case 'mExam':{const o=C.occById[ui.modal];if(!o)break;state.exams=state.exams.filter(e=>!examHits(o,e));state.exams.push({id:uid(),date:o.date,klasse:o.klasse,fach:o.fach,p:o.period,lf:val('mxT'),note:val('mxN').trim()});save();ui.modal=null;refresh();toast('Klausur eingetragen – nur diese Doppelstunde');break;}
+  case 'mExam':{const o=C.occById[ui.modal];if(!o)break;state.exams=state.exams.filter(e=>!examHits(o,e));state.exams.push(Object.assign({id:uid(),date:o.date,klasse:o.klasse,fach:o.fach,p:o.period,lf:val('mxT'),note:val('mxN').trim()},examDur(val('mxD'))));save();ui.modal=null;refresh();toast(val('mxD')==='2'?'Klausur eingetragen – nur diese Doppelstunde':'Klausur eingetragen – 1 Stunde, in der anderen Stunde geht der Stoff weiter');break;}
   case 'mExamDel':{const o=C.occById[ui.modal];if(!o)break;state.exams=state.exams.filter(e=>!examHits(o,e));save();ui.modal=null;refresh();toast('Klausur aufgehoben');break;}
   case 'mExk':{const o=C.occById[ui.modal];if(!o)break;const z=val('mxZ').trim();if(!z){toast('Bitte ein Ziel eintragen',true);break;}
    const ps=[o.period];document.querySelectorAll('[data-mxp]').forEach(c=>{if(c.checked)ps.push(+c.dataset.mxp);});
@@ -1327,7 +1341,7 @@ document.addEventListener('click',e=>{
   case 'absday':toggleAbsDay(t.dataset.d);break;
   case 'addAbs':{const f=val('absFrom');if(!f){toast('Bitte Startdatum wählen',true);break;}let to=val('absTo')||f;if(to<f)to=f;state.absences.push({id:uid(),from:f,to,note:val('absNote').trim()});save();refresh();break;}
   case 'delAbs':state.absences=state.absences.filter(x=>x.id!==id);save();refresh();break;
-  case 'addExam':{const d=val('exDate'),pp=val('exP');if(!d||!val('exF')||pp===''){toast('Datum, Fach und Doppelstunde wählen',true);break;}state.exams=state.exams.filter(e=>!(e.date===d&&e.klasse===val('exK')&&e.fach===val('exF')&&e.p===+pp));state.exams.push({id:uid(),date:d,klasse:val('exK'),fach:val('exF'),p:+pp,lf:val('exT'),note:val('exNote').trim()});save();refresh();toast('Klausur eingetragen – nur diese Doppelstunde');break;}
+  case 'addExam':{const d=val('exDate'),pp=val('exP');if(!d||!val('exF')||pp===''){toast('Datum, Fach und Doppelstunde wählen',true);break;}state.exams=state.exams.filter(e=>!(e.date===d&&e.klasse===val('exK')&&e.fach===val('exF')&&e.p===+pp));state.exams.push(Object.assign({id:uid(),date:d,klasse:val('exK'),fach:val('exF'),p:+pp,lf:val('exT'),note:val('exNote').trim()},examDur(val('exD'))));save();refresh();toast('Klausur eingetragen – nur diese Doppelstunde');break;}
   case 'delExam':state.exams=state.exams.filter(x=>x.id!==id);save();refresh();break;
   case 'addFree':{const d=val('frDate');if(!d){toast('Bitte Datum wählen',true);break;}state.customDays.push({id:uid(),date:d,name:val('frName').trim()||'Schulfrei'});save();refresh();break;}
   case 'delFree':state.customDays=state.customDays.filter(x=>x.id!==id);save();refresh();break;
