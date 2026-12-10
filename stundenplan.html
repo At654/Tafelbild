@@ -183,7 +183,7 @@ const CAT_RAW={"LF1":{"tag":"LF 1","long":"Lernfeld 1","name":"Das Einzelhandels
 const CAT={};
 Object.keys(CAT_RAW).forEach(pid=>{
  const p=CAT_RAW[pid];p.id=pid;
- p.items.forEach(it=>{it.id=it.i;it.name=it.n;it.ds=it.s;it.th=it.t||[];it.lab=it.l||'';it.dg=it.g||[];
+ p.items.forEach(it=>{it.id=it.i;it.name=it.n;it.ds=it.s;it.th=(it.t||[]).map(x=>x.replace(/^!\s*Klausur[^;]*;\s*/,'')); /* eingebettete Klausur (Englisch M 7/M 12) wird nicht automatisch geplant */it.lab=it.l||'';it.dg=it.g||[];
   it.long=!it.lab?'':/^Heft/.test(it.lab)?it.lab:'Modul '+it.lab.replace(/^M /,'');});
  CAT[pid]=p;
 });
@@ -441,14 +441,19 @@ const abOf=s=>AB[mondayOf(s)]||'A';
 /* ================= STOFFKETTEN-BERECHNUNG (Rutsch-Effekt) ================= */
 /* alle Unterrichtsstunden (je 45 Min.) einer Kette in Unterrichtsreihenfolge (nur aktive Teile und Module);
    eine Doppelstunde (DS) = 2 Stunden, ein Modul darf auch halbe DS umfassen (z. B. 0,5 DS = 1 Stunde) */
+/* Klausuren und Übungs-/Probeklausuren werden NICHT automatisch eingeplant: die Lehrkraft trägt sie selbst ein
+   (Klausur über „Eintrag / Planen“ bzw. Reiter Klausuren, Übungsklausur als Einzelstunde). */
+const manualOnly=it=>!it.extra&&(!!it.k||/^(Übungsklausur|Probeklausur)/i.test(it.name||''));
 function chainItems(ch){
- const all=[];
+ const full=[];
  ch.parts.forEach(pt=>{
   if(!pt.on)return;const cat=CAT[pt.pid];if(!cat)return;
   const list=cat.items.map(it=>({it,m:pt.mods[it.id]||{on:true,ds:it.ds}}));
   (pt.extra||[]).forEach(e=>list.push({it:{id:e.id,lab:'',long:'',name:e.name,x:1,th:[],ds:e.ds,dg:[],extra:1},m:{on:e.on!==false,ds:e.ds}}));
-  list.forEach(x=>{if(!x.m.on)return;const H=hrs(x.m.ds),T=Math.ceil(H/2);for(let h=1;h<=H;h++)all.push({key:pt.pid+'.'+x.it.id,part:cat,item:x.it,h,H,dsNo:Math.ceil(h/2),total:T});});
+  list.forEach(x=>{const H=hrs(x.m.ds),T=Math.ceil(H/2);for(let h=1;h<=H;h++)full.push({key:pt.pid+'.'+x.it.id,part:cat,item:x.it,h,H,dsNo:Math.ceil(h/2),total:T,on:x.m.on&&!manualOnly(x.it)});});
  });
+ full.forEach((u,i)=>u.fi=i);
+ const all=full.filter(u=>u.on);all.full=full;
  return all;
 }
 function itemList(ch){
@@ -456,7 +461,8 @@ function itemList(ch){
  chainItems(ch).forEach(u=>{if(!seen.has(u.key))seen.set(u.key,{key:u.key,part:u.part,item:u.item,total:u.total,ds:u.H/2});});
  return [...seen.values()];
 }
-const posIn=(all,key,ds)=>{const els=all.filter(u=>u.key===key);if(!els.length)return -1;const d=Math.min(Math.max(1,parseInt(ds)||1),els[0].total);return all.findIndex(u=>u.key===key&&u.dsNo===d);};
+const posIn=(all,key,ds)=>{const els=all.filter(u=>u.key===key);if(!els.length){ /* Ziel nicht (mehr) in der Kette, z. B. Klausur: beim nächsten geplanten Modul weitermachen */
+  const fi=all.full?all.full.findIndex(u=>u.key===key):-1;return fi<0?-1:all.findIndex(u=>u.fi>fi);}const d=Math.min(Math.max(1,parseInt(ds)||1),els[0].total);return all.findIndex(u=>u.key===key&&u.dsNo===d);};
 function startIndex(ch,all){if(!ch.startKey)return 0;const i=posIn(all,ch.startKey,ch.startDs);return i<0?0:i;}
 /* Wochenweise Umstellung (nur V26/4): state.wechsel['Klasse|Datum|Doppelstunde'] = 'Wiso' | 'Wahlpflicht'; ohne Eintrag gilt das Raster */
 const WECHSEL_KL='V26/4';
