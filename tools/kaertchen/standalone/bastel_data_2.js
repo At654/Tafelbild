@@ -43,7 +43,7 @@ module.exports = [
       ['Verbrauchsgüterkauf: Unternehmer verkauft an Privatperson', 'Tüketici satışı: işletme özel kişiye satar', 'بيع سلع استهلاكية: تاجر يبيع لفرد', 'Mua bán hàng tiêu dùng: doanh nghiệp bán cho cá nhân'],
       ['zweiseitiger Handelskauf: Kaufmann verkauft an Kaufmann', 'Çift taraflı ticari alım: tüccar tüccara satar', 'شراء تجاري ثنائي: تاجر يبيع لتاجر', 'Mua bán thương mại hai bên: thương nhân bán cho thương nhân'],
       ['bürgerlicher Kauf: Privatperson verkauft an Privatperson', 'Medeni hukuk alımı: özel kişi özel kişiye satar', 'الشراء المدني: فرد يبيع لفرد', 'Mua bán dân sự: cá nhân bán cho cá nhân'],
-      ['Eigentumsvorbehalt: Ware bleibt bis zur vollständigen Bezahlung Eigentum des Verkäufers', 'Mülkiyeti saklı tutma: mal tamamen ödenene kadar satıcının malı kalır', 'الاحتفاظ بالملكية: تبقى البضاعة ملك البائع حتى السداد الكامل', 'Bảo lưu quyền sở hữu: hàng thuộc người bán cho đến khi thanh toán đủ'] ] } ] },
+      ['Eigentumsvorbehalt: Ware gehört dem Verkäufer, bis sie ganz bezahlt ist', 'Mülkiyeti saklı tutma: mal tamamen ödenene kadar satıcının malı kalır', 'الاحتفاظ بالملكية: تبقى البضاعة ملك البائع حتى السداد الكامل', 'Bảo lưu quyền sở hữu: hàng thuộc người bán cho đến khi thanh toán đủ'] ] } ] },
 
 { id: 'LF7_M03', dir: 'LF_07', file: 'LF7_M03_Bastelbogen_Maengelarten_Wuerfel', lf: 'LF 7 · M 3', versions: ['VI_AR_TR'],
   title: ['Mängelarten-Würfel', 'Kusur türleri küpü', 'مكعّب أنواع العيوب', 'Xúc xắc các loại lỗi hàng'],
