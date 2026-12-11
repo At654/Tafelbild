@@ -997,11 +997,13 @@ function ueb4Html(){
  if(!K.length)return '';
  return `<div class="bar" style="flex-wrap:wrap;gap:6px;align-items:center">${K.map(k=>`<span class="small" style="font-weight:700;flex-basis:100%">🛍️ Überblick ${k}</span>`+UEB_LF.map(n=>`<a class="btn sm c-tk" href="LF${n}_Ueberblick_${k.replace('/','-')}.html" target="_blank" rel="noopener">LF ${n}</a>`).join('')).join('')}</div>`;
 }
+/* Prüfungstrainer Verkäufer (Abschlussprüfung Teil 1): für Lehrkraft und Schüler sichtbar */
+function ptHtml(){return `<div class="bar" style="flex-wrap:wrap;gap:6px;align-items:center"><span class="small" style="font-weight:700">🎓 Abschlussprüfung</span><a class="btn sm c-tk" href="Pruefungstrainer_Verkaeufer.html" target="_blank" rel="noopener">Prüfungstrainer Verkäufer</a></div>`;}
 function renderWoche(){
  const m=ui.week,ab=abOf(m),days=[0,1,2,3,4].map(i=>addDays(m,i)),td=todayStr(),P=state.settings.periods.slice(0,4);
  let h='';
  if(!Object.keys(state.slots).length)h+=`<div class="warn">${STUDENT?'Es sind noch keine Stundenplandaten geladen.':'Noch kein Stundenplan eingetragen. Unter <b>Admin → Stundenplan-Raster</b> legst du fest, welche Klasse in welcher Woche (A/B), an welchem Tag und in welcher Doppelstunde unterrichtet wird. Prüfe außerdem unter <b>Admin → Einstellungen</b>, welche Woche eine A-Woche ist.'}</div>`;
- h+=kvBanner();h+=ueb4Html();h+=matLegend();
+ h+=kvBanner();h+=ueb4Html();h+=ptHtml();h+=matLegend();
  h+=`<div class="bar"><button data-act="wprev">◀</button><div class="wk"><span class="abbadge ab-${ab}">${kvWoche(ab)}</span> KW ${isoWeek(m)} · ${deShort(m)} – ${de(addDays(m,4))}</div><button data-act="wnext">▶</button>
  <button data-act="wtoday">${kt('heute')}</button><button data-act="wnextA">${kt('nextA')}</button><button data-act="wnextB">${kt('nextB')}</button>
  <input type="date" data-ui="weekDate" value="${m}" aria-label="Woche wählen">${klasseSelect('data-ui="filterKlasse"',ui.filterKlasse,kt('alle'))}</div>`;
