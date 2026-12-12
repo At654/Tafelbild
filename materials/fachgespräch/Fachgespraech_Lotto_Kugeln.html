@@ -53,7 +53,7 @@ textarea{width:100%;min-height:300px;resize:vertical;background:#17213a;color:va
 #list li i{font-style:normal;width:1.7em;height:1.7em;border-radius:50%;background:var(--gold);color:#1d2533;display:grid;place-items:center;font-size:.8em;flex:none}
 #list li.pair{margin-bottom:16px}
 @keyframes slide{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
-#ctrl{position:absolute;left:0;bottom:14px;width:calc(100% - var(--pw,340px));display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 12px}
+#ctrl{position:absolute;left:0;bottom:14px;width:calc(100% - var(--pw,340px));display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 12px 0 172px}
 #top{position:absolute;left:12px;bottom:14px;display:flex;flex-wrap:wrap-reverse;gap:8px;width:150px;z-index:3}
 #top button{background:rgba(52,69,111,.7);padding:8px 14px;font-size:.9em}
 #banner{position:absolute;left:0;top:0;width:calc(100% - var(--pw,340px));height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -116,6 +116,7 @@ body[data-theme=summer]{background:radial-gradient(ellipse at 50% 0%,#1f7099 0%,
 body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#120f26 72%)}
 .askc{border:2px solid #f6b93b;background:linear-gradient(135deg,rgba(246,185,59,.18),rgba(255,255,255,.04))}.askr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.askr>div{flex:1;min-width:240px}.askr .ae{font-size:2.4em}
 .chips.topics .chip{font-size:1.15em;padding:10px 16px}
+@media (max-width:1250px){#ctrl{gap:8px}#ctrl button{font-size:15px;padding:10px 14px}}
 .tline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.tline>span:first-child{min-width:230px}
 @media print{
  body{background:#fff;color:#000;overflow:visible}
@@ -135,7 +136,7 @@ body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#1
 <section id="setup"><div class="wrap">
  <div class="hero">
   <div id="logo" title="">🎱</div>
-  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert</p></div>
+  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert · <span style="opacity:.6">Version 12.12.2026 b</span></p></div>
  </div>
 
  <div id="thAsk"></div>
@@ -192,7 +193,7 @@ body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#1
   <button class="big" id="bFill">① Kugeln einfüllen</button>
   <button class="sec" id="bMix" disabled>② Mischen</button>
   <button class="big" id="bDraw" disabled>③ Ziehen</button>
-  <button class="sec hidden" id="bRefill">↺ Kugeln zurück</button>
+  <button class="big hidden" id="bRefill">🔄 Nächste Runde (Kugeln zurück)</button>
   <button class="sec" id="bNew">↺ Neu</button>
  </div>
  <aside id="panel">
@@ -413,7 +414,8 @@ function drawCard(){
  const rate=(o.rating||G)&&!s.joker;
  const more=drawn.length<NT();
  h+=`<div class="qfoot"><div class="qrow" style="margin:0">${rate?Object.keys(RATE).map(k=>`<button class="rate ${s.rating===k?"on":""}" data-rate="${k}">${RATE[k]}</button>`).join("")+(G&&s.g!=null?`<span class="hint" style="margin:0">nur ✅ = Punkt für Team ${GRP[s.g].n}</span>`:""):""}</div>`+
-  `<div class="qrow" style="margin:0"><button class="sec" id="qRefill" title="Alle Kugeln zurück in die Trommel">↺ Kugeln zurück</button>${more?`<button class="sec" id="qMix">🔀 Neu mischen</button><button class="sec" id="qDraw">🎱 Nächste Kugel</button>`:""}<button class="big" id="qClose">Weiter ▶</button></div></div>`;
+  (more ? `<div class="qrow" style="margin:0"><button class="sec" id="qRefill" title="Alle Kugeln zurück in die Trommel – neue Runde">🔄 Neue Runde</button><button class="sec" id="qMix">🔀 Neu mischen</button><button class="big" id="qDraw">🎱 ${o.pairs?"Nächstes Paar ziehen":"Nächste Kugel ziehen"}</button><button class="sec" id="qClose" title="Karte schließen, danach geht es mit ③ Ziehen weiter">✔ Karte schließen</button></div></div>`
+   : `<div class="qrow" style="margin:0"><button class="sec" id="qClose" title="Karte schließen – alle Kugeln sind gezogen">✔ Runde beenden</button><button class="big" id="qRefill" title="Alle Kugeln zurück in die Trommel und gleich weiterziehen">🔄 Nächste Frage (Kugeln zurück)</button></div></div>`);
  $("qin").innerHTML=h;
 }
 function tickCard(){
@@ -1130,12 +1132,12 @@ function layout(){
  const rackH=rows*(2*r+10)+24;
  L={pw,Wc,R,r,per,rows,rackH,cx:Wc/2,funnelTop:rackH+12,sphereTop:rackH+12+Math.max(46,r*1.8),gap:r*1.9};
  L.cy=L.sphereTop+R;
- const nn=NT()+(balls.some(b=>b.joker)?1:0); L.ns=nn; L.tr=clamp((Wc-80)/(nn*2+(nn-1)*.35),22,Math.min(58,r*1.6)); L.railY=H-150; L.railGap=L.tr*.35;
+ const nt=NT(), nn=nt+(balls.some(b=>b.joker)?1:0); L.ns=nt; L.tr=clamp((Wc-80)/(nn*2+(nn-1)*.35),22,Math.min(58,r*1.6)); L.railY=H-150; L.railGap=L.tr*.35;
  L.theta=0.62; // Ausgang rechts unten (rad, ab +x nach unten)
  L.ex=L.cx+R*Math.cos(L.theta); L.ey=L.cy+R*Math.sin(L.theta);
  L.half=Math.asin(Math.min(.9,(r*1.75)/R));
  L.tx=L.cx+R*1.22; L.ty=L.cy+R*1.02;
- L.slot=k=>({x:Wc/2+(k-(nn-1)/2)*(2*L.tr+L.railGap), y:L.railY});
+ L.slot=k=>({x:Wc/2+(k-(nt-1)/2)*(2*L.tr+L.railGap), y:L.railY});   /* Joker-Kugel landet rechts neben dem Tablett (kein leerer Platz) */
  balls.forEach(b=>{ b.r=r; fitText(b); });
  placeRack();
 }
@@ -1164,7 +1166,11 @@ function updateUI(){
  $("bDraw").textContent = drawn.length>=n ? "✔ Fertig" : `③ ${ST.opt.pairs?"Paar ziehen":"Ziehen"} (${drawn.length}/${n})`;
  $("pTitle").textContent = isW()?"Wiederholungslotto":isP()?"Prüfungslotto":"Fachgespräch";
  $("pSub").textContent = `${ST.active}${typed()?" · "+wSub():""} · ${drawn.length} von ${n} gezogen`;
- $("bRefill").classList.toggle("hidden", !(drawn.length>0&&(phase==="ready"||phase==="done")));
+ const done=phase==="done", rf=$("bRefill");
+ rf.classList.toggle("hidden", !(drawn.length>0&&(phase==="ready"||done)));
+ rf.className=(done?"big":"sec")+(rf.classList.contains("hidden")?" hidden":""); rf.textContent=done?"🔄 Nächste Runde (Kugeln zurück)":"🔄 Neue Runde";
+ $("bFill").classList.toggle("hidden", phase!=="empty"&&phase!=="filling");
+ const pre=phase==="empty"||phase==="filling"; $("bMix").classList.toggle("hidden", done||pre); $("bDraw").classList.toggle("hidden", done||pre);
  $("bPrint").style.display = drawn.length ? "" : "none";
 }
 function startGame(){
@@ -1385,7 +1391,7 @@ function render(){
  // Tablett
  { const n=L.ns, wRail=n*(2*L.tr+L.railGap)+30;
   ctx.fillStyle="#2c3858"; ctx.strokeStyle="#aeb9d4"; ctx.lineWidth=3; rr(Wc/2-wRail/2,L.railY-L.tr-10,wRail,2*L.tr+20,L.tr+10); ctx.fill(); ctx.stroke();
-  for(let k=0;k<n;k++){ const p=L.slot(k); ctx.fillStyle="rgba(255,255,255,.07)"; ctx.beginPath(); ctx.arc(p.x,p.y,L.tr,0,7); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.35)"; ctx.font="800 "+Math.round(L.tr*.5)+"px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; if(!balls.some(b=>b.state==="tray"&&Math.abs(b.x-p.x)<1)) ctx.fillText(k>=NT()?"🃏":k+1,p.x,p.y); } }
+  for(let k=0;k<n;k++){ const p=L.slot(k); ctx.fillStyle="rgba(255,255,255,.07)"; ctx.beginPath(); ctx.arc(p.x,p.y,L.tr,0,7); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.35)"; ctx.font="800 "+Math.round(L.tr*.5)+"px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; if(!balls.some(b=>b.state==="tray"&&Math.abs(b.x-p.x)<1)) ctx.fillText(k+1,p.x,p.y); } }
  // Glas hinten
  const gl=ctx.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R);
  gl.addColorStop(0,"rgba(215,235,255,.20)"); gl.addColorStop(.8,"rgba(170,205,255,.10)"); gl.addColorStop(1,"rgba(150,190,255,.22)");
@@ -1413,13 +1419,13 @@ function render(){
  parDraw();
 }
 function rainbow(){
- const lines=[isW()?"WIEDERHOLUNGS":isP()?"PRÜFUNGS":"FACHGESPRÄCH","LOTTO"], areaW=Math.max(120,L.cx-L.R-40);
- ctx.font=`900 100px "Segoe UI",Arial,sans-serif`; let w0=0; for(const ch of lines[0]) w0+=ctx.measureText(ch).width+4;
- const fs=clamp(100*areaW*.94/w0,14,64);
+ const lines=[isW()?"WIEDERHOLUNGS":isP()?"PRÜFUNGS":"FACHGESPRÄCH","LOTTO"], areaW=Math.max(40,L.cx-L.R-56);   /* Abstand zum Glas */
+ const lw=(t,f)=>{ ctx.font=`900 ${f}px "Segoe UI",Arial,sans-serif`; let w=0; for(const ch of t) w+=ctx.measureText(ch).width+f*.04; return w+f*.16; };
+ const fs=Math.min(64,100*areaW*.92/Math.max(lw(lines[0],100),lw(lines[1],145)));
  ctx.save(); ctx.translate(20+areaW/2, L.cy-L.R*.15); ctx.rotate(-.07); ctx.textBaseline="middle"; let ci=0;
  lines.forEach((t,li)=>{ const f=li?fs*1.45:fs; ctx.font=`900 ${f}px "Segoe UI",Arial,sans-serif`; const sp=f*.04; let tw=0; for(const ch of t) tw+=ctx.measureText(ch).width+sp; tw-=sp; let x=-tw/2; const y=li*fs*1.35-fs*.5;
   for(const ch of t){ const w=ctx.measureText(ch).width; ctx.textAlign="left"; ctx.lineWidth=f*.12; ctx.strokeStyle="rgba(10,14,28,.85)"; ctx.lineJoin="round"; ctx.strokeText(ch,x,y); ctx.fillStyle=PAL[ci++%PAL.length]; ctx.fillText(ch,x,y); x+=w+sp; } });
- const T=TH(); if(T.small){ let sf=Math.max(14,fs*.5); ctx.font=`800 ${sf}px "Segoe UI",Arial,sans-serif`; const sw2=ctx.measureText(T.e+" "+T.n).width; if(sw2>areaW*.98){ sf=Math.max(10,sf*areaW*.98/sw2); } ctx.font=`800 ${sf}px "Segoe UI",Arial,sans-serif`; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.globalAlpha=.9; ctx.fillText(T.e+" "+T.n,0,fs*2.3); }
+ const T=TH(); if(T.small){ let sf=Math.max(14,fs*.5); ctx.font=`800 ${sf}px "Segoe UI",Arial,sans-serif`; const sw2=ctx.measureText(T.e+" "+T.n).width; if(sw2>areaW*.92){ sf=sf*areaW*.92/sw2; } ctx.font=`800 ${sf}px "Segoe UI",Arial,sans-serif`; ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.globalAlpha=.9; ctx.fillText(T.e+" "+T.n,0,fs*2.3); }
  ctx.restore(); }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
