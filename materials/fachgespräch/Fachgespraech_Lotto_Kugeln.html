@@ -44,7 +44,7 @@ textarea{width:100%;min-height:300px;resize:vertical;background:#17213a;color:va
 /* ---------- Spiel ---------- */
 #game{position:fixed;inset:0}
 #cv{position:absolute;inset:0;display:block}
-#pcv{position:absolute;inset:0;display:block;pointer-events:none;z-index:8}
+#pcv{position:fixed;inset:0;display:block;pointer-events:none;z-index:40}
 #panel{position:absolute;top:0;right:0;bottom:0;width:var(--pw,340px);background:linear-gradient(180deg,rgba(20,27,43,.92),rgba(20,27,43,.97));border-left:2px solid #34456f;padding:16px 16px 14px;display:flex;flex-direction:column}
 #panel h3{margin:0 0 4px;font-size:1.15em}
 #panel .sub{color:var(--muted);font-size:.85em;margin-bottom:10px}
@@ -136,7 +136,7 @@ body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#1
 <section id="setup"><div class="wrap">
  <div class="hero">
   <div id="logo" title="">🎱</div>
-  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert · <span style="opacity:.6">Version 12.12.2026 c</span></p></div>
+  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert · <span style="opacity:.6">Version 12.12.2026 d</span></p></div>
  </div>
 
  <div id="thAsk"></div>
@@ -185,7 +185,6 @@ body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#1
 <!-- ================= SPIEL ================= -->
 <section id="game" class="hidden">
  <canvas id="cv"></canvas>
- <canvas id="pcv"></canvas>
  <div id="top"><button id="btnBack">← Einstellungen</button><button id="btnSnd">🔊</button><button id="btnMus" title="Spannungsmusik an/aus">🎵</button><button id="btnQR" class="hidden" title="QR-Code für die Handys">📱</button></div>
  <div id="banner" class="hidden"></div>
  <div id="qcard" class="hidden"><div class="in" id="qin"></div></div>
@@ -214,6 +213,7 @@ body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#1
  <div class="row" style="margin-top:12px"><button class="sec" id="secClear">Alle Markierungen löschen</button><button class="big" id="secOk">Fertig</button></div>
 </div></div>
 <div class="ov hidden" id="win"><div class="mo" id="winIn" style="text-align:center"></div></div>
+<canvas id="pcv"></canvas>
 <div class="ov hidden" id="qrov"><div class="mo" id="qrIn" style="text-align:center;max-width:680px;background:#fff;color:#1d2533"></div></div>
 <div id="dot" class="hidden"></div>
 
@@ -739,6 +739,45 @@ const THEMES={
  /* Syrien */
  sy:{g:"Syrien",n:"Syrien-Edition: Damaszener Jasmin",e:"🤍",d:"flower",flower:{p:"#fff",c:"#ffd23f",n:5},fx:"jasmine",nfx:40,small:{t:"🫖",p:"walk"},big:{t:"🌹🤍🌹",p:"walk"},ban:"🤍",rain:["🤍","🌹","🫖","⭐"],bg:"radial-gradient(ellipse at 50% 0%,#2a4a3a 0%,#0a160f 72%)",j:{s:[69,70,73,74,76,77,79,81,79,77,76],w:"triangle"}}
 };
+/* Landestypisches, das nach einer richtigen Antwort durchs Bild läuft – mit Lob in der Landessprache */
+const LANDS={
+ tet:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"🐃",p:"walk",flag:"Chúc mừng năm mới!"},{t:"🍜",p:"hop",flag:"Tuyệt vời!"}],
+ trungthu:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"🐉",p:"fly",flag:"Tuyệt vời!"}],
+ vn:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"🐃",p:"walk",flag:"Tuyệt vời!"},{t:"🍜",p:"hop",flag:"Đúng rồi!"},{t:"🚲",p:"walk",flag:"Rất tốt!"}],
+ hungvuong:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"🐃",p:"walk",flag:"Tuyệt vời!"}],
+ phunu:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"💐",p:"hop",flag:"Tuyệt vời!"}],
+ nhagiao:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"🍎",p:"hop",flag:"Đúng rồi!"}],
+ thieunhi:[{t:"🛵",p:"walk",flag:"Giỏi lắm!"},{t:"🪁",p:"fly",flag:"Tuyệt vời!"}],
+ tr:[{t:"🐈",p:"walk",flag:"Aferin!"},{t:"🚢",p:"walk",flag:"Harika!"},{t:"🫖",p:"hop",flag:"Çok güzel!"},{t:"🥙",p:"hop",flag:"Bravo!"},{t:"🎈",p:"rise"}],
+ cocuk:[{t:"🐈",p:"walk",flag:"Aferin!"},{t:"🪁",p:"fly",flag:"Harika!"}],
+ fitr:[{t:"🐪",p:"walk",flag:"أحسنت!"},{t:"🫖",p:"hop",flag:"Aferin!"},{t:"🌙",p:"fly",flag:"ممتاز!"}],
+ adha:[{t:"🐪",p:"walk",flag:"أحسنت!"},{t:"🐑",p:"hop",flag:"Aferin!"}],
+ sy:[{t:"🐪",p:"walk",flag:"أحسنت!"},{t:"🫖",p:"hop",flag:"ممتاز!"},{t:"🧆",p:"hop",flag:"برافو!"},{t:"🌹",p:"walk",flag:"أحسنت!"}],
+ lt:[{t:"🏀",p:"hop",flag:"Puiku!"},{t:"🦢",p:"fly",flag:"Šaunu!"},{t:"🥔",p:"hop",flag:"Labai gerai!"},{t:"🌳",p:"walk",flag:"Puiku!"}],
+ uzgavenes:[{t:"🎭",p:"walk",flag:"Puiku!"},{t:"🥞",p:"hop",flag:"Šaunu!"}],
+ kupala:[{t:"🔥",p:"hop",flag:"Puiku! / Молодець!"},{t:"🌼",p:"walk",flag:"Šaunu!"}],
+ ua:[{t:"🌻",p:"hop",flag:"Молодець!"},{t:"🐓",p:"walk",flag:"Чудово!"},{t:"🥟",p:"hop",flag:"Правильно!"},{t:"🚜",p:"walk",flag:"Молодець!"}],
+ vyshyvanka:[{t:"🌻",p:"hop",flag:"Молодець!"},{t:"🧵",p:"walk",flag:"Чудово!"}],
+ velykden:[{t:"🥚",p:"hop",flag:"Молодець! / Браво! / Bravo!"},{t:"🔔",p:"walk",flag:"Чудово!"}],
+ co:[{t:"☕",p:"walk",flag:"¡Muy bien!"},{t:"🦜",p:"fly",flag:"¡Bacano!"},{t:"🚌",p:"walk",flag:"¡Excelente!"},{t:"🍌",p:"hop",flag:"¡Chévere!"},{t:"⚽",p:"hop",flag:"¡Golazo!"}],
+ carnaval:[{t:"💃",p:"walk",flag:"¡Qué chévere!"},{t:"🦜",p:"fly",flag:"¡Muy bien!"}],
+ velitas:[{t:"🕯️",p:"walk",flag:"¡Muy bien!"},{t:"☕",p:"walk",flag:"¡Excelente!"}],
+ pt:[{t:"🚋",p:"walk",flag:"Muito bem!"},{t:"🐓",p:"walk",flag:"Excelente!"},{t:"🐟",p:"hop",flag:"Boa!"},{t:"🥧",p:"hop",flag:"Muito bem!"},{t:"⚽",p:"hop",flag:"Golo!"}],
+ santos:[{t:"🐟",p:"hop",flag:"Muito bem!"},{t:"🚋",p:"walk",flag:"Boa!"}],
+ es:[{t:"💃",p:"walk",flag:"¡Olé!"},{t:"🎸",p:"walk",flag:"¡Muy bien!"},{t:"🥘",p:"hop",flag:"¡Genial!"},{t:"⚽",p:"hop",flag:"¡Golazo!"},{t:"🫒",p:"hop",flag:"¡Olé!"}],
+ reyes:[{t:"🐪",p:"walk",flag:"¡Muy bien!"},{t:"👑",p:"hop",flag:"¡Genial!"}],
+ fallas:[{t:"🎆",p:"rise"},{t:"💃",p:"walk",flag:"¡Olé!"}],
+ meskel:[{t:"🐪",p:"walk",flag:"Bravo!"},{t:"☕",p:"walk",flag:"Bravo!"},{t:"🔥",p:"hop",flag:"Super!"}],
+ er:[{t:"🐪",p:"walk",flag:"Bravo!"},{t:"☕",p:"walk",flag:"Super!"},{t:"🚲",p:"walk",flag:"Bravo!"},{t:"🌴",p:"walk",flag:"Super!"}],
+ pl:[{t:"🦅",p:"fly",flag:"Brawo!"},{t:"🥟",p:"hop",flag:"Świetnie!"},{t:"🐻",p:"walk",flag:"Super!"},{t:"⚽",p:"hop",flag:"Brawo!"}],
+ paczki:[{t:"🍩",p:"hop",flag:"Brawo!"},{t:"🥟",p:"hop",flag:"Świetnie!"}],
+ dyngus:[{t:"🪣",p:"walk",flag:"Brawo!"},{t:"💦",p:"hop",flag:"Świetnie!"}],
+ rs:[{t:"🎺",p:"walk",flag:"Браво!"},{t:"🪗",p:"walk",flag:"Свака част!"},{t:"🎾",p:"hop",flag:"Одлично!"},{t:"🏀",p:"hop",flag:"Браво!"},{t:"🌶️",p:"hop",flag:"Супер!"}],
+ bozic:[{t:"🌿",p:"walk",flag:"Браво!"},{t:"🍞",p:"hop",flag:"Одлично!"}],
+ ro:[{t:"🐑",p:"hop",flag:"Bravo!"},{t:"🪗",p:"walk",flag:"Foarte bine!"},{t:"🏰",p:"walk",flag:"Super!"},{t:"🐻",p:"walk",flag:"Excelent!"},{t:"🦇",p:"fly",flag:"Bravo!"}],
+ martisor:[{t:"🌸",p:"hop",flag:"Bravo!"},{t:"🐞",p:"walk",flag:"Foarte bine!"}]
+};
+for(const k in LANDS) if(THEMES[k]) THEMES[k].smalls=(THEMES[k].smalls||[]).concat(LANDS[k]);
 const TH=()=>THEMES[ST.opt.theme]||THEMES.none;
 function applyTheme(){ document.body.dataset.theme=ST.opt.theme||"none"; document.body.style.background=TH().bg||""; FX=[]; }
 const FLAGS={pl:{h:["#ffffff","#DC143C"]},rs:{h:["#C6363C","#0C4076","#ffffff"]},ro:{v:[["#002B7F",1/3],["#FCD116",1/3],["#CE1126",1/3]]},lt:{h:["#FDB913","#006A44","#C1272D"]},ua:{h:["#0057B7","#FFD700"]},co:{h:["#FCD116","#FCD116","#003893","#CE1126"]},es:{h:["#AA151B","#F1BF00","#F1BF00","#AA151B"]},pt:{v:[["#046A38",.4],["#DA291C",.6]]},tr:{h:["#E30A17"]},vn:{h:["#DA251D"]}};
