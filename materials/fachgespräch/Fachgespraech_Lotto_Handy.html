@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotto – Handy</title>
+<style>
+:root{--bg:#141b2b;--card:#232f4d;--ink:#f2f5fb;--muted:#9fb0cf;--gold:#f6b93b;--ok:#3fbf7f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#26345a 0%,var(--bg) 70%);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+header .ball{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,#e6ebf4 45%,#aab6cc 100%);display:grid;place-items:center;font-size:22px;flex:none}
+header h1{font-size:1.2em;margin:0}header p{margin:0;color:var(--muted);font-size:.85em}
+#langBtn{margin-left:auto;background:#34456f;padding:8px 12px;font-weight:700;flex:none}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.langs button{background:#2e3d63;padding:14px 10px;font-size:1.1em;font-weight:700}
+.langs button.on{background:var(--gold);color:#1d2533}
+.q{font-size:1.45em;font-weight:700;line-height:1.35}
+.de{color:var(--muted);font-size:.95em;margin-top:10px;border-top:1px solid #34456f;padding-top:8px}
+.de b{color:var(--ink)}
+ol.opts{margin:12px 0 0;padding:0;list-style:none;counter-reset:o}
+ol.opts li{counter-increment:o;background:#17213a;border-radius:12px;padding:10px 12px 10px 46px;margin:6px 0;position:relative;font-size:1.15em;line-height:1.35}
+ol.opts li::before{content:counter(o,upper-alpha);position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:#34456f;display:grid;place-items:center;font-weight:800;font-size:.85em}
+ol.opts li.ok{background:#1f5a3c;box-shadow:inset 0 0 0 2px var(--ok)}
+ol.opts li.ok::after{content:"✔";position:absolute;right:12px;top:9px;font-weight:900}
+.sol{background:#1c3b2e;border-radius:14px;padding:12px 14px;margin-top:12px}
+.sol h3{margin:0 0 6px;font-size:1em}
+.sol ul{margin:0;padding-left:1.2em}
+.wait{text-align:center;color:var(--muted);font-size:1.15em;padding:30px 10px}
+.wait .big{font-size:3em;display:block;margin-bottom:8px}
+.teams{display:flex;gap:6px;flex-wrap:wrap}
+.team{flex:1;min-width:70px;border-radius:12px;padding:6px 8px;text-align:center;color:#fff;font-weight:700;font-size:.85em}
+.team span{display:block;font-size:1.8em;font-weight:900;line-height:1.1}
+.team.cur{box-shadow:0 0 0 3px #fff}
+.joker{font-size:1.3em;font-weight:800;color:var(--gold);text-align:center}
+.st{font-size:.8em;color:var(--muted);text-align:center;margin-top:16px}
+[dir=rtl] ol.opts li{padding:10px 46px 10px 12px}[dir=rtl] ol.opts li::before{left:auto;right:12px}[dir=rtl] ol.opts li.ok::after{right:auto;left:12px}
+</style>
+<script>window.LIVE_NS="fglotto1";</script>
+<script src="../../live_net.js"></script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LANGS=[["de","Deutsch"],["ar","العربية"],["vi","Tiếng Việt"],["tr","Türkçe"],["es","Español"],["pt","Português"],["ru","Русский"],["uk","Українська"]];
+const T={
+ de:{pick:"Wähle deine Sprache",wait:"Warte auf die nächste Frage …",sol:"Lösung",orig:"Auf Deutsch:",notr:"Diese Frage gibt es nur auf Deutsch.",conn:"Verbinde …",ok:"Verbunden",nocode:"Kein Raum-Code. Bitte den QR-Code an der Tafel scannen.",lang:"Sprache",joker:"Joker",win:"Gewonnen",team:"Team"},
+ ar:{pick:"اختر لغتك",wait:"انتظر السؤال التالي …",sol:"الحل",orig:"بالألمانية:",notr:"هذا السؤال متوفر بالألمانية فقط.",conn:"جارٍ الاتصال …",ok:"متصل",nocode:"لا يوجد رمز. امسح رمز QR على السبورة.",lang:"اللغة",joker:"جوكر",win:"الفائز",team:"فريق"},
+ vi:{pick:"Chọn ngôn ngữ của bạn",wait:"Chờ câu hỏi tiếp theo …",sol:"Đáp án",orig:"Tiếng Đức:",notr:"Câu hỏi này chỉ có bằng tiếng Đức.",conn:"Đang kết nối …",ok:"Đã kết nối",nocode:"Không có mã phòng. Hãy quét mã QR trên bảng.",lang:"Ngôn ngữ",joker:"Joker",win:"Thắng",team:"Đội"},
+ tr:{pick:"Dilini seç",wait:"Sonraki soruyu bekle …",sol:"Çözüm",orig:"Almanca:",notr:"Bu soru sadece Almanca var.",conn:"Bağlanıyor …",ok:"Bağlandı",nocode:"Oda kodu yok. Tahtadaki QR kodunu tara.",lang:"Dil",joker:"Joker",win:"Kazandı",team:"Takım"},
+ es:{pick:"Elige tu idioma",wait:"Espera la siguiente pregunta …",sol:"Solución",orig:"En alemán:",notr:"Esta pregunta solo está en alemán.",conn:"Conectando …",ok:"Conectado",nocode:"No hay código. Escanea el código QR de la pizarra.",lang:"Idioma",joker:"Comodín",win:"Gana",team:"Equipo"},
+ pt:{pick:"Escolhe o teu idioma",wait:"Espera pela próxima pergunta …",sol:"Solução",orig:"Em alemão:",notr:"Esta pergunta só existe em alemão.",conn:"A ligar …",ok:"Ligado",nocode:"Sem código. Lê o código QR no quadro.",lang:"Idioma",joker:"Joker",win:"Ganhou",team:"Equipa"},
+ ru:{pick:"Выбери язык",wait:"Жди следующий вопрос …",sol:"Решение",orig:"По-немецки:",notr:"Этот вопрос есть только на немецком.",conn:"Подключение …",ok:"Подключено",nocode:"Нет кода. Отсканируй QR-код на доске.",lang:"Язык",joker:"Джокер",win:"Победа",team:"Команда"},
+ uk:{pick:"Обери свою мову",wait:"Чекай на наступне запитання …",sol:"Відповідь",orig:"Німецькою:",notr:"Це запитання є лише німецькою.",conn:"З'єднання …",ok:"З'єднано",nocode:"Немає коду. Скануй QR-код на дошці.",lang:"Мова",joker:"Джокер",win:"Перемога",team:"Команда"}
+};
+const TEAM_T={Rot:{ar:"أحمر",vi:"Đỏ",tr:"Kırmızı",es:"Rojo",pt:"Vermelho",ru:"Красная",uk:"Червона"},Blau:{ar:"أزرق",vi:"Xanh dương",tr:"Mavi",es:"Azul",pt:"Azul",ru:"Синяя",uk:"Синя"},Grün:{ar:"أخضر",vi:"Xanh lá",tr:"Yeşil",es:"Verde",pt:"Verde",ru:"Зелёная",uk:"Зелена"},Gelb:{ar:"أصفر",vi:"Vàng",tr:"Sarı",es:"Amarillo",pt:"Amarelo",ru:"Жёлтая",uk:"Жовта"}};
+const P=new URLSearchParams(location.search), CODE=(P.get("r")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+let lang=null, S=null, up=false, picking=false;
+try{ lang=localStorage.getItem("fglotto_lang"); }catch(e){}
+if(!T[lang]) lang=null;
+const tt=k=>(T[lang||"de"]||T.de)[k]||T.de[k];
+const tn=n=>(lang&&lang!=="de"&&TEAM_T[n]&&TEAM_T[n][lang])||n;
+const myId=Math.random().toString(36).slice(2,12);
+
+function render(){
+ const app=$("app"); document.documentElement.dir=lang==="ar"?"rtl":"ltr"; document.documentElement.lang=lang||"de";
+ let h=`<header><div class="ball">🎱</div><div><h1>${esc(S&&S.title||"Lotto")}</h1><p>${esc(S&&S.sub||"")}</p></div>${lang?`<button id="langBtn">🌐 ${esc(LANGS.find(l=>l[0]===lang)[1])}</button>`:""}</header>`;
+ if(!CODE){ app.innerHTML=h+`<div class="card wait">${tt("nocode")}</div>`; return; }
+ if(!lang||picking){ app.innerHTML=h+`<div class="card"><h2 style="margin:0 0 10px;font-size:1.1em">${tt("pick")}</h2><div class="langs">${LANGS.map(([k,n])=>`<button data-l="${k}" class="${k===lang?"on":""}">${n}</button>`).join("")}</div></div>`; return; }
+ if(S&&S.g){ h+=`<div class="teams">${S.g.map((g,i)=>`<div class="team ${S.team===i?"cur":""}" style="background:${esc(g.c)}">${esc(tt("team"))} ${esc(tn(g.n))}<span>${+g.p||0}</span></div>`).join("")}</div>`;
+  if(S.win){ const mx=Math.max(...S.g.map(g=>+g.p||0)); if(mx>0) h+=`<div class="card joker">🏆 ${tt("win")}: ${S.g.filter(g=>(+g.p||0)===mx).map(g=>esc(tt("team")+" "+tn(g.n))).join(" · ")}</div>`; } }
+ if(S&&S.joker) h+=`<div class="card joker">🃏 ${tt("joker")}${lang==="de"?": "+esc(S.joker):""}</div>`;
+ if(S&&S.q){
+  const q=S.q, has=lang==="de"||(q.t&&q.t[lang]), okSet=new Set(S.ans?S.ans.ok:[]);
+  h+=`<div class="card"><div class="q" ${!has?'dir="ltr"':""}>${esc(has&&lang!=="de"?q.t[lang]:q.de)}</div>`+
+   (!has?`<div class="de">${tt("notr")}</div>`:"")+
+   (q.opts?`<ol class="opts">${q.opts.map((o,i)=>`<li class="${okSet.has(i)?"ok":""}">${esc(lang!=="de"&&o.t&&o.t[lang]?o.t[lang]:o.de)}</li>`).join("")}</ol>`:"")+
+   (lang!=="de"&&has?`<div class="de" dir="ltr"><b>${esc(T.de.orig)}</b> ${esc(q.de)}${q.opts?`<br>${q.opts.map((o,i)=>String.fromCharCode(65+i)+") "+esc(o.de)).join("<br>")}`:""}</div>`:"");
+  if(S.ans&&((S.ans.a&&S.ans.a.length)||S.ans.x)) h+=`<div class="sol" dir="ltr"><h3>✔ ${esc(tt("sol"))}${lang!=="de"?" (Deutsch)":""}</h3>${S.ans.a&&S.ans.a.length?`<ul>${S.ans.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${S.ans.x?`<p style="margin:6px 0 0">💡 ${esc(S.ans.x)}</p>`:""}</div>`;
+  h+=`</div>`;
+ } else if(!(S&&S.joker)) h+=`<div class="card wait"><span class="big">🎱</span>${up?tt("wait"):tt("conn")}</div>`;
+ h+=`<div class="st">${up?"● "+tt("ok"):"○ "+tt("conn")} · ${esc(CODE)}</div>`;
+ app.innerHTML=h;
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button"); if(!b) return;
+ if(b.dataset.l){ lang=b.dataset.l; picking=false; try{ localStorage.setItem("fglotto_lang",lang); }catch(_){ } render(); }
+ if(b.id==="langBtn"){ picking=true; render(); }
+});
+if(CODE&&window.LiveNet){
+ const net=new LiveNet.Net((t,p)=>{ if(t==="r/"+CODE+"/s"&&p&&p.v===1){ S=p; render(); } }, st=>{ const was=up; up=st.up>0; if(up&&!was) hi(); render(); });
+ net.sub("r/"+CODE+"/s");
+ const hi=()=>net.pub("r/"+CODE+"/hi",{id:myId});
+ setInterval(hi,25000);
+}
+render();
+</script>
+</body>
+</html>
