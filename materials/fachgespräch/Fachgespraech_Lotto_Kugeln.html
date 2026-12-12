@@ -53,7 +53,7 @@ textarea{width:100%;min-height:300px;resize:vertical;background:#17213a;color:va
 #list li.pair{margin-bottom:16px}
 @keyframes slide{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
 #ctrl{position:absolute;left:0;bottom:14px;width:calc(100% - var(--pw,340px));display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 12px}
-#top{position:absolute;left:12px;bottom:14px;display:flex;gap:8px;z-index:3}
+#top{position:absolute;left:12px;bottom:14px;display:flex;flex-wrap:wrap-reverse;gap:8px;width:150px;z-index:3}
 #top button{background:rgba(52,69,111,.7);padding:8px 14px;font-size:.9em}
 #banner{position:absolute;left:0;top:0;width:calc(100% - var(--pw,340px));height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #banner .b{background:radial-gradient(circle at 32% 28%,#fff 0%,#eef2f8 50%,#c3cddd 100%);color:#1d2533;border-radius:999px;width:auto;max-width:92%;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;box-shadow:0 20px 70px rgba(0,0,0,.6),inset 0 0 0 14px var(--bc,#4c8dff);animation:pop .6s cubic-bezier(.2,1.4,.4,1);padding:26px 70px 30px}
@@ -112,7 +112,7 @@ textarea{width:100%;min-height:300px;resize:vertical;background:#17213a;color:va
 <!-- ================= SPIEL ================= -->
 <section id="game" class="hidden">
  <canvas id="cv"></canvas>
- <div id="top"><button id="btnBack">← Einstellungen</button><button id="btnSnd">🔊</button></div>
+ <div id="top"><button id="btnBack">← Einstellungen</button><button id="btnSnd">🔊</button><button id="btnMus" title="Spannungsmusik an/aus">🎵</button></div>
  <div id="banner" class="hidden"></div>
  <div id="ctrl">
   <button class="big" id="bFill">① Kugeln einfüllen</button>
@@ -211,6 +211,57 @@ function ac(){ if(!ST.sound) return null; if(!AC){ try{AC=new (window.AudioConte
 function startTumble(){ const a=ac(); if(!a||tumble) return; const len=a.sampleRate*2, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(Math.random()<.04?1:.25);
  const s=a.createBufferSource(); s.buffer=buf; s.loop=true; const f=a.createBiquadFilter(); f.type="bandpass"; f.frequency.value=900; f.Q.value=.6; const g=a.createGain(); g.gain.value=0; g.gain.linearRampToValueAtTime(.10,a.currentTime+.3); s.connect(f); f.connect(g); g.connect(a.destination); s.start(); tumble={s,g}; }
 function stopTumble(){ if(!tumble||!AC) {tumble=null;return;} const {s,g}=tumble; g.gain.linearRampToValueAtTime(0,AC.currentTime+.4); setTimeout(()=>{try{s.stop()}catch(e){}},500); tumble=null; }
+/* ---------------- Spannungsmusik (wird im Browser erzeugt, keine Audiodateien) ---------------- */
+const MUS={on:false,timer:null,step:0,next:0,out:null,level:0,noise:null};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+/* 4 Takte: a-Moll, F-Dur, d-Moll, E-Dur (spannungsgeladener Halbschluss) */
+const PROG=[{b:45,c:[57,60,64]},{b:41,c:[57,60,65]},{b:38,c:[57,62,65]},{b:40,c:[56,59,64]}];
+function musOK(){ return ST.music!==false; }
+function musNoise(a){ if(MUS.noise) return MUS.noise; const len=a.sampleRate, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; return MUS.noise=buf; }
+function mTone(a,t,f,dur,type,vol,cut){ const o=a.createOscillator(), g=a.createGain(), fl=a.createBiquadFilter(); o.type=type; o.frequency.value=f; fl.type="lowpass"; fl.frequency.value=cut; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0008,t+dur); o.connect(fl); fl.connect(g); g.connect(MUS.out); o.start(t); o.stop(t+dur+.05); }
+function mKick(a,t,vol){ const o=a.createOscillator(), g=a.createGain(); o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+.18); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+.3); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t+.32); }
+function mNoise(a,t,dur,vol,type,fq,dest){ const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); s.buffer=musNoise(a); f.type=type; f.frequency.value=fq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); s.connect(f); f.connect(g); g.connect(dest||MUS.out); s.start(t,Math.random()*.5); s.stop(t+dur+.02); }
+function musSched(){
+ const a=AC; if(!a||!MUS.on) return;
+ while(MUS.next < a.currentTime+.15){
+  const st=MUS.step, t=MUS.next, i=MUS.level;            /* i: 0 = Mischen, steigt beim Ziehen bis 1 */
+  const bar=PROG[Math.floor(st/16)%4], s=st%16;
+  if(s%2===0) mTone(a,t,mf(bar.b+(s%4===2?12:0)),.22,"sawtooth",.16,380+i*900);            /* Bass-Ostinato */
+  const arp=[0,1,2,1][s%4], oct=(s>=8?12:0);
+  mTone(a,t,mf(bar.c[arp]+12+oct),.12,"square",.035+i*.03,1500+i*2500);                    /* Arpeggio */
+  if(s===0||s===8) mKick(a,t,.55); if(s===3||s===11) mKick(a,t,.35);                      /* Herzschlag */
+  mNoise(a,t,.04,.05+i*.04,"highpass",7000);                                              /* Hi-Hat */
+  if(s===0){ bar.c.forEach(n=>{ const o=a.createOscillator(), g=a.createGain(); o.type="sawtooth"; o.frequency.value=mf(n); o.detune.value=Math.random()*14-7; const d=16*MUS.dt; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.025+i*.02,t+d*.4); g.gain.linearRampToValueAtTime(0,t+d); o.connect(g); g.connect(MUS.pad); o.start(t); o.stop(t+d+.05); }); }  /* Streicher */
+  if(i>.15){ const dense=i>.6?1:2; if(s%dense===0) mNoise(a,t,.06,.05+i*.16,"bandpass",1800); }  /* Trommelwirbel wird dichter */
+  MUS.dt=60/(118+i*28)/4;                                                                  /* Tempo zieht beim Ziehen an */
+  MUS.next+=MUS.dt; MUS.step++;
+ }
+}
+function startMusic(){
+ const a=ac(); if(!a||!musOK()) return;
+ if(MUS.on) return;
+ MUS.out=a.createGain(); MUS.out.gain.setValueAtTime(0,a.currentTime); MUS.out.gain.linearRampToValueAtTime(.8,a.currentTime+.4);
+ const comp=a.createDynamicsCompressor(); MUS.out.connect(comp); comp.connect(a.destination);
+ MUS.pad=a.createBiquadFilter(); MUS.pad.type="lowpass"; MUS.pad.frequency.value=1400; MUS.pad.connect(MUS.out);
+ MUS.on=true; MUS.step=0; MUS.dt=60/118/4; MUS.next=a.currentTime+.05; MUS.level=0;
+ musSched(); MUS.timer=setInterval(musSched,25);
+}
+function stopMusic(fast){
+ if(!MUS.on) return; MUS.on=false; clearInterval(MUS.timer);
+ if(AC&&MUS.out){ const g=MUS.out.gain, t=AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(0,t+(fast?.08:.6)); const o=MUS.out; setTimeout(()=>{try{o.disconnect()}catch(e){}},900); }
+}
+function musFanfare(big){                                                                  /* Tusch, wenn die Kugel landet */
+ const a=ac(); if(!a||!musOK()) return;
+ const out=a.createGain(); out.gain.value=.7; const comp=a.createDynamicsCompressor(); out.connect(comp); comp.connect(a.destination);
+ const t=a.currentTime+.02, notes=big?[57,61,64,69,73,76]:[57,61,64,69];
+ mNoise(a,t,1.6,.35,"highpass",5000,out);                                                  /* Becken */
+ const k=a.createOscillator(), kg=a.createGain(); k.frequency.setValueAtTime(110,t); k.frequency.exponentialRampToValueAtTime(40,t+.4); kg.gain.setValueAtTime(.8,t); kg.gain.exponentialRampToValueAtTime(.001,t+.6); k.connect(kg); kg.connect(out); k.start(t); k.stop(t+.62);
+ const seq=big?[[0,.14],[0,.14],[0,.18],[0,1.6]]:[[0,.14],[0,1.1]];
+ seq.forEach(([d,len],j)=>{ const st=t+(big?[0,.15,.3,.5][j]:[0,.17][j]);
+  notes.forEach(n=>{ const o=a.createOscillator(), g=a.createGain(), f=a.createBiquadFilter(); o.type="sawtooth"; o.frequency.value=mf(n); o.detune.value=Math.random()*10-5; f.type="lowpass"; f.frequency.setValueAtTime(900,st); f.frequency.linearRampToValueAtTime(3200,st+.08);
+   g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(.06,st+.02); g.gain.setValueAtTime(.06,st+len*.6); g.gain.exponentialRampToValueAtTime(.001,st+len); o.connect(f); f.connect(g); g.connect(out); o.start(st); o.stop(st+len+.05); }); });
+ setTimeout(()=>{try{out.disconnect()}catch(e){}},3500);
+}
 function pling(){ const a=ac(); if(!a) return; [660,880,1320].forEach((fq,i)=>{ const o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.value=fq; const t=a.currentTime+i*.11; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+.7); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.75); }); }
 function plop(){ const a=ac(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type="triangle"; o.frequency.value=rnd(300,420); const t=a.currentTime; g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.001,t+.12); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.14); }
 
@@ -270,7 +321,7 @@ function placeRack(){
 /* --- Zustand --- */
 function resetGame(){
  buildBalls(); layout();
- phase="empty"; plan=null; drawn=[]; target=null; lidClosed=false; busy=false; banner=null; parts=[]; stopTumble();
+ phase="empty"; plan=null; drawn=[]; target=null; lidClosed=false; busy=false; banner=null; parts=[]; stopTumble(); stopMusic(true);
  $("banner").classList.add("hidden"); $("list").innerHTML="";
  updateUI();
 }
@@ -289,9 +340,11 @@ function startGame(){
  resetGame();
 }
 $("btnStart").onclick = startGame;
-$("btnBack").onclick = () => { stopTumble(); $("game").classList.add("hidden"); $("setup").classList.remove("hidden"); renderSetup(); };
+$("btnBack").onclick = () => { stopTumble(); stopMusic(true); $("game").classList.add("hidden"); $("setup").classList.remove("hidden"); renderSetup(); };
 $("bNew").onclick = resetGame;
-$("btnSnd").onclick = () => { ST.sound=!ST.sound; save(); $("btnSnd").textContent=ST.sound?"🔊":"🔇"; if(!ST.sound) stopTumble(); };
+$("btnSnd").onclick = () => { ST.sound=!ST.sound; save(); $("btnSnd").textContent=ST.sound?"🔊":"🔇"; if(!ST.sound){ stopTumble(); stopMusic(true); } };
+$("btnMus").onclick = () => { ST.music=!musOK(); save(); musBtn(); if(!musOK()) stopMusic(); else if(phase==="mix"||phase==="pull") startMusic(); };
+function musBtn(){ const b=$("btnMus"); b.textContent="🎵"; b.style.opacity=musOK()?"1":".45"; b.style.textDecoration=musOK()?"none":"line-through"; }
 $("bPrint").onclick = () => window.print();
 
 /* --- Einfüllen --- */
@@ -303,7 +356,7 @@ $("bFill").onclick = () => {
  updateUI();
 };
 /* --- Mischen / Ziehen --- */
-$("bMix").onclick = () => { ac(); if(phase!=="ready") return; phase="mix"; mixLeft=7; busy=true; startTumble(); updateUI(); };
+$("bMix").onclick = () => { ac(); if(phase!=="ready") return; phase="mix"; mixLeft=7; busy=true; startTumble(); startMusic(); updateUI(); };
 function makePlan(){
  const n=ST.count, ids=balls.map(b=>b.id);
  const secNames=new Set(cls().secret||[]);
@@ -315,7 +368,7 @@ function makePlan(){
 $("bDraw").onclick = () => {
  ac(); if(phase!=="ready"||drawn.length>=ST.count) return;
  if(!plan) plan=makePlan();
- target=balls[plan[drawn.length]]; phase="pull"; tPhase=0; mixLeft=0; busy=true; startTumble(); updateUI();
+ target=balls[plan[drawn.length]]; phase="pull"; tPhase=0; mixLeft=0; busy=true; startTumble(); startMusic(); updateUI();
 };
 
 /* ---------------- Physik ---------------- */
@@ -403,8 +456,8 @@ function update(dt){
   }
  }
  const sub=5, h=dt/sub;
- if(phase==="mix"){ mixLeft-=dt; if(mixLeft<=0){ phase="ready"; busy=false; stopTumble(); updateUI(); } }
- if(phase==="pull") tPhase+=dt;
+ if(phase==="mix"){ mixLeft-=dt; if(mixLeft<=0){ phase="ready"; busy=false; stopTumble(); stopMusic(); updateUI(); } }
+ if(phase==="pull"){ tPhase+=dt; MUS.level=Math.min(1,tPhase/3); }
  for(let i=0;i<sub;i++) stepPhysics(h);
  // Ausgeworfene Kugel
  for(const b of balls) if(b.state==="out"){
@@ -419,7 +472,7 @@ function update(dt){
  if(banner && timeNow>banner.until){ endBanner(); }
 }
 function landed(b){
- stopTumble(); pling();
+ stopTumble(); stopMusic(true); musFanfare(drawn.length+1>=ST.count); pling();
  drawn.push(b);
  phase="show"; target=null;
  const [a,c]=[b.l1,b.l2];
@@ -518,7 +571,7 @@ function loop(ts){
  requestAnimationFrame(loop);
 }
 window.addEventListener("resize",()=>{ if(!$("game").classList.contains("hidden")){ const keep=balls.map(b=>({dx:(b.x-L.cx)/L.R,dy:(b.y-L.cy)/L.R})); layout(); balls.forEach((b,i)=>{ if(b.state==="in"||b.state==="out"){ b.x=L.cx+keep[i].dx*L.R; b.y=L.cy+keep[i].dy*L.R; } }); } });
-$("btnSnd").textContent=ST.sound?"🔊":"🔇";
+$("btnSnd").textContent=ST.sound?"🔊":"🔇"; musBtn();
 renderSetup();
 requestAnimationFrame(loop);
 </script>
