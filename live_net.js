@@ -31,12 +31,12 @@ class MqttLink{
     try{this.ws.send(mqPacket(retain?0x31:0x30,body));return true;}catch(e){return false;}}
 }
 class BcLink{ /* nur zum Testen in einem Browser: ?broker=bc */
-  constructor(cid,onMsg,onStatus){this.up=true;this.subs=new Set();this.ch=new BroadcastChannel("mythosduell1");this.ch.onmessage=(e)=>{if(this.subs.has(e.data.t))onMsg(e.data.t,e.data.p);};setTimeout(()=>onStatus(true),50);}
+  constructor(cid,onMsg,onStatus){this.up=true;this.subs=new Set();this.ch=new BroadcastChannel(window.LIVE_NS||"mythosduell1");this.ch.onmessage=(e)=>{if(this.subs.has(e.data.t))onMsg(e.data.t,e.data.p);};setTimeout(()=>onStatus(true),50);}
   subscribe(t){this.subs.add(t);} publish(t,obj){this.ch.postMessage({t,p:obj});return true;}
 }
 const BR=new URLSearchParams(location.search).get("broker");
 const BROKERS=BR&&BR!=="bc"?[BR]:["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
-const NS="mythosduell1/";
+const NS=(window.LIVE_NS||"mythosduell1")+"/";
 function rnd(n){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s;}
 class Net{
   constructor(onMsg,onStatus){this.cid="c"+rnd(9);this.seen=new Map();this.onMsg=onMsg;

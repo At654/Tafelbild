@@ -93,15 +93,32 @@ select{font:inherit;background:#17213a;color:var(--ink);border:2px solid #34456f
 .rate.on{background:var(--gold);box-shadow:0 0 0 3px #fff}
 .phone{font-size:1.25em}
 .qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.gtag{display:inline-block;color:#fff;border-radius:99px;padding:3px 12px;font-weight:800;font-size:.75em;vertical-align:middle}
+.gtag.big2{font-size:1.8em;padding:8px 26px}
+.qopts{font-size:1.3em;line-height:1.5;margin:10px 0 0;padding-left:1.8em}
+.qopts li.ok{color:#5fe0a0;font-weight:800}.qopts li.ok::after{content:" ✔"}
+.qx{font-size:1.1em;color:#cfe0ff;margin:8px 0 0}
+.qtr ol{margin:6px 0 0;padding-left:1.6em}
+#score{margin-bottom:10px}
+#score .gsr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gs{background:var(--gc);border-radius:12px;padding:6px 8px;color:#fff;display:flex;flex-direction:column;align-items:center}
+.gs b{font-size:.85em}.gs span{font-size:2em;font-weight:900;line-height:1.1}
+.gs div button{background:rgba(0,0,0,.25);width:30px;height:26px;margin:0 2px;padding:0;border-radius:8px;font-weight:800}
+.gs.lead{box-shadow:0 0 0 3px #fff}
+.gch{color:#fff}
+.wt{margin:14px auto 0;border-collapse:collapse;font-size:1.2em}.wt td{padding:6px 10px;text-align:left;vertical-align:middle}.wt .mem{color:var(--muted);font-size:.72em;max-width:380px}
+#qrC{width:min(58vh,80vw,500px);height:auto;background:#fff;border-radius:12px;image-rendering:pixelated}
 @media print{
  body{background:#fff;color:#000;overflow:visible}
- #game #cv,#ctrl,#top,#banner,#setup,#dot,#qcard{display:none!important}
+ #game #cv,#ctrl,#top,#banner,#setup,#dot,#qcard,.ov,#bWin,.gs div{display:none!important}
  #list li small{color:#333}
  #panel{position:static;width:auto;border:0;background:#fff;color:#000}
  #list li{background:#fff;border:1px solid #999;color:#000;animation:none}
  #list li i{background:#ddd}
 }
 </style>
+<script>window.LIVE_NS="fglotto1";</script>
+<script src="../../live_net.js"></script>
 </head>
 <body>
 
@@ -109,7 +126,12 @@ select{font:inherit;background:#17213a;color:var(--ink);border:2px solid #34456f
 <section id="setup"><div class="wrap">
  <div class="hero">
   <div id="logo" title="">🎱</div>
-  <div><h1>Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert</p></div>
+  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert</p></div>
+ </div>
+
+ <div class="card"><h2>Art des Lottos</h2>
+  <div class="tabs" id="modeTabs"></div>
+  <div id="wSel"></div>
  </div>
 
  <div class="card"><h2>1 · Klasse</h2>
@@ -151,18 +173,20 @@ select{font:inherit;background:#17213a;color:var(--ink);border:2px solid #34456f
 <!-- ================= SPIEL ================= -->
 <section id="game" class="hidden">
  <canvas id="cv"></canvas>
- <div id="top"><button id="btnBack">← Einstellungen</button><button id="btnSnd">🔊</button><button id="btnMus" title="Spannungsmusik an/aus">🎵</button></div>
+ <div id="top"><button id="btnBack">← Einstellungen</button><button id="btnSnd">🔊</button><button id="btnMus" title="Spannungsmusik an/aus">🎵</button><button id="btnQR" class="hidden" title="QR-Code für die Handys">📱</button></div>
  <div id="banner" class="hidden"></div>
  <div id="qcard" class="hidden"><div class="in" id="qin"></div></div>
  <div id="ctrl">
   <button class="big" id="bFill">① Kugeln einfüllen</button>
   <button class="sec" id="bMix" disabled>② Mischen</button>
   <button class="big" id="bDraw" disabled>③ Ziehen</button>
+  <button class="sec hidden" id="bRefill">↺ Kugeln zurück</button>
   <button class="sec" id="bNew">↺ Neu</button>
  </div>
  <aside id="panel">
   <h3 id="pTitle">Gezogen</h3>
   <div class="sub" id="pSub"></div>
+  <div id="score" class="hidden"></div>
   <ol id="list" style="padding:0"></ol>
   <div class="row" style="margin-top:8px"><button class="sec" id="bPrint" style="flex:1">🖨 Liste drucken</button></div>
  </aside>
@@ -176,6 +200,8 @@ select{font:inherit;background:#17213a;color:var(--ink);border:2px solid #34456f
  <p class="hint" id="secInfo"></p>
  <div class="row" style="margin-top:12px"><button class="sec" id="secClear">Alle Markierungen löschen</button><button class="big" id="secOk">Fertig</button></div>
 </div></div>
+<div class="ov hidden" id="win"><div class="mo" id="winIn" style="text-align:center"></div></div>
+<div class="ov hidden" id="qrov"><div class="mo" id="qrIn" style="text-align:center;max-width:680px;background:#fff;color:#1d2533"></div></div>
 <div id="dot" class="hidden"></div>
 
 <script>
@@ -202,7 +228,7 @@ function renderSetup(){
   return `<button class="tab ${k===ST.active?'on':''}" data-k="${esc(k)}">${esc(k)}<small>${n} Namen</small></button>`;
  }).join("");
  const ta = $("names"); if(document.activeElement!==ta) ta.value = cls().names;
- renderRoster(); renderCount(); renderOpts();
+ renderRoster(); renderCount(); renderMode(); renderOpts();
  $("dot").classList.toggle("hidden", !(cls().secret||[]).some(n=>namesOf().includes(n)));
 }
 function renderRoster(){
@@ -246,9 +272,9 @@ document.addEventListener("keydown", e => { if((e.key==="g"||e.key==="G") && !/T
 })();
 
 /* ---------------- Extras: Einstellungen ---------------- */
-const OPT_DEF={mixSec:7,pullSec:0,cards:true,stack:"",timer:true,timerSec:120,rating:true,pairs:false,fair:false,joker:false,jokerText:"Frage an die Klasse",tts:false,phone:false,slow:true,style:"krimi"};
+const OPT_DEF={mode:"fach",wGroup:"",wMods:[],groups:false,nGroups:2,live:false,mixSec:7,pullSec:0,cards:true,stack:"",timer:true,timerSec:120,rating:true,pairs:false,fair:false,joker:false,jokerText:"Frage an die Klasse",tts:false,phone:false,slow:true,style:"krimi"};
 ST.opt=Object.assign({},OPT_DEF,ST.opt||{});
-const LIM={mixSec:[3,40],pullSec:[0,30],timerSec:[30,900]};
+const LIM={nGroups:[2,4],mixSec:[3,40],pullSec:[0,30],timerSec:[30,900]};
 const JOKER_TXT=["Frage an die Klasse","Freie Themenwahl","Eine Frage überspringen","Frage an die Lehrkraft stellen"];
 const STYLES={krimi:"Krimi (spannend, dunkel)",quiz:"Quizshow (flott, fröhlich)",trommel:"Trommelwirbel pur",aus:"Keine Musik"};
 const CL_LANG={"V26/1":["es","pt","ru"],"V26/2":["vi","ar","tr"],"V26/4":["es"]};
@@ -268,6 +294,7 @@ function loadQ(){
  return QP;
 }
 function pickQ(){
+ if(isW()) return pickW();
  if(!QD) return null;
  const st=QD.map((d,i)=>[d,i]).filter(([d])=>!ST.opt.stack||skey(d)===ST.opt.stack);
  let pool=[]; st.forEach(([d,si])=>d.q.forEach((q,qi)=>pool.push(si+":"+qi)));
@@ -280,10 +307,12 @@ function renderOpts(){
  const o=ST.opt;
  ["mixSec","pullSec"].forEach(k=>$("v_"+k).textContent=o[k]+" s");
  const sw=(k,label,desc,sub)=>`<div class="opt"><button class="sw ${o[k]?'on':''}" data-k="${k}" aria-label="${esc(label)}"><i></i></button><div><b>${label}</b>${desc?`<div class="d">${desc}</div>`:""}${o[k]&&sub?`<div class="optsub">${sub}</div>`:""}</div></div>`;
- const stackSel = QD ? `Stapel: <select id="selStack"><option value="">Alle Stapel gemischt</option>${QD.map(d=>{const k=skey(d);return `<option value="${esc(k)}" ${k===o.stack?"selected":""}>${esc(k)} – ${esc(d.title.slice(0,60))}</option>`;}).join("")}</select>` : (QERR?`<span style="color:#ff8a7a">${esc(QERR)}</span>`:"Fragen werden geladen …");
+ const stackSel = isW() ? "Fragen aus dem oben gewählten Lernfeld und Modul." : QD ? `Stapel: <select id="selStack"><option value="">Alle Stapel gemischt</option>${QD.map(d=>{const k=skey(d);return `<option value="${esc(k)}" ${k===o.stack?"selected":""}>${esc(k)} – ${esc(d.title.slice(0,60))}</option>`;}).join("")}</select>` : (QERR?`<span style="color:#ff8a7a">${esc(QERR)}</span>`:"Fragen werden geladen …");
  const h=hist(), hn=Object.keys(h).length;
  $("opts").innerHTML=
-  sw("cards","❓ Fragekarte nach dem Ziehen","Zur gezogenen Person erscheint eine Frage aus „Kartenziehen mit Lernzetteln“ – mit Lösung und Übersetzung für die Klasse.",stackSel)+
+  sw("cards","❓ Fragekarte nach dem Ziehen",isW()?"Zur gezogenen Person erscheint eine Frage aus dem gewählten Modul – mit Antwortmöglichkeiten, Lösung und Übersetzung.":"Zur gezogenen Person erscheint eine Frage aus „Kartenziehen mit Lernzetteln“ – mit Lösung und Übersetzung für die Klasse.",stackSel)+
+  sw("groups","🏆 Gruppenspiel","Die Klasse wird in 2–4 Teams eingeteilt. Jede richtige Antwort (✅) gibt einen Punkt – das Team mit den meisten Punkten gewinnt.",groupSub())+
+  sw("live","📱 Schüler-Handys per QR-Code","Die Schüler/innen scannen den QR-Code (Knopf 📱 im Spiel), wählen ihre Sprache und sehen die Frage mit Antwortmöglichkeiten übersetzt. Es werden keine Namen übertragen.")+
   sw("timer","⏱ Antwort-Timer","Countdown auf der Fragekarte, am Ende ertönt ein Gong.",`Antwortzeit: <div class="stepper sm"><button data-st="timerSec" data-d="-30">−</button><b>${fmtS(o.timerSec)}</b><button data-st="timerSec" data-d="30">+</button></div>`)+
   sw("rating","✅ Bewertung per Knopfdruck","✅ / 🟡 / ❌ auf der Fragekarte – steht mit Frage in der Druckliste.")+
   sw("pairs","👥 Gesprächspaare","Es werden immer zwei Kugeln nacheinander gezogen: Kandidat/in und Prüfer/in.")+
@@ -293,11 +322,20 @@ function renderOpts(){
   sw("tts","🗣 Name wird vorgelesen","Die Sprachausgabe des Geräts liest den gezogenen Namen laut vor.")+
   sw("slow","🐢 Zeitlupe vor dem Auswurf","Kurz bevor die Kugel herauskommt, läuft alles langsamer – die Musik setzt aus, nur der Herzschlag ist zu hören.")+
   `<div class="opt"><span class="ico">🎵</span><div><b>Musik beim Mischen und Ziehen</b><div class="optsub"><select id="selStyle">${Object.keys(STYLES).map(k=>`<option value="${k}" ${k===(musOK()?o.style:"aus")?"selected":""}>${STYLES[k]}</option>`).join("")}</select><button class="mini" id="musTry">▶ Probe hören</button></div></div></div>`;
- if(o.cards&&!QD&&!QERR) loadQ();
+ if(o.cards&&!isW()&&!QD&&!QERR) loadQ();
+}
+function groupSub(){
+ const ng=ST.opt.nGroups, a=gAssign(), p=presentNames();
+ return `Teams: <div class="stepper sm"><button data-st="nGroups" data-d="-1">−</button><b>${ng}</b><button data-st="nGroups" data-d="1">+</button></div><button class="mini" id="gRand">🎲 Zufällig einteilen</button><button class="mini" id="gClr">Einteilung löschen</button>
+ <div class="chips" style="flex-basis:100%">${p.map(n=>{ const g=a[n]; const ok=g!=null&&g<ng; return `<button class="chip gch" data-gn="${esc(n)}" style="background:${ok?GRP[g].c:"#2e3d63"}">${esc(n)}</button>`; }).join("")||'<span class="hint">Noch keine Namen.</span>'}</div>
+ <div style="flex-basis:100%">${GRP.slice(0,ng).map((g,i)=>`<span class="gtag" style="background:${g.c}">Team ${g.n}: ${p.filter(n=>a[n]===i).length}</span>`).join(" ")} · Name antippen = anderes Team. Wer ohne Team ist, wird beim Start zufällig verteilt.</div>`;
 }
 $("setup").addEventListener("click",e=>{
  const s=e.target.closest(".sw"); if(s){ ST.opt[s.dataset.k]=!ST.opt[s.dataset.k]; save(); renderOpts(); renderRoster(); return; }
  const st=e.target.closest("[data-st]"); if(st){ const k=st.dataset.st; ST.opt[k]=clamp(ST.opt[k]+Number(st.dataset.d),LIM[k][0],LIM[k][1]); save(); renderOpts(); return; }
+ const gc=e.target.closest(".gch"); if(gc){ const a=gAssign(), n=gc.dataset.gn; let g=a[n]; g=(g==null||g>=ST.opt.nGroups)?0:g+1; if(g>=ST.opt.nGroups) delete a[n]; else a[n]=g; save(); renderOpts(); return; }
+ if(e.target.id==="gRand"){ randomGroups(); renderOpts(); return; }
+ if(e.target.id==="gClr"){ cls().grp={}; save(); renderOpts(); return; }
  if(e.target.id==="histClr"){ if(confirm("Verlauf für "+ST.active+" löschen?")){ cls().hist={}; save(); renderOpts(); renderRoster(); } return; }
  if(e.target.id==="musTry"){ if(MUS.on){ stopMusic(); e.target.textContent="▶ Probe hören"; } else { const was=ST.music; ST.music=true; startMusic(); ST.music=was; e.target.textContent="⏹ Stopp"; setTimeout(()=>{ stopMusic(); const b=$("musTry"); if(b) b.textContent="▶ Probe hören"; },8000); } }
 });
@@ -319,28 +357,33 @@ function needCard(){ const o=ST.opt; return o.cards||o.timer||o.rating||o.phone;
 function openCard(last){
  const o=ST.opt; let subj=last, exam="";
  if(!last.joker && o.pairs && last.role==="Prüfer/in"){ exam=last.name; for(let i=recs.length-2;i>=0;i--) if(recs[i].role==="Kandidat/in"){ subj=recs[i]; break; } subj.partner=exam; }
- CARD={subj,exam,tLeft:o.timerSec,run:true,last:performance.now(),gong:false,iv:null,phoneUsed:!!subj.helper};
+ CARD={subj,exam,tLeft:o.timerSec,run:true,last:performance.now(),gong:false,iv:null,phoneUsed:!!subj.helper,showAns:false};
  phase="card"; busy=true; updateUI();
- if(o.cards&&!subj.joker&&!subj.q){ subj.q=pickQ(); }
- if(o.cards&&subj.joker&&!subj.q&&subj.text==="Frage an die Klasse"){ subj.q=pickQ(); }
- drawCard(); $("qcard").classList.remove("hidden");
- if(o.cards&&!QD&&!QERR) loadQ().then(()=>{ if(CARD&&!CARD.subj.q){ CARD.subj.q=pickQ(); drawCard(); } });
+ if(o.cards&&!subj.q&&(!subj.joker||subj.text==="Frage an die Klasse")) subj.q=pickQ();
+ drawCard(); $("qcard").classList.remove("hidden"); liveSend();
+ if(o.cards&&!qReady()&&!qErr()) qLoad().then(()=>{ if(CARD&&!CARD.subj.q&&(!CARD.subj.joker||CARD.subj.text==="Frage an die Klasse")){ CARD.subj.q=pickQ(); } if(CARD){ drawCard(); liveSend(); } });
  if(o.timer){ CARD.iv=setInterval(tickCard,200); }
 }
 function drawCard(){
- const o=ST.opt, c=CARD, s=c.subj, q=s.q;
+ const o=ST.opt, c=CARD, s=c.subj, q=s.q, G=groupsOn();
  let h = s.joker ? `<div class="qhead">🃏 <b>JOKER</b> – ${esc(s.text)}</div>`
-  : `<div class="qhead">${s.role?s.role+": ":""}<b>${esc(s.name)}</b>${c.exam?` &nbsp;·&nbsp; Prüfer/in: <b>${esc(c.exam)}</b>`:""}</div>`;
+  : `<div class="qhead">${s.role?s.role+": ":""}<b>${esc(s.name)}</b>${G&&s.g!=null?` <span class="gtag" style="background:${GRP[s.g].c}">Team ${GRP[s.g].n}</span>`:""}${c.exam?` &nbsp;·&nbsp; Prüfer/in: <b>${esc(c.exam)}</b>`:""}</div>`;
  if(o.cards){
   if(q){ const langs=(CL_LANG[ST.active]||[]).filter(l=>q.t&&q.t[l]);
-   h+=`<div class="qmeta">${esc(q.stack)}${q.m?" · "+esc(q.m):""}${q.r?" · "+esc(q.r):""}</div><div class="qq">${esc(q.q)}</div>`+
+   h+=`<div class="qmeta">${esc(q.stack)}${q.m&&q.m!==q.stack?" · "+esc(q.m):""}${q.r?" · "+esc(q.r):""}</div><div class="qq">${esc(q.q)}</div>`+
+    (q.opts?`<ol class="qopts" type="A">${q.opts.map(x=>`<li class="${c.showAns&&x.ok?"ok":""}">${esc(x.de)}</li>`).join("")}</ol>`:"")+
     (langs.length?`<div class="qrow">${langs.map(l=>`<button class="mini" data-lang="${l}">${LN[l]}</button>`).join("")}</div><div id="qtr" class="qtr hidden"></div>`:"")+
-    `<div class="qrow"><button class="sec" id="qAns">💡 Lösung zeigen</button><button class="sec" id="qNew">🔄 Andere Frage</button></div><ul id="qa" class="qa hidden">${(q.a||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
-  } else h+=`<div class="qmeta">${QERR?esc(QERR):"Frage wird geladen …"}</div>`;
+    `<div class="qrow"><button class="sec" id="qAns">${c.showAns?"🙈 Lösung verbergen":"💡 Lösung zeigen"}</button><button class="sec" id="qNew">🔄 Andere Frage</button></div>`+
+    `<div id="qa" class="${c.showAns?"":"hidden"}">${q.opts?"":`<ul class="qa">${(q.a||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}${q.x?`<p class="qx">💡 ${esc(q.x)}</p>`:""}</div>`;
+  } else h+=`<div class="qmeta">${qErr()?esc(qErr()):"Frage wird geladen …"}</div>`;
  }
  if(o.timer) h+=`<div class="qrow"><div class="qtimer ${c.tLeft<=0?"over":""}" id="qT">${fmtT(Math.max(0,Math.ceil(c.tLeft)))}</div><button class="sec" id="qPause">${c.run?"⏸ Pause":"▶ Weiter"}</button><button class="sec" id="qPlus">+30 s</button><button class="sec" id="qRe">↺</button></div>`;
  if(o.phone&&!s.joker) h+=`<div class="qrow"><button class="sec phone" id="qPhone" ${c.phoneUsed?"disabled":""}>📞 Telefonjoker</button><span id="qHelp" style="font-size:1.4em;font-weight:800">${s.helper?"Hilfe: "+esc(s.helper):""}</span></div>`;
- h+=`<div class="qfoot"><div class="qrow" style="margin:0">${o.rating&&!s.joker?Object.keys(RATE).map(k=>`<button class="rate ${s.rating===k?"on":""}" data-rate="${k}">${RATE[k]}</button>`).join(""):""}</div><button class="big" id="qClose">Weiter ▶</button></div>`;
+ if(G&&s.joker) h+=`<div class="qrow"><b>Punkt für:</b>${GRP.slice(0,ST.opt.nGroups).map((g,i)=>`<button class="rate ${s.award===i?"on":""}" data-award="${i}" style="background:${g.c};color:#fff;font-size:1.1em">Team ${g.n}</button>`).join("")}</div>`;
+ const rate=(o.rating||G)&&!s.joker;
+ const more=drawn.length<ST.count;
+ h+=`<div class="qfoot"><div class="qrow" style="margin:0">${rate?Object.keys(RATE).map(k=>`<button class="rate ${s.rating===k?"on":""}" data-rate="${k}">${RATE[k]}</button>`).join("")+(G&&s.g!=null?`<span class="hint" style="margin:0">nur ✅ = Punkt für Team ${GRP[s.g].n}</span>`:""):""}</div>`+
+  `<div class="qrow" style="margin:0">${more?`<button class="sec" id="qMix">🔀 Neu mischen</button><button class="sec" id="qDraw">🎱 Nächste Kugel</button>`:""}<button class="big" id="qClose">Weiter ▶</button></div></div>`;
  $("qin").innerHTML=h;
 }
 function tickCard(){
@@ -352,20 +395,25 @@ function tickCard(){
 function closeCard(silent){
  if(!CARD) return; clearInterval(CARD.iv); clearInterval(CARD.fl); const s=CARD.subj; CARD=null; $("qcard").classList.add("hidden");
  if(s.li) renderLi(s);
+ liveSend();
  if(!silent) finishTurn();
 }
 $("qin").addEventListener("click",e=>{
  const c=CARD; if(!c) return; const t=e.target.closest("button"); if(!t) return; const s=c.subj;
- if(t.dataset.lang){ const tr=$("qtr"); const same=tr.dataset.l===t.dataset.lang&&!tr.classList.contains("hidden"); tr.dataset.l=t.dataset.lang; tr.textContent=s.q.t[t.dataset.lang]; tr.dir=t.dataset.lang==="ar"?"rtl":"ltr"; tr.classList.toggle("hidden",same); return; }
- if(t.dataset.rate){ s.rating = s.rating===t.dataset.rate?null:t.dataset.rate; document.querySelectorAll("#qin .rate").forEach(b=>b.classList.toggle("on",b.dataset.rate===s.rating)); if(s.li) renderLi(s); return; }
+ if(t.dataset.lang){ const l=t.dataset.lang, tr=$("qtr"); const same=tr.dataset.l===l&&!tr.classList.contains("hidden"); tr.dataset.l=l;
+  tr.innerHTML=esc(s.q.t[l])+(s.q.opts?`<ol type="A">${s.q.opts.map(x=>`<li>${esc((x.t&&x.t[l])||x.de)}</li>`).join("")}</ol>`:""); tr.dir=l==="ar"?"rtl":"ltr"; tr.classList.toggle("hidden",same); return; }
+ if(t.dataset.rate){ s.rating = s.rating===t.dataset.rate?null:t.dataset.rate; document.querySelectorAll("#qin .rate[data-rate]").forEach(b=>b.classList.toggle("on",b.dataset.rate===s.rating)); if(s.li) renderLi(s); renderScore(); liveSend(); if(s.rating==="ok"&&groupsOn()) pling(); return; }
+ if(t.dataset.award){ const g=+t.dataset.award; s.award = s.award===g?null:g; document.querySelectorAll("#qin .rate[data-award]").forEach(b=>b.classList.toggle("on",+b.dataset.award===s.award)); if(s.li) renderLi(s); renderScore(); liveSend(); return; }
  switch(t.id){
-  case "qAns": { const a=$("qa"); a.classList.toggle("hidden"); t.textContent=a.classList.contains("hidden")?"💡 Lösung zeigen":"🙈 Lösung verbergen"; break; }
-  case "qNew": s.q=pickQ(); drawCard(); break;
+  case "qAns": c.showAns=!c.showAns; drawCard(); liveSend(); break;
+  case "qNew": s.q=pickQ(); c.showAns=false; drawCard(); liveSend(); break;
   case "qPause": c.run=!c.run; c.last=performance.now(); t.textContent=c.run?"⏸ Pause":"▶ Weiter"; break;
   case "qPlus": c.tLeft=Math.max(0,c.tLeft)+30; c.gong=false; tickCard(); break;
   case "qRe": c.tLeft=ST.opt.timerSec; c.gong=false; c.run=true; c.last=performance.now(); drawCard(); break;
   case "qPhone": phoneJoker(t); break;
   case "qClose": closeCard(); break;
+  case "qMix": closeCard(); startMix(); break;
+  case "qDraw": closeCard(); drawNext(); break;
  }
 });
 function phoneJoker(btn){
@@ -377,8 +425,168 @@ function phoneJoker(btn){
   if(k>=16){ clearInterval(c.fl); s.helper=pick; out.textContent="Hilfe: "+pick; pling(); speak("Telefonjoker: "+pick,100); if(s.li) renderLi(s); } },90);
 }
 function renderLi(r){
- r.li.innerHTML=`<i>${r.joker?"🃏":r.num}</i><div class="lt"><span>${esc(r.joker?"Joker: "+r.text:r.name)}</span>${r.role?`<small>${r.role}${r.partner?" · Prüfer/in: "+esc(r.partner):""}</small>`:""}${r.q?`<small>❓ ${esc(r.q.q)}</small>`:""}${r.helper?`<small>📞 Hilfe: ${esc(r.helper)}</small>`:""}</div>${r.rating?`<em>${RATE[r.rating]}</em>`:""}`;
+ const g=r.joker?(r.award!=null?r.award:null):r.g;
+ r.li.style.borderLeft = g!=null&&groupsOn() ? `6px solid ${GRP[g].c}` : "";
+ r.li.innerHTML=`<i>${r.joker?"🃏":r.num}</i><div class="lt"><span>${esc(r.joker?"Joker: "+r.text:r.name)}</span>${groupsOn()&&g!=null?`<small>${r.joker?"Punkt für ":""}Team ${GRP[g].n}</small>`:""}${r.role?`<small>${r.role}${r.partner?" · Prüfer/in: "+esc(r.partner):""}</small>`:""}${r.q?`<small>❓ ${esc(r.q.q)}</small>`:""}${r.helper?`<small>📞 Hilfe: ${esc(r.helper)}</small>`:""}</div>${r.rating?`<em>${RATE[r.rating]}</em>`:""}`;
 }
+
+/* ---------------- Gruppenspiel ---------------- */
+const GRP=[{n:"Rot",c:"#e8513f"},{n:"Blau",c:"#3f7fe8"},{n:"Grün",c:"#23a35f"},{n:"Gelb",c:"#d99a12"}];
+const groupsOn=()=>!!ST.opt.groups;
+const gAssign=()=>cls().grp||(cls().grp={});
+const presentNames=()=>namesOf().filter(n=>!cls().absent.includes(n));
+let ADJ=[0,0,0,0];
+function randomGroups(){ const a=gAssign(); for(const k in a) delete a[k]; shuffle(presentNames()).forEach((n,i)=>a[n]=i%ST.opt.nGroups); save(); }
+function fillGroups(){
+ const a=gAssign(), ng=ST.opt.nGroups, cnt=Array(ng).fill(0), p=presentNames();
+ p.forEach(n=>{ if(a[n]!=null&&a[n]<ng) cnt[a[n]]++; });
+ shuffle(p.filter(n=>a[n]==null||a[n]>=ng)).forEach(n=>{ const g=cnt.indexOf(Math.min(...cnt)); a[n]=g; cnt[g]++; }); save();
+}
+function scores(){ const s=Array(ST.opt.nGroups).fill(0);
+ recs.forEach(r=>{ if(r.joker){ if(r.award!=null&&r.award<s.length) s[r.award]++; } else if(r.rating==="ok"&&r.g!=null&&r.g<s.length) s[r.g]++; });
+ return s.map((v,i)=>v+(ADJ[i]||0)); }
+function renderScore(){
+ const el=$("score"); el.classList.toggle("hidden",!groupsOn()); if(!groupsOn()) return;
+ const s=scores(), mx=Math.max(...s);
+ el.innerHTML=`<div class="gsr">${s.map((v,i)=>`<div class="gs ${v===mx&&v>0?"lead":""}" style="--gc:${GRP[i].c}"><b>Team ${GRP[i].n}</b><span>${v}</span><div><button data-adj="${i}" data-d="-1">−</button><button data-adj="${i}" data-d="1">+</button></div></div>`).join("")}</div><button class="sec" id="bWin" style="width:100%;margin-top:6px">🏆 Sieger zeigen</button>`;
+}
+$("score").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+ if(b.dataset.adj!=null){ ADJ[+b.dataset.adj]+=+b.dataset.d; renderScore(); liveSend(); }
+ if(b.id==="bWin") showWinner(); });
+function showWinner(){
+ const s=scores(), mx=Math.max(...s), win=s.map((v,i)=>i).filter(i=>s[i]===mx);
+ const order=s.map((v,i)=>i).sort((a,b)=>s[b]-s[a]);
+ $("winIn").innerHTML=`<div style="font-size:5em;line-height:1">🏆</div>`+
+  (mx>0?`<h2 style="font-size:2.4em;margin:6px 0 4px">${win.length>1?"Unentschieden!":"Gewonnen:"}</h2><div class="row" style="justify-content:center">${win.map(i=>`<span class="gtag big2" style="background:${GRP[i].c}">Team ${GRP[i].n}</span>`).join("")}</div>`:`<h2>Noch keine Punkte</h2>`)+
+  `<table class="wt">${order.map((i,k)=>`<tr><td>${k+1}.</td><td><span class="gtag" style="background:${GRP[i].c}">Team ${GRP[i].n}</span></td><td><b>${s[i]}</b> ${s[i]===1?"Punkt":"Punkte"}</td><td class="mem">${esc(presentNames().filter(n=>gAssign()[n]===i).join(", "))}</td></tr>`).join("")}</table>`+
+  `<div class="row" style="justify-content:center;margin-top:16px">${phase==="done"?`<button class="big" id="wRefill">↺ Kugeln zurück – weiterspielen</button>`:""}<button class="sec" id="wClose">Schließen</button></div>`;
+ $("win").classList.remove("hidden");
+ if(mx>0){ musFanfare(true); setTimeout(()=>musFanfare(true),700); confetti(L.cx,L.cy*.6,220); }
+ liveSend(true);
+}
+$("winIn").addEventListener("click",e=>{ if(e.target.id==="wClose"){ $("win").classList.add("hidden"); liveSend(); } if(e.target.id==="wRefill"){ $("win").classList.add("hidden"); refill(); } });
+function refill(){
+ closeCard(true); buildBalls(); layout();
+ phase="empty"; plan=null; drawn=[]; target=null; lidClosed=false; busy=false; banner=null; timeScale=1; stopTumble(); stopMusic(true);
+ $("banner").classList.add("hidden"); updateUI(); liveSend();
+}
+
+/* ---------------- Wiederholungslotto: Fragen aus der Quiz-Arena ---------------- */
+const QA_BASE="../nützliches/KLA-Quiz-Arena/Quizze/";
+let WL=null, WLERR="", WLP=null, WQ=null, WQkey="", WQERR="";
+const isW=()=>ST.opt.mode==="wdh";
+const modeTitle=()=>isW()?"Wiederholungslotto":"Fachgespräch-Lotto";
+function loadWL(){
+ if(WL) return Promise.resolve(); if(WLP) return WLP;
+ WLP=fetch(QA_BASE+"liste.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{ WL=d.quizze; })
+  .catch(()=>{ WLERR="Die Liste der Lernfelder und Module konnte nicht geladen werden. Das klappt nur, wenn das Lotto über die Webseite geöffnet wird."; })
+  .then(()=>{ WLP=null; if(!$("setup").classList.contains("hidden")) renderMode(); });
+ return WLP;
+}
+const wGroups=()=>WL?[...new Set(WL.map(x=>x.gruppe))]:[];
+const wList=()=>WL?WL.filter(x=>x.gruppe===ST.opt.wGroup&&(!ST.opt.wMods.length||ST.opt.wMods.includes(x.datei))):[];
+const modShort=x=>{ const m=x.titel.match(/Modul\s*([0-9A-Za-z]+)\s*:?\s*(.*)$/); return m?"M "+m[1]+(m[2]?": "+m[2]:""):x.titel; };
+function wSub(){ if(!isW()) return ""; if(!ST.opt.wGroup) return "kein Lernfeld gewählt";
+ const all=WL?WL.filter(x=>x.gruppe===ST.opt.wGroup):[];
+ const sel=ST.opt.wMods.length&&WL?all.filter(x=>ST.opt.wMods.includes(x.datei)).map(x=>modShort(x).split(":")[0]):[];
+ return ST.opt.wGroup+" · "+(sel.length?sel.join(", "):"alle Module"); }
+const TF_T={de:["Richtig","Falsch"],ar:["صحيح","خطأ"],vi:["Đúng","Sai"],tr:["Doğru","Yanlış"],es:["Verdadero","Falso"],pt:["Verdadeiro","Falso"],ru:["Верно","Неверно"],uk:["Правильно","Неправильно"]};
+const deTx=o=>o==null?"":typeof o==="string"?o:(o.de||"");
+const trTx=o=>{ const r={}; if(o&&typeof o==="object") for(const k in o) if(k!=="de"&&o[k]) r[k]=o[k]; return r; };
+function convQ(q,x){
+ const b={stack:modShort(x), m:"", q:deTx(q.q), t:trTx(q.q), x:deTx(q.x)};
+ if(!b.q) return null;
+ if(q.ty==="mc"&&Array.isArray(q.o)){ b.opts=q.o.map(o=>({de:deTx(o.t),t:trTx(o.t),ok:!!o.ok})); b.a=b.opts.filter(o=>o.ok).map(o=>o.de); }
+ else if(q.ty==="tf"){ b.opts=[0,1].map(i=>{ const t={}; Object.keys(TF_T).forEach(k=>{ if(k!=="de") t[k]=TF_T[k][i]; }); return {de:TF_T.de[i],t,ok:(i===0)===!!q.ok}; }); b.a=[q.ok?"Richtig":"Falsch"]; }
+ else if(q.ty==="num"){ b.a=[String(q.ans).replace(".",",")+(q.tol?" (± "+String(q.tol).replace(".",",")+")":"")]; }
+ else if(q.ty==="short"){ b.a=[(q.acc||[]).join(" / ")]; }
+ else return null;
+ return b;
+}
+function loadWQ(){
+ return loadWL().then(()=>{
+  const list=wList(), key=list.map(x=>x.datei).join("|");
+  if(WQ&&WQkey===key) return;
+  if(!WL){ WQERR=WLERR; return; }
+  if(!list.length){ WQ=null; WQERR="Bitte in den Einstellungen ein Lernfeld wählen."; return; }
+  WQERR="";
+  return Promise.all(list.map(x=>fetch(QA_BASE+encodeURIComponent(x.datei)).then(r=>r.json()).then(d=>(d.qs||[]).map(q=>convQ(q,x)).filter(Boolean)).catch(()=>[])))
+   .then(arr=>{ WQ=[].concat(...arr); WQkey=key; [...usedQ].filter(k=>k[0]==="w").forEach(k=>usedQ.delete(k)); if(!WQ.length){ WQ=null; WQERR="Für diese Auswahl wurden keine Fragen gefunden."; } });
+ });
+}
+function pickW(){
+ if(!WQ||!WQ.length) return null;
+ const pool=WQ.map((_,i)=>"w"+i); let free=pool.filter(k=>!usedQ.has(k)); if(!free.length){ pool.forEach(k=>usedQ.delete(k)); free=pool; }
+ const k=free[(Math.random()*free.length)|0]; usedQ.add(k); return WQ[+k.slice(1)];
+}
+const qLoad=()=>isW()?loadWQ():loadQ();
+const qReady=()=>isW()?!!WQ&&WQkey===wList().map(x=>x.datei).join("|"):!!QD;
+const qErr=()=>isW()?WQERR:QERR;
+function renderMode(){
+ const o=ST.opt;
+ $("modeTabs").innerHTML=[["fach","🗣 Fachgespräch-Lotto","Fragen aus „Kartenziehen mit Lernzetteln“"],["wdh","🔁 Wiederholungslotto","Fragen zu Lernfeld und Modul wählen"]].map(([k,t,s])=>`<button class="tab ${o.mode===k?"on":""}" data-mode="${k}">${t}<small>${s}</small></button>`).join("");
+ let h="";
+ if(isW()){
+  if(!WL){ h=WLERR?`<p class="hint" style="color:#ff8a7a">${esc(WLERR)}</p>`:`<p class="hint">Lernfelder werden geladen …</p>`; loadWL(); }
+  else {
+   const gs=wGroups(); if(!o.wGroup||!gs.includes(o.wGroup)){ o.wGroup=gs[0]||""; o.wMods=[]; save(); }
+   const mods=WL.filter(x=>x.gruppe===o.wGroup);
+   h=`<div class="row" style="margin-top:12px"><b>Lernfeld:</b><select id="selWG">${gs.map(g=>`<option ${g===o.wGroup?"selected":""}>${esc(g)}</option>`).join("")}</select></div>
+   <div style="margin-top:10px"><b>Module</b> <span class="hint">(antippen zum Auswählen – nichts gewählt = alle Module)</span></div>
+   <div class="chips" id="wMods" style="margin-top:8px"><button class="chip ${o.wMods.length?"":"star"}" data-wall="1">Alle Module</button>${mods.map(x=>`<button class="chip ${o.wMods.includes(x.datei)?"star":""}" data-wm="${esc(x.datei)}">${esc(modShort(x))}</button>`).join("")}</div>
+   <p class="hint">Fragen aus der KLA-Quiz-Arena (mit Übersetzungen). Die Fragekarte unter „Extras“ muss dafür eingeschaltet sein.</p>`;
+  }
+ }
+ $("wSel").innerHTML=h; applyTitle();
+}
+function applyTitle(){ document.title=modeTitle(); $("hTitle").textContent=modeTitle(); }
+$("modeTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-mode]"); if(!b) return; ST.opt.mode=b.dataset.mode; if(isW()) ST.opt.cards=true; save(); renderSetup(); });
+$("wSel").addEventListener("change",e=>{ if(e.target.id==="selWG"){ ST.opt.wGroup=e.target.value; ST.opt.wMods=[]; save(); renderMode(); } });
+$("wSel").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return;
+ if(b.dataset.wall) ST.opt.wMods=[]; else { const d=b.dataset.wm, a=ST.opt.wMods, i=a.indexOf(d); if(i>=0) a.splice(i,1); else a.push(d); }
+ save(); renderMode(); });
+
+/* ---------------- Schüler-Handys: QR-Code und Live-Übersetzung ---------------- */
+let LIVE=null;
+function liveCode(){ if(!ST.liveCode){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; const r=crypto.getRandomValues(new Uint8Array(5)); for(const x of r) s+=a[x%a.length]; ST.liveCode=s; save(); } return ST.liveCode; }
+function liveStart(){
+ if(!ST.opt.live){ liveStop(); return; }
+ if(LIVE||!window.LiveNet) { liveBadge(); return; }
+ const code=liveCode();
+ LIVE={code,seen:new Map(),up:false};
+ LIVE.n=new LiveNet.Net((t,p)=>{ if(t==="r/"+code+"/hi"&&p&&p.id){ LIVE.seen.set(String(p.id).slice(0,20),Date.now()); liveBadge(); } },
+  st=>{ const up=st.up>0; if(up&&!LIVE.up){ LIVE.up=true; liveSend(); } LIVE.up=up; liveBadge(); });
+ LIVE.n.sub("r/"+code+"/hi");
+ LIVE.tick=setInterval(()=>{ liveBadge(); if(LIVE&&LIVE.up) liveSend(); },30000);
+ liveBadge();
+}
+function liveStop(){ if(LIVE){ clearInterval(LIVE.tick); LIVE=null; } liveBadge(); }
+function liveCount(){ if(!LIVE) return 0; const now=Date.now(); let n=0; LIVE.seen.forEach(v=>{ if(now-v<75000) n++; }); return n; }
+function liveBadge(){ const b=$("btnQR"); if(!b) return; b.classList.toggle("hidden",!ST.opt.live); b.textContent="📱 "+(LIVE&&LIVE.up?liveCount():"…"); b.title=LIVE&&LIVE.up?"Schüler-Handys verbunden: "+liveCount():"Verbinde …"; }
+function liveSend(win){
+ if(!LIVE||!LIVE.up) return;
+ const q=CARD&&CARD.subj&&CARD.subj.q, G=groupsOn(), s=G?scores():null;
+ const st={v:1,title:modeTitle(),sub:wSub(),
+  g:G?GRP.slice(0,ST.opt.nGroups).map((g,i)=>({n:g.n,c:g.c,p:s[i]})):null,
+  joker:CARD&&CARD.subj.joker?CARD.subj.text:null,
+  team:CARD&&G&&!CARD.subj.joker&&CARD.subj.g!=null?CARD.subj.g:null,
+  q:q?{de:q.q,t:q.t||{},opts:q.opts?q.opts.map(o=>({de:o.de,t:o.t||{}})):null}:null,
+  ans:q&&CARD.showAns?{a:q.opts?[]:(q.a||[]),x:q.x||"",ok:q.opts?q.opts.map((o,i)=>o.ok?i:-1).filter(i=>i>=0):[]}:null,
+  win:!!win&&G, ts:Date.now()};
+ LIVE.n.pub("r/"+LIVE.code+"/s",st,true);
+}
+function handyURL(){ return new URL("Fachgespraech_Lotto_Handy.html?r="+liveCode()+(LiveNet&&LiveNet.broker?"&broker="+encodeURIComponent(LiveNet.broker):""),location.href).href; }
+function showQR(){
+ const url=handyURL();
+ $("qrIn").innerHTML=`<h2 style="margin:0 0 6px">📱 Mit dem Handy mitmachen</h2><p class="hint" style="margin:0 0 10px">QR-Code scannen, Sprache wählen – die Frage erscheint in der eigenen Sprache.</p><canvas id="qrC" width="600" height="600"></canvas><div style="font-size:1.6em;font-weight:800;letter-spacing:.15em;margin-top:6px">Code: ${liveCode()}</div><p class="hint" style="word-break:break-all">${esc(url)}</p><p class="hint" id="qrN">${liveCount()} Handys verbunden</p><button class="big" id="qrOk">Schließen</button>`;
+ $("qrov").classList.remove("hidden");
+ const draw=()=>{ try{ const c=$("qrC"), x=c.getContext("2d"), q=new QRLib.QRCode(-1,QRLib.ECL.M); q.addData(url); q.make();
+  const n=q.getModuleCount(), quiet=3, cell=Math.floor(c.width/(n+quiet*2)), off=Math.floor((c.width-cell*n)/2);
+  x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#000";
+  for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect(off+k*cell,off+r*cell,cell,cell); }catch(e){ $("qrN").textContent="QR-Code konnte nicht erzeugt werden – bitte die Adresse oben eingeben."; } };
+ if(window.QRLib) draw(); else { const s=document.createElement("script"); s.src="../../uebersicht_qr.js"; s.onload=draw; s.onerror=()=>{ $("qrN").textContent="QR-Baustein nicht gefunden – bitte die Adresse oben eingeben."; }; document.head.appendChild(s); }
+}
+$("qrov").addEventListener("click",e=>{ if(e.target.id==="qrOk"||e.target===$("qrov")) $("qrov").classList.add("hidden"); });
 
 /* ---------------- Klänge: Einfüllen, Deckel, Gong, Herzschlag ---------------- */
 const FILL_SC=[72,74,76,79,81,84,86,88,91,93,96];
@@ -495,7 +703,8 @@ const PAL=["#4c8dff","#e8513f","#2fb36a","#f6b93b","#a45bd9","#18b3c4","#ee7aa9"
 function splitName(n){ const p=n.split(/\s+/); if(p.length===1) return [p[0],""]; return [p[0], p.slice(1).join(" ")]; }
 function buildBalls(){
  const ns = namesOf().filter(n=>!cls().absent.includes(n));
- balls = ns.map((n,i)=>{ const [a,b]=splitName(n); return {id:i,name:n,l1:a,l2:b,col:PAL[i%PAL.length],x:0,y:0,vx:0,vy:0,r:30,state:"rack",rx:0,ry:0,t0:0,td:0,ph:Math.random()*6.28,fs1:12,fs2:10}; });
+ if(groupsOn()) fillGroups(); const GA=gAssign();
+ balls = ns.map((n,i)=>{ const [a,b]=splitName(n); return {id:i,name:n,l1:a,l2:b,col:groupsOn()&&GA[n]!=null?GRP[GA[n]].c:PAL[i%PAL.length],x:0,y:0,vx:0,vy:0,r:30,state:"rack",rx:0,ry:0,t0:0,td:0,ph:Math.random()*6.28,fs1:12,fs2:10}; });
  if(ST.opt.joker&&balls.length) balls.push({id:balls.length,name:"JOKER",joker:true,l1:"JOKER",l2:"★",col:"#c98a0b",x:0,y:0,vx:0,vy:0,r:30,state:"rack",rx:0,ry:0,t0:0,td:0,ph:Math.random()*6.28,fs1:12,fs2:10});
 }
 function fitText(b){
@@ -544,8 +753,8 @@ function placeRack(){
 function resetGame(){
  buildBalls(); layout();
  phase="empty"; plan=null; drawn=[]; target=null; lidClosed=false; busy=false; banner=null; parts=[]; recs=[]; timeScale=1; closeCard(true); stopTumble(); stopMusic(true);
- $("banner").classList.add("hidden"); $("list").innerHTML="";
- updateUI();
+ $("banner").classList.add("hidden"); $("list").innerHTML=""; ADJ=[0,0,0,0]; $("win").classList.add("hidden");
+ updateUI(); renderScore(); liveSend();
 }
 function updateUI(){
  const n=ST.count;
@@ -553,18 +762,22 @@ function updateUI(){
  $("bMix").disabled = !(phase==="ready") || busy;
  $("bDraw").disabled = !(phase==="ready") || busy || drawn.length>=n;
  $("bDraw").textContent = drawn.length>=n ? "✔ Fertig" : `③ ${ST.opt.pairs?"Paar ziehen":"Ziehen"} (${drawn.length}/${n})`;
- $("pTitle").textContent = "Fachgespräch";
- $("pSub").textContent = `${esc(ST.active)} · ${drawn.length} von ${n} gezogen`;
+ $("pTitle").textContent = isW()?"Wiederholungslotto":"Fachgespräch";
+ $("pSub").textContent = `${ST.active}${isW()?" · "+wSub():""} · ${drawn.length} von ${n} gezogen`;
+ $("bRefill").classList.toggle("hidden", phase!=="done");
  $("bPrint").style.display = drawn.length ? "" : "none";
 }
 function startGame(){
  $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); $("dot").classList.add("hidden");
- if(ST.opt.cards) loadQ();
+ if(ST.opt.cards) qLoad();
+ liveStart();
  resetGame();
 }
 $("btnStart").onclick = startGame;
 $("btnBack").onclick = () => { closeCard(true); timeScale=1; stopTumble(); stopMusic(true); $("game").classList.add("hidden"); $("setup").classList.remove("hidden"); renderSetup(); };
-$("bNew").onclick = resetGame;
+$("bNew").onclick = () => { if(recs.length&&groupsOn()&&!confirm("Neues Spiel? Punkte und Liste werden gelöscht.")) return; resetGame(); };
+$("bRefill").onclick = refill;
+$("btnQR").onclick = showQR;
 $("btnSnd").onclick = () => { ST.sound=!ST.sound; save(); $("btnSnd").textContent=ST.sound?"🔊":"🔇"; if(!ST.sound){ stopTumble(); stopMusic(true); } };
 $("btnMus").onclick = () => { ST.music=!musOK(); if(ST.music&&ST.opt.style==="aus") ST.opt.style="krimi"; save(); musBtn(); if(!musOK()) stopMusic(); else if(phase==="mix"||phase==="pull") startMusic(); };
 function musBtn(){ const b=$("btnMus"); b.textContent="🎵"; b.style.opacity=musOK()?"1":".45"; b.style.textDecoration=musOK()?"none":"line-through"; }
@@ -579,7 +792,8 @@ $("bFill").onclick = () => {
  updateUI();
 };
 /* --- Mischen / Ziehen --- */
-$("bMix").onclick = () => { ac(); if(phase!=="ready") return; phase="mix"; mixLeft=ST.opt.mixSec; busy=true; startTumble(); startMusic(); updateUI(); };
+$("bMix").onclick = () => startMix();
+function startMix(){ ac(); if(phase!=="ready") return; phase="mix"; mixLeft=ST.opt.mixSec; busy=true; startTumble(); startMusic(); updateUI(); }
 function makePlan(){
  const n=ST.count, ids=balls.filter(b=>!b.joker).map(b=>b.id), H=hist();
  const secNames=new Set(cls().secret||[]);
@@ -703,9 +917,9 @@ function landed(b){
  if(b.joker){ rec={joker:true,name:"JOKER",text:ST.opt.jokerText}; musFanfare(true); pling(); small="🃏 Joker"; big=ST.opt.jokerText; speak("Joker! "+ST.opt.jokerText); }
  else {
   drawn.push(b); const role=ST.opt.pairs?(drawn.length%2===1?"Kandidat/in":"Prüfer/in"):"";
-  rec={name:b.name,role,num:drawn.length}; musFanfare(drawn.length>=ST.count); pling();
+  rec={name:b.name,role,num:recs.filter(r=>!r.joker).length+1,g:groupsOn()?gAssign()[b.name]:null}; musFanfare(drawn.length>=ST.count); pling();
   const H=hist(); H[b.name]=(H[b.name]||0)+1; save();
-  small=`Gezogen · ${drawn.length}/${ST.count}${role?" · "+role:""}`; big=b.name; speak(b.name);
+  small=`Gezogen · ${drawn.length}/${ST.count}${role?" · "+role:""}${rec.g!=null?" · Team "+GRP[rec.g].n:""}`; big=b.name; speak(b.name);
  }
  recs.push(rec); phase="show"; target=null;
  const fs1=clamp(Math.floor(L.Wc*.78/(Math.max(big.length,6)*.6)),30,96);
@@ -725,7 +939,7 @@ function endBanner(){
  finishTurn();
 }
 function finishTurn(){
- if(drawn.length>=ST.count){ phase="done"; busy=false; confetti(L.cx,L.cy*0.8,160); pling(); setTimeout(pling,350); updateUI(); }
+ if(drawn.length>=ST.count){ phase="done"; busy=false; confetti(L.cx,L.cy*0.8,160); pling(); setTimeout(pling,350); updateUI(); if(groupsOn()) setTimeout(showWinner,900); }
  else { phase="ready"; busy=false; updateUI(); }
 }
 function confetti(x,y,n){ for(let i=0;i<n;i++) parts.push({x:x+rnd(-60,60),y:y+rnd(-60,60),vx:rnd(-420,420),vy:rnd(-700,-100),rot:rnd(0,6),vr:rnd(-8,8),w:rnd(7,13),h:rnd(10,18),c:PAL[(Math.random()*PAL.length)|0],life:rnd(1.6,3.2)}); }
@@ -795,7 +1009,9 @@ function render(){
  for(const p of parts){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.c; ctx.globalAlpha=clamp(p.life,0,1); ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); }
 }
 function rainbow(){
- const lines=["FACHGESPRÄCH","LOTTO"], areaW=Math.max(120,L.cx-L.R-40), fs=clamp(areaW/(12*.74),20,64);
+ const lines=[isW()?"WIEDERHOLUNGS":"FACHGESPRÄCH","LOTTO"], areaW=Math.max(120,L.cx-L.R-40);
+ ctx.font=`900 100px "Segoe UI",Arial,sans-serif`; let w0=0; for(const ch of lines[0]) w0+=ctx.measureText(ch).width+4;
+ const fs=clamp(100*areaW*.94/w0,14,64);
  ctx.save(); ctx.translate(20+areaW/2, L.cy-L.R*.15); ctx.rotate(-.07); ctx.textBaseline="middle"; let ci=0;
  lines.forEach((t,li)=>{ const f=li?fs*1.45:fs; ctx.font=`900 ${f}px "Segoe UI",Arial,sans-serif`; const sp=f*.04; let tw=0; for(const ch of t) tw+=ctx.measureText(ch).width+sp; tw-=sp; let x=-tw/2; const y=li*fs*1.35-fs*.5;
   for(const ch of t){ const w=ctx.measureText(ch).width; ctx.textAlign="left"; ctx.lineWidth=f*.12; ctx.strokeStyle="rgba(10,14,28,.85)"; ctx.lineJoin="round"; ctx.strokeText(ch,x,y); ctx.fillStyle=PAL[ci++%PAL.length]; ctx.fillText(ch,x,y); x+=w+sp; } });
