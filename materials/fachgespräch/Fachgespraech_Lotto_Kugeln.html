@@ -136,7 +136,7 @@ body[data-theme=exam]{background:radial-gradient(ellipse at 50% 0%,#40357a 0%,#1
 <section id="setup"><div class="wrap">
  <div class="hero">
   <div id="logo" title="">🎱</div>
-  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert · <span style="opacity:.6">Version 12.12.2026 d</span></p></div>
+  <div><h1 id="hTitle">Fachgespräch-Lotto</h1><p>Namen-Kugeln ziehen · Namen bleiben nur auf diesem Gerät gespeichert · <span style="opacity:.6">Version 12.12.2026 e</span></p></div>
  </div>
 
  <div id="thAsk"></div>
@@ -1419,7 +1419,7 @@ function stepPhysics(dt){
    const s=clamp(tp/1.6,0,1);
    const tx=L.ex+Math.cos(L.theta)*r*1.2, ty=L.ey+Math.sin(L.theta)*r*1.2;
    let ddx=tx-b.x, ddy=ty-b.y, dd=Math.hypot(ddx,ddy)||1;
-   const bo=1+Math.max(0,tp-2)*1.5; ax+=ddx/dd*5200*s*bo; ay+=ddy/dd*5200*s*bo - G*.8*s;
+   const bo=1+Math.max(0,tp-2)*1.5; ax+=ddx/dd*5200*s*bo; ay+=ddy/dd*5200*s*bo - G*.8*s; if(tp>.3){ ax+=(L.ex-b.x)*60*s; b.vx*=1-Math.min(.5,6*s*dt); }
   }
   b.vx+=ax*dt; b.vy+=ay*dt;
   const damp = jet>0 ? 0.25 : 0.9; const f=Math.max(0,1-damp*dt); b.vx*=f; b.vy*=f;
@@ -1454,7 +1454,7 @@ function stepPhysics(dt){
   // Ausgang: nur Ziel darf raus
   let ang=Math.atan2(dy,dx);
   const atExit = Math.abs(ang-L.theta)<L.half;
-  if(b===target && phase==="pull" && tp>.5 && atExit){
+  if(b===target && phase==="pull" && tp>.5 && atExit && Math.abs(b.x-L.ex)<b.r*.6){
    if(d>R-b.r*.4){ b.state="out"; b.t0=timeNow; b.td=1.35; const sl=L.slot(b.joker?NT():drawn.length); b.tx=sl.x; b.ty=sl.y; b.sx=b.x; b.sy=b.y; plop(); if(ST.opt.slow) startSlow(); }
    continue;
   }
@@ -1493,8 +1493,8 @@ function update(dt){
  for(const b of balls) if(b.state==="out"){
   const u=clamp((timeNow-b.t0)/b.td,0,1);
   const yb=Math.min(L.cy+L.R*1.3,b.ty);                                   /* erst senkrecht durch die Klappe nach unten, dann ins Tablett */
-  if(u<.42){ const v=u/.42; b.x=b.sx; b.y=b.sy+(yb-b.sy)*v*v; }
-  else { const v=(u-.42)/.58, e=1-Math.pow(1-v,2); b.x=b.sx+(b.tx-b.sx)*e; b.y=yb+(b.ty-yb)*e; }
+  if(u<.42){ const v=u/.42, c=clamp(v*3,0,1), cm=c*c*(3-2*c); b.x=b.sx+(L.ex-b.sx)*cm; b.y=b.sy+(yb-b.sy)*v*v; }   /* sofort mittig über die Klappe, dann genau durch die Mitte fallen */
+  else { const v=(u-.42)/.58, e=1-Math.pow(1-v,2); b.x=L.ex+(b.tx-L.ex)*e; b.y=yb+(b.ty-yb)*e; }
   b.dr=b.r+(L.tr-b.r)*u;
   if(u>=1){ b.state="tray"; b.x=b.tx; b.y=b.ty; b.dr=L.tr; landed(b); }
  }
