@@ -48,6 +48,7 @@ header{flex-wrap:wrap;gap:6px}header h1{font-size:16px}header button{padding:6px
 #show .ctl button{background:#0008;color:#fff;border:1px solid #fff5;border-radius:8px;padding:8px 12px;font-size:16px}
 @media print{body.pe>main,body.pe>header,body.pe>#set{display:none}body.pe .ov{position:static;overflow:visible;background:#fff}body.pe .ov .bar{display:none}body.pe .egrid{grid-template-columns:repeat(2,1fr)}#show{display:none}}
 #qrbox{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}#qrbox svg{width:min(80vw,70vh);height:auto}
+@media print{body.pf .ov h3{break-before:page}body.pf .ov h3:first-of-type{break-before:auto}}
 @media print{header,.new,.cf,.like,.x,.tr,.ok,.warn,#flt{display:none}.card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
 </style></head><body>
 <script>
@@ -62,7 +63,7 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me = null;
 try { me = JSON.parse(localStorage.getItem("fotoapp_me") || "null"); } catch(e) { me = null; }
-let teacher = false, timer = null;
+let teacher = false, timer = null, ANON = false, pfMode = false;
 
 
 const HINT = {
@@ -118,7 +119,7 @@ function showQR(){
 function toast(t){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
 
 // ===== Einstellungen der Lehrkraft (pro Klasse in Supabase) =====
-const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28,push_an:false,push_modus:"alle"};
+const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28,push_an:false,push_modus:"alle",collage_an:true,collagen:[],frage_an:false,frage:""};
 let cfg={...DEF}, DATA={posts:[],cm:[],lk:[]}, filterAuftrag="", cleaned=false;
 async function loadCfg(){
   const r=await sb.from("einstellungen").select("daten").eq("klasse",me.code).maybeSingle();
@@ -143,11 +144,11 @@ function login(){
 }
 function drawTb(){const e=$("#tb");if(!e)return;
   e.innerHTML=`<button onclick="showQR()">QR</button><button onclick="window.print()">PDF</button>`+
-  (teacher?`${cfg.auswertung_an?'<button onclick="openEval()" title="Auswertung">📊</button>':""}${cfg.zip_an?'<button onclick="zipAlle()" title="Alle Fotos als ZIP">⬇️</button>':""}<button onclick="openSet()" title="Einstellungen">⚙️</button>`:"")+
+  (teacher?`${cfg.collage_an?'<button onclick="openCol()" title="Collage fürs Smartboard">🖼️</button>':""}${cfg.auswertung_an?'<button onclick="openEval()" title="Auswertung">📊</button>':""}${cfg.zip_an?'<button onclick="zipAlle()" title="Alle Fotos als ZIP">⬇️</button>':""}<button onclick="openSet()" title="Einstellungen">⚙️</button>`:"")+
   `<button onclick="lehrer()" title="Lehrermodus" style="${teacher?"background:#fff;color:#1d4ed8":""}">🔑</button><button onclick="start()" title="Name/Klasse wechseln">👤</button>`}
 function feed(){
   document.body.innerHTML = `<header><h1>📸 ${esc(me.code.toUpperCase())}</h1><div id="tb"></div></header>
-  <main><div id="queueinfo"></div><div id="pend"></div><div class="card pad new"><div class="row">
+  <main><div id="queueinfo"></div><div id="pend"></div><div id="coll"></div><div class="card pad new"><div class="row">
     <button class="b" onclick="$('#cam').click()">📷 Foto</button>
     <button class="b s" onclick="$('#gal').click()">🖼️ Galerie</button></div>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="pick(this)">
@@ -260,6 +261,7 @@ async function load(){
     sb.from("likes").select("*").in("post_id",ids)]):[{data:[]},{data:[]}];
   DATA={posts:p.data,cm:cm.data||[],lk:lk.data||[]};
   render(); if(flushing===false) updQueue();
+  if(window.COL&&$("#col")) COL.refresh();
 }
 function render(){
   if(!$("#list")) return;
@@ -267,6 +269,7 @@ function render(){
   const sicht=posts.filter(x=>x.freigegeben!==false||teacher||x.autor===me.name);
   const warten=posts.filter(x=>x.freigegeben===false);
   $("#pend").innerHTML=teacher&&warten.length?`<div class="warn">⏳ ${warten.length} Foto${warten.length>1?"s":""} warte${warten.length>1?"n":"t"} auf deine Freigabe. <button class="ok" onclick="freigeben(null)">Alle freigeben</button></div>`:"";
+  $("#coll").innerHTML=collHtml();
   const fe=$("#flt");
   if(cfg.aufgaben_an&&cfg.aufgaben.length){
     const opts=["",...cfg.aufgaben];
@@ -291,6 +294,46 @@ function render(){
     <button class="b" style="flex:0 0 60px" onclick="com('${x.id}')">➤</button></div></div></div>`}).join("")
     : `<p style="text-align:center;color:#666">${filterAuftrag?"Noch keine Fotos zu diesem Auftrag.":"Noch keine Fotos. Mach das erste! 📷"}</p>`;
   if(open&&$("#"+open)){$("#"+open).value=val;$("#"+open).focus()}
+}
+// ===== Collagen der Lehrkraft (Schüleransicht) + Abstimmungsfrage =====
+function collHtml(){
+  const fr=cfg.frage_an&&cfg.frage?`<div class="card pad" style="background:#fdf2f8;border:1px solid #f9a8d4">🗳️ <b>${esc(cfg.frage)}</b><br><small>Vergib dein ❤ bei den Fotos, die dir am besten gefallen.</small></div>`:"";
+  return fr+(cfg.collagen||[]).map((c,i)=>`<div class="card"><img class="foto" src="${esc(c.bild)}" onclick="viewColl(${i})">
+    <div class="pad"><b>🖼️ ${esc(c.titel||"Collage")}</b> <span class="meta">· ${new Date(c.ts).toLocaleDateString("de-DE")}</span>
+    <div class="row"><button class="b s" onclick="viewColl(${i})">🔍 Vergrößern</button><button class="b s" onclick="saveColl(${i})">⬇ Speichern</button></div>
+    ${teacher?`<button class="x" onclick="delColl(${i})">Collage löschen</button>`:""}</div></div>`).join("");
+}
+function viewColl(i){
+  const c=(cfg.collagen||[])[i]; if(!c) return; $("#cz")?.remove();
+  const d=document.createElement("div"); d.className="ov"; d.id="cz"; d.style.cssText="background:#111;z-index:25;display:flex;flex-direction:column";
+  d.innerHTML=`<div class="bar"><b>🖼️ ${esc(c.titel||"Collage")}</b><button onclick="saveColl(${i})">⬇ Speichern</button><button onclick="$('#cz').remove()">✕</button></div>
+  <div style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"><img src="${esc(c.bild)}" style="width:100%;max-width:none;display:block" onclick="this.style.width=this.style.width==='100%'?'250%':'100%'"></div>
+  <div style="color:#aaa;text-align:center;padding:6px;font-size:13px">Tippen = vergrößern / verkleinern</div>`;
+  document.body.appendChild(d);
+}
+async function saveColl(i){
+  const c=(cfg.collagen||[])[i]; if(!c) return;
+  try{
+    const b=await (await fetch(c.bild)).blob(), f=new File([b],`Collage_${safe(me.code)}_${safe(c.titel)}.jpg`,{type:"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+    const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ if(e.name!=="AbortError") window.open(c.bild,"_blank") }
+}
+async function delColl(i){
+  const c=(cfg.collagen||[])[i]; if(!c||!confirm("Diese Collage für die Klasse löschen?")) return;
+  await loadCfg();
+  const n={...cfg,collagen:(cfg.collagen||[]).filter(x=>x.pfad!==c.pfad)};
+  const r=await sb.from("einstellungen").upsert({klasse:me.code,daten:n,updated_at:new Date().toISOString()});
+  if(r.error) return toast("Fehler: "+r.error.message);
+  await sb.storage.from("fotos").remove([c.pfad]); cfg=n; render(); toast("Collage gelöscht");
+}
+// Collage-Editor wird erst im Lehrermodus nachgeladen (Schüler laden ihn nie)
+function openCol(){
+  if(window.colInit) return colInit();
+  const s=document.createElement("script"); s.src="collage.js?v=1";
+  s.onload=()=>window.colInit?colInit():toast("Collage-Modul fehlerhaft");
+  s.onerror=()=>toast("collage.js konnte nicht geladen werden (Internet?)");
+  document.head.appendChild(s);
 }
 async function freigeben(id){
   const q=sb.from("posts").update({freigegeben:true}).eq("klasse",me.code);
@@ -331,6 +374,9 @@ function openSet(){
   <div class="sub"><small>Ein Auftrag pro Zeile:</small><textarea id="aufgaben" rows="5" placeholder="Schaufenster fotografieren&#10;Preisschild mit Mengenangabe&#10;Werbung am Eingang">${esc((cfg.aufgaben||[]).join("\n"))}</textarea></div>
   ${o("moderation_an","✅ Freigabe durch mich","Neue Fotos sind erst sichtbar, wenn du sie freigibst. Die Schüler sehen ihr eigenes Foto mit dem Hinweis „wartet auf Freigabe“.")}
   ${o("auswertung_an","📊 Auswertungsansicht","Knopf 📊 im Lehrermodus: Fotos nach Auftrag, Schüler oder Datum, Beamer-Show und PDF.")}
+  ${o("collage_an","🖼️ Collage fürs Smartboard","Knopf 🖼️ im Lehrermodus: alle Fotos als Collage anordnen, zuschneiden, beschriften, präsentieren und an die Klasse schicken.")}
+  ${o("frage_an","🗳️ Abstimmungsfrage","Die Schüler sehen die Frage oben im Feed und vergeben ❤ als Stimmen. In der Collage gibt es dazu eine Rangliste.")}
+  <div class="sub"><textarea id="frage" rows="2" placeholder="Welches Foto zeigt die beste Warenpräsentation?">${esc(cfg.frage||"")}</textarea></div>
   ${o("zip_an","⬇️ ZIP-Download","Knopf ⬇️ im Lehrermodus: alle freigegebenen Fotos mit Beschriftungen als ZIP-Datei.")}
   ${o("offline_an","📤 Offline-Zwischenspeicher","Bei schlechtem Netz speichert das Handy das Foto und sendet es automatisch später.")}
   ${o("diktat_an","🎤 Sprachaufnahme","Schüler sprechen ihre Beschreibung ein, das Handy schreibt den Text. Der Knopf erscheint nur, wenn der Browser das kann.")}
@@ -344,7 +390,9 @@ function openSet(){
 }
 async function saveSet(){
   const n={...cfg};
-  ["aufgaben_an","moderation_an","auswertung_an","zip_an","offline_an","diktat_an","diktat_uebersetzen","auto_loeschen_an","push_an"].forEach(k=>n[k]=$("#"+k).checked);
+  ["aufgaben_an","moderation_an","auswertung_an","collage_an","frage_an","zip_an","offline_an","diktat_an","diktat_uebersetzen","auto_loeschen_an","push_an"].forEach(k=>n[k]=$("#"+k).checked);
+  n.frage=$("#frage").value.trim();
+  if(n.frage_an&&!n.frage) return toast("Bitte eine Abstimmungsfrage eintragen");
   n.push_modus=$("#push_modus").value==="freigabe"?"freigabe":"alle";
   n.aufgaben=$("#aufgaben").value.split("\n").map(s=>s.trim()).filter(Boolean);
   n.auto_loeschen_tage=Math.max(7,Math.min(365,parseInt($("#tage").value)||28));
@@ -376,14 +424,19 @@ function renderEval(){
   const sel=(v,t)=>`<option value="${v}" ${evMode===v?"selected":""}>${t}</option>`;
   $("#ev").innerHTML=`<div class="bar"><b>📊 ${esc(me.code.toUpperCase())}</b>
     <select onchange="evMode=this.value;renderEval()">${sel("auftrag","nach Auftrag")}${sel("schueler","nach Schüler")}${sel("zeit","nach Datum")}</select>
-    <button onclick="playShow(0)">▶ Beamer</button><button onclick="printEval()">🖨️ PDF</button>${cfg.zip_an?'<button onclick="zipAlle()">⬇️ ZIP</button>':""}<button onclick="$('#ev').remove()">✕</button></div>
+    <button onclick="playShow(0)">▶ Beamer</button><button onclick="printEval()">🖨️ PDF</button><button onclick="printPortfolio()" title="Je Schüler eine Seite mit Fotos und Kommentaren">📁 Portfolio</button><button onclick="openCol()">🖼️ Collage</button>${cfg.zip_an?'<button onclick="zipAlle()">⬇️ ZIP</button>':""}<button onclick="$('#ev').remove()">✕</button></div>
   <div class="in"><h2 style="margin-top:0">Exkursions-Fotos ${esc(me.code.toUpperCase())}</h2>
   ${g.length?g.map(([k,l])=>`<h3>${esc(k)} <small style="color:#666;font-weight:400">(${l.length})</small></h3><div class="egrid">${l.map(p=>{
     const n=lk_(p.id),c=DATA.cm.filter(x=>x.post_id==p.id).length,idx=i++;
-    return `<figure><img src="${esc(p.bild)}" loading="lazy" onclick="playShow(${idx})"><figcaption><b>${esc(p.autor)}</b> ${esc(p.text||"")}<br>❤ ${n} · 💬 ${c}</figcaption></figure>`}).join("")}</div>`).join("")
+    return `<figure><img src="${esc(p.bild)}" loading="lazy" onclick="playShow(${idx})"><figcaption><b>${esc(p.autor)}</b> ${esc(p.text||"")}<br>❤ ${n} · 💬 ${c}${pfMode?DATA.cm.filter(x=>x.post_id==p.id).map(x=>`<br>💬 <b>${esc(x.autor)}:</b> ${esc(x.text)}`).join(""):""}</figcaption></figure>`}).join("")}</div>`).join("")
     :`<p>Noch keine freigegebenen Fotos.</p>`}</div>`;
 }
 const lk_=id=>DATA.lk.filter(l=>l.post_id==id).length;
+function printPortfolio(){
+  evMode="schueler"; pfMode=true; renderEval(); document.body.classList.add("pf");
+  addEventListener("afterprint",()=>{pfMode=false;document.body.classList.remove("pf");if($("#ev"))renderEval()},{once:true});
+  printEval();
+}
 function printEval(){document.body.classList.add("pe");const off=()=>{document.body.classList.remove("pe");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(()=>window.print(),50)}
 function playShow(i){
   if(!shows.length) return toast("Noch keine freigegebenen Fotos");
@@ -391,7 +444,7 @@ function playShow(i){
 }
 function drawShow(){
   const p=shows[showI];
-  $("#show").innerHTML=`<img src="${esc(p.bild)}"><div class="cap">${p.aufgabe?`<div style="opacity:.7;font-size:.7em">📌 ${esc(p.aufgabe)}</div>`:""}<b>${esc(p.autor)}</b> ${esc(p.text||"")} <span style="opacity:.6">· ❤ ${lk_(p.id)} · ${showI+1}/${shows.length}</span></div>
+  $("#show").innerHTML=`<img src="${esc(p.bild)}"><div class="cap">${p.aufgabe?`<div style="opacity:.7;font-size:.7em">📌 ${esc(p.aufgabe)}</div>`:""}${ANON?"":`<b>${esc(p.autor)}</b> `}${esc(p.text||"")} <span style="opacity:.6">· ❤ ${lk_(p.id)} · ${showI+1}/${shows.length}</span></div>
   <div class="ctl"><button onclick="stepShow(-1)">◀</button><button onclick="autoShow()" id="pl">${showT?"⏸":"▶ Auto"}</button><button onclick="stepShow(1)">▶</button><button onclick="closeShow()">✕</button></div>`;
 }
 function stepShow(d){showI=(showI+d+shows.length)%shows.length;drawShow()}
