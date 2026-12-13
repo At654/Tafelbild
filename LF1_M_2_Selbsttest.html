@@ -246,7 +246,12 @@ button.zweit::before{background:var(--d-blau)}
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
-    <button type="button" id="auswerten">Auswerten</button>
+        <!-- PT-HTML -->
+        <h2>Teil 4: Prüfungstraining</h2>
+        <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+        <div id="pruef"></div>
+<!-- /PT-HTML -->
+        <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
     <h1>Dein Ergebnis</h1>
@@ -264,6 +269,10 @@ button.zweit::before{background:var(--d-blau)}
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Ordne die Stationen eines T-Shirts vom Rohstoff bis zum Kunden.", "schritte": ["Ein Bauer erntet Baumwolle (Urproduktion).", "Eine Fabrik näht daraus T-Shirts (Weiterverarbeitung).", "Ein Großhändler kauft große Mengen und beliefert Geschäfte.", "Die Hafenhaus GmbH verkauft das T-Shirt an Kunden (Einzelhandel)."], "e": "Urproduktion → Weiterverarbeitung → Großhandel → Einzelhandel → Verbraucher."}, {"typ": "mc", "situation": "Die Hafenhaus GmbH kauft Waren ein und verkauft sie an Endverbraucher.", "f": "Zu welchem Wirtschaftssektor gehört die Hafenhaus GmbH?", "o": ["Tertiärer Sektor (Dienstleistung und Handel)", "Primärer Sektor (Urproduktion)", "Sekundärer Sektor (Weiterverarbeitung)", "Zu keinem Sektor"], "r": 0, "e": "Handel und Dienstleistungen bilden den tertiären Sektor. Dort arbeiten in Deutschland die meisten Menschen."}, {"typ": "mc", "f": "Was kennzeichnet einen Einzelhandelsbetrieb?", "o": ["Er verkauft Waren meist unverändert in kleinen Mengen an Verbraucher.", "Er stellt die Waren selbst her.", "Er verkauft nur an andere Händler.", "Er gewinnt Rohstoffe."], "r": 0, "e": "Einzelhandel = Verkauf an Endverbraucher. Der Großhandel verkauft dagegen an Händler oder Betriebe."}, {"typ": "mehr", "f": "Welche zwei Betriebe gehören zum sekundären Sektor?", "o": ["Eine Möbelfabrik", "Eine Brauerei", "Ein Friseursalon", "Ein Bauernhof", "Ein Supermarkt"], "r": [0, 1], "e": "Sekundärer Sektor = Rohstoffe werden weiterverarbeitet. Friseur und Supermarkt: tertiär. Bauernhof: primär."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -273,7 +282,7 @@ button.zweit::before{background:var(--d-blau)}
   var SPEICHER = ["tertiären", "unverändert", "Verbraucher", "Sortiment", "primären"];
   var TEXT = ["Der Einzelhandel gehört zum ", " Sektor. Er verkauft Waren meist ", " an die ", ". Dazu stellt er ein passendes ", " zusammen."];
   var LP = 2;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -321,6 +330,7 @@ button.zweit::before{background:var(--d-blau)}
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

@@ -246,6 +246,11 @@ button.zweit::before{background:var(--d-blau)}
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -264,6 +269,10 @@ button.zweit::before{background:var(--d-blau)}
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Ein Mitarbeiter gibt im Onlineshop für einen Fernseher 59 € statt 590 € ein. Ein Kunde bestellt sofort.", "f": "Wie ist der Vertrag zu beurteilen?", "o": ["Anfechtbar wegen Erklärungsirrtum – unverzüglich anfechten", "Nichtig von Anfang an", "Gültig, die Hafenhaus GmbH muss zum Preis verkaufen", "Schwebend unwirksam"], "r": 0, "e": "Vertippen ist ein Erklärungsirrtum. Der Verkäufer muss unverzüglich anfechten."}, {"typ": "mc", "situation": "Im Pausenraum sagt ein Kollege lachend: „Ich verkaufe dir mein Auto für 1 €!“ Alle wissen, dass es ein Spaß ist.", "f": "Was gilt für dieses Rechtsgeschäft?", "o": ["Nichtig – es ist erkennbar nicht ernst gemeint (Scherzgeschäft)", "Gültig", "Anfechtbar innerhalb eines Jahres", "Schwebend unwirksam"], "r": 0, "e": "Ein Scherzgeschäft, das alle als Scherz erkennen, ist nichtig."}, {"typ": "mc", "situation": "Herr Kaya kauft eine Bohrmaschine, weil er glaubt, seine alte sei kaputt. Zu Hause stellt er fest: Sie funktioniert noch.", "f": "Kann Herr Kaya den Kauf anfechten?", "o": ["Nein – das ist ein Motivirrtum.", "Ja – wegen Erklärungsirrtum.", "Ja – wegen arglistiger Täuschung.", "Der Vertrag ist nichtig."], "r": 0, "e": "Wer sich nur über den Grund seines Kaufs irrt (Motivirrtum), kann nicht anfechten."}, {"typ": "mc", "f": "Wann werden die AGB der Hafenhaus GmbH Teil des Vertrags?", "o": ["Wenn deutlich auf sie hingewiesen wird, der Kunde sie lesen kann und einverstanden ist", "Immer, auch ohne Hinweis", "Nur, wenn sie im Lager hängen", "Nie"], "r": 0, "e": "AGB gelten nur mit Hinweis, Möglichkeit zur Kenntnisnahme und Einverständnis des Kunden."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -273,7 +282,7 @@ button.zweit::before{background:var(--d-blau)}
   var SPEICHER = ["Anfang", "gilt", "anfechten", "Motivirrtum", "Rabatt"];
   var TEXT = ["Ein nichtiges Rechtsgeschäft ist von ", " an ungültig. Ein anfechtbares Rechtsgeschäft ", " erst einmal. Wer sich vertippt hat, muss sofort ", ". Ein ", " ist kein Grund zur Anfechtung."];
   var LP = 2;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -321,6 +330,7 @@ button.zweit::before{background:var(--d-blau)}
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

@@ -246,7 +246,12 @@ button.zweit::before{background:var(--d-blau)}
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
-    <button type="button" id="auswerten">Auswerten</button>
+        <!-- PT-HTML -->
+        <h2>Teil 4: Prüfungstraining</h2>
+        <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+        <div id="pruef"></div>
+<!-- /PT-HTML -->
+        <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
     <h1>Dein Ergebnis</h1>
@@ -264,6 +269,10 @@ button.zweit::before{background:var(--d-blau)}
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Bringe die Begriffe in die richtige Reihenfolge.", "schritte": ["Bedürfnis: Jana hat Durst.", "Bedarf: Jana hat 2 € dabei und kann sich ein Getränk leisten.", "Nachfrage: Jana kauft an der Kasse eine Flasche Wasser."], "e": "Bedürfnis (Wunsch) → Bedarf (Wunsch + Kaufkraft) → Nachfrage (am Markt gekauft)."}, {"typ": "mc", "situation": "Die Hafenhaus GmbH kauft eine neue Scannerkasse für den Kassenbereich.", "f": "Welche Güterart ist die neue Scannerkasse für die Hafenhaus GmbH?", "o": ["Produktionsgut und Gebrauchsgut", "Konsumgut und Verbrauchsgut", "Freies Gut", "Dienstleistung"], "r": 0, "e": "Die Kasse dient dem Betrieb zur Leistungserstellung (Produktionsgut) und wird lange genutzt (Gebrauchsgut)."}, {"typ": "mehr", "f": "Welche zwei Beispiele sind Verbrauchsgüter im Haushalt?", "o": ["Milch", "Zahnpasta", "Waschmaschine", "Sofa", "Fahrrad"], "r": [0, 1], "e": "Verbrauchsgüter sind nach einmaligem Gebrauch weg. Waschmaschine, Sofa, Fahrrad sind Gebrauchsgüter."}, {"typ": "mc", "situation": "Ein Kunde möchte sich eine Designeruhr für 2.500 € kaufen, obwohl er schon eine Uhr hat.", "f": "Welche Bedürfnisart ist das?", "o": ["Luxusbedürfnis", "Existenzbedürfnis", "Kollektivbedürfnis", "Kein Bedürfnis"], "r": 0, "e": "Eine teure Designeruhr braucht man nicht zum Leben – sie ist ein Luxusbedürfnis."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -273,7 +282,7 @@ button.zweit::before{background:var(--d-blau)}
   var SPEICHER = ["Bedürfnis", "Geld", "Bedarf", "Nachfrage", "Luxus"];
   var TEXT = ["Ich habe Hunger – das ist ein ", ". Ich habe 5 € ", " dabei – daraus wird ", ". Ich kaufe ein Brötchen – das ist ", "."];
   var LP = 2;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -321,6 +330,7 @@ button.zweit::before{background:var(--d-blau)}
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
