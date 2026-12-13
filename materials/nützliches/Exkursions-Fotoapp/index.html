@@ -118,7 +118,7 @@ function showQR(){
 function toast(t){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
 
 // ===== Einstellungen der Lehrkraft (pro Klasse in Supabase) =====
-const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28};
+const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28,push_an:false,push_modus:"alle"};
 let cfg={...DEF}, DATA={posts:[],cm:[],lk:[]}, filterAuftrag="", cleaned=false;
 async function loadCfg(){
   const r=await sb.from("einstellungen").select("daten").eq("klasse",me.code).maybeSingle();
@@ -337,12 +337,15 @@ function openSet(){
   ${o("diktat_uebersetzen","🇩🇪 Gesprochenes ins Deutsche übersetzen","Hängt an den diktierten Text eine deutsche Übersetzung an (Dienst MyMemory, der Text wird dafür dorthin gesendet).")}
   ${o("auto_loeschen_an","🗑️ Fotos automatisch löschen","Alte Fotos dieser Klasse werden beim Öffnen der App endgültig gelöscht.")}
   <div class="sub"><small>Löschen nach (Tagen, 7–365):</small><input id="tage" type="number" min="7" max="365" value="${+cfg.auto_loeschen_tage||28}"></div>
+  ${o("push_an","🔔 Push-Nachricht bei neuen Fotos","Du bekommst eine Nachricht aufs Handy, auch wenn die App zu ist. Einmalig nötig: benachrichtigung.sql in Supabase ausführen und die kostenlose App „ntfy“ installieren (Anleitung im Chat bzw. in der Datei).")}
+  <div class="sub"><small>Wann?</small><select id="push_modus"><option value="alle" ${cfg.push_modus!=="freigabe"?"selected":""}>bei jedem neuen Foto</option><option value="freigabe" ${cfg.push_modus==="freigabe"?"selected":""}>nur bei Fotos, die auf meine Freigabe warten</option></select></div>
   <button class="b" onclick="saveSet()">💾 Speichern</button></div></div>`;
   document.body.appendChild(d);
 }
 async function saveSet(){
   const n={...cfg};
-  ["aufgaben_an","moderation_an","auswertung_an","zip_an","offline_an","diktat_an","diktat_uebersetzen","auto_loeschen_an"].forEach(k=>n[k]=$("#"+k).checked);
+  ["aufgaben_an","moderation_an","auswertung_an","zip_an","offline_an","diktat_an","diktat_uebersetzen","auto_loeschen_an","push_an"].forEach(k=>n[k]=$("#"+k).checked);
+  n.push_modus=$("#push_modus").value==="freigabe"?"freigabe":"alle";
   n.aufgaben=$("#aufgaben").value.split("\n").map(s=>s.trim()).filter(Boolean);
   n.auto_loeschen_tage=Math.max(7,Math.min(365,parseInt($("#tage").value)||28));
   if(n.aufgaben_an&&!n.aufgaben.length) return toast("Bitte mindestens einen Auftrag eintragen");
