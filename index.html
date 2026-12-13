@@ -192,7 +192,7 @@ const LANGS={
 };
 const COLORS=['#111827','#1d4ed8','#dc2626','#15803d','#ea580c'];
 const WIDTHS=[3,5,9];
-const DEF={key:'',model:'claude-haiku-4-5',pause:1.6,finger:'auto',fs:24,langs:['ar','vi','tr'],auto:true,penSeen:false,color:COLORS[0],width:4,calls:0,tin:0,tout:0,spell:true,planUrl:'',fbUrl:'',liveImg:true,liveRoom:null,hlColor:'#facc15'};
+const DEF={engine:'free',key:'',model:'claude-haiku-4-5',pause:1.6,finger:'auto',fs:24,langs:['ar','vi','tr'],auto:true,penSeen:false,color:COLORS[0],width:4,calls:0,tin:0,tout:0,spell:true,planUrl:'',fbUrl:'',liveImg:true,liveRoom:null,hlColor:'#facc15'};
 const S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('tafel.settings')||'{}'));}catch(e){}
 function saveSettings(){try{localStorage.setItem('tafel.settings',JSON.stringify(S));}catch(e){}}
@@ -677,6 +677,73 @@ cv.addEventListener('wheel',e=>{
   else{view.y+=e.deltaY/view.z;view.x+=e.deltaX/view.z;clampView();redraw();}
 },{passive:false});
 
+
+/* ================= Kostenlose Übersetzung (ohne API-Schlüssel) =================
+   Handschrift: Google Handschrifterkennung (Strichdaten, wie bei Android-Tastaturen).
+   Übersetzung: Google-Übersetzer (inoffizieller Web-Zugang), zweiter Versuch über MyMemory.
+   Kein Schlüssel, kein Konto. Es wird nur der Tafeltext (Strichdaten bzw. Text) gesendet, keine Namen eintragen. */
+const FREE_MEM=new Map();
+function fetchT(url,opt,ms){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||12000);
+  return fetch(url,Object.assign({signal:c.signal},opt||{})).finally(()=>clearTimeout(t));
+}
+function htmlDec(s){const t=document.createElement('textarea');t.innerHTML=s;return t.value;}
+async function gtxLine(text,code){
+  const r=await fetchT('https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl='+code+'&dt=t&q='+encodeURIComponent(text));
+  if(!r.ok)throw new Error('gtx '+r.status);
+  const j=await r.json(),out=(j[0]||[]).map(x=>(x&&x[0])||'').join('').trim();
+  if(!out)throw new Error('gtx leer');return out;
+}
+async function memLine(text,code){
+  if(text.length>480)throw new Error('mymemory zu lang');
+  const r=await fetchT('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=de|'+code);
+  if(!r.ok)throw new Error('mymemory '+r.status);
+  const j=await r.json();
+  if(+j.responseStatus!==200||!j.responseData||!j.responseData.translatedText)throw new Error('mymemory '+j.responseStatus);
+  const out=htmlDec(String(j.responseData.translatedText)).trim();
+  if(/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out))throw new Error('mymemory Limit');
+  return out;
+}
+async function freeLine(text,code){
+  if(!/[A-Za-zÄÖÜäöüß]/.test(text))return text;           /* nur Zahlen/Formel: unverändert */
+  const k=code+'|'+text;if(FREE_MEM.has(k))return FREE_MEM.get(k);
+  let out;
+  try{out=await gtxLine(text,code);}
+  catch(e){out=await memLine(text,code);}
+  FREE_MEM.set(k,out);return out;
+}
+async function translateFree(de,langs){
+  const lines=String(de).split('\n').map(x=>x.trim()),d={de:String(de)},miss=[];
+  await Promise.all(langs.map(async c=>{
+    try{
+      const outs=await Promise.all(lines.map(l=>l?freeLine(l,c):''));
+      d[c]=outs.join('\n');
+    }catch(e){miss.push(LANGS[c]?LANGS[c].n:c);}
+  }));
+  if(miss.length===langs.length)throw new Error('Keine Übersetzung aus dem Internet erhalten. Bitte Verbindung prüfen und nochmal versuchen.');
+  if(miss.length)toast('Nicht übersetzt: '+miss.join(', ')+'. Über „Übersetzung ändern“ nochmal versuchen.',true);
+  return d;
+}
+async function recogFree(list){
+  const r=bboxOf(list);let t=0;
+  const ink=list.map(s=>{
+    const xs=[],ys=[],ts=[];
+    for(let i=0;i+1<s.pts.length;i+=3){xs.push(Math.round(s.pts[i]));ys.push(Math.round(s.pts[i+1]));ts.push(t);t+=12;}
+    t+=250;return [xs,ys,ts];
+  });
+  const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.max(100,Math.round(r.x1-r.x0)),writing_area_height:Math.max(60,Math.round(r.y1-r.y0))},pre_context:'',max_num_results:1,max_completions:0,language:'de',ink}]};
+  let res;
+  try{
+    res=await fetchT('https://inputtools.google.com/request?itc=de-t-i0-handwrit&app=mobilesearch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)},15000);
+  }catch(e){throw new Error('Handschrift konnte nicht erkannt werden (keine Verbindung). Tipp: Text tippen – er wird trotzdem übersetzt.');}
+  if(!res.ok)throw new Error('Handschrift konnte nicht erkannt werden (Fehler '+res.status+'). Tipp: Text tippen.');
+  let j;try{j=await res.json();}catch(e){throw new Error('Handschrift konnte nicht erkannt werden. Tipp: Text tippen.');}
+  if(!j||j[0]!=='SUCCESS')throw new Error('Handschrift konnte nicht erkannt werden. Tipp: Text tippen.');
+  const c=j[1]&&j[1][0]&&j[1][0][1];
+  return String((c&&c[0])||'').trim();
+}
+const useFree=()=>S.engine!=='claude';
+
 /* ================= Claude-API ================= */
 function sysPrompt(langs){
   const list=langs.map(c=>`"${c}" = ${LANGS[c].n}`).join(', ');
@@ -720,10 +787,11 @@ async function callClaude(content,system,maxTok,model){
     return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   }
 }
-function needKey(){
+function needKey(){   /* nur für KI-Funktionen, die Claude brauchen (Stunde/Quiz aus Material, Quiz übersetzen) */
   if(S.key)return false;
-  openSettings('Bitte zuerst deinen API-Schlüssel eintragen.');return true;
+  openSettings('Für diese KI-Funktion wird ein API-Schlüssel gebraucht (Übersetzen und Handschrift gehen ohne).');return true;
 }
+function needKeyTr(){return useFree()?false:needKey();}   /* Übersetzen: im kostenlosen Modus nie nach dem Schlüssel fragen */
 
 let busyN=0;
 function busy(d,l){busyN+=d;const s=$('status');s.classList.toggle('on',busyN>0);s.textContent=l||(busyN>1?`Übersetze ${busyN} Zeilen …`:'Übersetze …');}
@@ -761,7 +829,7 @@ function findStrokes(pg,ids){return ids.map(id=>pg.strokes.find(s=>s.id===id)).f
 function translatePending(manual){
   const pg=page(),pend=pg.strokes.filter(s=>!s.done);
   if(!pend.length){if(manual)toast('Es gibt nichts Neues zum Übersetzen.');return;}
-  if(needKey())return;
+  if(needKeyTr())return;
   clusterLines(pend).forEach(list=>{
     list.forEach(s=>s.done=true);
     processLine(pg,list.map(s=>s.id));
@@ -772,9 +840,16 @@ async function processLine(pg,ids){
   busy(1);
   try{
     const langs=[...S.langs];
-    const txt=await callClaude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:cropImage(list)}},{type:'text',text:'Transcribe and translate.'}],sysPrompt(langs));
-    const d=parseJSON(txt);
-    if(!d)throw new Error('Die Antwort der KI war nicht lesbar. Bitte nochmal versuchen.');
+    let d;
+    if(useFree()){
+      const de=await recogFree(list);
+      if(!de)return;
+      d=await translateFree(de,langs);
+    }else{
+      const txt=await callClaude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:cropImage(list)}},{type:'text',text:'Transcribe and translate.'}],sysPrompt(langs));
+      d=parseJSON(txt);
+      if(!d)throw new Error('Die Antwort der KI war nicht lesbar. Bitte nochmal versuchen.');
+    }
     if(!String(d.de||'').trim())return;
     const now=findStrokes(pg,ids);if(!now.length)return;
     insertLineBlock(pg,now,d,langs);
@@ -807,13 +882,14 @@ function scheduleAuto(){
 
 /* ---------- Getippter Text & Bearbeiten ---------- */
 async function translateText(de,langs){
+  if(useFree())return translateFree(de,langs);
   const txt=await callClaude([{type:'text',text:'German text:\n'+de}],sysPrompt(langs));
   const d=parseJSON(txt);
   if(!d)throw new Error('Die Antwort der KI war nicht lesbar. Bitte nochmal versuchen.');
   return d;
 }
 function openTextModal(p){
-  if(needKey())return;
+  if(needKeyTr())return;
   openModal({title:'Text tippen',html:`<label for="tx">Deutscher Text</label><textarea id="tx" rows="3" placeholder="Tipp: Du kannst auch mit dem Apple Pencil hineinschreiben."></textarea><div class="note">Der Text wird eingefügt und in die gewählten Sprachen übersetzt.</div>`,
     buttons:[{label:'Abbrechen'},{label:'Einfügen & übersetzen',primary:true,fn:box=>{
       const t=box.querySelector('#tx').value.trim();if(!t)return false;
@@ -840,7 +916,7 @@ function openBlockModal(b){
       {label:'Schließen'},
       {label:'Neu übersetzen',primary:true,fn:box=>{
         const t=box.querySelector('#bde').value.trim();if(!t)return false;
-        if(needKey())return false;
+        if(needKeyTr())return false;
         const langs=[...S.langs];busy(1);
         translateText(t,langs).then(d=>{
           if(!pg.blocks.includes(b))return;
@@ -884,7 +960,10 @@ function openSettings(msg){
   const known=['claude-haiku-4-5','claude-sonnet-5-5'];
   openModal({title:'Einstellungen',html:`
     ${msg?`<div class="note" style="color:#b91c1c;font-size:15px;margin:0 0 6px">${esc(msg)}</div>`:''}
-    <label for="k">API-Schlüssel (Anthropic)</label>
+    <label for="eng">Übersetzung &amp; Handschrift</label>
+    <select id="eng"><option value="free" ${useFree()?'selected':''}>Kostenlos aus dem Internet – kein Schlüssel nötig (empfohlen)</option><option value="claude" ${useFree()?'':'selected'}>Claude – genauer, braucht API-Schlüssel</option></select>
+    <div class="note">Kostenlos: Handschrift wird per Internet-Handschrifterkennung gelesen und per Internet-Übersetzer übersetzt. Keine Namen von Personen auf die Tafel schreiben. Rechtschreib-Korrektur und Fachwort-Klammern gibt es nur mit Claude.</div>
+    <label for="k">API-Schlüssel (Anthropic) – nur für Claude und KI-Funktionen</label>
     <input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.key)}" placeholder="sk-ant-…">
     <div class="note">Der Schlüssel bleibt nur in diesem Browser auf diesem Gerät gespeichert. Auf jedem Gerät (iPad, Tafel-PC) einmal eintragen.</div>
     <label for="m">Modell</label>
@@ -911,6 +990,12 @@ function openSettings(msg){
       box.querySelector('#p').oninput=e=>{box.querySelector('#pv').textContent=(+e.target.value).toFixed(1);};
       box.querySelector('#test').onclick=async()=>{
         applySettings(box,true);
+        if(useFree()){
+          box.querySelector('#tr').textContent='Teste …';
+          try{const d=await translateFree('Guten Morgen',[S.langs[0]||'en']);box.querySelector('#tr').textContent='Übersetzung funktioniert: „Guten Morgen“ → '+d[S.langs[0]||'en'];}
+          catch(err){box.querySelector('#tr').textContent=err.message;}
+          return;
+        }
         if(!S.key){box.querySelector('#tr').textContent='Bitte zuerst einen Schlüssel eintragen.';return;}
         box.querySelector('#tr').textContent='Teste …';
         try{await callClaude([{type:'text',text:'Antworte nur mit: ok'}],'Reply with the single word ok.',20);box.querySelector('#tr').textContent='Verbindung funktioniert.';}
@@ -922,6 +1007,7 @@ function openSettings(msg){
     }});
 }
 function applySettings(box,quiet){
+  S.engine=box.querySelector('#eng').value==='claude'?'claude':'free';
   S.key=box.querySelector('#k').value.trim();
   const m=box.querySelector('#m').value;
   S.model=m==='custom'?(box.querySelector('#mc').value.trim()||DEF.model):m;
@@ -1305,7 +1391,7 @@ function openTemplateForm(t){
     buttons:[{label:'Zurück',fn:()=>{openTemplates();return false;}},
       {label:'Einfügen',primary:true,fn:box=>{
         const tr=box.querySelector('#ttr');
-        if(tr&&tr.checked&&needKey())return false;
+        if(tr&&tr.checked&&needKeyTr())return false;
         insertTemplate(t,box);
       }}]});
 }
@@ -2067,7 +2153,7 @@ function openVocab(){
       const re=()=>openVocab();
       const add=async()=>{
         const t=box.querySelector('#vw').value.trim();if(!t)return;
-        if(needKey())return;
+        if(needKeyTr())return;
         busy(1);try{
           const d=await translateText(t,[...S.langs]),tr={};S.langs.forEach(c=>{if(d[c])tr[c]=String(d[c]);});
           const x=getVoc();x.push({id:uid(),de:t,tr,on:true});putVoc(x);
@@ -2078,7 +2164,7 @@ function openVocab(){
       box.querySelector('#vw').onkeydown=e=>{if(e.key==='Enter')add();};
       box.querySelector('#vboard').onclick=()=>{const n=vocFromBoard();toast(n?n+' Wörter übernommen.':'Keine neuen kurzen Wörter im Tafelbild gefunden.');re();};
       box.querySelector('#vfill').onclick=async()=>{
-        if(needKey())return;const x=getVoc();let n=0;busy(1);
+        if(needKeyTr())return;const x=getVoc();let n=0;busy(1);
         try{for(const w of x){const miss=S.langs.filter(c=>!(w.tr&&w.tr[c]));if(!miss.length)continue;const d=await translateText(w.de,miss);miss.forEach(c=>{if(d[c]){w.tr=w.tr||{};w.tr[c]=String(d[c]);}});n++;}}
         catch(err){toast(err.message,true);}finally{busy(-1);}
         putVoc(x);toast(n+' Wörter ergänzt.');re();
@@ -2496,7 +2582,7 @@ const PLAN_HTML='<label>Oder aus dem Stundenplaner holen</label><div style="disp
 if(BOARD){pages=[{id:uid(),strokes:[],blocks:[]}];pi=0;startBoardMode();}
 else{load();resumeLive();startTeacherBc();buildBar();updateBar();resize();}
 window.addEventListener('beforeunload',()=>{if(BOARD)return;try{localStorage.setItem('tafel.pages',JSON.stringify({pi,pages:pages.map(serPage)}));}catch(e){}});
-if(!S.key&&!BOARD)setTimeout(()=>toast('Zum Übersetzen zuerst in den Einstellungen den API-Schlüssel eintragen.'),600);
+if(S.engine==='claude'&&!S.key&&!BOARD)setTimeout(()=>toast('Zum Übersetzen zuerst in den Einstellungen den API-Schlüssel eintragen.'),600);
 window.__tafel={get pages(){return pages;},get S(){return S;}};
 })();
 </script>
