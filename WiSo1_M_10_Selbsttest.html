@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Sophie ist 19 Jahre alt und arbeitet seit drei Monaten in der Hafenhaus GmbH.", "f": "Darf Sophie in den Betriebsrat gewählt werden?", "o": ["Nein – wählbar ist man erst nach 6 Monaten im Betrieb.", "Ja, ab 18 ist man immer wählbar.", "Ja, jeder kann gewählt werden.", "Nein – erst ab 25 Jahren."], "r": 0, "e": "Wählbar: wahlberechtigt, mindestens 18 und mindestens 6 Monate im Betrieb."}, {"typ": "mc", "f": "Ab welchem Alter darf man den Betriebsrat mitwählen?", "o": ["Ab 16", "Ab 18", "Ab 14", "Ab 21"], "r": 0, "e": "Wahlberechtigt sind Arbeitnehmer ab 16 Jahren."}, {"typ": "mc", "situation": "Die Geschäftsleitung will die Arbeitszeit am Samstag so ändern, dass alle schon um 7 Uhr anfangen.", "f": "Welches Recht hat der Betriebsrat hier?", "o": ["Mitbestimmungsrecht – ohne seine Zustimmung geht es nicht.", "Nur Informationsrecht", "Kein Recht", "Nur Beratungsrecht"], "r": 0, "e": "Beginn und Ende der täglichen Arbeitszeit sind mitbestimmungspflichtig."}, {"typ": "mc", "situation": "Arbeitgeber und Betriebsrat streiten über den Urlaubsplan.", "f": "Wer entscheidet, wenn sich Arbeitgeber und Betriebsrat nicht einigen?", "o": ["Die Einigungsstelle", "Die IHK", "Die Gewerkschaft", "Der Kunde"], "r": 0, "e": "Die Einigungsstelle entscheidet bei Mitbestimmungsangelegenheiten verbindlich."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["Betriebsverfassungsgesetz", "vier", "Kündigungsschutz", "Ehrenamt", "Tarifvertrag"];
   var TEXT = ["Die Regeln zum Betriebsrat stehen im ", ". Er wird für ", " Jahre gewählt. Seine Mitglieder haben einen besonderen ", ". Die Arbeit im Betriebsrat ist ein ", "."];
   var LP = 5;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

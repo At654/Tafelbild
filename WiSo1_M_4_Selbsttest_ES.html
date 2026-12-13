@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Jonas beginnt seine Ausbildung am 01.09.2026. Die Probezeit beträgt vier Monate.", "f": "Wann endet die Probezeit?", "o": ["31.12.2026", "30.11.2026", "01.01.2027", "31.01.2027"], "r": 0, "e": "Vier Monate ab 01.09. → Ende am 31.12.2026.", "tr": {"es": {"situation": "Jonas empieza su formación el 01.09.2026. El periodo de prueba es de cuatro meses.", "f": "¿Cuándo termina el periodo de prueba?", "e": "Cuatro meses desde el 01.09 → termina el 31.12.2026."}}}, {"typ": "mc", "f": "Was gilt für eine Kündigung in der Probezeit?", "o": ["Beide dürfen jederzeit ohne Frist und ohne Grund kündigen – schriftlich.", "Nur der Betrieb darf kündigen.", "Man braucht immer einen wichtigen Grund.", "Eine Kündigung ist in der Probezeit verboten."], "r": 0, "e": "In der Probezeit: jederzeit, ohne Frist, ohne Grund, aber schriftlich.", "tr": {"es": {"f": "¿Qué vale para un despido en el periodo de prueba?", "o": ["Ambos pueden despedir en cualquier momento, sin plazo y sin motivo, por escrito.", "Solo la empresa puede despedir.", "Siempre se necesita un motivo grave.", "En el periodo de prueba está prohibido despedir."], "e": "En el periodo de prueba: en cualquier momento, sin plazo, sin motivo, pero por escrito."}}}, {"typ": "mc", "situation": "Mia ist nach der Probezeit im zweiten Ausbildungsjahr. Sie möchte ihre Ausbildung abbrechen und eine Ausbildung zur Pflegefachkraft beginnen.", "f": "Was gilt für Mia?", "o": ["Sie kann mit einer Frist von vier Wochen kündigen.", "Sie kann gar nicht kündigen.", "Sie muss bis zum Ende der Ausbildung bleiben.", "Sie kann nur mündlich kündigen."], "r": 0, "e": "Wer die Berufsausbildung aufgeben oder einen anderen Beruf lernen will, kann mit vier Wochen Frist kündigen.", "tr": {"es": {"situation": "Mia está en el segundo año, ya después del periodo de prueba. Quiere dejar la formación y empezar una formación de enfermería.", "f": "¿Qué vale para Mia?", "o": ["Puede rescindir con un plazo de cuatro semanas.", "No puede rescindir.", "Tiene que quedarse hasta el final de la formación.", "Solo puede rescindir oralmente."], "e": "Quien deja la formación o quiere aprender otra profesión puede rescindir con cuatro semanas de plazo."}}}, {"typ": "mc", "situation": "Die Hafenhaus GmbH erfährt, dass ein Azubi Geld aus der Kasse gestohlen hat.", "f": "Innerhalb welcher Zeit muss eine fristlose Kündigung aus wichtigem Grund erfolgen?", "o": ["Innerhalb von zwei Wochen, nachdem der Grund bekannt wurde", "Innerhalb eines Jahres", "Jederzeit", "Innerhalb von vier Monaten"], "r": 0, "e": "Nach zwei Wochen ist eine fristlose Kündigung aus diesem Grund nicht mehr möglich.", "tr": {"es": {"situation": "Hafenhaus GmbH se entera de que un aprendiz ha robado dinero de la caja.", "f": "¿En qué plazo debe hacerse un despido sin preaviso por motivo grave?", "o": ["En dos semanas desde que se conoce el motivo", "En un año", "En cualquier momento", "En cuatro meses"], "e": "Pasadas dos semanas ya no es posible el despido sin preaviso por ese motivo."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["escrito", "periodo de prueba (Probezeit)", "cuatro", "motivos", "oral"];
   var TEXT = ["Toda rescisión (Kündigung) tiene que hacerse por ", ". En el ", " se puede rescindir sin motivo. Quien quiere cambiar de profesión, rescinde con un plazo de ", " semanas. Después del periodo de prueba, los ", " tienen que estar en la rescisión."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

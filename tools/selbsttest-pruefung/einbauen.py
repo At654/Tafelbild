@@ -23,7 +23,7 @@ def einbauen(name, daten):
     s = re.sub(re.escape(JS_START) + r".*?" + re.escape(JS_END) + r"\n?", "", s, flags=re.S)
     # Teil-Nummer: nach dem letzten vorhandenen „Teil N“
     if "teil" not in daten:
-        nums = [int(x) for x in re.findall(r"<h2>\s*Teil (\d+)", s)]
+        nums = [int(x) for x in re.findall(r"<h2>\s*(?:Teil|Parte) (\d+)", s)]
         daten = dict(daten, teil=(max(nums) + 1) if nums else 4)
     # 1) Teil 4 vor den Auswerten-Knopf
     knopf = re.search(r'\n(\s*)<button type="button"[^>]*id="auswerten"', s)
