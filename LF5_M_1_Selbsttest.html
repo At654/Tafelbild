@@ -269,6 +269,15 @@ button.zweit::before{background:var(--d-blau)}
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
 
+    <!-- PT-HTML -->
+
+    <h2>Teil 4: Prüfungstraining</h2>
+
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
+
     <button type="button" id="auswerten">Auswerten</button>
   </form>
 
@@ -291,6 +300,10 @@ button.zweit::before{background:var(--d-blau)}
 
 </div>
 
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Die Hafenhaus GmbH wirbt in der Tageszeitung mit einem Foto eines Kaffeevollautomaten für 399 €.", "f": "Welche Kombination beschreibt diese Werbung richtig?", "o": ["Massenwerbung – Alleinwerbung – Warenwerbung", "Direktwerbung – Sammelwerbung – Firmenwerbung", "Massenwerbung – Gemeinschaftswerbung – Sortimentswerbung", "Direktwerbung – Alleinwerbung – Aktionswerbung"], "r": 0, "e": "Zeitung = an alle (Massenwerbung). Nur die Hafenhaus GmbH (Alleinwerbung). Ein Artikel mit Preis (Warenwerbung)."}, {"typ": "mc", "situation": "Alle Geschäfte der Bremerhavener Fußgängerzone werben gemeinsam mit einem Plakat. Alle Namen stehen darauf.", "f": "Welche Werbeart ist das?", "o": ["Gemeinschaftswerbung", "Sammelwerbung", "Alleinwerbung", "Direktwerbung"], "r": 0, "e": "Mehrere Betriebe werben zusammen UND nennen ihre Namen → Gemeinschaftswerbung. Ohne Namen wäre es Sammelwerbung."}, {"typ": "mc", "situation": "Stammkunden der Hafenhaus GmbH bekommen einen persönlich adressierten Brief mit einer Einladung zum Kundenabend.", "f": "Welche Werbeart ist das?", "o": ["Direktwerbung", "Massenwerbung", "Sammelwerbung", "Firmenwerbung"], "r": 0, "e": "Bestimmte Personen werden persönlich angesprochen."}, {"typ": "mehr", "f": "Welche zwei Ziele verfolgt die Hafenhaus GmbH mit Werbung?", "o": ["Neue Kunden gewinnen", "Stammkunden binden", "Die Preise der Lieferanten senken", "Den Umsatz verringern", "Weniger Kunden im Laden haben"], "r": [0, 1], "e": "Werbung soll Kunden gewinnen und binden und so den Absatz steigern."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -439,7 +452,9 @@ button.zweit::before{background:var(--d-blau)}
                  loesung: w, erkl:"" });
     });
 
-    var proz = Math.round(punkte / 20 * 100);
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
+
+    var proz = Math.round(punkte / (20+(window.__pt?window.__pt.total:0)) * 100);
     var n = note(proz);
 
     document.getElementById("notezahl").textContent = n[0];
