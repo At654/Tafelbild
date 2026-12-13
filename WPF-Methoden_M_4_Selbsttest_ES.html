@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Tim sucht Informationen, wie lange seine Probezeit in der Ausbildung dauern darf.", "f": "Welche Quelle ist am zuverlässigsten?", "o": ["Die Website der IHK", "Ein Kommentar in einem Forum", "Ein Werbevideo", "Ein anonymer Social-Media-Post"], "r": 0, "e": "Offizielle, fachkundige Stellen sind zuverlässiger als anonyme Beiträge.", "tr": {"es": {"situation": "Tim busca información sobre cuánto puede durar su periodo de prueba en la formación.", "f": "¿Qué fuente es la más fiable?", "o": ["La página web de la IHK", "Un comentario en un foro", "Un vídeo publicitario", "Una publicación anónima en redes sociales"], "e": "Las instituciones oficiales y expertas son más fiables que los comentarios anónimos."}}}, {"typ": "mc", "situation": "Eine Website schreibt: „Unser Energydrink macht dich 40 % schlauer!“", "f": "Welche Prüffrage deckt den Haken am schnellsten auf?", "o": ["Welches Interesse steckt dahinter?", "Wie bunt ist die Seite?", "Wie viele Bilder hat sie?", "Ist die Schrift groß?"], "r": 0, "e": "Wer verkaufen will, übertreibt oft – die Frage nach dem Interesse zeigt das.", "tr": {"es": {"situation": "Una página web escribe: «¡Nuestra bebida energética te hace un 40 % más listo!»", "f": "¿Qué pregunta descubre la trampa más rápido?", "o": ["¿Qué interés hay detrás?", "¿Qué colorida es la página?", "¿Cuántas imágenes tiene?", "¿Es grande la letra?"], "e": "Quien quiere vender exagera a menudo; la pregunta por el interés lo muestra."}}}, {"typ": "mc", "f": "Warum musst du Antworten eines KI-Chatbots prüfen?", "o": ["Weil KI Fehler oder veraltete Zahlen liefern kann", "Weil KI nie antwortet", "Weil KI verboten ist", "Gar nicht, KI ist immer richtig"], "r": 0, "e": "KI reiht wahrscheinliche Wörter aneinander – ein Gegencheck mit einer zweiten Quelle ist nötig.", "tr": {"es": {"f": "¿Por qué tienes que comprobar las respuestas de un chatbot de IA?", "o": ["Porque la IA puede dar errores o cifras antiguas", "Porque la IA nunca responde", "Porque la IA está prohibida", "No hace falta, la IA siempre acierta"], "e": "La IA une palabras probables; hace falta comprobarlo con una segunda fuente."}}}, {"typ": "mehr", "f": "Welche zwei Angaben gehören in eine Quellenangabe aus dem Internet?", "o": ["Die Internetadresse", "Das Abrufdatum", "Die Farbe der Website", "Dein Passwort", "Die Uhrzeit deines Unterrichts"], "r": [0, 1], "e": "Herausgeber, Titel, Adresse und Abrufdatum.", "tr": {"es": {"f": "¿Qué dos datos van en una cita de una fuente de Internet?", "o": ["La dirección web", "La fecha de consulta", "El color de la página", "Tu contraseña", "La hora de tu clase"], "e": "Editor, título, dirección y fecha de consulta."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["Quién", "interés", "fiable", "público objetivo", "color"];
   var TEXT = ["Las cuatro preguntas de control: ¿", " da la información? ¿Qué ", " hay detrás? ¿Qué tan ", " es la fuente? ¿Quién es el ", "?"];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

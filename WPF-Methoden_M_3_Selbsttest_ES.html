@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Nach einem Brainstorming zur Weihnachtsaktion liegen 30 Ideenkarten durcheinander.", "f": "Was tust du zuerst?", "o": ["Cluster bilden und Oberbegriffe finden", "Alle Ideen wegwerfen", "Die längste Idee auswählen", "Eine neue Sammlung beginnen"], "r": 0, "e": "Erst ordnen: Zusammengehöriges in Gruppen (Cluster) mit Oberbegriff.", "tr": {"es": {"situation": "Después de una lluvia de ideas para la campaña de Navidad hay 30 tarjetas desordenadas.", "f": "¿Qué haces primero?", "o": ["Formar grupos (clusters) y buscar conceptos generales", "Tirar todas las ideas", "Elegir la idea más larga", "Empezar una nueva recogida"], "e": "Primero ordenar: juntar lo que va junto en grupos con un concepto general."}}}, {"typ": "mc", "f": "Was steht in der Mitte einer Mindmap?", "o": ["Das Thema", "Ein Schlüsselwort von einem Ast", "Der Name des Lehrers", "Nichts"], "r": 0, "e": "Thema in die Mitte, Schlüsselwörter auf die Äste.", "tr": {"es": {"f": "¿Qué va en el centro de un mapa mental?", "o": ["El tema", "Una palabra clave de una rama", "El nombre del profesor", "Nada"], "e": "El tema en el centro, palabras clave en las ramas."}}}, {"typ": "mc", "f": "Wie viele Hauptäste sind für eine Mindmap sinnvoll?", "o": ["Vier bis sieben", "Einer", "Zwanzig", "So viele wie möglich"], "r": 0, "e": "Vier bis sieben Hauptäste bleiben übersichtlich.", "tr": {"es": {"f": "¿Cuántas ramas principales son razonables en un mapa mental?", "o": ["De cuatro a siete", "Una", "Veinte", "Todas las posibles"], "e": "De cuatro a siete ramas se ven claras."}}}, {"typ": "mc", "f": "Was ist beim Strukturlegen besonders wichtig?", "o": ["Pfeile mit Verben, die die Beziehungen zeigen", "Möglichst kleine Schrift", "Alle Karten in eine Reihe", "Keine Pfeile"], "r": 0, "e": "Die Pfeile mit Verben zeigen, wie die Begriffe zusammenhängen.", "tr": {"es": {"f": "¿Qué es especialmente importante al ordenar tarjetas en estructura (Strukturlegen)?", "o": ["Flechas con verbos que muestran las relaciones", "Letra muy pequeña", "Todas las tarjetas en una fila", "Sin flechas"], "e": "Las flechas con verbos muestran cómo se relacionan los conceptos."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["horizontal", "centro", "palabras clave", "color", "frases"];
   var TEXT = ["Para un mapa mental pongo la hoja en posición ", ". El tema lo escribo en el ", ". En las ramas escribo solo ", ". Cada rama principal tiene su propio ", "."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
