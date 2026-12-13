@@ -233,6 +233,7 @@ button.zweit::before{background:var(--d-blau)}
 @media print{button,.fortschritt,.fx{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="selbsttest_farbe.css">
 </head>
 <body>
 <div class="blatt">
@@ -267,6 +268,15 @@ button.zweit::before{background:var(--d-blau)}
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
 
+    <!-- PT-HTML -->
+
+    <h2>Teil 4: Prüfungstraining</h2>
+
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
+
     <button type="button" id="auswerten">Auswerten</button>
   </form>
 
@@ -289,6 +299,10 @@ button.zweit::before{background:var(--d-blau)}
 
 </div>
 
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "situation": "Eine gute Anzeige wirkt nach der AIDA-Formel.", "f": "Bringe die vier Stufen in die richtige Reihenfolge.", "schritte": ["Attention – Aufmerksamkeit: Die Anzeige fällt auf.", "Interest – Interesse: Der Kunde liest weiter.", "Desire – Besitzwunsch: Der Kunde möchte die Ware haben.", "Action – Kaufentschluss: Der Kunde kauft."], "e": "AIDA = Attention – Interest – Desire – Action."}, {"typ": "mc", "situation": "Die Hafenhaus GmbH wirbt für Rollatoren mit einer Anzeige in einer Zeitschrift für Jugendliche.", "f": "Gegen welchen Werbegrundsatz verstößt die Anzeige?", "o": ["Wirksam", "Klar und wahr", "Einheitlich, stetig, einprägsam", "Wirtschaftlich"], "r": 0, "e": "Wirksam heißt: auf die Zielgruppe abgestimmt. Jugendliche brauchen in der Regel keinen Rollator."}, {"typ": "mc", "situation": "Eine Anzeige verspricht: „Unser Kaffee – wissenschaftlich getestet, der beste der Welt!“ Einen Test hat es nie gegeben.", "f": "Gegen welchen Werbegrundsatz verstößt die Anzeige?", "o": ["Klar und wahr", "Wirksam", "Einheitlich, stetig, einprägsam", "Wirtschaftlich"], "r": 0, "e": "Werbung darf nicht täuschen."}, {"typ": "mc", "situation": "Eine Werbeaktion hat 5.000 € gekostet. Sie hat 1.200 € zusätzlichen Umsatz gebracht.", "f": "Welcher Werbegrundsatz ist nicht erfüllt?", "o": ["Wirtschaftlich", "Klar und wahr", "Wirksam", "Einheitlich, stetig, einprägsam"], "r": 0, "e": "Wirtschaftlich heißt: Der Erfolg ist größer als die Kosten."}]};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -424,7 +438,9 @@ button.zweit::before{background:var(--d-blau)}
       det.push({ t:"Teil 3, Lücke "+(i+1), ok:ok, frage:"Lücke "+(i+1)+" im Text", loesung: w, erkl:"" });
     });
 
-    var proz = Math.round(punkte / 20 * 100);
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
+
+    var proz = Math.round(punkte / (20+(window.__pt?window.__pt.total:0)) * 100);
     var n = note(proz);
 
     document.getElementById("notezahl").textContent = n[0];
@@ -654,6 +670,7 @@ button.zweit::before{background:var(--d-blau)}
   /* Icons für Hinweise werden per CSS gesetzt; Vorschau-Seite nutzt zusätzlich zeigeFeedback direkt. */
 })();
 </script>
+<script src="selbsttest_senden.js"></script>
 <script src="qr_button.js"></script>
 <script src="tafel_zoom.js"></script>
 </body>
