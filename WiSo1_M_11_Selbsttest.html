@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Die Azubis der Hafenhaus GmbH wollen sich gemeinsam für bessere Lernzeiten einsetzen.", "f": "Wer vertritt die Azubis besonders?", "o": ["Die Jugend- und Auszubildendenvertretung (JAV)", "Die IHK", "Der Arbeitgeberverband", "Die Berufsschule"], "r": 0, "e": "Die JAV vertritt Jugendliche unter 18 und Azubis unter 25."}, {"typ": "mc", "f": "Für wie lange wird die JAV gewählt?", "o": ["2 Jahre", "4 Jahre", "1 Jahr", "6 Monate"], "r": 0, "e": "JAV: 2 Jahre. Betriebsrat: 4 Jahre."}, {"typ": "mc", "f": "Was darf NICHT in einer Betriebsvereinbarung stehen?", "o": ["Die Höhe der Tariflöhne", "Regeln für das Rauchen", "Die Pausenzeiten", "Die Urlaubsplanung"], "r": 0, "e": "Löhne, die im Tarifvertrag geregelt sind, dürfen nicht durch Betriebsvereinbarung geregelt werden."}, {"typ": "mc", "f": "Wie oft muss der Betriebsrat eine Betriebsversammlung einberufen?", "o": ["Einmal in jedem Kalendervierteljahr", "Einmal im Jahr", "Jede Woche", "Nie"], "r": 0, "e": "Vierteljährlich, während der Arbeitszeit, mit Tätigkeitsbericht."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["schriftlich", "ausgehängt", "Betriebsrat", "Tarifvertrag", "Gewerkschaft"];
   var TEXT = ["Eine Betriebsvereinbarung wird ", " abgeschlossen und im Betrieb ", ". Sie gilt zwischen Arbeitgeber und ", ". Löhne regelt dagegen der ", "."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

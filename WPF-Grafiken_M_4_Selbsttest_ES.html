@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "rechnen", "f": "Wie hoch ist der Durchschnittsbon am Freitag?", "loesung": 18.0, "weg": "6.300 € : 350 Kunden = 18,00 €", "einheit": "€", "tol": 0.01, "bild": "<table><thead><tr><th>Tag</th><th>Umsatz</th><th>Kunden</th></tr></thead><tbody><tr><td>Donnerstag</td><td class=\"z\">5.400 €</td><td class=\"z\">300</td></tr><tr><td>Freitag</td><td class=\"z\">6.300 €</td><td class=\"z\">350</td></tr><tr><td>Samstag</td><td class=\"z\">8.100 €</td><td class=\"z\">450</td></tr><tr><th>Insgesamt</th><th style=\"text-align:right\">19.800 €</th><th style=\"text-align:right\">1.100</th></tr></tbody></table>", "tr": {"es": {"f": "¿Cuál es el tique medio del viernes?"}}}, {"typ": "rechnen", "f": "Wie hoch ist der Durchschnittsbon für alle drei Tage?", "loesung": 18.0, "weg": "19.800 € : 1.100 Kunden = 18,00 €", "einheit": "€", "tol": 0.01, "tipp": "Summe Umsatz durch Summe Kunden.", "bild": "<table><thead><tr><th>Tag</th><th>Umsatz</th><th>Kunden</th></tr></thead><tbody><tr><td>Donnerstag</td><td class=\"z\">5.400 €</td><td class=\"z\">300</td></tr><tr><td>Freitag</td><td class=\"z\">6.300 €</td><td class=\"z\">350</td></tr><tr><td>Samstag</td><td class=\"z\">8.100 €</td><td class=\"z\">450</td></tr><tr><th>Insgesamt</th><th style=\"text-align:right\">19.800 €</th><th style=\"text-align:right\">1.100</th></tr></tbody></table>", "tr": {"es": {"f": "¿Cuál es el tique medio de los tres días?", "e": "Suma de la facturación dividida por la suma de clientes."}}}, {"typ": "rechnen", "situation": "Die Textilabteilung hat 150 m² und macht 450.000 € Umsatz im Jahr.", "f": "Wie hoch ist der Umsatz je m²?", "loesung": 3000, "weg": "450.000 € : 150 m² = 3.000 €", "einheit": "€", "tol": 0.01, "tr": {"es": {"situation": "La sección textil tiene 150 m² y factura 450.000 € al año.", "f": "¿Cuál es la facturación por m²?"}}}, {"typ": "mc", "f": "Wo steht in einer Tabelle meist der Grundwert (das Ganze)?", "o": ["In der Summenzeile („Insgesamt“)", "In der Kopfzeile", "In der Fußnote", "Gar nicht"], "r": 0, "e": "Die Summenzeile enthält das Ganze = 100 %.", "tr": {"es": {"f": "¿Dónde está normalmente en una tabla el valor base (el todo)?", "o": ["En la fila de totales («Insgesamt»)", "En la fila de cabecera", "En la nota al pie", "En ninguna parte"], "e": "La fila de totales contiene el todo = 100 %."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["fila", "columna", "total", "clientes", "leyenda"];
   var TEXT = ["Primero busca la ", " correcta y la ", " correcta. Para la semana entera calculas el total de ventas entre el ", " de los ", "."];
   var LP = 6;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

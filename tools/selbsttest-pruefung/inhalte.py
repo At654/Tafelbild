@@ -631,3 +631,43 @@ TR_LF10_5 = {
 
 DATEN["LF7_M_1_Selbsttest_mehrsprachig.html"] = mit_tr("LF7_M_1_Selbsttest.html", TR_LF7_1)
 DATEN["LF10_M_5_Selbsttest_mehrsprachig.html"] = mit_tr("LF10_M_5_Selbsttest.html", TR_LF10_5)
+
+
+# ---------------------------------------------------------------- Ausbau auf alle Module
+# Weitere Inhalte stehen in inhalte_*.py (je Lernfeld). Sie laufen in diesem Namensraum
+# und tragen über setze() ein. Pro Modul wird nur der in der Übersicht verlinkte Test bestückt.
+def setze(datei, aufgaben, tr=None, **weitere):
+    d = {"aufgaben": aufgaben}
+    d.update(weitere)
+    if tr:
+        for lang, liste in tr.items():
+            assert len(liste) == len(aufgaben), (datei, lang)
+            for q, t in zip(aufgaben, liste):
+                if t:
+                    q.setdefault("tr", {})[lang] = t
+    DATEN[datei] = d
+
+def _q(typ, sit, f, **k):
+    d = {"typ": typ}
+    if sit: d["situation"] = sit
+    d["f"] = f
+    d.update({x: y for x, y in k.items() if y is not None})
+    return d
+def mc(f, o, r, e, sit=None, tipp=None, bild=None):        return _q("mc", sit, f, o=o, r=r, e=e, tipp=tipp, bild=bild)
+def mehr(f, o, r, e, sit=None, tipp=None, bild=None):      return _q("mehr", sit, f, o=o, r=r, e=e, tipp=tipp, bild=bild)
+def reihe(f, schritte, e, sit=None, tipp=None, bild=None): return _q("reihe", sit, f, schritte=schritte, e=e, tipp=tipp, bild=bild)
+def rech(f, loesung, weg, einheit="€", sit=None, tol=0.01, e=None, tipp=None, bild=None):
+    return _q("rechnen", sit, f, loesung=loesung, weg=weg, einheit=einheit, tol=tol, e=e, tipp=tipp, bild=bild)
+
+def T(f=None, o=None, e=None, sit=None, schritte=None):
+    """Übersetzung einer Aufgabe (nur die angegebenen Felder)."""
+    return {k: v for k, v in (("situation", sit), ("f", f), ("o", o), ("schritte", schritte), ("e", e)) if v is not None}
+
+def beide(basis, aufgaben, es):
+    """WiSo/WPF: deutsche Fassung (nur Deutsch) und spanische Fassung (Deutsch + Spanisch sichtbar)."""
+    setze(basis + "_Selbsttest.html", copy.deepcopy(aufgaben))
+    setze(basis + "_Selbsttest_ES.html", copy.deepcopy(aufgaben), {"es": es}, sprache="es")
+
+import glob as _glob, os as _os
+for _f in sorted(_glob.glob(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "inhalte_*.py"))):
+    exec(compile(open(_f, encoding="utf-8").read(), _f, "exec"))

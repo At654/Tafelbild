@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Jana kündigt ihre Stelle selbst, ohne wichtigen Grund, und hat noch keine neue Arbeit.", "f": "Was droht Jana?", "o": ["Eine Sperrzeit von 12 Wochen ohne Arbeitslosengeld", "Nichts", "Eine Geldstrafe", "Sie bekommt doppeltes Arbeitslosengeld"], "r": 0, "e": "Wer selbst ohne wichtigen Grund kündigt, bekommt eine Sperrzeit.", "tr": {"es": {"situation": "Jana deja su trabajo por su cuenta, sin motivo grave, y todavía no tiene otro.", "f": "¿Qué le puede pasar a Jana?", "o": ["Un periodo de bloqueo de 12 semanas sin prestación", "Nada", "Una multa", "Recibe el doble de prestación"], "e": "Quien deja el trabajo sin motivo grave recibe un periodo de bloqueo."}}}, {"typ": "mc", "situation": "Lukas weiß seit Januar, dass er nach der Ausbildung Ende Juli nicht übernommen wird.", "f": "Wann muss sich Lukas spätestens arbeitsuchend melden?", "o": ["Drei Monate vor dem Ende der Ausbildung", "Am letzten Ausbildungstag", "Ein Jahr vorher", "Erst wenn das Geld knapp wird"], "r": 0, "e": "Steht das Ende fest, muss man sich spätestens drei Monate vorher melden – sonst droht eine Sperrzeit.", "tr": {"es": {"situation": "Lukas sabe desde enero que no lo contratarán después de la formación a finales de julio.", "f": "¿Cuándo debe inscribirse Lukas como demandante de empleo como muy tarde?", "o": ["Tres meses antes del fin de la formación", "El último día de la formación", "Un año antes", "Cuando se le acabe el dinero"], "e": "Si se conoce el final, hay que inscribirse como mínimo tres meses antes; si no, hay bloqueo."}}}, {"typ": "mc", "situation": "Wegen einer Baustelle vor dem Laden hat die Hafenhaus GmbH drei Monate lang viel weniger Kunden und Arbeit.", "f": "Welche Leistung hilft dem Betrieb?", "o": ["Kurzarbeitergeld", "Arbeitslosengeld", "Grundsicherung", "Krankengeld"], "r": 0, "e": "Kurzarbeitergeld gleicht vorübergehend weniger Arbeit aus – so muss niemand entlassen werden.", "tr": {"es": {"situation": "Por unas obras delante de la tienda, Hafenhaus GmbH tiene durante tres meses muchos menos clientes y trabajo.", "f": "¿Qué prestación ayuda a la empresa?", "o": ["Prestación por jornada reducida (Kurzarbeitergeld)", "Prestación por desempleo", "Ingreso básico", "Subsidio por enfermedad"], "e": "La prestación por jornada reducida compensa la falta temporal de trabajo; así nadie es despedido."}}}, {"typ": "mc", "f": "Wie hoch ist das Arbeitslosengeld für eine Person ohne Kind?", "o": ["60 % des letzten Nettoentgelts", "100 %", "67 %", "40 %"], "r": 0, "e": "Ohne Kind 60 %, mit Kind 67 %.", "tr": {"es": {"f": "¿Qué cuantía tiene la prestación por desempleo para una persona sin hijos?", "o": ["60 % del último sueldo neto", "100 %", "67 %", "40 %"], "e": "Sin hijos 60 %, con hijos 67 %."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["tres", "días", "semana", "Agencia", "seis", "Jobcenter"];
   var TEXT = ["Quien no se queda en la empresa se registra como demandante de empleo como muy tarde ", " meses antes del final. Si se entera más tarde, tiene tres ", " de plazo. Si no, hay una ", " de bloqueo (Sperrzeit). El organismo competente es la ", " de Empleo."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Emre ist 16 Jahre alt und möchte bei der Hafenhaus GmbH eine Ausbildung beginnen.", "f": "Was gilt für Emres Ausbildungsvertrag?", "o": ["Seine Eltern (gesetzlichen Vertreter) müssen zustimmen.", "Er braucht keine Zustimmung.", "Die IHK muss unterschreiben statt der Eltern.", "Er darf erst mit 18 eine Ausbildung beginnen."], "r": 0, "e": "Minderjährige brauchen die Zustimmung ihrer gesetzlichen Vertreter."}, {"typ": "mc", "f": "Welche Vereinbarung im Ausbildungsvertrag ist nichtig?", "o": ["Der Azubi zahlt jeden Monat 50 € Ausbildungsgebühr.", "Die Probezeit beträgt 3 Monate.", "Der Urlaub beträgt 30 Werktage.", "Die Ausbildung dauert 2 Jahre."], "r": 0, "e": "Ein Azubi muss für seine Ausbildung nie bezahlen – das ist nichtig."}, {"typ": "mc", "f": "Wie lange darf die Probezeit dauern?", "o": ["Mindestens 1, höchstens 4 Monate", "Genau 6 Monate", "Höchstens 2 Wochen", "1 Jahr"], "r": 0, "e": "BBiG: Probezeit 1 bis 4 Monate."}, {"typ": "mc", "f": "Bis wann muss der Betrieb den Vertragsinhalt in Textform niederlegen?", "o": ["Spätestens vor Beginn der Ausbildung", "Bis zum Ende der Probezeit", "Erst zur Abschlussprüfung", "Gar nicht"], "r": 0, "e": "Textform (auch als Datei möglich) spätestens vor Beginn der Ausbildung."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["Ausbildende", "Textform", "Mindestangaben", "IHK", "Berufsschule"];
   var TEXT = ["Den Ausbildungsvertrag schließt der ", " mit dem Auszubildenden. Der Inhalt muss spätestens vor Beginn in ", " niedergelegt werden. Darin stehen die ", ", zum Beispiel Probezeit, Vergütung und Urlaub. Danach wird der Vertrag bei der ", " eingetragen."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

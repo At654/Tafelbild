@@ -79,6 +79,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "rechnen", "f": "Um wie viel Prozent ist der Umsatz von 2024 bis 2026 gestiegen?", "loesung": 25, "weg": "(500 − 400) × 100 : 400 = 25 %", "einheit": "%", "tol": 0.01, "tipp": "Grundwert ist der alte Wert (2024).", "bild": "<svg viewBox=\"0 0 440 240\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui,Arial,sans-serif\" role=\"img\" aria-label=\"Säulendiagramm Umsatz\">\n<text x=\"220\" y=\"18\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Umsatz der Hafenhaus GmbH (in Tausend €)</text>\n<line x1=\"50\" y1=\"200\" x2=\"420\" y2=\"200\" stroke=\"#333\"/><line x1=\"50\" y1=\"200\" x2=\"50\" y2=\"30\" stroke=\"#333\"/>\n<g font-size=\"11\" fill=\"#555\" text-anchor=\"end\"><text x=\"44\" y=\"204\">0</text><text x=\"44\" y=\"144\">200</text><text x=\"44\" y=\"84\">400</text></g>\n<g fill=\"#1F4E79\"><rect x=\"80\" y=\"80\" width=\"60\" height=\"120\"/><rect x=\"180\" y=\"65\" width=\"60\" height=\"135\"/><rect x=\"280\" y=\"50\" width=\"60\" height=\"150\"/></g>\n<g font-size=\"13\" text-anchor=\"middle\"><text x=\"110\" y=\"74\">400</text><text x=\"210\" y=\"59\">450</text><text x=\"310\" y=\"44\">500</text>\n<text x=\"110\" y=\"218\">2024</text><text x=\"210\" y=\"218\">2025</text><text x=\"310\" y=\"218\">2026</text></g></svg>"}, {"typ": "rechnen", "situation": "Die Kundenzahl sinkt von 800 auf 720 pro Tag.", "f": "Um wie viel Prozent ist die Kundenzahl gesunken?", "loesung": 10, "weg": "(800 − 720) × 100 : 800 = 10 %", "einheit": "%", "tol": 0.01}, {"typ": "mc", "situation": "Der Anteil der Kartenzahlungen steigt von 30 % auf 36 %.", "f": "Wie beschreibst du diese Veränderung richtig?", "o": ["Um 6 Prozentpunkte gestiegen", "Um 6 % gestiegen", "Um 36 % gestiegen", "Gesunken"], "r": 0, "e": "Der Unterschied zwischen zwei Prozentzahlen wird in Prozentpunkten angegeben."}, {"typ": "mc", "f": "Was bedeutet 0 % in einem Diagramm „Veränderung zum Vorjahr“?", "o": ["Genauso viel wie im Vorjahr", "Kein Umsatz", "Der Laden war zu", "Doppelt so viel"], "r": 0, "e": "0 % Veränderung = gleicher Wert wie im Vorjahr."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["neu", "alt", "Nulllinie", "addieren", "Legende"];
   var TEXT = ["Veränderung in % = (", " – alt) : ", " · 100. Säulen über der ", " bedeuten mehr als im Vorjahr. Veränderungsraten darf man nicht ", "."];
   var LP = 6;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

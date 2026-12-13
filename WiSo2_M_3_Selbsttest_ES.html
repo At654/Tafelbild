@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "Was beschreibt der Generationenvertrag?", "o": ["Die heute Arbeitenden zahlen die Renten der heutigen Rentner.", "Jeder spart seine eigene Rente an.", "Die Rentner zahlen für die Jungen.", "Der Arbeitgeber zahlt die ganze Rente."], "r": 0, "e": "Umlageverfahren: Die Beiträge von heute bezahlen die Renten von heute.", "tr": {"es": {"f": "¿Qué describe el contrato entre generaciones?", "o": ["Los que trabajan hoy pagan las pensiones de los jubilados de hoy.", "Cada uno ahorra su propia pensión.", "Los jubilados pagan por los jóvenes.", "El empresario paga toda la pensión."], "e": "Sistema de reparto: las cuotas de hoy pagan las pensiones de hoy."}}}, {"typ": "mc", "f": "Was ist eine Folge des demografischen Wandels?", "o": ["Weniger Beitragszahler je Rentner", "Mehr Beitragszahler je Rentner", "Die Renten steigen automatisch stark", "Niemand braucht mehr Vorsorge"], "r": 0, "e": "Weniger Geburten und längeres Leben → weniger Zahler, mehr Rentner.", "tr": {"es": {"f": "¿Qué es una consecuencia del cambio demográfico?", "o": ["Menos cotizantes por jubilado", "Más cotizantes por jubilado", "Las pensiones suben mucho automáticamente", "Nadie necesita previsión"], "e": "Menos nacimientos y vida más larga → menos cotizantes, más jubilados."}}}, {"typ": "mc", "situation": "Frau Petersen lässt jeden Monat 100 € von ihrem Gehalt in eine Betriebsrente der Hafenhaus GmbH einzahlen.", "f": "Zu welcher Säule der Altersvorsorge gehört das?", "o": ["Zweite Säule: betriebliche Altersvorsorge", "Erste Säule: gesetzliche Rente", "Dritte Säule: private Vorsorge", "Zu keiner"], "r": 0, "e": "Betriebsrente (z. B. über Entgeltumwandlung) = zweite Säule.", "tr": {"es": {"situation": "La señora Petersen hace que cada mes se ingresen 100 € de su sueldo en una pensión de empresa de Hafenhaus GmbH.", "f": "¿A qué pilar de la previsión pertenece?", "o": ["Segundo pilar: previsión de empresa", "Primer pilar: pensión legal", "Tercer pilar: previsión privada", "A ninguno"], "e": "Pensión de empresa (p. ej. por conversión de sueldo) = segundo pilar."}}}, {"typ": "mc", "f": "Welche Leistung zahlt die Rentenversicherung auch?", "o": ["Eine Kur (Rehabilitation), damit man arbeitsfähig bleibt", "Das Arbeitslosengeld", "Die Behandlung beim Zahnarzt", "Das Kindergeld"], "r": 0, "e": "Reha vor Rente: Die Rentenversicherung zahlt auch Kuren.", "tr": {"es": {"f": "¿Qué prestación paga también el seguro de pensiones?", "o": ["Una cura (rehabilitación) para seguir pudiendo trabajar", "La prestación por desempleo", "El tratamiento en el dentista", "La ayuda por hijos"], "e": "Rehabilitación antes que pensión: el seguro de pensiones también paga curas."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["menos", "más tiempo", "cotizaciones", "previsión", "más", "bajar impuestos"];
   var TEXT = ["Nacen ", " niños y la gente vive ", ". Por eso suben las ", " o bajan las pensiones. Por eso es importante la ", " privada y de empresa."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

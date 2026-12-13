@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "Was unterscheidet ein Team von einer bloßen Gruppe?", "o": ["Ein gemeinsames Ziel und geteilte Verantwortung", "Mehr Personen", "Ein lauterer Chef", "Gar nichts"], "r": 0, "e": "Ein Team arbeitet gemeinsam an einem Ziel und trägt Verantwortung zusammen.", "tr": {"es": {"f": "¿Qué distingue un equipo de un simple grupo?", "o": ["Un objetivo común y responsabilidad compartida", "Más personas", "Un jefe que grita más", "Nada"], "e": "Un equipo trabaja junto por un objetivo y comparte la responsabilidad."}}}, {"typ": "mc", "situation": "Im Team sagen immer dieselben zwei Personen etwas. Die anderen sind still, haben aber gute Ideen.", "f": "Welche Methode passt?", "o": ["Kartenabfrage – jede Person schreibt ihre Ideen auf Karten", "Nur der Lauteste spricht", "Abstimmung ohne Ideen", "Niemand sagt etwas"], "r": 0, "e": "Bei der Kartenabfrage kommen auch stille Personen zu Wort.", "tr": {"es": {"situation": "En el equipo siempre hablan las mismas dos personas. Las demás callan, pero tienen buenas ideas.", "f": "¿Qué método encaja?", "o": ["Consulta con tarjetas: cada persona escribe sus ideas en tarjetas", "Solo habla el que grita más", "Votar sin ideas", "Nadie dice nada"], "e": "Con las tarjetas también participan las personas calladas."}}}, {"typ": "mc", "f": "Welche Regel gilt beim Brainstorming?", "o": ["Erst sammeln, dann bewerten", "Jede Idee sofort kritisieren", "Nur eine Idee pro Person", "Nur die Teamleitung darf Ideen nennen"], "r": 0, "e": "Kritik bremst die Ideen – bewertet wird erst danach.", "tr": {"es": {"f": "¿Qué regla vale en la lluvia de ideas?", "o": ["Primero recoger, luego valorar", "Criticar cada idea enseguida", "Solo una idea por persona", "Solo la jefa del equipo da ideas"], "e": "La crítica frena las ideas; se valora después."}}}, {"typ": "mc", "situation": "Jonas schaut in der Teamsitzung auf die Uhr und sagt: „Noch zehn Minuten für diesen Punkt.“", "f": "Welche Rolle übernimmt Jonas?", "o": ["Zeitwächter", "Protokollführer", "Teamleitung", "Trittbrettfahrer"], "r": 0, "e": "Der Zeitwächter achtet auf die Zeit und sagt Zwischenzeiten an.", "tr": {"es": {"situation": "En la reunión, Jonas mira el reloj y dice: «Quedan diez minutos para este punto.»", "f": "¿Qué rol asume Jonas?", "o": ["Guardián del tiempo", "Secretario del acta", "Jefe del equipo", "Aprovechado"], "e": "El guardián del tiempo controla el tiempo y anuncia los tiempos intermedios."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["objetivo", "roles", "normas", "feedback", "azar"];
   var TEXT = ["Un equipo necesita un ", " común, ", " claros y ", " comunes. Después del trabajo, un ", " sincero ayuda a mejorar."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

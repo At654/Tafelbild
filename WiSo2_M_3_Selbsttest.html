@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "Was beschreibt der Generationenvertrag?", "o": ["Die heute Arbeitenden zahlen die Renten der heutigen Rentner.", "Jeder spart seine eigene Rente an.", "Die Rentner zahlen für die Jungen.", "Der Arbeitgeber zahlt die ganze Rente."], "r": 0, "e": "Umlageverfahren: Die Beiträge von heute bezahlen die Renten von heute."}, {"typ": "mc", "f": "Was ist eine Folge des demografischen Wandels?", "o": ["Weniger Beitragszahler je Rentner", "Mehr Beitragszahler je Rentner", "Die Renten steigen automatisch stark", "Niemand braucht mehr Vorsorge"], "r": 0, "e": "Weniger Geburten und längeres Leben → weniger Zahler, mehr Rentner."}, {"typ": "mc", "situation": "Frau Petersen lässt jeden Monat 100 € von ihrem Gehalt in eine Betriebsrente der Hafenhaus GmbH einzahlen.", "f": "Zu welcher Säule der Altersvorsorge gehört das?", "o": ["Zweite Säule: betriebliche Altersvorsorge", "Erste Säule: gesetzliche Rente", "Dritte Säule: private Vorsorge", "Zu keiner"], "r": 0, "e": "Betriebsrente (z. B. über Entgeltumwandlung) = zweite Säule."}, {"typ": "mc", "f": "Welche Leistung zahlt die Rentenversicherung auch?", "o": ["Eine Kur (Rehabilitation), damit man arbeitsfähig bleibt", "Das Arbeitslosengeld", "Die Behandlung beim Zahnarzt", "Das Kindergeld"], "r": 0, "e": "Reha vor Rente: Die Rentenversicherung zahlt auch Kuren."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["weniger", "länger", "Beiträge", "Vorsorge", "mehr", "Steuern senken"];
   var TEXT = ["Es werden ", " Kinder geboren und die Menschen leben ", ". Deshalb steigen die ", " oder die Renten sinken. Darum ist private und betriebliche ", " wichtig."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

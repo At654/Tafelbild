@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Bringe den Ablauf einer Tarifrunde in die richtige Reihenfolge.", "schritte": ["Die Gewerkschaft kündigt den Tarifvertrag und stellt Forderungen.", "Verhandlungen, eventuell mit Warnstreiks", "Die Verhandlungen scheitern, eine Schlichtung bleibt ohne Erfolg.", "Urabstimmung: mindestens 75 % stimmen für Streik.", "Streik, danach neue Verhandlungen und Einigung", "Zweite Urabstimmung: mindestens 25 % stimmen dem Ergebnis zu."], "e": "Erst nach der Urabstimmung mit 75 % darf richtig gestreikt werden."}, {"typ": "mc", "f": "Was bedeutet Friedenspflicht?", "o": ["Während der Laufzeit des Tarifvertrags sind Streik und Aussperrung verboten.", "Streiks sind immer verboten.", "Der Betriebsrat darf nicht streiten.", "Kunden dürfen nicht protestieren."], "r": 0, "e": "Friedenspflicht gilt, solange der Tarifvertrag läuft."}, {"typ": "mc", "situation": "Während eines Streiks schließen die Arbeitgeber mehrere Filialen und lassen auch die Arbeitswilligen nicht arbeiten. Es gibt keinen Lohn.", "f": "Welches Kampfmittel ist das?", "o": ["Aussperrung", "Warnstreik", "Schlichtung", "Urabstimmung"], "r": 0, "e": "Aussperrung: Arbeitgeber lassen Beschäftigte nicht arbeiten und zahlen keinen Lohn."}, {"typ": "mc", "situation": "Azubi Nico ist nicht in der Gewerkschaft, streikt aber mit.", "f": "Was gilt für Nico während des Streiks?", "o": ["Er bekommt keine Vergütung und kein Streikgeld.", "Er bekommt Streikgeld von der Gewerkschaft.", "Er bekommt seine Vergütung weiter.", "Er wird sofort gekündigt."], "r": 0, "e": "Streikgeld zahlt die Gewerkschaft nur an ihre Mitglieder."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["Forderungen", "Friedenspflicht", "Warnstreiks", "Kompromiss", "Betriebsrat"];
   var TEXT = ["Die Gewerkschaft kündigt den Tarifvertrag und stellt ihre ", ". Nach dem Ende der ", " kann sie zu ", " aufrufen. Am Ende steht meist ein ", " zwischen Forderung und Angebot."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
