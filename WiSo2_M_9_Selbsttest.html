@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Herr Brandt ist seit zwei Monaten bei der Hafenhaus GmbH in der Probezeit.", "f": "Welche Kündigungsfrist gilt?", "o": ["2 Wochen", "4 Wochen zum 15. oder Monatsende", "3 Monate", "Keine Frist"], "r": 0, "e": "In der Probezeit (höchstens 6 Monate) beträgt die Frist 2 Wochen."}, {"typ": "mc", "situation": "Frau Kaya hält ihre Kündigung für ungerecht und will sich wehren.", "f": "Bis wann muss Frau Kaya Kündigungsschutzklage erheben?", "o": ["Innerhalb von 3 Wochen nach Zugang der Kündigung", "Innerhalb eines Jahres", "Jederzeit", "Innerhalb von 3 Tagen"], "r": 0, "e": "Klage beim Arbeitsgericht innerhalb von drei Wochen."}, {"typ": "mc", "situation": "Die Hafenhaus GmbH schließt ihre Elektroabteilung und kündigt dort drei Beschäftigten.", "f": "Welche Art der Kündigung ist das?", "o": ["Betriebsbedingte Kündigung", "Verhaltensbedingte Kündigung", "Personenbedingte Kündigung", "Fristlose Kündigung"], "r": 0, "e": "Gründe im Betrieb (Schließung einer Abteilung) → betriebsbedingt."}, {"typ": "mc", "f": "In welcher Form muss eine Kündigung erfolgen?", "o": ["Schriftlich mit eigenhändiger Unterschrift", "Per WhatsApp", "Per E-Mail", "Mündlich reicht"], "r": 0, "e": "Kündigungen per E-Mail oder Messenger sind unwirksam."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["schriftlich", "Betriebsrat", "drei", "Arbeitsgericht", "mündlich", "zehn"];
   var TEXT = ["Eine Kündigung muss ", " sein. Gibt es einen ", ", muss er vorher angehört werden. Wer sich wehren will, klagt innerhalb von ", " Wochen beim ", "."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

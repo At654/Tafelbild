@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "Was bedeutet ein rundes, blaues Schild?", "o": ["Gebot", "Verbot", "Warnung", "Rettung"], "r": 0, "e": "Rund + blau = Gebot (z. B. Sicherheitsschuhe tragen). Rund + rot = Verbot. Gelbes Dreieck = Warnung. Grünes Rechteck = Rettung.", "tr": {"es": {"f": "¿Qué significa una señal redonda y azul?", "o": ["Obligación", "Prohibición", "Advertencia", "Salvamento"], "e": "Redonda + azul = obligación (p. ej. llevar calzado de seguridad). Redonda + roja = prohibición. Triángulo amarillo = advertencia. Rectángulo verde = salvamento."}}}, {"typ": "mc", "situation": "Im Lager bemerkst du, dass bei der Leiter eine Sprosse locker ist.", "f": "Was tust du richtig?", "o": ["Den Mangel sofort melden und die Leiter nicht benutzen", "Vorsichtig trotzdem benutzen", "Selbst mit Klebeband reparieren", "Nichts sagen"], "r": 0, "e": "Defekte Arbeitsmittel nicht benutzen und sofort melden.", "tr": {"es": {"situation": "En el almacén ves que un peldaño de la escalera está suelto.", "f": "¿Qué haces correctamente?", "o": ["Comunicar el defecto enseguida y no usar la escalera", "Usarla con cuidado", "Repararla tú con cinta adhesiva", "No decir nada"], "e": "No usar medios de trabajo defectuosos y comunicarlo enseguida."}}}, {"typ": "mc", "f": "Was ist ein Verstoß gegen den Brandschutz?", "o": ["Eine Brandschutztür mit einem Keil offen halten", "Den Feuerlöscher frei zugänglich lassen", "Den Fluchtweg freihalten", "An der Brandschutzübung teilnehmen"], "r": 0, "e": "Brandschutztüren müssen selbstständig schließen können.", "tr": {"es": {"f": "¿Qué incumple la protección contra incendios?", "o": ["Mantener abierta una puerta cortafuegos con una cuña", "Dejar el extintor accesible", "Mantener libre la vía de evacuación", "Participar en el simulacro de incendio"], "e": "Las puertas cortafuegos deben poder cerrarse solas."}}}, {"typ": "mc", "f": "Was ist die häufigste Unfallursache im Einzelhandel?", "o": ["Stolpern, Rutschen, Stürzen", "Stromschläge", "Explosionen", "Verbrennungen"], "r": 0, "e": "Darum: Gänge frei halten, Pfützen sofort beseitigen, rutschfeste Schuhe tragen.", "tr": {"es": {"f": "¿Cuál es la causa de accidente más frecuente en el comercio?", "o": ["Tropezar, resbalar, caer", "Descargas eléctricas", "Explosiones", "Quemaduras"], "e": "Por eso: pasillos libres, secar charcos enseguida, llevar calzado antideslizante."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["prohibición", "advertencia", "salvamento", "protección contra incendios", "pausa", "publicidad"];
   var TEXT = ["Redondo y rojo significa ", ". Un triángulo amarillo significa ", ". Un rectángulo verde significa ", ", un rectángulo rojo significa ", "."];
   var LP = 7;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

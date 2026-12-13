@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Im Arbeitszeugnis von Frau Ahmadi steht: „Sie erledigte ihre Aufgaben stets zu unserer vollsten Zufriedenheit.“", "f": "Welche Note bedeutet dieser Satz?", "o": ["Sehr gut", "Gut", "Befriedigend", "Ausreichend"], "r": 0, "e": "„stets zu unserer vollsten Zufriedenheit“ = sehr gut.", "tr": {"es": {"situation": "En el certificado de trabajo de la señora Ahmadi pone: «Realizó sus tareas siempre a nuestra más plena satisfacción».", "f": "¿Qué nota significa esta frase?", "o": ["Muy bien", "Bien", "Satisfactorio", "Suficiente"], "e": "«stets zu unserer vollsten Zufriedenheit» = muy bien."}}}, {"typ": "mc", "situation": "Im Lager gibt es nur eine wackelige, kaputte Leiter.", "f": "Welche Pflicht verletzt die Hafenhaus GmbH?", "o": ["Fürsorgepflicht", "Schweigepflicht", "Wettbewerbsverbot", "Arbeitspflicht"], "r": 0, "e": "Der Arbeitgeber muss für sichere Arbeitsmittel sorgen.", "tr": {"es": {"situation": "En el almacén solo hay una escalera rota y que se tambalea.", "f": "¿Qué deber incumple Hafenhaus GmbH?", "o": ["Deber de protección (Fürsorgepflicht)", "Deber de secreto", "Prohibición de competencia", "Deber de trabajar"], "e": "El empresario debe ofrecer medios de trabajo seguros."}}}, {"typ": "mc", "situation": "Eine Verkäuferin verkauft privat Ware an Kunden der Hafenhaus GmbH.", "f": "Welche Pflicht verletzt die Verkäuferin?", "o": ["Wettbewerbsverbot", "Fürsorgepflicht", "Vergütungspflicht", "Urlaubspflicht"], "r": 0, "e": "Arbeitnehmer dürfen ihrem Arbeitgeber keine Konkurrenz machen.", "tr": {"es": {"situation": "Una vendedora vende mercancía de forma privada a clientes de Hafenhaus GmbH.", "f": "¿Qué deber incumple la vendedora?", "o": ["Prohibición de competencia", "Deber de protección", "Deber de pagar", "Deber de vacaciones"], "e": "Los trabajadores no pueden hacer competencia a su empresa."}}}, {"typ": "mc", "f": "Wann bekommt man ein qualifiziertes Zeugnis?", "o": ["Wenn man es verlangt", "Immer automatisch", "Nur bei Kündigung durch den Arbeitgeber", "Nie"], "r": 0, "e": "Das qualifizierte Zeugnis beurteilt auch Leistung und Verhalten – auf Verlangen.", "tr": {"es": {"f": "¿Cuándo se recibe un certificado cualificado?", "o": ["Cuando se pide", "Siempre automáticamente", "Solo si despide el empresario", "Nunca"], "e": "El certificado cualificado valora también rendimiento y conducta, si se pide."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["verdadero", "benévolo", "pide", "comportamiento", "secreto", "sueldo"];
   var TEXT = ["Un certificado de trabajo tiene que ser ", " y ", ". Un certificado cualificado se recibe si se ", ". Valora el rendimiento y el ", "."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
