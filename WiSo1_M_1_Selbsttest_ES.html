@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Lena schließt ihren Ausbildungsvertrag mit der Hafenhaus GmbH. Im Laden bringt ihr Abteilungsleiterin Frau Demir alles bei.", "f": "Wer ist Lenas Ausbildende(r)?", "o": ["Die Hafenhaus GmbH", "Frau Demir", "Die IHK", "Die Berufsschule"], "r": 0, "e": "Ausbildender = der Betrieb, der den Vertrag schließt. Ausbilderin = die Person, die im Betrieb ausbildet (Frau Demir).", "tr": {"es": {"situation": "Lena firma su contrato de formación con Hafenhaus GmbH. En la tienda, la jefa de sección, la señora Demir, le enseña todo.", "f": "¿Quién es el empresario formador (Ausbildender) de Lena?", "o": ["Hafenhaus GmbH", "La señora Demir", "La IHK", "La escuela profesional"], "e": "Ausbildender = la empresa que firma el contrato. Ausbilderin = la persona que forma en la empresa (la señora Demir)."}}}, {"typ": "mc", "f": "Welche Aufgabe hat die IHK in der Ausbildung NICHT?", "o": ["Sie zahlt die Ausbildungsvergütung.", "Sie nimmt die Prüfungen ab.", "Sie berät und überwacht die Ausbildung.", "Sie führt das Verzeichnis der Ausbildungsverhältnisse."], "r": 0, "e": "Die Vergütung zahlt der Ausbildungsbetrieb.", "tr": {"es": {"f": "¿Qué tarea NO tiene la IHK en la formación?", "o": ["Paga la remuneración de la formación.", "Hace los exámenes.", "Asesora y supervisa la formación.", "Lleva el registro de los contratos de formación."], "e": "La remuneración la paga la empresa formadora."}}}, {"typ": "mehr", "f": "Welche zwei Aussagen zum dualen System sind richtig?", "o": ["Gelernt wird im Betrieb und in der Berufsschule.", "Für die Berufsschule gilt der Rahmenlehrplan der Kultusministerkonferenz.", "Die Ausbildung findet nur in der Schule statt.", "Den betrieblichen Ausbildungsplan schreibt die Berufsschule.", "Die IHK zahlt die Berufsschullehrer."], "r": [0, 1], "e": "Zwei Lernorte: Betrieb (Ausbildungsordnung, Ausbildungsplan) und Schule (Rahmenlehrplan).", "tr": {"es": {"f": "¿Qué dos afirmaciones sobre el sistema dual son correctas?", "o": ["Se aprende en la empresa y en la escuela profesional.", "Para la escuela vale el plan marco (Rahmenlehrplan) de la Conferencia de Ministros de Educación.", "La formación es solo en la escuela.", "El plan de formación de la empresa lo escribe la escuela.", "La IHK paga a los profesores."], "e": "Dos lugares de aprendizaje: empresa (reglamento y plan de formación) y escuela (plan marco)."}}}, {"typ": "mc", "f": "Welches Gesetz regelt die betriebliche Ausbildung für alle Berufe?", "o": ["Berufsbildungsgesetz (BBiG)", "Jugendarbeitsschutzgesetz", "Arbeitszeitgesetz", "Handelsgesetzbuch"], "r": 0, "e": "Das BBiG regelt Vertrag, Rechte, Pflichten und Prüfungen.", "tr": {"es": {"f": "¿Qué ley regula la formación en la empresa para todas las profesiones?", "o": ["Ley de Formación Profesional (BBiG)", "Ley de Protección de Menores en el Trabajo", "Ley de Jornada Laboral", "Código de Comercio"], "e": "La BBiG regula contrato, derechos, deberes y exámenes."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["Nordstadt-Kauf GmbH", "formadora (Ausbilderin)", "plan de formación (Ausbildungsplan)", "plan marco de estudios (Rahmenlehrplan)", "IHK", "Ley de Formación Profesional (BBiG)"];
   var TEXT = ["Tim empieza una formación de vendedor. Firma el contrato con ", ", que por eso es su empresa formadora (Ausbildender). En la tienda, la señora Demir se ocupa de él como ", ". En qué sección trabaja Tim y cuándo, está en el ", " de la empresa. Lo que aprende en la escuela profesional está en el ", ". Su contrato de formación lo inscribe la ", " en el registro de relaciones de formación."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

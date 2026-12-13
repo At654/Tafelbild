@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Frau Petersen ist in der Gewerkschaft, die Hafenhaus GmbH im Arbeitgeberverband. Arbeitsvertrag: 30 Werktage Urlaub. Tarifvertrag: 36 Werktage.", "f": "Wie viel Urlaub bekommt Frau Petersen?", "o": ["36 Werktage", "30 Werktage", "24 Werktage", "33 Werktage"], "r": 0, "e": "Günstigkeitsprinzip: Es gilt die für den Arbeitnehmer günstigere Regelung."}, {"typ": "mc", "f": "Was regelt der Manteltarifvertrag?", "o": ["Arbeitszeit, Urlaub, Kündigungsfristen und Zuschläge", "Nur die Höhe der Gehälter", "Die Preise im Laden", "Die Ladenöffnungszeiten"], "r": 0, "e": "Manteltarif = allgemeine Arbeitsbedingungen, meist längere Laufzeit. Entgelttarif = Höhe der Löhne und Gehälter."}, {"typ": "mc", "f": "Wer schließt einen Tarifvertrag ab?", "o": ["Gewerkschaft und Arbeitgeberverband", "Betriebsrat und Arbeitgeber", "Die Bundesregierung", "Die IHK"], "r": 0, "e": "Tarifpartner sind Gewerkschaften und Arbeitgeberverbände (oder einzelne Arbeitgeber)."}, {"typ": "mc", "f": "Was bedeutet Tarifautonomie?", "o": ["Die Tarifpartner verhandeln ohne Einfluss des Staates.", "Der Staat legt die Löhne fest.", "Jeder verhandelt seinen Lohn allein.", "Tarifverträge gelten automatisch für alle."], "r": 0, "e": "Das Grundgesetz garantiert die Tarifautonomie."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["kollektiver", "Tarifpartnern", "Löhne", "Gesetz", "Betriebsrat"];
   var TEXT = ["Der Tarifvertrag ist ein ", " Arbeitsvertrag. Er wird zwischen den ", " abgeschlossen und regelt zum Beispiel ", " und Arbeitszeit. Ohne Tarifvertrag gilt nur das ", "."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Tom versteht seine Gehaltsabrechnung nicht und möchte wissen, wie sie berechnet wird.", "f": "Welches Recht hilft Tom?", "o": ["Recht auf Erläuterung seines Entgelts (Anhörung)", "Kein Recht – das muss er allein verstehen", "Streikrecht", "Recht auf Kündigung"], "r": 0, "e": "§ 82 BetrVG: Der Arbeitnehmer kann verlangen, dass ihm die Berechnung seines Entgelts erklärt wird."}, {"typ": "mc", "f": "Darf Frau Ahmadi ihre Personalakte einsehen?", "o": ["Ja, und sie darf ein Betriebsratsmitglied mitnehmen.", "Nein, die Akte ist geheim.", "Nur mit Anwalt.", "Nur nach Kündigung."], "r": 0, "e": "§ 83 BetrVG: Recht auf Einsicht in die Personalakte."}, {"typ": "mc", "f": "Gelten die Rechte des Einzelnen (§§ 81–84 BetrVG) auch in Betrieben ohne Betriebsrat?", "o": ["Ja", "Nein", "Nur in großen Betrieben", "Nur für Azubis"], "r": 0, "e": "Diese Rechte hat jeder Arbeitnehmer – auch ohne Betriebsrat."}, {"typ": "mc", "situation": "Lina fühlt sich von einem Kollegen ungerecht behandelt und möchte sich beschweren.", "f": "Was gilt für eine Beschwerde nach § 84 BetrVG?", "o": ["Sie darf zu keinen Nachteilen führen.", "Man wird danach versetzt.", "Sie kostet Geld.", "Sie ist nur schriftlich beim Gericht möglich."], "r": 0, "e": "Wer sich beschwert, darf dadurch nicht benachteiligt werden."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["jedem", "ohne", "Nachteile", "verzögert", "Streik"];
   var TEXT = ["Die Rechte aus §§ 81–84 BetrVG stehen ", " Arbeitnehmer zu – auch in Betrieben ", " Betriebsrat. Eine Beschwerde darf keine ", " bringen. Ein Nachteil der Mitbestimmung: Entscheidungen werden ", "."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

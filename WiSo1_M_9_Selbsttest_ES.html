@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Bringe den Ablauf einer Tarifrunde in die richtige Reihenfolge.", "schritte": ["Die Gewerkschaft kündigt den Tarifvertrag und stellt Forderungen.", "Verhandlungen, eventuell mit Warnstreiks", "Die Verhandlungen scheitern, eine Schlichtung bleibt ohne Erfolg.", "Urabstimmung: mindestens 75 % stimmen für Streik.", "Streik, danach neue Verhandlungen und Einigung", "Zweite Urabstimmung: mindestens 25 % stimmen dem Ergebnis zu."], "e": "Erst nach der Urabstimmung mit 75 % darf richtig gestreikt werden.", "tr": {"es": {"f": "Ordena el desarrollo de una ronda de negociación colectiva.", "schritte": ["El sindicato denuncia el convenio y presenta sus demandas.", "Negociaciones, quizá con huelgas de advertencia", "Las negociaciones fracasan y la mediación no tiene éxito.", "Votación: al menos el 75 % vota a favor de la huelga.", "Huelga, después nuevas negociaciones y acuerdo", "Segunda votación: al menos el 25 % acepta el resultado."], "e": "Solo después de la votación con el 75 % se puede hacer una huelga de verdad."}}}, {"typ": "mc", "f": "Was bedeutet Friedenspflicht?", "o": ["Während der Laufzeit des Tarifvertrags sind Streik und Aussperrung verboten.", "Streiks sind immer verboten.", "Der Betriebsrat darf nicht streiten.", "Kunden dürfen nicht protestieren."], "r": 0, "e": "Friedenspflicht gilt, solange der Tarifvertrag läuft.", "tr": {"es": {"f": "¿Qué significa el deber de paz (Friedenspflicht)?", "o": ["Mientras dura el convenio están prohibidos la huelga y el cierre patronal.", "Las huelgas siempre están prohibidas.", "El comité de empresa no puede discutir.", "Los clientes no pueden protestar."], "e": "El deber de paz vale mientras dura el convenio."}}}, {"typ": "mc", "situation": "Während eines Streiks schließen die Arbeitgeber mehrere Filialen und lassen auch die Arbeitswilligen nicht arbeiten. Es gibt keinen Lohn.", "f": "Welches Kampfmittel ist das?", "o": ["Aussperrung", "Warnstreik", "Schlichtung", "Urabstimmung"], "r": 0, "e": "Aussperrung: Arbeitgeber lassen Beschäftigte nicht arbeiten und zahlen keinen Lohn.", "tr": {"es": {"situation": "Durante una huelga, los empresarios cierran varias filiales y tampoco dejan trabajar a quien quiere trabajar. No hay sueldo.", "f": "¿Qué medida de lucha es?", "o": ["Cierre patronal (Aussperrung)", "Huelga de advertencia", "Mediación", "Votación"], "e": "Cierre patronal: los empresarios no dejan trabajar y no pagan sueldo."}}}, {"typ": "mc", "situation": "Azubi Nico ist nicht in der Gewerkschaft, streikt aber mit.", "f": "Was gilt für Nico während des Streiks?", "o": ["Er bekommt keine Vergütung und kein Streikgeld.", "Er bekommt Streikgeld von der Gewerkschaft.", "Er bekommt seine Vergütung weiter.", "Er wird sofort gekündigt."], "r": 0, "e": "Streikgeld zahlt die Gewerkschaft nur an ihre Mitglieder.", "tr": {"es": {"situation": "El aprendiz Nico no está en el sindicato, pero hace huelga.", "f": "¿Qué vale para Nico durante la huelga?", "o": ["No recibe remuneración ni dinero de huelga.", "Recibe dinero de huelga del sindicato.", "Sigue cobrando su remuneración.", "Es despedido de inmediato."], "e": "El dinero de huelga solo lo paga el sindicato a sus afiliados."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["reivindicaciones", "deber de paz (Friedenspflicht)", "huelgas de advertencia", "compromiso", "comité de empresa"];
   var TEXT = ["El sindicato denuncia el convenio colectivo y presenta sus ", ". Cuando termina el ", ", puede convocar ", ". Al final suele haber un ", " entre la reivindicación y la oferta."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

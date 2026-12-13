@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Die Azubis der Hafenhaus GmbH wollen sich gemeinsam für bessere Lernzeiten einsetzen.", "f": "Wer vertritt die Azubis besonders?", "o": ["Die Jugend- und Auszubildendenvertretung (JAV)", "Die IHK", "Der Arbeitgeberverband", "Die Berufsschule"], "r": 0, "e": "Die JAV vertritt Jugendliche unter 18 und Azubis unter 25.", "tr": {"es": {"situation": "Los aprendices de Hafenhaus GmbH quieren luchar juntos por mejores tiempos de aprendizaje.", "f": "¿Quién representa especialmente a los aprendices?", "o": ["La representación de jóvenes y aprendices (JAV)", "La IHK", "La asociación de empresarios", "La escuela profesional"], "e": "La JAV representa a los menores de 18 años y a los aprendices menores de 25."}}}, {"typ": "mc", "f": "Für wie lange wird die JAV gewählt?", "o": ["2 Jahre", "4 Jahre", "1 Jahr", "6 Monate"], "r": 0, "e": "JAV: 2 Jahre. Betriebsrat: 4 Jahre.", "tr": {"es": {"f": "¿Por cuánto tiempo se elige la JAV?", "o": ["2 años", "4 años", "1 año", "6 meses"], "e": "JAV: 2 años. Comité de empresa: 4 años."}}}, {"typ": "mc", "f": "Was darf NICHT in einer Betriebsvereinbarung stehen?", "o": ["Die Höhe der Tariflöhne", "Regeln für das Rauchen", "Die Pausenzeiten", "Die Urlaubsplanung"], "r": 0, "e": "Löhne, die im Tarifvertrag geregelt sind, dürfen nicht durch Betriebsvereinbarung geregelt werden.", "tr": {"es": {"f": "¿Qué NO puede estar en un acuerdo de empresa (Betriebsvereinbarung)?", "o": ["El importe de los salarios del convenio", "Reglas sobre fumar", "Los horarios de pausa", "La planificación de vacaciones"], "e": "Los salarios regulados en el convenio colectivo no pueden regularse por acuerdo de empresa."}}}, {"typ": "mc", "f": "Wie oft muss der Betriebsrat eine Betriebsversammlung einberufen?", "o": ["Einmal in jedem Kalendervierteljahr", "Einmal im Jahr", "Jede Woche", "Nie"], "r": 0, "e": "Vierteljährlich, während der Arbeitszeit, mit Tätigkeitsbericht.", "tr": {"es": {"f": "¿Con qué frecuencia debe convocar el comité una asamblea de empresa?", "o": ["Una vez cada trimestre", "Una vez al año", "Cada semana", "Nunca"], "e": "Cada trimestre, durante la jornada laboral, con informe de actividad."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["escrito", "publica en el tablón", "comité de empresa", "convenio colectivo", "sindicato (Gewerkschaft)"];
   var TEXT = ["Un acuerdo de empresa se firma por ", " y en la empresa se ", ". Vale entre el empleador y el ", ". Los salarios, en cambio, los regula el ", "."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
