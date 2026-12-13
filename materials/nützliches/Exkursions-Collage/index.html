@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Exkursions-Collage (Lehrkraft)</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;color:#111}
+header{background:#1d4ed8;color:#fff;padding:12px 16px}header h1{font-size:18px;margin:0}
+main{max-width:520px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px #0002}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin:4px 0}
+button.b{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:12px 14px;font-size:16px;width:100%;margin:6px 0}
+button.s{background:#e5e7eb;color:#111}.row{display:flex;gap:8px}.row>*{flex:1}
+small{color:#555}
+.ov{position:fixed;inset:0;background:#f3f4f6;z-index:15;overflow:auto}
+.ov .bar{position:sticky;top:0;background:#1d4ed8;color:#fff;padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:2}
+.ov .bar button,.ov .bar select{background:#fff3;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:14px;width:auto;margin:0}
+.ov .bar select option{color:#111}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:60}
+#show{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+#show img{flex:1;min-height:0;object-fit:contain;width:100%}
+#show .cap{color:#fff;padding:12px 20px;font-size:clamp(16px,3vw,30px);text-align:center}
+#show .ctl{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+#show .ctl button{background:#0008;color:#fff;border:1px solid #fff5;border-radius:8px;padding:8px 12px;font-size:16px}
+</style></head><body>
+<div id="app"></div><div id="toast"></div>
+<script>
+// Nur für Lehrkräfte: eigene Seite für den Collage-Editor der Exkursions-Fotoapp (nutzt dieselbe Datenbank und dieselbe collage.js).
+const SUPABASE_URL = "https://ujbeugydrnmgawdubmts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H";
+const LEHRER_PIN   = "021176";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe = s => String(s||"").replace(/[\\/:*?"<>|\r\n]+/g,"_").trim().slice(0,50)||"_";
+let me=null, teacher=false, ANON=false, cfg={aufgaben:[],aufgaben_an:false,collagen:[]}, DATA={posts:[],cm:[],lk:[]}, shows=[], showI=0, showT=null;
+const lk_ = id => DATA.lk.filter(l=>l.post_id==id).length;
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+async function loadCfg(){
+  const r=await sb.from("einstellungen").select("daten").eq("klasse",me.code).maybeSingle();
+  cfg={aufgaben:[],aufgaben_an:false,collagen:[],...(r.error?{}:(r.data?.daten||{}))};
+}
+async function loadAll(){
+  await loadCfg();
+  const p=await sb.from("posts").select("*").eq("klasse",me.code).order("created_at",{ascending:false});
+  if(p.error) throw p.error;
+  const ids=p.data.map(x=>x.id);
+  const [cm,lk]=ids.length?await Promise.all([sb.from("comments").select("*").in("post_id",ids).order("created_at"),sb.from("likes").select("*").in("post_id",ids)]):[{data:[]},{data:[]}];
+  DATA={posts:p.data,cm:cm.data||[],lk:lk.data||[]};
+}
+function login(){
+  teacher=false; $("#app").innerHTML=`<header><h1>🖼️ Exkursions-Collage · nur Lehrkraft</h1></header>
+  <main><div class="card"><p style="margin-top:0">Fotos einer Klasse als Collage am Smartboard auswerten und an die Klasse schicken.</p>
+  <input id="code" placeholder="Klassencode (z. B. VK25a)" value="${esc(localStorage.getItem("collage_code")||"")}" autocapitalize="off">
+  <input id="pin" type="password" inputmode="numeric" placeholder="Lehrer-PIN">
+  <button class="b" onclick="go()">Collage öffnen</button>
+  <small>Dieselbe Klasse und dieselben Fotos wie in der Exkursions-Fotoapp. Schüler sehen diese Seite nicht.</small></div></main>`;
+  $("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+}
+async function go(){
+  const code=$("#code").value.trim().toLowerCase();
+  if(!code) return toast("Bitte den Klassencode eintragen");
+  if($("#pin").value!==LEHRER_PIN) return toast("Falsche PIN");
+  me={code,name:"Lehrkraft",lang:""}; teacher=true; localStorage.setItem("collage_code",code);
+  toast("Fotos werden geladen …");
+  try{await loadAll()}catch(e){return toast("Fehler: "+e.message)}
+  const s=document.createElement("script"); s.src="../Exkursions-Fotoapp/collage.js?v=1";
+  s.onload=()=>{colInit(); new MutationObserver((_,o)=>{if(!$("#col")){o.disconnect();login()}}).observe(document.body,{childList:true})};
+  s.onerror=()=>toast("collage.js nicht gefunden (Ordner Exkursions-Fotoapp fehlt?)");
+  if(window.colInit){colInit();new MutationObserver((_,o)=>{if(!$("#col")){o.disconnect();login()}}).observe(document.body,{childList:true})}else document.head.appendChild(s);
+}
+// Beamer-Show (wie in der App)
+function playShow(i){ if(!shows.length) return toast("Noch keine Fotos"); showI=i; if(!$("#show")){const s=document.createElement("div");s.id="show";document.body.appendChild(s)} drawShow(); }
+function drawShow(){
+  const p=shows[showI];
+  $("#show").innerHTML=`<img src="${esc(p.bild)}"><div class="cap">${p.aufgabe?`<div style="opacity:.7;font-size:.7em">📌 ${esc(p.aufgabe)}</div>`:""}${ANON?"":`<b>${esc(p.autor)}</b> `}${esc(p.text||"")} <span style="opacity:.6">· ❤ ${lk_(p.id)} · ${showI+1}/${shows.length}</span></div>
+  <div class="ctl"><button onclick="stepShow(-1)">◀</button><button onclick="autoShow()">${showT?"⏸":"▶ Auto"}</button><button onclick="stepShow(1)">▶</button><button onclick="closeShow()">✕</button></div>`;
+}
+function stepShow(d){showI=(showI+d+shows.length)%shows.length;drawShow()}
+function autoShow(){if(showT){clearInterval(showT);showT=null}else showT=setInterval(()=>stepShow(1),7000);drawShow()}
+function closeShow(){clearInterval(showT);showT=null;$("#show")?.remove()}
+addEventListener("keydown",e=>{if(!$("#show"))return;if(e.key==="ArrowRight"||e.key===" ")stepShow(1);else if(e.key==="ArrowLeft")stepShow(-1);else if(e.key==="Escape")closeShow()});
+// Fotos aktuell halten (neue Schüler-Fotos, neue ❤)
+setInterval(async()=>{if(!me||!$("#col"))return;try{await loadAll();window.COL&&COL.refresh()}catch(e){}},20000);
+login();
+</script></body></html>
