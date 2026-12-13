@@ -15,7 +15,7 @@
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function zahl(s){
-    s=String(s||'').replace(/[€%\s]|euro|stück|kg|eur/gi,'');
+    s=String(s||'').replace(/[−–]/g,'-').replace(/[€%\s]|euro|stück|kg|eur/gi,'');
     if(!s)return NaN;
     if(s.indexOf(',')>=0){s=s.replace(/\./g,'').replace(',','.');}
     else if(/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,'');}
