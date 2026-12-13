@@ -246,6 +246,11 @@ button.zweit::before{background:var(--d-blau)}
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -264,6 +269,10 @@ button.zweit::before{background:var(--d-blau)}
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "In welcher Zone steht Ware auf Augenhöhe (Sichtzone)?", "o": ["B", "A", "C", "D"], "r": 0, "e": "Sichtzone: 1,20–1,70 m – am verkaufsstärksten.", "bild": "<svg viewBox=\"0 0 360 300\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui,Arial,sans-serif\" role=\"img\" aria-label=\"Regal mit vier Zonen A bis D\">\n<rect x=\"60\" y=\"10\" width=\"200\" height=\"280\" fill=\"#f4efe6\" stroke=\"#5b4636\" stroke-width=\"3\"/>\n<g stroke=\"#5b4636\" stroke-width=\"3\"><line x1=\"60\" y1=\"80\" x2=\"260\" y2=\"80\"/><line x1=\"60\" y1=\"150\" x2=\"260\" y2=\"150\"/><line x1=\"60\" y1=\"220\" x2=\"260\" y2=\"220\"/></g>\n<g font-size=\"22\" font-weight=\"700\" fill=\"#C00000\" text-anchor=\"middle\"><text x=\"160\" y=\"52\">A</text><text x=\"160\" y=\"122\">B</text><text x=\"160\" y=\"192\">C</text><text x=\"160\" y=\"262\">D</text></g>\n<g font-size=\"12\" fill=\"#333\"><text x=\"268\" y=\"84\">1,70 m</text><text x=\"268\" y=\"154\">1,20 m</text><text x=\"268\" y=\"224\">0,70 m</text></g>\n</svg>"}, {"typ": "mc", "f": "In welche Zone gehören schwere Großpackungen Waschmittel?", "o": ["D", "A", "B", "C"], "r": 0, "e": "Schwere, sperrige Ware gehört in die Bückzone (unter 0,70 m).", "bild": "<svg viewBox=\"0 0 360 300\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui,Arial,sans-serif\" role=\"img\" aria-label=\"Regal mit vier Zonen A bis D\">\n<rect x=\"60\" y=\"10\" width=\"200\" height=\"280\" fill=\"#f4efe6\" stroke=\"#5b4636\" stroke-width=\"3\"/>\n<g stroke=\"#5b4636\" stroke-width=\"3\"><line x1=\"60\" y1=\"80\" x2=\"260\" y2=\"80\"/><line x1=\"60\" y1=\"150\" x2=\"260\" y2=\"150\"/><line x1=\"60\" y1=\"220\" x2=\"260\" y2=\"220\"/></g>\n<g font-size=\"22\" font-weight=\"700\" fill=\"#C00000\" text-anchor=\"middle\"><text x=\"160\" y=\"52\">A</text><text x=\"160\" y=\"122\">B</text><text x=\"160\" y=\"192\">C</text><text x=\"160\" y=\"262\">D</text></g>\n<g font-size=\"12\" fill=\"#333\"><text x=\"268\" y=\"84\">1,70 m</text><text x=\"268\" y=\"154\">1,20 m</text><text x=\"268\" y=\"224\">0,70 m</text></g>\n</svg>"}, {"typ": "mc", "f": "Welcher Artikel gehört in die Sichtzone?", "o": ["Ein Artikel mit hoher Gewinnspanne", "Ein Mussartikel, den jeder sucht", "Eine schwere Großpackung", "Leergut"], "r": 0, "e": "In der besten Zone soll stehen, was dem Betrieb am meisten bringt."}, {"typ": "mc", "situation": "Du füllst das Joghurtregal mit einer neuen Lieferung auf.", "f": "Was machst du bei der Regalpflege richtig?", "o": ["Ältere Ware nach vorn, neue nach hinten, Packungsbild nach vorn", "Neue Ware nach vorn stellen", "Lücken mit leeren Kartons füllen", "Preisschilder entfernen"], "r": 0, "e": "First in – first out: Ältere Ware wird zuerst verkauft."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -273,7 +282,7 @@ button.zweit::before{background:var(--d-blau)}
   var SPEICHER = ["Sichtzone", "Wahrnehmung", "Greifzone", "Zugriff", "Reckzone"];
   var TEXT = ["Die ", " ist verkaufsstark: gute ", " durch die Kunden. Auch die ", " ist verkaufsstark: leichter ", " auf die Ware."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -321,6 +330,7 @@ button.zweit::before{background:var(--d-blau)}
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
