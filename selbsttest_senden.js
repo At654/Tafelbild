@@ -43,7 +43,7 @@
   '#stsend h3{margin:0 0 10px;font-size:18px}#stsend .z{margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}'+
   '#stsend select,#stsend input[type=text]{font-size:16px;padding:8px 10px;border:1px solid #9aa6c4;border-radius:8px;min-width:200px}'+
   '#stsend label.r{display:flex;align-items:flex-start;gap:6px;font-size:16px;cursor:pointer;padding:4px 0}#stsend label.r input{margin-top:4px}'+
-  '#stsend button{margin-top:8px;padding:12px 22px;font:700 17px system-ui,Arial,sans-serif;border:0;border-radius:10px;background:#13275a;color:#fff;cursor:pointer}'+
+  '#stsend button{margin-top:8px;padding:12px 22px;font:700 17px system-ui,Arial,sans-serif;border:0;border-radius:10px;background:linear-gradient(135deg,#ef5350,#c62828);color:#fff;cursor:pointer;box-shadow:0 6px 14px rgba(198,40,40,.25)}'+
   '#stsend button:disabled{opacity:.55;cursor:default}#stsend .msg{margin-top:10px;font-weight:600}#stsend .ok{color:#1b7a3a}#stsend .err{color:#b3261e}'+
   '#stsend .sttr{display:block;font-weight:normal;font-size:.85em;color:#7a3d00;margin-top:2px}#stsend button .sttr{color:#ffe3b8}'+
   '#stsend .klein{font-size:13px;color:#475069;margin-top:6px}@media print{#stsend{display:none}}';
