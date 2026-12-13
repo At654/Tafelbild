@@ -221,6 +221,7 @@ button.zweit::before{background:var(--d-blau)}
 @media print{button,.fortschritt,.fx{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="selbsttest_farbe.css">
 </head>
 <body>
 <div class="blatt">
@@ -245,6 +246,11 @@ button.zweit::before{background:var(--d-blau)}
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -263,6 +269,10 @@ button.zweit::before{background:var(--d-blau)}
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "rechnen", "situation": "Im Regal der Hafenhaus GmbH steht eine Pralinenschachtel: Inhalt 250 g, Preis 6,49 €.", "f": "Berechne den Grundpreis für das Preisschild (Preis je 1 kg).", "einheit": "€ je kg", "loesung": 25.96, "tol": 0.01, "weg": "6,49 € : 0,25 kg = 25,96 € je kg", "tipp": "Seit Mai 2022 gilt der Grundpreis nur noch je 1 kg oder 1 l: Preis ÷ Menge in kg oder l."}, {"typ": "rechnen", "situation": "Eine Flasche Apfelsaft enthält 0,75 l und kostet 2,19 €.", "f": "Berechne den Grundpreis je 1 l. Runde auf zwei Nachkommastellen.", "einheit": "€ je l", "loesung": 2.92, "tol": 0.01, "weg": "2,19 € : 0,75 l = 2,92 € je l"}, {"typ": "mehr", "f": "Welche zwei Angaben müssen auf dem Preisschild einer Packung Kaffee stehen?", "o": ["Der Gesamtpreis einschließlich Umsatzsteuer", "Der Grundpreis je 1 kg", "Der Einkaufspreis", "Der Name des Lieferanten", "Der Preis ohne Umsatzsteuer"], "r": [0, 1], "e": "Pflicht: Gesamtpreis (inkl. Umsatzsteuer), Warenbezeichnung, Menge und Grundpreis."}]};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -272,7 +282,7 @@ button.zweit::before{background:var(--d-blau)}
   var SPEICHER = ["vergleichen", "Regal", "Kasse", "Kulanz", "Lager"];
   var TEXT = ["Die PAngV soll Kunden helfen, Preise zu ", ". Preise dürfen am ", " stehen. Der Kaufvertrag entsteht an der ", ". Bei einem falschen Regalpreis gibt der Händler den niedrigeren Preis oft aus ", "."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -320,6 +330,7 @@ button.zweit::before{background:var(--d-blau)}
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
@@ -540,6 +551,7 @@ button.zweit::before{background:var(--d-blau)}
   /* Icons für Hinweise werden per CSS gesetzt; Vorschau-Seite nutzt zusätzlich zeigeFeedback direkt. */
 })();
 </script>
+<script src="selbsttest_senden.js"></script>
 <script src="qr_button.js"></script>
 <script src="tafel_zoom.js"></script>
 </body>
