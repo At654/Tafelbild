@@ -270,7 +270,7 @@ DATEN["LF5_M_8_Selbsttest.html"] = {"aufgaben": [
 ]}
 
 # LF 7 Modul 1 – Ware annehmen: die äußere Prüfung
-DATEN["LF7_M_1_Selbsttest.html"] = {"aufgaben": [
+DATEN["LF7_M_1_Selbsttest.html"] = {"teil": 5, "aufgaben": [
   {"typ": "reihe",
    "situation": "Ein Lkw liefert Ware an die Hafenhaus GmbH. Der Fahrer wartet an der Rampe.",
    "f": "Bringe die Schritte der Warenannahme in die richtige Reihenfolge.",
@@ -493,3 +493,141 @@ TR_LF2_12 = {
 
 DATEN["LF1_M_12_Selbsttest_mehrsprachig.html"] = mit_tr("LF1_M_12_Selbsttest.html", TR_LF1_12)
 DATEN["LF2_M_12_Selbsttest_mehrsprachig.html"] = mit_tr("LF2_M_12_Selbsttest.html", TR_LF2_12)
+
+
+# LF 7 Modul 1 – Sprachen wie im Test: ar, vi, tr, es, pt, ru
+TR_LF7_1 = {
+ "ar": [
+  {"situation": "شاحنة تُسلّم بضاعة إلى Hafenhaus GmbH. السائق ينتظر عند الرصيف.", "f": "رتّب خطوات استلام البضاعة بالترتيب الصحيح.",
+   "schritte": ["فحص عنوان المستلم على إشعار التسليم", "فحص عدد الطرود وحالتها من الخارج", "توقيع إشعار التسليم – بعد ذلك يغادر السائق", "فتح الطرود وفحص المحتوى (النوع والكمية والجودة)", "تسجيل دخول البضاعة في نظام إدارة البضائع"],
+   "e": "يتم الفحص الخارجي ما دام السائق موجودًا. أما المحتوى فيُفحص بعد ذلك (الفحص الداخلي)."},
+  {"situation": "من بين اثنتي عشرة كرتونة، واحدة منبعجة بشدة. والباقي سليم.", "f": "ماذا تفعل بشكل صحيح؟",
+   "o": ["الاستلام مع التحفظ، وتدوين الضرر في محضر الأضرار، وجعل السائق يوقّع.", "استلام كل شيء دون قول شيء – فالمحتوى يُفحص لاحقًا.", "فتح الكرتونة بنفسك بينما السائق يغادر.", "رفض التوقيع مع الاحتفاظ بالبضاعة."],
+   "e": "الآن فقط يمكن تدوين الضرر مع السائق. لاحقًا لن يصدّق ذلك أحد."},
+  {"f": "ماذا تؤكد بتوقيعك على إشعار التسليم؟", "o": ["استلام الطرود", "أن محتوى كل الكراتين خالٍ من العيوب", "أن الفاتورة صحيحة", "أن البضاعة مدفوعة"],
+   "e": "التوقيع تأكيد للاستلام فقط، ولا يؤكد أن المحتوى سليم."},
+  {"f": "ما الشيئان اللذان تفحصهما ما دام السائق موجودًا؟", "o": ["عنوان المستلم", "عدد الطرود", "تاريخ الصلاحية لكل علبة", "صحة حساب الفاتورة", "لون كل منتج"],
+   "e": "ويُضاف إلى ذلك الحالة الخارجية للتغليف. أما المحتوى فتفحصه بعد فتح الطرود."}],
+ "vi": [
+  {"situation": "Một xe tải giao hàng đến Hafenhaus GmbH. Tài xế đang chờ ở bậc dỡ hàng.", "f": "Hãy sắp xếp các bước nhận hàng theo đúng thứ tự.",
+   "schritte": ["Kiểm tra địa chỉ người nhận trên phiếu giao hàng", "Kiểm tra số lượng và tình trạng bên ngoài của các kiện hàng", "Ký phiếu giao hàng – sau đó tài xế rời đi", "Mở hàng và kiểm tra bên trong (loại, số lượng, chất lượng)", "Ghi nhận hàng nhập vào hệ thống quản lý hàng hóa"],
+   "e": "Kiểm tra bên ngoài khi tài xế còn ở đó. Bên trong thì kiểm tra sau (kiểm tra bên trong)."},
+  {"situation": "Trong mười hai thùng có một thùng bị móp nặng. Các thùng khác đều bình thường.", "f": "Bạn làm thế nào cho đúng?",
+   "o": ["Nhận hàng có bảo lưu, ghi hư hại vào biên bản và để tài xế ký.", "Nhận hết và không nói gì – bên trong kiểm tra sau.", "Tự mở thùng trong khi tài xế đã đi.", "Không ký nhưng vẫn giữ hàng."],
+   "e": "Chỉ bây giờ mới có thể ghi nhận hư hại cùng với tài xế. Sau này sẽ không ai tin nữa."},
+  {"f": "Chữ ký của bạn trên phiếu giao hàng xác nhận điều gì?", "o": ["Đã nhận các kiện hàng", "Bên trong tất cả các thùng không có lỗi", "Hóa đơn đúng", "Hàng đã được thanh toán"],
+   "e": "Chữ ký chỉ là xác nhận đã nhận hàng, không xác nhận bên trong hàng tốt."},
+  {"f": "Hai điều nào bạn kiểm tra khi tài xế còn ở đó?", "o": ["Địa chỉ người nhận", "Số lượng kiện hàng", "Hạn sử dụng của từng hộp", "Hóa đơn tính có đúng không", "Màu của từng sản phẩm"],
+   "e": "Ngoài ra còn tình trạng bên ngoài của bao bì. Bên trong thì kiểm tra sau khi mở hàng."}],
+ "tr": [
+  {"situation": "Bir kamyon Hafenhaus GmbH'ye mal getiriyor. Sürücü rampada bekliyor.", "f": "Mal kabulünün adımlarını doğru sıraya koy.",
+   "schritte": ["İrsaliyedeki alıcı adresini kontrol etmek", "Kolilerin sayısını ve dış durumunu kontrol etmek", "İrsaliyeyi imzalamak – sonra sürücü gider", "Paketleri açıp içeriği kontrol etmek (tür, miktar, kalite)", "Mal girişini mal yönetim sistemine kaydetmek"],
+   "e": "Sürücü oradayken dıştan kontrol edilir. İçerik daha sonra kontrol edilir (iç kontrol)."},
+  {"situation": "On iki koliden biri çok ezik. Diğerleri sağlam.", "f": "Doğru olarak ne yaparsın?",
+   "o": ["Çekinceyle teslim alırım, hasarı hasar tutanağına yazarım ve sürücüye imzalatırım.", "Her şeyi teslim alır, hiçbir şey söylemem – içerik zaten sonra kontrol edilir.", "Sürücü giderken koliyi kendim açarım.", "İmzayı reddederim ama malı tutarım."],
+   "e": "Hasar yalnızca şimdi sürücüyle birlikte kayda geçirilebilir. Sonra kimse inanmaz."},
+  {"f": "İrsaliyedeki imzanla neyi onaylarsın?", "o": ["Kolilerin teslim alındığını", "Tüm kolilerin içeriğinin kusursuz olduğunu", "Faturanın doğru olduğunu", "Malın ödendiğini"],
+   "e": "İmza yalnızca teslim alındığını onaylar, içeriğin sağlam olduğunu değil."},
+  {"f": "Sürücü hâlâ oradayken hangi iki şeyi kontrol edersin?", "o": ["Alıcı adresini", "Koli sayısını", "Her kutunun son kullanma tarihini", "Faturanın hesabının doğru olup olmadığını", "Her ürünün rengini"],
+   "e": "Buna ambalajın dış durumu da eklenir. İçeriği paketleri açtıktan sonra kontrol edersin."}],
+ "es": [
+  {"situation": "Un camión entrega mercancía a Hafenhaus GmbH. El conductor espera en la rampa.", "f": "Ordena los pasos de la recepción de mercancías.",
+   "schritte": ["Comprobar la dirección del destinatario en el albarán", "Comprobar desde fuera el número y el estado de los bultos", "Firmar el albarán – después se va el conductor", "Desembalar y comprobar el contenido (tipo, cantidad, calidad)", "Registrar la entrada en el sistema de gestión de mercancías"],
+   "e": "Desde fuera se comprueba mientras el conductor está presente. El contenido se comprueba después (control interior)."},
+  {"situation": "De doce cajas, una está muy abollada. Las demás están bien.", "f": "¿Qué haces correctamente?",
+   "o": ["Aceptar con reserva, anotar el daño en el acta de daños y hacer que el conductor firme.", "Aceptarlo todo sin decir nada: el contenido se revisa luego.", "Abrir la caja tú mismo mientras el conductor se va.", "Negarte a firmar, pero quedarte con la mercancía."],
+   "e": "Solo ahora se puede anotar el daño junto con el conductor. Después nadie lo creerá."},
+  {"f": "¿Qué confirmas con tu firma en el albarán?", "o": ["La recepción de los bultos", "Que el contenido de todas las cajas no tiene defectos", "Que la factura es correcta", "Que la mercancía ya está pagada"],
+   "e": "La firma es una confirmación de recepción. No confirma que el contenido esté bien."},
+  {"f": "¿Qué dos cosas compruebas mientras el conductor sigue ahí?", "o": ["La dirección del destinatario", "El número de bultos", "La fecha de caducidad de cada lata", "Si la factura está bien calculada", "El color de cada artículo"],
+   "e": "Además, el estado exterior del embalaje. El contenido lo compruebas después de desembalar."}],
+ "pt": [
+  {"situation": "Um camião entrega mercadoria na Hafenhaus GmbH. O motorista espera na rampa.", "f": "Põe os passos da receção de mercadorias pela ordem certa.",
+   "schritte": ["Verificar a morada do destinatário na guia de remessa", "Verificar por fora o número e o estado dos volumes", "Assinar a guia de remessa – depois o motorista vai embora", "Desembalar e verificar o conteúdo (tipo, quantidade, qualidade)", "Registar a entrada no sistema de gestão de mercadorias"],
+   "e": "Por fora verifica-se enquanto o motorista está presente. O conteúdo verifica-se depois (verificação interior)."},
+  {"situation": "De doze caixas, uma está muito amolgada. As outras estão em ordem.", "f": "O que fazes corretamente?",
+   "o": ["Aceitar com reservas, registar o dano no auto de danos e fazer o motorista assinar.", "Aceitar tudo sem dizer nada – o conteúdo verifica-se depois.", "Abrir a caixa tu mesmo enquanto o motorista já se vai embora.", "Recusar a assinatura, mas ficar com a mercadoria."],
+   "e": "Só agora se pode registar o dano juntamente com o motorista. Mais tarde ninguém acredita."},
+  {"f": "O que confirmas com a tua assinatura na guia de remessa?", "o": ["A receção dos volumes", "Que o conteúdo de todas as caixas não tem defeitos", "Que a fatura está correta", "Que a mercadoria já está paga"],
+   "e": "A assinatura é uma confirmação de receção. Não confirma que o conteúdo está em ordem."},
+  {"f": "Que duas coisas verificas enquanto o motorista ainda está presente?", "o": ["A morada do destinatário", "O número de volumes", "O prazo de validade de cada lata", "Se a fatura está bem calculada", "A cor de cada artigo"],
+   "e": "Junta-se ainda o estado exterior da embalagem. O conteúdo verificas depois de desembalar."}],
+ "ru": [
+  {"situation": "Грузовик привозит товар в Hafenhaus GmbH. Водитель ждёт у рампы.", "f": "Расположи шаги приёмки товара в правильном порядке.",
+   "schritte": ["Проверить адрес получателя в накладной", "Проверить снаружи количество и состояние грузовых мест", "Подписать накладную – после этого водитель уезжает", "Распаковать и проверить содержимое (вид, количество, качество)", "Оприходовать товар в системе товарного учёта"],
+   "e": "Снаружи проверяют, пока водитель на месте. Содержимое проверяют потом (внутренняя проверка)."},
+  {"situation": "Из двенадцати коробок одна сильно помята. Остальные в порядке.", "f": "Как ты поступаешь правильно?",
+   "o": ["Принять с оговоркой, записать повреждение в акт и дать водителю подписать.", "Принять всё и ничего не говорить – содержимое ведь проверяют позже.", "Самому вскрыть коробку, пока водитель уже уезжает.", "Отказаться подписывать, но оставить товар себе."],
+   "e": "Только сейчас можно зафиксировать повреждение вместе с водителем. Позже этому никто не поверит."},
+  {"f": "Что ты подтверждаешь подписью в накладной?", "o": ["Получение грузовых мест", "Что содержимое всех коробок без недостатков", "Что счёт верен", "Что товар уже оплачен"],
+   "e": "Подпись – это подтверждение получения. Она не подтверждает, что содержимое в порядке."},
+  {"f": "Какие две вещи ты проверяешь, пока водитель ещё здесь?", "o": ["Адрес получателя", "Количество грузовых мест", "Срок годности каждой банки", "Правильно ли посчитан счёт", "Цвет каждого товара"],
+   "e": "К этому добавляется внешнее состояние упаковки. Содержимое ты проверяешь после распаковки."}],
+}
+
+# LF 10 Modul 5 – Sprachen wie im Test: ar, vi, tr, es, pt, ru
+TR_LF10_5 = {
+ "ar": [
+  {"situation": "زبون يُعيد غلاية ماء بعد ثلاثة أسابيع. الجهاز لم يعد ينطفئ. ومعه إيصال الشراء.", "f": "ما الحق الذي للزبون أولًا؟",
+   "o": ["الإصلاح أو الاستبدال (Nacherfüllung): يختار بين التصليح وغلاية جديدة.", "استرداد المال فورًا (الفسخ).", "قسيمة شراء فقط.", "لا شيء – عليه أن يتوجّه إلى الشركة المصنّعة."],
+   "e": "أولًا يأتي الإصلاح أو الاستبدال. وإذا فشل: الفسخ أو تخفيض السعر أو التعويض."},
+  {"f": "أيّ عبارتين صحيحتان؟", "o": ["مدة الضمان القانوني للبضاعة الجديدة سنتان من التسليم.", "الضمان التجاري (Garantie) خدمة اختيارية.", "كل مصنّع ملزم بإعطاء ضمان تجاري.", "قلب عبء الإثبات يسري ستة أشهر فقط.", "تخفيض السعر حقّ يأتي أولًا."],
+   "e": "الضمان القانوني = القانون، سنتان. الضمان التجاري = اختياري. قلب عبء الإثبات منذ 2022: سنة واحدة. تخفيض السعر يأتي لاحقًا."},
+  {"situation": "بعد ثمانية أشهر من الشراء تنفكّ خياطة في كرسي بذراعين. التاجر يقول إن الزبونة استعملت الكرسي بشكل خاطئ.", "f": "من عليه أن يُثبت هل كان العيب موجودًا عند الشراء؟",
+   "o": ["التاجر – في السنة الأولى يُفترض أن العيب كان موجودًا عند الشراء.", "الزبونة – عليها دائمًا أن تُثبت كل شيء.", "لا أحد – بعد ستة أشهر لا توجد حقوق.", "الشركة المصنّعة"],
+   "e": "قلب عبء الإثبات: إذا ظهر العيب في السنة الأولى، فعلى التاجر أن يُثبت العكس."},
+  {"situation": "اشترت زبونة سترة بسعر 129,90 €. فيها عيب صغير في النسيج. تحتفظ الزبونة بالسترة وتحصل على تخفيض 20 %.", "f": "كم يورو تسترد الزبونة؟"}],
+ "vi": [
+  {"situation": "Sau ba tuần, một khách hàng mang ấm đun nước trở lại. Máy không tự tắt nữa. Khách có mang hóa đơn.", "f": "Khách hàng có quyền gì trước tiên?",
+   "o": ["Sửa chữa hoặc đổi hàng (Nacherfüllung): khách chọn sửa hay lấy ấm mới.", "Lấy lại tiền ngay (hủy hợp đồng mua bán).", "Chỉ được một phiếu mua hàng.", "Không có quyền gì – phải liên hệ nhà sản xuất."],
+   "e": "Trước tiên là sửa chữa hoặc đổi hàng. Chỉ khi không thành: hủy hợp đồng, giảm giá, bồi thường."},
+  {"f": "Hai câu nào đúng?", "o": ["Với hàng mới, thời hạn bảo hành theo luật là hai năm kể từ khi giao hàng.", "Bảo hành của nhà sản xuất (Garantie) là tự nguyện.", "Mọi nhà sản xuất đều phải cho bảo hành.", "Đảo ngược nghĩa vụ chứng minh chỉ áp dụng sáu tháng.", "Giảm giá là quyền được ưu tiên trước."],
+   "e": "Gewährleistung = luật, 2 năm. Garantie = tự nguyện. Đảo ngược nghĩa vụ chứng minh từ 2022: 1 năm. Giảm giá đến sau."},
+  {"situation": "Tám tháng sau khi mua, một đường may trên ghế bành bị bung. Người bán cho rằng khách đã dùng ghế sai cách.", "f": "Ai phải chứng minh lỗi đã có từ lúc mua?",
+   "o": ["Người bán – trong năm đầu tiên, người ta mặc định lỗi đã có từ lúc mua.", "Khách hàng – khách luôn phải chứng minh mọi thứ.", "Không ai – sau sáu tháng không còn quyền gì.", "Nhà sản xuất"],
+   "e": "Đảo ngược nghĩa vụ chứng minh: nếu lỗi xuất hiện trong năm đầu, người bán phải chứng minh điều ngược lại."},
+  {"situation": "Một khách hàng mua áo khoác giá 129,90 €. Áo có một lỗi dệt nhỏ. Khách giữ áo và được giảm giá 20 %.", "f": "Khách được trả lại bao nhiêu euro?"}],
+ "tr": [
+  {"situation": "Bir müşteri üç hafta sonra bir su ısıtıcısını geri getiriyor. Cihaz artık kendini kapatmıyor. Fişi yanında.", "f": "Müşterinin ilk hakkı nedir?",
+   "o": ["Ayıbın giderilmesi (Nacherfüllung): onarım ile yeni bir ısıtıcı arasında seçer.", "Parasını hemen geri almak (sözleşmeden dönme).", "Yalnızca bir hediye çeki.", "Hiçbiri – üreticiye başvurmalı."],
+   "e": "Önce ayıbın giderilmesi gelir (onarım veya değişim). Ancak başarısız olursa: sözleşmeden dönme, indirim, tazminat."},
+  {"f": "Hangi iki ifade doğrudur?", "o": ["Yeni mallarda yasal ayıp sorumluluğu süresi teslimden itibaren iki yıldır.", "Garanti gönüllü bir hizmettir.", "Her üretici garanti vermek zorundadır.", "İspat yükünün yer değiştirmesi yalnızca altı ay geçerlidir.", "Fiyat indirimi öncelikli bir haktır."],
+   "e": "Gewährleistung = yasa, 2 yıl. Garanti = gönüllü. İspat yükünün yer değiştirmesi 2022'den beri: 1 yıl. İndirim sonra gelir."},
+  {"situation": "Satın almadan sekiz ay sonra bir koltuğun dikişi açılıyor. Satıcı, müşterinin koltuğu yanlış kullandığını söylüyor.", "f": "Ayıbın satın alırken var olup olmadığını kim ispatlamalı?",
+   "o": ["Satıcı – ilk yıl içinde ayıbın satın alırken var olduğu varsayılır.", "Müşteri – her şeyi her zaman o ispatlamalı.", "Hiç kimse – altı aydan sonra hiçbir hak yoktur.", "Üretici"],
+   "e": "İspat yükünün yer değiştirmesi: Ayıp ilk yıl içinde ortaya çıkarsa satıcı tersini ispatlamalıdır."},
+  {"situation": "Bir müşteri 129,90 € fiyatla bir ceket aldı. Ceketin küçük bir dokuma hatası var. Müşteri ceketi tutuyor ve % 20 indirim alıyor.", "f": "Müşteri kaç euro geri alır?"}],
+ "es": [
+  {"situation": "Un cliente devuelve un hervidor después de tres semanas. El aparato ya no se apaga. Trae el tique de compra.", "f": "¿Qué derecho tiene el cliente primero?",
+   "o": ["Cumplimiento posterior (Nacherfüllung): elige entre reparación o un hervidor nuevo.", "Recuperar el dinero enseguida (rescisión del contrato).", "Solo un vale.", "Ninguno: debe dirigirse al fabricante."],
+   "e": "Primero va el cumplimiento posterior (reparación o sustitución). Solo si fracasa: rescisión, rebaja del precio, indemnización."},
+  {"f": "¿Qué dos afirmaciones son correctas?", "o": ["En mercancía nueva, el plazo de garantía legal es de dos años desde la entrega.", "La garantía comercial (Garantie) es voluntaria.", "Todo fabricante tiene que dar una garantía comercial.", "La inversión de la carga de la prueba solo dura seis meses.", "La rebaja del precio es un derecho prioritario."],
+   "e": "Gewährleistung = ley, 2 años. Garantie = voluntaria. Inversión de la carga de la prueba desde 2022: 1 año. La rebaja va después."},
+  {"situation": "Ocho meses después de la compra se suelta una costura de un sillón. El comerciante dice que la clienta lo usó mal.", "f": "¿Quién tiene que demostrar si el defecto ya existía en la compra?",
+   "o": ["El comerciante: en el primer año se supone que el defecto ya existía en la compra.", "La clienta: siempre tiene que demostrarlo todo.", "Nadie: después de seis meses no hay derechos.", "El fabricante"],
+   "e": "Inversión de la carga de la prueba: si el defecto aparece en el primer año, el comerciante tiene que demostrar lo contrario."},
+  {"situation": "Una clienta compró una chaqueta por 129,90 €. Tiene un pequeño defecto en el tejido. Se queda con la chaqueta y recibe una rebaja del 20 %.", "f": "¿Cuántos euros le devuelven a la clienta?"}],
+ "pt": [
+  {"situation": "Um cliente traz de volta uma chaleira elétrica após três semanas. O aparelho já não se desliga. Traz o talão.", "f": "Que direito tem o cliente primeiro?",
+   "o": ["Reparação ou substituição (Nacherfüllung): escolhe entre reparar ou uma chaleira nova.", "Receber logo o dinheiro de volta (resolução do contrato).", "Só um vale.", "Nenhum – tem de se dirigir ao fabricante."],
+   "e": "Primeiro vem a reparação ou substituição. Só se falhar: resolução, redução do preço, indemnização."},
+  {"f": "Que duas afirmações estão certas?", "o": ["Em mercadoria nova, o prazo de garantia legal é de dois anos a partir da entrega.", "A garantia comercial (Garantie) é voluntária.", "Todos os fabricantes têm de dar garantia comercial.", "A inversão do ónus da prova só vale seis meses.", "A redução do preço é um direito prioritário."],
+   "e": "Gewährleistung = lei, 2 anos. Garantie = voluntária. Inversão do ónus da prova desde 2022: 1 ano. A redução vem depois."},
+  {"situation": "Oito meses depois da compra, solta-se uma costura de um sofá. O comerciante diz que a cliente o usou mal.", "f": "Quem tem de provar se o defeito já existia na compra?",
+   "o": ["O comerciante – no primeiro ano presume-se que o defeito já existia na compra.", "A cliente – tem sempre de provar tudo.", "Ninguém – depois de seis meses já não há direitos.", "O fabricante"],
+   "e": "Inversão do ónus da prova: se o defeito aparecer no primeiro ano, o comerciante tem de provar o contrário."},
+  {"situation": "Uma cliente comprou um casaco por 129,90 €. Tem um pequeno defeito no tecido. Fica com o casaco e recebe 20 % de redução.", "f": "Quantos euros recebe a cliente de volta?"}],
+ "ru": [
+  {"situation": "Через три недели покупатель возвращает электрочайник. Он больше не выключается. Чек у покупателя с собой.", "f": "Какое право есть у покупателя в первую очередь?",
+   "o": ["Устранение недостатка (Nacherfüllung): он выбирает между ремонтом и новым чайником.", "Сразу вернуть деньги (отказ от договора).", "Только подарочный купон.", "Никакого – он должен обращаться к производителю."],
+   "e": "Сначала – устранение недостатка (ремонт или замена). Только если не получилось: отказ от договора, уценка, возмещение ущерба."},
+  {"f": "Какие два утверждения верны?", "o": ["Для нового товара срок законной гарантии – два года с момента передачи.", "Гарантия производителя (Garantie) – добровольная услуга.", "Каждый производитель обязан давать гарантию.", "Перенос бремени доказывания действует только шесть месяцев.", "Уценка – право первой очереди."],
+   "e": "Gewährleistung = закон, 2 года. Garantie = добровольно. Перенос бремени доказывания с 2022 года: 1 год. Уценка – позже."},
+  {"situation": "Через восемь месяцев после покупки у кресла расходится шов. Продавец говорит, что покупательница неправильно пользовалась креслом.", "f": "Кто должен доказать, был ли недостаток уже при покупке?",
+   "o": ["Продавец – в первый год считается, что недостаток был уже при покупке.", "Покупательница – она всегда должна всё доказывать.", "Никто – через шесть месяцев прав больше нет.", "Производитель"],
+   "e": "Перенос бремени доказывания: если недостаток проявился в первый год, продавец должен доказать обратное."},
+  {"situation": "Покупательница купила куртку за 129,90 €. У неё небольшой дефект ткани. Покупательница оставляет куртку и получает уценку 20 %.", "f": "Сколько евро получит покупательница обратно?"}],
+}
+
+DATEN["LF7_M_1_Selbsttest_mehrsprachig.html"] = mit_tr("LF7_M_1_Selbsttest.html", TR_LF7_1)
+DATEN["LF10_M_5_Selbsttest_mehrsprachig.html"] = mit_tr("LF10_M_5_Selbsttest.html", TR_LF10_5)

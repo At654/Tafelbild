@@ -11,7 +11,7 @@
 (function(){
   "use strict";
   var D=window.PRUEFUNG;if(!D||!D.aufgaben)return;
-  var A=D.aufgaben;
+  var A=D.aufgaben,TEIL=D.teil||4;
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function zahl(s){
@@ -45,7 +45,7 @@
 
   /* ---------- Übersetzungen (optional: q.tr = {uk:{situation,f,o:[…],schritte:[…],e}, …}) ---------- */
   var UI={
-    h2:{uk:'Частина 4: Тренування до іспиту',ru:'Часть 4: Тренировка к экзамену',pt:'Parte 4: Treino para o exame',es:'Parte 4: Entrenamiento para el examen',ar:'الجزء 4: تدريب على الامتحان',vi:'Phần 4: Luyện thi',tr:'Bölüm 4: Sınav alıştırması'},
+    h2:{uk:'Частина {t}: Тренування до іспиту',ru:'Часть {t}: Тренировка к экзамену',pt:'Parte {t}: Treino para o exame',es:'Parte {t}: Entrenamiento para el examen',ar:'الجزء {t}: تدريب على الامتحان',vi:'Phần {t}: Luyện thi',tr:'Bölüm {t}: Sınav alıştırması'},
     hin:{uk:'Завдання як на іспиті: уважно прочитай ситуацію. Іноді треба рахувати, читати графіку чи таблицю або впорядкувати кроки. 1 бал за завдання.',ru:'Задания как на экзамене: внимательно прочитай ситуацию. Иногда нужно считать, читать схему или таблицу или упорядочить шаги. 1 балл за задание.',pt:'Tarefas como no exame: lê a situação com atenção. Às vezes tens de calcular, ler um gráfico ou uma tabela ou ordenar passos. 1 ponto por tarefa.',es:'Tareas como en el examen: lee la situación con atención. A veces tienes que calcular, leer un gráfico o una tabla u ordenar pasos. 1 punto por tarea.',ar:'مهام كما في الامتحان: اقرأ الموقف بدقة. أحيانًا عليك أن تحسب أو تقرأ رسمًا أو جدولًا أو ترتّب خطوات. نقطة واحدة لكل مهمة.',vi:'Bài tập giống bài thi: đọc kỹ tình huống. Đôi khi bạn phải tính, đọc sơ đồ hoặc bảng, hoặc sắp xếp các bước. 1 điểm mỗi bài.',tr:'Sınavdaki gibi görevler: durumu dikkatle oku. Bazen hesaplaman, bir grafik ya da tablo okuman veya adımları sıralaman gerekir. Her görev 1 puan.'},
     sit:{uk:'Ситуація',ru:'Ситуация',pt:'Situação',es:'Situación',ar:'الموقف',vi:'Tình huống',tr:'Durum'},
     mehr:{uk:'Познач рівно {n} відповіді.',ru:'Отметь ровно {n} ответа.',pt:'Assinala exatamente {n} respostas.',es:'Marca exactamente {n} respuestas.',ar:'اختر {n} إجابات بالضبط.',vi:'Chọn đúng {n} đáp án.',tr:'Tam olarak {n} cevap işaretle.'},
@@ -60,6 +60,7 @@
   function feld(q,key,k){var o={};var t=q.tr||{};for(var l in t){var v=t[l][key];if(k!=null&&v)v=v[k];if(v)o[l]=v;}return o;}
   function sprache(){
     var b=document.querySelector('button.lb[aria-pressed="true"][data-l],button.sp[aria-pressed="true"][data-l]');
+    if(!b&&document.getElementById('langbar')){try{var x=localStorage.getItem('st_lang');return x&&x!=='off'?x:'';}catch(e){return '';}}
     return b?b.getAttribute('data-l'):(document.documentElement.getAttribute('data-lang')||'');
   }
   var hatTr=A.some(function(q){return q.tr;});
@@ -75,11 +76,11 @@
   if(hatTr){
     var hw=box.previousElementSibling,h2=hw&&hw.previousElementSibling;
     if(hw&&/hinweis/.test(hw.className))hw.insertAdjacentHTML('beforeend',trs(UI.hin));
-    if(h2&&h2.tagName==='H2')h2.insertAdjacentHTML('beforeend',trs(UI.h2));
+    if(h2&&h2.tagName==='H2')h2.insertAdjacentHTML('beforeend',trs(UI.h2).replace(/\{t\}/g,TEIL));
   }
   function marker(){return '<select class="pt-marker" hidden aria-hidden="true" tabindex="-1"><option value=""></option><option value="1">1</option></select>';}
   A.forEach(function(q,i){
-    var d=document.createElement('div');d.className='pa';d.setAttribute('data-st-frage','4-'+(i+1));
+    var d=document.createElement('div');d.className='pa';d.setAttribute('data-st-frage',TEIL+'-'+(i+1));
     var h='<div class="kopf">Aufgabe '+(i+1)+(q.typ==='rechnen'?' · Rechnen':q.typ==='mehr'?' · Mehrfachauswahl':q.typ==='reihe'?' · Reihenfolge':'')+'</div>';
     if(q.situation)h+='<div class="situation"><b>Situation:</b> '+q.situation+trs(feld(q,'situation'))+'</div>';
     if(q.bild)h+='<div class="bild">'+q.bild+'</div>';
@@ -112,6 +113,9 @@
 
   /* ---------- Punktzahl in Einleitung und Ergebnis anpassen (auch Übersetzungen und später neu geschriebene Texte) ---------- */
   var T=A.length,N=null;
+  function vier(x){/* „alle drei Teile“ → vier, auch in den Übersetzungen */
+    return x.replace('alle drei Teile','alle vier Teile').replace('الأجزاء الثلاثة','الأجزاء الأربعة').replace('ba phần','bốn phần').replace('üç bölüm','dört bölüm').replace('Üç bölüm','Dört bölüm')
+      .replace('tres partes','cuatro partes').replace('três partes','quatro partes').replace('три частини','чотири частини').replace('три части','четыре части');}
   function patch(el){
     if(!el)return;
     if(N===null){var mm=(el.textContent||'').match(/(\d+) Punkte/)||(el.textContent||'').match(/von (\d+)/);if(mm)N=Number(mm[1]);}
@@ -120,7 +124,7 @@
     while((tn=w.nextNode()))liste.push(tn);
     liste.forEach(function(tn){
       if(tn.parentNode&&tn.parentNode.id==='punkte')return;
-      var v=tn.nodeValue.replace(re,function(_,a){return a+(N+T);}).replace('alle drei Teile','alle vier Teile');
+      var v=tn.nodeValue.replace(re,function(_,a){return a+(N+T);});if(/drei|ثلاثة|ba phần|bölüm|tres|três|три/.test(v)&&tn.nodeValue!==v||/alle drei Teile/.test(v))v=vier(v);
       if(v!==tn.nodeValue)tn.nodeValue=v;
     });
   }
@@ -133,6 +137,18 @@
   /* N zuerst aus dem Ergebnis-Text holen, der ist in allen Tests deutsch */
   if(pEl)patch(pEl.parentNode);
   beobachte(unterEl);beobachte(pEl&&pEl.parentNode);
+  var sz=document.querySelector('.schaetz');if(sz){patch(sz);var si=document.getElementById('schaetzung');if(si&&si.max)si.max=Number(si.max)+(si.max==N?T:0);}
+  /* Tests mit Sprachleiste (#langbar) übersetzen über das Wörterbuch TRN – dessen Punkt-Texte mitziehen */
+  if(N!==null){
+    var fix=function(o){if(!o||typeof o!=='object')return o;var re=new RegExp('(^|[^\\d,.])'+N+'(?![\\d,])','g'),neu={};
+      Object.keys(o).forEach(function(k){var v=o[k];if(/Punkte/.test(k)&&re.test(k)){re.lastIndex=0;
+        var k2=k.replace(re,function(_,a){return a+(N+T);}).replace('alle drei Teile','alle vier Teile');
+        var drei=k2!==k&&k.indexOf('alle drei Teile')>=0;
+        neu[k2]=Array.isArray(v)?v.map(function(x){x=String(x).replace(re,function(_,a){return a+(N+T);});
+          if(drei)x=vier(x);return x;}):v;}re.lastIndex=0;neu[k]=neu[k]||v;});
+      return neu;};
+    try{Object.defineProperty(window,'TRN',{configurable:true,get:function(){return this.__ptTRN;},set:function(v){this.__ptTRN=fix(v);}});}catch(e){}
+  }
 
   function auswerten(){
     var punkte=0,det=[],l=sprache(),t;
@@ -159,7 +175,7 @@
       d.style.borderLeftColor=ok?'#2E6B45':'#C00000';
       if(ok)punkte++;
       /* Felder für beide Bauarten der Ergebnisliste (t/loesung bzw. teil/kind/label/de) */
-      det.push({t:'Teil 4, Aufgabe '+(i+1),ok:ok,loesung:loes,erkl:erkl,frage:q.f,teil:4,kind:'z',label:'Aufgabe '+(i+1),de:loes});
+      det.push({t:'Teil '+TEIL+', Aufgabe '+(i+1),ok:ok,loesung:loes,erkl:erkl,frage:q.f,teil:TEIL,kind:'z',label:'Aufgabe '+(i+1),de:loes});
     });
     return {punkte:punkte,det:det};
   }
