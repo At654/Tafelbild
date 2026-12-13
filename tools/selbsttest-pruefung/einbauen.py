@@ -25,7 +25,7 @@ def einbauen(name, daten):
     knopf = re.search(r'\n(\s*)<button type="button"[^>]*id="auswerten"', s)
     assert knopf, name + ": Auswerten-Knopf nicht gefunden"
     ind = knopf.group(1)
-    block = (HTML_START + "\n" + ind + '<h2>Teil 4: Prüfungstraining</h2>\n' + ind +
+    block = (HTML_START + "\n" + ind + '<h2>Teil ' + str(daten.get("teil", 4)) + ': Prüfungstraining</h2>\n' + ind +
              '<p class="hinweis">' + daten.get("hinweis", "Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. "
              "Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.") +
              '</p>\n' + ind + '<div id="pruef"></div>\n' + HTML_END)
