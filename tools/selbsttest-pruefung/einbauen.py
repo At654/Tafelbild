@@ -39,7 +39,7 @@ def einbauen(name, daten):
     s = s[:m.start()] + "\n" + js + s[m.start():]
     # 3) Punkte des Teils 4 in die Auswertung einrechnen (nur einmal)
     if "/*PT-HOOK*/" not in s:
-        s, n = re.subn(r"(var TOTAL\s*=\s*MC\.length\s*\+\s*ZUORD\.length\s*\+\s*LUECKEN\.length)(\s*;)", r"\1 + " + TOT + r"\2", s, count=1)
+        s, n = re.subn(r"(var TOTAL\s*=\s*[^;\n]+?)(\s*;)", r"\1 + " + TOT + r"\2", s, count=1)
         pm = re.search(r"\n(\s*)var proz\s*=\s*Math\.round\(punkte\s*/\s*(TOTAL|\d+)\s*\*\s*100\)", s)
         assert pm, name + ": Prozentberechnung nicht gefunden"
         zeile = pm.group(0)
