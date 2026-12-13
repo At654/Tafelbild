@@ -43,31 +43,63 @@
   '#pruef .hilfe{font-family:system-ui,Arial,sans-serif;font-size:13px;color:#595959;margin-top:6px}';
   document.head.appendChild(st);
 
+  /* ---------- Übersetzungen (optional: q.tr = {uk:{situation,f,o:[…],schritte:[…],e}, …}) ---------- */
+  var UI={
+    h2:{uk:'Частина 4: Тренування до іспиту',ru:'Часть 4: Тренировка к экзамену',pt:'Parte 4: Treino para o exame',es:'Parte 4: Entrenamiento para el examen',ar:'الجزء 4: تدريب على الامتحان',vi:'Phần 4: Luyện thi',tr:'Bölüm 4: Sınav alıştırması'},
+    hin:{uk:'Завдання як на іспиті: уважно прочитай ситуацію. Іноді треба рахувати, читати графіку чи таблицю або впорядкувати кроки. 1 бал за завдання.',ru:'Задания как на экзамене: внимательно прочитай ситуацию. Иногда нужно считать, читать схему или таблицу или упорядочить шаги. 1 балл за задание.',pt:'Tarefas como no exame: lê a situação com atenção. Às vezes tens de calcular, ler um gráfico ou uma tabela ou ordenar passos. 1 ponto por tarefa.',es:'Tareas como en el examen: lee la situación con atención. A veces tienes que calcular, leer un gráfico o una tabla u ordenar pasos. 1 punto por tarea.',ar:'مهام كما في الامتحان: اقرأ الموقف بدقة. أحيانًا عليك أن تحسب أو تقرأ رسمًا أو جدولًا أو ترتّب خطوات. نقطة واحدة لكل مهمة.',vi:'Bài tập giống bài thi: đọc kỹ tình huống. Đôi khi bạn phải tính, đọc sơ đồ hoặc bảng, hoặc sắp xếp các bước. 1 điểm mỗi bài.',tr:'Sınavdaki gibi görevler: durumu dikkatle oku. Bazen hesaplaman, bir grafik ya da tablo okuman veya adımları sıralaman gerekir. Her görev 1 puan.'},
+    sit:{uk:'Ситуація',ru:'Ситуация',pt:'Situação',es:'Situación',ar:'الموقف',vi:'Tình huống',tr:'Durum'},
+    mehr:{uk:'Познач рівно {n} відповіді.',ru:'Отметь ровно {n} ответа.',pt:'Assinala exatamente {n} respostas.',es:'Marca exactamente {n} respuestas.',ar:'اختر {n} إجابات بالضبط.',vi:'Chọn đúng {n} đáp án.',tr:'Tam olarak {n} cevap işaretle.'},
+    reihe:{uk:'Дай кожному кроку номер: 1 = спочатку.',ru:'Дай каждому шагу номер: 1 = сначала.',pt:'Dá um número a cada passo: 1 = primeiro.',es:'Da un número a cada paso: 1 = primero.',ar:'أعطِ كل خطوة رقمًا: 1 = أولًا.',vi:'Đánh số cho mỗi bước: 1 = đầu tiên.',tr:'Her adıma bir numara ver: 1 = ilk.'},
+    rech:{uk:'Рахуй на папері або на калькуляторі. Кома дозволена.',ru:'Считай на бумаге или на калькуляторе. Запятая разрешена.',pt:'Calcula num papel ou com a calculadora. Podes usar vírgula.',es:'Calcula en un papel o con la calculadora. Se permite la coma.',ar:'احسب على ورقة أو بالآلة الحاسبة. يمكنك استخدام الفاصلة.',vi:'Tính trên giấy hoặc bằng máy tính. Được dùng dấu phẩy.',tr:'Kâğıtta ya da hesap makinesiyle hesapla. Virgül kullanabilirsin.'}
+  };
+  function trs(obj,n){ /* obj = {lang:text} → versteckte Übersetzungs-Spans, sichtbar je nach gewählter Sprache */
+    if(!obj)return '';var h='';
+    for(var l in obj){if(obj[l]==null||obj[l]==='')continue;h+='<span class="pt-tr" lang="'+l+'"'+(l==='ar'?' dir="rtl"':'')+'>'+esc(String(obj[l]).replace('{n}',n||''))+'</span>';}
+    return h;
+  }
+  function feld(q,key,k){var o={};var t=q.tr||{};for(var l in t){var v=t[l][key];if(k!=null&&v)v=v[k];if(v)o[l]=v;}return o;}
+  function sprache(){
+    var b=document.querySelector('button.lb[aria-pressed="true"][data-l],button.sp[aria-pressed="true"][data-l]');
+    return b?b.getAttribute('data-l'):(document.documentElement.getAttribute('data-lang')||'');
+  }
+  var hatTr=A.some(function(q){return q.tr;});
+  if(hatTr){
+    st.textContent+='.pt-tr{display:none;font-weight:normal;font-size:.9em;color:#7a3d00;margin-top:2px}'+
+      'html[data-ptl="uk"] .pt-tr[lang="uk"],html[data-ptl="ru"] .pt-tr[lang="ru"],html[data-ptl="pt"] .pt-tr[lang="pt"],html[data-ptl="es"] .pt-tr[lang="es"],'+
+      'html[data-ptl="ar"] .pt-tr[lang="ar"],html[data-ptl="vi"] .pt-tr[lang="vi"],html[data-ptl="tr"] .pt-tr[lang="tr"]{display:block}';
+    var setL=function(){document.documentElement.setAttribute('data-ptl',sprache());};
+    setL();document.addEventListener('click',function(){setTimeout(setL,0);});
+  }
+
   var box=document.getElementById('pruef');
-  var reihenfolgen=[];
+  if(hatTr){
+    var hw=box.previousElementSibling,h2=hw&&hw.previousElementSibling;
+    if(hw&&/hinweis/.test(hw.className))hw.insertAdjacentHTML('beforeend',trs(UI.hin));
+    if(h2&&h2.tagName==='H2')h2.insertAdjacentHTML('beforeend',trs(UI.h2));
+  }
   function marker(){return '<select class="pt-marker" hidden aria-hidden="true" tabindex="-1"><option value=""></option><option value="1">1</option></select>';}
   A.forEach(function(q,i){
     var d=document.createElement('div');d.className='pa';d.setAttribute('data-st-frage','4-'+(i+1));
     var h='<div class="kopf">Aufgabe '+(i+1)+(q.typ==='rechnen'?' · Rechnen':q.typ==='mehr'?' · Mehrfachauswahl':q.typ==='reihe'?' · Reihenfolge':'')+'</div>';
-    if(q.situation)h+='<div class="situation"><b>Situation:</b> '+q.situation+'</div>';
+    if(q.situation)h+='<div class="situation"><b>Situation:</b> '+q.situation+trs(feld(q,'situation'))+'</div>';
     if(q.bild)h+='<div class="bild">'+q.bild+'</div>';
-    h+='<p class="txt">'+esc(q.f)+'</p>';
+    h+='<p class="txt">'+esc(q.f)+trs(feld(q,'f'))+'</p>';
     if(q.typ==='mc'){
-      mische(q.o.map(function(o,k){return k;})).forEach(function(k){h+='<label class="opt"><input type="radio" name="pt'+i+'" value="'+k+'">'+esc(q.o[k])+'</label>';});
+      mische(q.o.map(function(o,k){return k;})).forEach(function(k){h+='<label class="opt"><input type="radio" name="pt'+i+'" value="'+k+'"><span>'+esc(q.o[k])+trs(feld(q,'o',k))+'</span></label>';});
     }else if(q.typ==='mehr'){
-      mische(q.o.map(function(o,k){return k;})).forEach(function(k){h+='<label class="opt"><input type="checkbox" name="pt'+i+'" value="'+k+'">'+esc(q.o[k])+'</label>';});
-      h+='<div class="hilfe">Kreuze genau '+q.r.length+' Antworten an.</div>'+marker();
+      mische(q.o.map(function(o,k){return k;})).forEach(function(k){h+='<label class="opt"><input type="checkbox" name="pt'+i+'" value="'+k+'"><span>'+esc(q.o[k])+trs(feld(q,'o',k))+'</span></label>';});
+      h+='<div class="hilfe">Kreuze genau '+q.r.length+' Antworten an.'+(hatTr?trs(UI.mehr,q.r.length):'')+'</div>'+marker();
     }else if(q.typ==='rechnen'){
       h+='<div class="rechnen"><span>Ergebnis:</span><input type="text" inputmode="decimal" autocomplete="off" name="pt'+i+'" placeholder="z. B. 12,50"><span>'+esc(q.einheit||'')+'</span></div>'+
-        '<div class="hilfe">Rechne auf einem Zettel oder mit dem Taschenrechner. Komma ist erlaubt.</div>'+marker();
+        '<div class="hilfe">Rechne auf einem Zettel oder mit dem Taschenrechner. Komma ist erlaubt.'+(hatTr?trs(UI.rech):'')+'</div>'+marker();
     }else if(q.typ==='reihe'){
-      var ord=mische(q.schritte.map(function(s,k){return k;}));reihenfolgen[i]=ord;
+      var ord=mische(q.schritte.map(function(s,k){return k;}));
       h+='<ol class="reihe">';
-      ord.forEach(function(k,pos){
+      ord.forEach(function(k){
         var o='<option value="">–</option>';for(var n=1;n<=q.schritte.length;n++)o+='<option value="'+n+'">'+n+'</option>';
-        h+='<li><select data-pt="'+i+'" data-k="'+k+'">'+o+'</select><span>'+esc(q.schritte[k])+'</span></li>';
+        h+='<li><select data-pt="'+i+'" data-k="'+k+'">'+o+'</select><span>'+esc(q.schritte[k])+trs(feld(q,'schritte',k))+'</span></li>';
       });
-      h+='</ol><div class="hilfe">Gib jedem Schritt eine Nummer: 1 = zuerst.</div>';
+      h+='</ol><div class="hilfe">Gib jedem Schritt eine Nummer: 1 = zuerst.'+(hatTr?trs(UI.reihe):'')+'</div>';
     }
     d.innerHTML=h;box.appendChild(d);
     /* unsichtbare Markierung, damit die Fortschrittsleiste auch Ankreuz- und Rechenaufgaben mitzählt */
@@ -78,27 +110,40 @@
     }
   });
 
-  /* Punktzahl im Kopf und im Ergebnis anpassen */
-  var T=A.length;
-  var unter=document.querySelector('.unter');
-  if(unter&&unter.firstChild&&unter.firstChild.nodeType===3){
-    unter.firstChild.nodeValue=unter.firstChild.nodeValue.replace(/(\d+) Punkte/,function(_,n){return (Number(n)+T)+' Punkte';}).replace('alle drei Teile','alle vier Teile');
+  /* ---------- Punktzahl in Einleitung und Ergebnis anpassen (auch Übersetzungen und später neu geschriebene Texte) ---------- */
+  var T=A.length,N=null;
+  function patch(el){
+    if(!el)return;
+    if(N===null){var mm=(el.textContent||'').match(/(\d+) Punkte/)||(el.textContent||'').match(/von (\d+)/);if(mm)N=Number(mm[1]);}
+    if(N===null)return;
+    var re=new RegExp('(^|[^\\d,.])'+N+'(?![\\d,])','g'),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),tn,liste=[];
+    while((tn=w.nextNode()))liste.push(tn);
+    liste.forEach(function(tn){
+      if(tn.parentNode&&tn.parentNode.id==='punkte')return;
+      var v=tn.nodeValue.replace(re,function(_,a){return a+(N+T);}).replace('alle drei Teile','alle vier Teile');
+      if(v!==tn.nodeValue)tn.nodeValue=v;
+    });
   }
-  var pEl=document.getElementById('punkte');
-  if(pEl&&pEl.nextSibling&&pEl.nextSibling.nodeType===3){
-    pEl.nextSibling.nodeValue=pEl.nextSibling.nodeValue.replace(/von (\d+) Punkten/,function(_,n){return 'von '+(Number(n)+T)+' Punkten';});
+  function beobachte(el){
+    if(!el)return;patch(el);
+    var ob=new MutationObserver(function(){ob.disconnect();patch(el);ob.observe(el,{childList:true,subtree:true,characterData:true});});
+    ob.observe(el,{childList:true,subtree:true,characterData:true});
   }
+  var unterEl=document.querySelector('.unter'),pEl=document.getElementById('punkte');
+  /* N zuerst aus dem Ergebnis-Text holen, der ist in allen Tests deutsch */
+  if(pEl)patch(pEl.parentNode);
+  beobachte(unterEl);beobachte(pEl&&pEl.parentNode);
 
   function auswerten(){
-    var punkte=0,det=[];
+    var punkte=0,det=[],l=sprache(),t;
     A.forEach(function(q,i){
-      var d=box.children[i],ok=false,loes='',erkl=q.e||'';
+      var d=box.children[i],ok=false,loes='',erkl=q.e||'';t=(q.tr&&q.tr[l])||null;
       if(q.typ==='mc'){
-        var s=d.querySelector('input:checked');ok=!!s&&Number(s.value)===q.r;loes=q.o[q.r];
+        var s=d.querySelector('input:checked');ok=!!s&&Number(s.value)===q.r;loes=q.o[q.r]+(t&&t.o?' ('+t.o[q.r]+')':'');
       }else if(q.typ==='mehr'){
         var c=[].map.call(d.querySelectorAll('input:checked'),function(x){return Number(x.value);}).sort();
         var r=q.r.slice().sort();ok=c.length===r.length&&c.every(function(x,k){return x===r[k];});
-        loes=r.map(function(k){return q.o[k];}).join(' + ');
+        loes=r.map(function(k){return q.o[k]+(t&&t.o?' ('+t.o[k]+')':'');}).join(' + ');
       }else if(q.typ==='rechnen'){
         var v=zahl(d.querySelector('input').value);ok=!isNaN(v)&&Math.abs(v-q.loesung)<=(q.tol==null?0.01:q.tol)+1e-9;
         loes=fmt(q.loesung)+(q.einheit?' '+q.einheit:'');
@@ -109,10 +154,12 @@
         for(var n=0;n<sels.length;n++){if(Number(sels[n].value)!==Number(sels[n].getAttribute('data-k'))+1)ok=false;}
         loes=q.schritte.map(function(s,k){return (k+1)+'. '+s;}).join('  ·  ');
       }
+      if(t&&t.e)erkl+=(erkl?' ':'')+'('+t.e+')';
       if(q.tipp)erkl+=(erkl?' ':'')+'Prüfungstipp: '+q.tipp;
       d.style.borderLeftColor=ok?'#2E6B45':'#C00000';
       if(ok)punkte++;
-      det.push({t:'Teil 4, Aufgabe '+(i+1),ok:ok,loesung:loes,erkl:erkl,frage:q.f});
+      /* Felder für beide Bauarten der Ergebnisliste (t/loesung bzw. teil/kind/label/de) */
+      det.push({t:'Teil 4, Aufgabe '+(i+1),ok:ok,loesung:loes,erkl:erkl,frage:q.f,teil:4,kind:'z',label:'Aufgabe '+(i+1),de:loes});
     });
     return {punkte:punkte,det:det};
   }
