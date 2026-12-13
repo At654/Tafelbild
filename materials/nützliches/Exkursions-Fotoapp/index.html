@@ -2,6 +2,9 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Exkursions-Fotos</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fotos">
+<script src="qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;color:#111}
@@ -22,6 +25,8 @@ button.s{background:#e5e7eb;color:#111}
 .x{color:#b91c1c;border:0;background:none;font-size:13px}
 .like{border:0;background:none;font-size:18px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none}
+.hint{background:#eff6ff;border:1px solid #bfdbfe}.hint summary{font-weight:600;cursor:pointer}.hint ol{padding-left:20px;margin:6px 0}.hint h4{margin:10px 0 2px}.hint p{font-size:14px;margin:6px 0}
+#qrbox{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}#qrbox svg{width:min(80vw,70vh);height:auto}
 @media print{header,.new,.cf,.like,.x,.tr{display:none}.card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
 </style></head><body>
 <script>
@@ -30,7 +35,7 @@ const SUPABASE_URL = "https://ujbeugydrnmgawdubmts.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H";
 const LEHRER_PIN   = "021176";
 // ================================================================
-const SPRACHEN = [["","keine Übersetzung"],["vi","Vietnamesisch"],["pt","Portugiesisch"],["ar","Arabisch"],["ti","Tigrinya"],["es","Spanisch"],["uk","Ukrainisch"],["en","Englisch"],["de","Deutsch"]];
+const SPRACHEN = [["","keine Übersetzung"],["vi","Vietnamesisch"],["pt","Portugiesisch"],["ar","Arabisch"],["es","Spanisch"],["uk","Ukrainisch"],["en","Englisch"],["de","Deutsch"]];
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -38,16 +43,67 @@ let me = null;
 try { me = JSON.parse(localStorage.getItem("fotoapp_me") || "null"); } catch(e) { me = null; }
 let teacher = false, timer = null;
 
+
+const HINT = {
+ de:{t:"📲 Als App auf den Startbildschirm legen",i:"iPhone",a:"Android",
+  ip:["Öffne diese Seite in <b>Safari</b> (nicht in WhatsApp o. Ä.).","Tippe unten auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).","Wähle „Zum Home-Bildschirm“.","Tippe oben rechts auf „Hinzufügen“."],
+  ap:["Öffne diese Seite in <b>Chrome</b>.","Tippe oben rechts auf die drei Punkte ⋮.","Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.","Bestätige mit „Hinzufügen“."],
+  n:"Danach startest du die App mit dem Symbol, ohne Link. Klassencode und Vorname musst du einmal neu eingeben.",b:"App installieren"},
+ en:{t:"📲 Add to your home screen as an app",i:"iPhone",a:"Android",
+  ip:["Open this page in <b>Safari</b> (not inside WhatsApp etc.).","Tap the Share icon at the bottom (square with an arrow pointing up).","Choose “Add to Home Screen”.","Tap “Add” at the top right."],
+  ap:["Open this page in <b>Chrome</b>.","Tap the three dots ⋮ at the top right.","Choose “Add to Home screen” or “Install app”.","Confirm with “Add”."],
+  n:"After that, start the app with its icon, no link needed. You have to enter your class code and first name once more.",b:"Install app"},
+ es:{t:"📲 Añadir a la pantalla de inicio como app",i:"iPhone",a:"Android",
+  ip:["Abre esta página en <b>Safari</b> (no dentro de WhatsApp, etc.).","Toca el icono de compartir abajo (cuadrado con una flecha hacia arriba).","Elige «Añadir a pantalla de inicio».","Toca «Añadir» arriba a la derecha."],
+  ap:["Abre esta página en <b>Chrome</b>.","Toca los tres puntos ⋮ arriba a la derecha.","Elige «Añadir a la pantalla de inicio» o «Instalar app».","Confirma con «Añadir»."],
+  n:"Después abres la app con su icono, sin enlace. Tienes que escribir otra vez el código de clase y tu nombre.",b:"Instalar app"},
+ pt:{t:"📲 Adicionar ao ecrã inicial como app",i:"iPhone",a:"Android",
+  ip:["Abre esta página no <b>Safari</b> (não dentro do WhatsApp, etc.).","Toca no ícone de partilhar em baixo (quadrado com uma seta para cima).","Escolhe «Adicionar ao ecrã principal».","Toca em «Adicionar» em cima à direita."],
+  ap:["Abre esta página no <b>Chrome</b>.","Toca nos três pontos ⋮ em cima à direita.","Escolhe «Adicionar ao ecrã inicial» ou «Instalar app».","Confirma com «Adicionar»."],
+  n:"Depois abres a app pelo ícone, sem link. Tens de escrever outra vez o código da turma e o teu nome.",b:"Instalar app"},
+ vi:{t:"📲 Thêm vào màn hình chính như một ứng dụng",i:"iPhone",a:"Android",
+  ip:["Mở trang này bằng <b>Safari</b> (không mở trong WhatsApp, v.v.).","Chạm vào biểu tượng Chia sẻ ở dưới (hình vuông có mũi tên hướng lên).","Chọn “Thêm vào MH chính”.","Chạm “Thêm” ở góc trên bên phải."],
+  ap:["Mở trang này bằng <b>Chrome</b>.","Chạm vào ba chấm ⋮ ở góc trên bên phải.","Chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.","Xác nhận bằng “Thêm”."],
+  n:"Sau đó em mở ứng dụng bằng biểu tượng, không cần link. Em phải nhập lại mã lớp và tên một lần.",b:"Cài đặt ứng dụng"},
+ ar:{t:"📲 أضف التطبيق إلى الشاشة الرئيسية",i:"iPhone",a:"Android",
+  ip:["افتح هذه الصفحة في <b>Safari</b> (وليس داخل WhatsApp وغيره).","اضغط على رمز المشاركة في الأسفل (مربع بسهم إلى الأعلى).","اختر «إضافة إلى الشاشة الرئيسية».","اضغط «إضافة» في أعلى اليمين."],
+  ap:["افتح هذه الصفحة في <b>Chrome</b>.","اضغط على النقاط الثلاث ⋮ في الأعلى.","اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».","أكّد بالضغط على «إضافة»."],
+  n:"بعد ذلك افتح التطبيق من الأيقونة بدون رابط. عليك إدخال رمز الصف والاسم مرة أخرى.",b:"تثبيت التطبيق",rtl:1},
+ uk:{t:"📲 Додати на головний екран як застосунок",i:"iPhone",a:"Android",
+  ip:["Відкрий цю сторінку в <b>Safari</b> (не у WhatsApp тощо).","Натисни внизу значок «Поділитися» (квадрат зі стрілкою вгору).","Обери «На екран «Додому»».","Натисни «Додати» вгорі праворуч."],
+  ap:["Відкрий цю сторінку в <b>Chrome</b>.","Натисни три крапки ⋮ вгорі праворуч.","Обери «Додати на головний екран» або «Установити застосунок».","Підтверди кнопкою «Додати»."],
+  n:"Потім запускай застосунок за значком, без посилання. Код класу та ім’я треба ввести ще раз.",b:"Установити застосунок"}
+};
+let installEv=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;const b=$("#instbtn");if(b)b.style.display="block"});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function hintHtml(l){
+  if(standalone()) return "";
+  const h=HINT[l]||HINT.de, ol=a=>"<ol>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ol>";
+  return `<details class="card pad hint" ${h.rtl?'dir="rtl"':""}><summary>${h.t}</summary>
+  <h4> ${h.i}</h4>${ol(h.ip)}<h4>${h.a}</h4>${ol(h.ap)}<p>${h.n}</p>
+  <button class="b" id="instbtn" style="display:${installEv?"block":"none"}" onclick="installEv&&installEv.prompt()">${h.b}</button></details>`;
+}
+function setLang(l){const e=$("#hint");if(e)e.innerHTML=hintHtml(l)}
+const urlCode=(new URLSearchParams(location.search).get("code")||"").trim().toLowerCase();
+function showQR(){
+  const url=location.origin+location.pathname+"?code="+encodeURIComponent(me.code);
+  const q=qrcode(0,"M");q.addData(url);q.make();
+  const d=document.createElement("div");d.id="qrbox";d.onclick=()=>d.remove();
+  d.innerHTML=q.createSvgTag({scalable:true,margin:2})+`<h2 style="margin:8px 0 0">Klassencode: ${esc(me.code.toUpperCase())}</h2><p style="margin:4px 0;color:#555;word-break:break-all">${esc(url)}</p><p style="color:#888">Zum Schließen tippen</p>`;
+  document.body.appendChild(d);
+}
+
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2500)}
 
 function start(){
   document.body.innerHTML = `<header><h1>📸 Exkursions-Fotos</h1></header>
   <main><div class="card pad"><p>Klassencode und dein Name:</p>
-  <input id="code" placeholder="Klassencode (z. B. VK25a)" value="${esc(me?.code||"")}">
+  <input id="code" placeholder="Klassencode (z. B. VK25a)" value="${esc(urlCode||me?.code||"")}">
   <input id="name" placeholder="Dein Vorname" value="${esc(me?.name||"")}">
   <p>Kommentare übersetzen in (optional, nur auf deinem Gerät):</p>
-  <select id="lang">${SPRACHEN.map(([v,n])=>`<option value="${v}" ${(me?.lang||"")===v?"selected":""}>${n}</option>`).join("")}</select>
-  <button class="b" onclick="login()">Los geht's</button></div></main><div id="toast"></div>`;
+  <select id="lang" onchange="setLang(this.value)">${SPRACHEN.map(([v,n])=>`<option value="${v}" ${(me?.lang||"")===v?"selected":""}>${n}</option>`).join("")}</select>
+  <button class="b" onclick="login()">Los geht's</button></div><div id="hint">${hintHtml(me?.lang||"")}</div></main><div id="toast"></div>`;
 }
 function login(){
   const code=$("#code").value.trim().toLowerCase(), name=$("#name").value.trim(), lang=$("#lang").value;
@@ -56,7 +112,7 @@ function login(){
 }
 function feed(){
   document.body.innerHTML = `<header><h1>📸 ${esc(me.code.toUpperCase())}</h1><div>
-    <button onclick="window.print()">PDF</button><button onclick="lehrer()">🔑</button><button onclick="start()">👤</button></div></header>
+    <button onclick="showQR()">QR</button><button onclick="window.print()">PDF</button><button onclick="lehrer()">🔑</button><button onclick="start()">👤</button></div></header>
   <main><div class="card pad new"><div class="row">
     <button class="b" onclick="$('#cam').click()">📷 Foto</button>
     <button class="b s" onclick="$('#gal').click()">🖼️ Galerie</button></div>
@@ -136,5 +192,5 @@ function lehrer(){if(teacher){teacher=false;toast("Lehrermodus aus");return load
 async function delPost(id,pfad){if(!confirm("Foto löschen?"))return;
   await sb.storage.from("fotos").remove([pfad]);await sb.from("posts").delete().eq("id",id);load()}
 async function delC(id){await sb.from("comments").delete().eq("id",id);load()}
-me ? feed() : start();
+(me && (!urlCode || urlCode===me.code)) ? feed() : start();
 </script></body></html>
