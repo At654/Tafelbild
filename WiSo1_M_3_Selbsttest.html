@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Der Filialleiter lässt die Auszubildende Sara jeden Morgen seinen privaten Pkw waschen.", "f": "Was gilt?", "o": ["Das ist verboten, weil es nicht dem Ausbildungszweck dient.", "Das ist erlaubt, der Chef darf alles anordnen.", "Das ist nur samstags erlaubt.", "Das ist erlaubt, wenn sie dafür 5 € bekommt."], "r": 0, "e": "Azubis dürfen nur Tätigkeiten bekommen, die der Ausbildung dienen."}, {"typ": "mc", "f": "Wann darf der Azubi den Ausbildungsnachweis schreiben?", "o": ["Während der Ausbildungszeit im Betrieb", "Nur zu Hause am Wochenende", "Nur in der Berufsschulpause", "Gar nicht, das macht der Betrieb"], "r": 0, "e": "Der Betrieb muss Zeit für den Ausbildungsnachweis geben."}, {"typ": "mc", "f": "Wie lange bekommt ein kranker Azubi seine Vergütung weiter?", "o": ["Bis zu sechs Wochen", "Gar nicht", "Zwei Tage", "Ein Jahr"], "r": 0, "e": "Entgeltfortzahlung im Krankheitsfall: bis zu sechs Wochen."}, {"typ": "mehr", "f": "Welche zwei Pflichten hat der Azubi?", "o": ["Den Ausbildungsnachweis führen", "Über Geschäftsgeheimnisse schweigen", "Die Ausbildungsmittel selbst kaufen", "Die Berufsschule nur bei Lust besuchen", "Seine Vergütung selbst festlegen"], "r": [0, 1], "e": "Lernpflicht, Weisungspflicht, Schweigepflicht und Führen des Ausbildungsnachweises. Ausbildungsmittel sind kostenlos."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["Recht", "kostenlos", "Tariflohn", "Arbeitstag", "Urlaub"];
   var TEXT = ["Was für den Azubi eine Pflicht ist, ist für den Betrieb ein ", ". Ausbildungsmittel bekommt der Azubi ", ". Gilt ein Tarifvertrag, bekommt er mindestens den ", ". Vor der schriftlichen Abschlussprüfung ist er einen ", " lang freigestellt."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

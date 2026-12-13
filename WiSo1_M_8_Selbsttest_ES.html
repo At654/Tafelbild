@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Frau Petersen ist in der Gewerkschaft, die Hafenhaus GmbH im Arbeitgeberverband. Arbeitsvertrag: 30 Werktage Urlaub. Tarifvertrag: 36 Werktage.", "f": "Wie viel Urlaub bekommt Frau Petersen?", "o": ["36 Werktage", "30 Werktage", "24 Werktage", "33 Werktage"], "r": 0, "e": "Günstigkeitsprinzip: Es gilt die für den Arbeitnehmer günstigere Regelung.", "tr": {"es": {"situation": "La señora Petersen está en el sindicato y Hafenhaus GmbH en la asociación de empresarios. Contrato de trabajo: 30 días de vacaciones. Convenio colectivo: 36 días.", "f": "¿Cuántas vacaciones recibe la señora Petersen?", "o": ["36 días laborables", "30 días laborables", "24 días laborables", "33 días laborables"], "e": "Principio de favorabilidad: vale la norma más favorable para el trabajador."}}}, {"typ": "mc", "f": "Was regelt der Manteltarifvertrag?", "o": ["Arbeitszeit, Urlaub, Kündigungsfristen und Zuschläge", "Nur die Höhe der Gehälter", "Die Preise im Laden", "Die Ladenöffnungszeiten"], "r": 0, "e": "Manteltarif = allgemeine Arbeitsbedingungen, meist längere Laufzeit. Entgelttarif = Höhe der Löhne und Gehälter.", "tr": {"es": {"f": "¿Qué regula el convenio marco (Manteltarifvertrag)?", "o": ["Jornada, vacaciones, plazos de despido y pluses", "Solo el importe de los sueldos", "Los precios en la tienda", "El horario de apertura"], "e": "Convenio marco = condiciones generales de trabajo. Convenio salarial = importe de salarios y sueldos."}}}, {"typ": "mc", "f": "Wer schließt einen Tarifvertrag ab?", "o": ["Gewerkschaft und Arbeitgeberverband", "Betriebsrat und Arbeitgeber", "Die Bundesregierung", "Die IHK"], "r": 0, "e": "Tarifpartner sind Gewerkschaften und Arbeitgeberverbände (oder einzelne Arbeitgeber).", "tr": {"es": {"f": "¿Quién firma un convenio colectivo?", "o": ["Sindicato y asociación de empresarios", "Comité de empresa y empresario", "El Gobierno federal", "La IHK"], "e": "Las partes del convenio son los sindicatos y las asociaciones de empresarios (o empresarios individuales)."}}}, {"typ": "mc", "f": "Was bedeutet Tarifautonomie?", "o": ["Die Tarifpartner verhandeln ohne Einfluss des Staates.", "Der Staat legt die Löhne fest.", "Jeder verhandelt seinen Lohn allein.", "Tarifverträge gelten automatisch für alle."], "r": 0, "e": "Das Grundgesetz garantiert die Tarifautonomie.", "tr": {"es": {"f": "¿Qué significa autonomía de negociación colectiva (Tarifautonomie)?", "o": ["Las partes negocian sin influencia del Estado.", "El Estado fija los salarios.", "Cada uno negocia solo su salario.", "Los convenios valen automáticamente para todos."], "e": "La Ley Fundamental garantiza la autonomía colectiva."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["colectivo", "interlocutores sociales (Tarifpartner)", "salarios", "ley", "comité de empresa"];
   var TEXT = ["El convenio colectivo es un contrato de trabajo ", ". Se firma entre los ", " y regula, por ejemplo, los ", " y la jornada. Sin convenio colectivo solo vale la ", "."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
