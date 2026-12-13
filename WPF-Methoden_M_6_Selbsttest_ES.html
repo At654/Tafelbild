@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Deine Kollegin kam heute 30 Minuten zu spät. Du musstest allein kassieren.", "f": "Welcher Satz ist eine Ich-Botschaft?", "o": ["„Ich musste allein kassieren und war gestresst. Sag bitte Bescheid, wenn du später kommst.“", "„Du bist immer zu spät!“", "„Typisch, auf dich kann man sich nicht verlassen.“", "„Du nervst.“"], "r": 0, "e": "Ich-Botschaft: Beobachtung, Gefühl, Wunsch.", "tr": {"es": {"situation": "Tu compañera llegó hoy 30 minutos tarde. Tuviste que cobrar sola.", "f": "¿Qué frase es un mensaje en primera persona (Ich-Botschaft)?", "o": ["«Tuve que cobrar sola y estaba estresada. Avísame, por favor, si vas a llegar tarde.»", "«¡Siempre llegas tarde!»", "«Típico, no se puede contar contigo.»", "«Me molestas.»"], "e": "Mensaje en primera persona: observación, sentimiento, deseo."}}}, {"typ": "reihe", "f": "Bringe die Teile einer Ich-Botschaft in die richtige Reihenfolge.", "schritte": ["Beobachtung", "Gefühl", "Wunsch"], "e": "Erst sagen, was passiert ist, dann wie es dir ging, dann was du dir wünschst.", "tr": {"es": {"f": "Ordena las partes de un mensaje en primera persona.", "schritte": ["Observación", "Sentimiento", "Deseo"], "e": "Primero lo que pasó, luego cómo te sentiste, luego lo que deseas."}}}, {"typ": "mc", "f": "Welches Feedback ist konkret?", "o": ["„Heute standen um 10 Uhr noch drei Kartons im Gang.“", "„Du bist unordentlich.“", "„Alles schlecht.“", "„Mach mal besser.“"], "r": 0, "e": "Konkretes Feedback beschreibt eine Beobachtung, keine Bewertung der Person.", "tr": {"es": {"f": "¿Qué feedback es concreto?", "o": ["«Hoy a las 10 todavía había tres cajas en el pasillo.»", "«Eres desordenado.»", "«Todo mal.»", "«Hazlo mejor.»"], "e": "Un feedback concreto describe una observación, no valora a la persona."}}}, {"typ": "mc", "f": "Was tust du, wenn du Feedback bekommst?", "o": ["Zuhören, nachfragen, danken", "Sofort widersprechen", "Beleidigt weggehen", "Den anderen kritisieren"], "r": 0, "e": "Feedback ist ein Geschenk – erst verstehen, dann entscheiden, was man annimmt.", "tr": {"es": {"f": "¿Qué haces cuando recibes feedback?", "o": ["Escuchar, preguntar, dar las gracias", "Contradecir enseguida", "Irte ofendido", "Criticar al otro"], "e": "El feedback es un regalo: primero entender, luego decidir qué aceptas."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["observación", "sentimiento", "deseo", "primera persona", "castigo"];
   var TEXT = ["Un mensaje en primera persona nombra primero la ", ", después el propio ", " y al final un ", ". También el feedback se formula en ", "."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

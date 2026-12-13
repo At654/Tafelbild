@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "Wie behandelst du eine Aufgabe, die wichtig, aber nicht dringend ist?", "o": ["Einen festen Termin dafür einplanen", "Sofort alles stehen und liegen lassen", "Weglassen", "An andere abgeben"], "r": 0, "e": "Eisenhower: wichtig, nicht dringend (B) → einplanen. Wichtig und dringend (A) → sofort.", "tr": {"es": {"f": "¿Cómo tratas una tarea importante pero no urgente?", "o": ["Le reservo una cita fija", "Lo dejo todo enseguida", "La dejo", "Se la doy a otros"], "e": "Eisenhower: importante, no urgente (B) → planificar. Importante y urgente (A) → enseguida."}}}, {"typ": "mc", "f": "Welches Ziel ist SMART formuliert?", "o": ["„Ich lerne bis zum 31.03. jeden Montag und Donnerstag 30 Minuten mit Lernkarten.“", "„Ich will besser werden.“", "„Irgendwann lerne ich mehr.“", "„Ich lerne ganz viel.“"], "r": 0, "e": "SMART: spezifisch, messbar, attraktiv, realistisch, terminiert.", "tr": {"es": {"f": "¿Qué objetivo está formulado de forma SMART?", "o": ["«Hasta el 31.03. estudio cada lunes y jueves 30 minutos con fichas.»", "«Quiero mejorar.»", "«Algún día estudiaré más.»", "«Estudio muchísimo.»"], "e": "SMART: específico, medible, atractivo, realista, con fecha."}}}, {"typ": "mc", "f": "Wie viel deiner Zeit solltest du im Tagesplan ungefähr verplanen?", "o": ["Etwa 60 %", "100 %", "10 %", "Gar nichts"], "r": 0, "e": "Der Rest ist Puffer für Unerwartetes.", "tr": {"es": {"f": "¿Qué parte de tu tiempo deberías planificar más o menos en el plan del día?", "o": ["Alrededor del 60 %", "El 100 %", "El 10 %", "Nada"], "e": "El resto es margen para lo imprevisto."}}}, {"typ": "mc", "f": "Was ist ein Wenn-dann-Plan?", "o": ["Eine feste Verbindung von Situation und Handlung", "Ein Dienstplan", "Ein Kassenbericht", "Ein Wunschzettel"], "r": 0, "e": "Beispiel: „Wenn ich aus der Schule komme, lerne ich 20 Minuten Vokabeln.“", "tr": {"es": {"f": "¿Qué es un plan «si… entonces»?", "o": ["Una unión fija entre una situación y una acción", "Un plan de turnos", "Un informe de caja", "Una lista de deseos"], "e": "Ejemplo: «Si llego de la escuela, estudio 20 minutos de vocabulario.»"}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["fijar", "planificar", "poner en práctica", "comprobar", "olvidar"];
   var TEXT = ["El ciclo de objetivos: ", " el objetivo, ", " los pasos, ", " el plan, ", " el resultado y ajustar el objetivo."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

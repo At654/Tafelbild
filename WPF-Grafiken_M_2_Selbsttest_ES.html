@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "rechnen", "f": "Wie viel Prozent des Umsatzes werden bar bezahlt?", "loesung": 40, "weg": "100 % − 40 % − 20 % = 40 %", "einheit": "%", "tol": 0.01, "tipp": "Alle Teile eines Kreises ergeben 100 %.", "bild": "<svg viewBox=\"0 0 420 220\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui,Arial,sans-serif\" role=\"img\" aria-label=\"Kreisdiagramm Zahlungsarten\">\n<text x=\"210\" y=\"18\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Zahlungsarten an der Kasse (Anteil am Umsatz)</text>\n<circle cx=\"110\" cy=\"120\" r=\"80\" fill=\"#1F4E79\"/>\n<path d=\"M110,120 L110,40 A80,80 0 0,1 157,184.7 Z\" fill=\"#C00000\"/>\n<path d=\"M110,120 L157,184.7 A80,80 0 0,1 63,184.7 Z\" fill=\"#f59f00\"/>\n<g font-size=\"13\"><rect x=\"230\" y=\"60\" width=\"14\" height=\"14\" fill=\"#C00000\"/><text x=\"252\" y=\"72\">Karte 40 %</text>\n<rect x=\"230\" y=\"90\" width=\"14\" height=\"14\" fill=\"#f59f00\"/><text x=\"252\" y=\"102\">Handy 20 %</text>\n<rect x=\"230\" y=\"120\" width=\"14\" height=\"14\" fill=\"#1F4E79\"/><text x=\"252\" y=\"132\">Bargeld ? %</text></g>\n<text x=\"230\" y=\"170\" font-size=\"12\" fill=\"#555\">Gesamtumsatz: 80.000 €</text></svg>", "tr": {"es": {"f": "¿Qué porcentaje de la facturación se paga en efectivo?", "e": "100 % − 40 % − 20 % = 40 %."}}}, {"typ": "rechnen", "f": "Wie viel Euro Umsatz werden mit dem Handy bezahlt?", "loesung": 16000, "weg": "80.000 € : 100 × 20 = 16.000 €", "einheit": "€", "tol": 0.01, "bild": "<svg viewBox=\"0 0 420 220\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui,Arial,sans-serif\" role=\"img\" aria-label=\"Kreisdiagramm Zahlungsarten\">\n<text x=\"210\" y=\"18\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Zahlungsarten an der Kasse (Anteil am Umsatz)</text>\n<circle cx=\"110\" cy=\"120\" r=\"80\" fill=\"#1F4E79\"/>\n<path d=\"M110,120 L110,40 A80,80 0 0,1 157,184.7 Z\" fill=\"#C00000\"/>\n<path d=\"M110,120 L157,184.7 A80,80 0 0,1 63,184.7 Z\" fill=\"#f59f00\"/>\n<g font-size=\"13\"><rect x=\"230\" y=\"60\" width=\"14\" height=\"14\" fill=\"#C00000\"/><text x=\"252\" y=\"72\">Karte 40 %</text>\n<rect x=\"230\" y=\"90\" width=\"14\" height=\"14\" fill=\"#f59f00\"/><text x=\"252\" y=\"102\">Handy 20 %</text>\n<rect x=\"230\" y=\"120\" width=\"14\" height=\"14\" fill=\"#1F4E79\"/><text x=\"252\" y=\"132\">Bargeld ? %</text></g>\n<text x=\"230\" y=\"170\" font-size=\"12\" fill=\"#555\">Gesamtumsatz: 80.000 €</text></svg>", "tr": {"es": {"f": "¿Cuántos euros de facturación se pagan con el móvil?"}}}, {"typ": "rechnen", "situation": "Von 80 Kunden zahlen heute 24 bar.", "f": "Wie viel Prozent der Kunden zahlen bar?", "loesung": 30, "weg": "24 × 100 : 80 = 30 %", "einheit": "%", "tol": 0.01, "tr": {"es": {"situation": "De 80 clientes, hoy 24 pagan en efectivo.", "f": "¿Qué porcentaje de los clientes paga en efectivo?"}}}, {"typ": "rechnen", "situation": "63 Kunden sind 7 % aller Kunden eines Tages.", "f": "Wie viele Kunden waren es insgesamt?", "loesung": 900, "weg": "63 Kunden = 7 % → 63 : 7 × 100 = 900 Kunden", "einheit": "Kunden", "tol": 0.01, "tr": {"es": {"situation": "63 clientes son el 7 % de todos los clientes de un día.", "f": "¿Cuántos clientes hubo en total?"}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["parte", "total", "100", "no", "leyenda"];
   var TEXT = ["La parte en % se calcula así: ", " dividido entre ", " por ", ". Si en la pregunta aparece la palabra «", "», calculas 100 % menos el valor."];
   var LP = 6;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
