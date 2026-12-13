@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Die 16-jährige Elif arbeitet heute 7 Stunden.", "f": "Wie lange muss die Pause mindestens sein?", "o": ["60 Minuten", "30 Minuten", "15 Minuten", "Keine Pause"], "r": 0, "e": "Jugendliche: mehr als 4,5 bis 6 Stunden → 30 Min., mehr als 6 Stunden → 60 Min."}, {"typ": "mc", "situation": "Tim ist 17. Am Mittwoch arbeitet er bis 20:00 Uhr.", "f": "Wann darf Tim am Donnerstag frühestens anfangen?", "o": ["Um 8:00 Uhr", "Um 6:00 Uhr", "Um 7:00 Uhr", "Um 9:00 Uhr"], "r": 0, "e": "Jugendliche brauchen 12 Stunden Freizeit zwischen Feierabend und Arbeitsbeginn: 20:00 + 12 h = 8:00 Uhr."}, {"typ": "mc", "f": "Darf die 17-jährige Lara am verkaufsoffenen Sonntag arbeiten?", "o": ["Nein", "Ja, immer", "Ja, wenn sie will", "Ja, bis 14 Uhr"], "r": 0, "e": "Jugendliche dürfen im Einzelhandel sonntags nicht arbeiten."}, {"typ": "mc", "situation": "Kevin ist am 1. Januar 16 Jahre alt.", "f": "Wie viel Urlaub hat Kevin mindestens?", "o": ["27 Werktage", "30 Werktage", "25 Werktage", "24 Werktage"], "r": 0, "e": "Unter 17 zu Beginn des Jahres: 27 Werktage. Unter 16: 30. Unter 18: 25."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["viereinhalb", "Sonntag", "14", "Unterrichtsstunden", "sechs"];
   var TEXT = ["Jugendliche dürfen höchstens ", " Stunden am Stück ohne Pause arbeiten. Am ", " dürfen sie im Handel nie arbeiten. Am 24.12. ist ab ", " Uhr frei. Ein Schultag mit mehr als fünf ", " zählt einmal pro Woche als voller Arbeitstag."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Die 16-jährige Elif arbeitet heute 7 Stunden.", "f": "Wie lange muss die Pause mindestens sein?", "o": ["60 Minuten", "30 Minuten", "15 Minuten", "Keine Pause"], "r": 0, "e": "Jugendliche: mehr als 4,5 bis 6 Stunden → 30 Min., mehr als 6 Stunden → 60 Min.", "tr": {"es": {"situation": "Elif tiene 16 años y hoy trabaja 7 horas.", "f": "¿Cuánto debe durar como mínimo la pausa?", "o": ["60 minutos", "30 minutos", "15 minutos", "Ninguna pausa"], "e": "Jóvenes: más de 4,5 a 6 horas → 30 min.; más de 6 horas → 60 min."}}}, {"typ": "mc", "situation": "Tim ist 17. Am Mittwoch arbeitet er bis 20:00 Uhr.", "f": "Wann darf Tim am Donnerstag frühestens anfangen?", "o": ["Um 8:00 Uhr", "Um 6:00 Uhr", "Um 7:00 Uhr", "Um 9:00 Uhr"], "r": 0, "e": "Jugendliche brauchen 12 Stunden Freizeit zwischen Feierabend und Arbeitsbeginn: 20:00 + 12 h = 8:00 Uhr.", "tr": {"es": {"situation": "Tim tiene 17 años. El miércoles trabaja hasta las 20:00.", "f": "¿A qué hora puede empezar Tim el jueves como muy pronto?", "o": ["A las 8:00", "A las 6:00", "A las 7:00", "A las 9:00"], "e": "Los jóvenes necesitan 12 horas libres entre el fin del trabajo y el inicio: 20:00 + 12 h = 8:00."}}}, {"typ": "mc", "f": "Darf die 17-jährige Lara am verkaufsoffenen Sonntag arbeiten?", "o": ["Nein", "Ja, immer", "Ja, wenn sie will", "Ja, bis 14 Uhr"], "r": 0, "e": "Jugendliche dürfen im Einzelhandel sonntags nicht arbeiten.", "tr": {"es": {"f": "¿Puede Lara, de 17 años, trabajar el domingo de apertura comercial?", "o": ["No", "Sí, siempre", "Sí, si quiere", "Sí, hasta las 14:00"], "e": "Los jóvenes no pueden trabajar en domingo en el comercio minorista."}}}, {"typ": "mc", "situation": "Kevin ist am 1. Januar 16 Jahre alt.", "f": "Wie viel Urlaub hat Kevin mindestens?", "o": ["27 Werktage", "30 Werktage", "25 Werktage", "24 Werktage"], "r": 0, "e": "Unter 17 zu Beginn des Jahres: 27 Werktage. Unter 16: 30. Unter 18: 25.", "tr": {"es": {"situation": "Kevin tiene 16 años el 1 de enero.", "f": "¿Cuántas vacaciones tiene Kevin como mínimo?", "o": ["27 días laborables", "30 días laborables", "25 días laborables", "24 días laborables"], "e": "Menor de 17 al inicio del año: 27 días laborables. Menor de 16: 30. Menor de 18: 25."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["cuatro y media", "domingo", "14", "horas de clase", "seis"];
   var TEXT = ["Los menores pueden trabajar como máximo ", " horas seguidas sin pausa. El ", " nunca pueden trabajar en el comercio. El 24.12. tienen libre a partir de las ", " h. Un día de escuela con más de cinco ", " cuenta una vez por semana como día de trabajo completo."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

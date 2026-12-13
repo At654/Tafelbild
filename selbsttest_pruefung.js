@@ -59,6 +59,7 @@
   }
   function feld(q,key,k){var o={};var t=q.tr||{};for(var l in t){var v=t[l][key];if(k!=null&&v)v=v[k];if(v)o[l]=v;}return o;}
   function sprache(){
+    if(D.sprache)return D.sprache; /* feste Sprache, z. B. spanische Fassung */
     var b=document.querySelector('button.lb[aria-pressed="true"][data-l],button.sp[aria-pressed="true"][data-l]');
     if(!b&&document.getElementById('langbar')){try{var x=localStorage.getItem('st_lang');return x&&x!=='off'?x:'';}catch(e){return '';}}
     return b?b.getAttribute('data-l'):(document.documentElement.getAttribute('data-lang')||'');
@@ -118,7 +119,7 @@
       .replace('tres partes','cuatro partes').replace('três partes','quatro partes').replace('три частини','чотири частини').replace('три части','четыре части');}
   function patch(el){
     if(!el)return;
-    if(N===null){var mm=(el.textContent||'').match(/(\d+) Punkte/)||(el.textContent||'').match(/von (\d+)/);if(mm)N=Number(mm[1]);}
+    if(N===null){var tx=el.textContent||'',mm=tx.match(/(\d+) Punkte/)||tx.match(/von (\d+)/)||tx.match(/de (\d+) puntos/)||tx.match(/(\d+) puntos/);if(mm)N=Number(mm[1]);}
     if(N===null)return;
     var re=new RegExp('(^|[^\\d,.])'+N+'(?![\\d,])','g'),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false),tn,liste=[];
     while((tn=w.nextNode()))liste.push(tn);

@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Herr Lund (35) arbeitet heute 9,5 Stunden.", "f": "Wie lange muss die Pause mindestens sein?", "o": ["45 Minuten", "30 Minuten", "60 Minuten", "15 Minuten"], "r": 0, "e": "Erwachsene: mehr als 6 Stunden → 30 Min., mehr als 9 Stunden → 45 Min.", "tr": {"es": {"situation": "El señor Lund (35 años) trabaja hoy 9,5 horas.", "f": "¿Cuánto debe durar como mínimo la pausa?", "o": ["45 minutos", "30 minutos", "60 minutos", "15 minutos"], "e": "Adultos: más de 6 horas → 30 min.; más de 9 horas → 45 min."}}}, {"typ": "mc", "f": "Wie viel Ruhezeit muss zwischen Feierabend und Arbeitsbeginn bei Erwachsenen liegen?", "o": ["11 Stunden", "12 Stunden", "8 Stunden", "10 Stunden"], "r": 0, "e": "Arbeitszeitgesetz: mindestens 11 Stunden ununterbrochene Ruhezeit.", "tr": {"es": {"f": "¿Cuánto descanso debe haber para adultos entre el fin del trabajo y el inicio?", "o": ["11 horas", "12 horas", "8 horas", "10 horas"], "e": "Ley de Jornada Laboral: mínimo 11 horas seguidas de descanso."}}}, {"typ": "mc", "f": "Wie viel Urlaub gibt das Bundesurlaubsgesetz mindestens?", "o": ["24 Werktage", "20 Werktage", "30 Werktage", "36 Werktage"], "r": 0, "e": "24 Werktage (Montag bis Samstag) = 4 Wochen.", "tr": {"es": {"f": "¿Cuántas vacaciones da como mínimo la Ley Federal de Vacaciones?", "o": ["24 días laborables", "20 días laborables", "30 días laborables", "36 días laborables"], "e": "24 días laborables (de lunes a sábado) = 4 semanas."}}}, {"typ": "mehr", "f": "Welche zwei Aussagen zum Mutterschutz und zur Elternzeit sind richtig?", "o": ["Nach der Geburt gilt ein Beschäftigungsverbot von 8 Wochen.", "Wer in Elternzeit ist, hat einen besonderen Kündigungsschutz.", "Elternzeit gibt es nur für Mütter.", "Schwangere dürfen nie wieder arbeiten.", "Elternzeit dauert höchstens 3 Monate."], "r": [0, 1], "e": "Mutterschutz: 6 Wochen vor, 8 Wochen nach der Geburt. Elternzeit: bis zu 3 Jahre je Elternteil.", "tr": {"es": {"f": "¿Qué dos afirmaciones sobre protección de la maternidad y permiso parental son correctas?", "o": ["Después del parto hay una prohibición de trabajar de 8 semanas.", "Quien está en permiso parental tiene una protección especial contra el despido.", "El permiso parental es solo para madres.", "Las embarazadas no pueden volver a trabajar nunca.", "El permiso parental dura como máximo 3 meses."], "e": "Maternidad: 6 semanas antes y 8 semanas después del parto. Permiso parental: hasta 3 años por progenitor."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["certificado (Attest)", "días laborables", "lunes", "seis", "domingo"];
   var TEXT = ["Quien se pone enfermo en vacaciones necesita un ", " médico. La ley cuenta las vacaciones en ", ". Son los días de ", " a sábado. El derecho completo existe después de ", " meses."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
