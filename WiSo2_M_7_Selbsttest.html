@@ -86,6 +86,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Mia hat die Prüfung bestanden und arbeitet am nächsten Tag einfach weiter. Es wurde nichts vereinbart.", "f": "Was gilt für Mia?", "o": ["Sie hat einen unbefristeten Arbeitsvertrag.", "Sie ist weiter Auszubildende.", "Sie hat keinen Vertrag.", "Sie muss sofort gehen."], "r": 0, "e": "Wer nach der Ausbildung ohne Vereinbarung weiterbeschäftigt wird, hat ein unbefristetes Arbeitsverhältnis."}, {"typ": "mc", "f": "Welche Frage ist im Vorstellungsgespräch unzulässig?", "o": ["„Planen Sie Kinder?“", "„Warum möchten Sie bei uns arbeiten?“", "„Welche Erfahrungen haben Sie an der Kasse?“", "„Ab wann können Sie anfangen?“"], "r": 0, "e": "Fragen zu Familienplanung oder Schwangerschaft sind unzulässig."}, {"typ": "mc", "f": "Was muss schriftlich mit Unterschrift vereinbart werden?", "o": ["Die Befristung eines Arbeitsvertrags", "Der ganze Arbeitsvertrag", "Die Pausenzeiten", "Nichts"], "r": 0, "e": "Ein Arbeitsvertrag ist auch mündlich gültig – nur die Befristung braucht die Schriftform."}, {"typ": "mc", "f": "Wie lange darf ein Vertrag ohne sachlichen Grund höchstens befristet sein?", "o": ["2 Jahre", "6 Monate", "5 Jahre", "Unbegrenzt"], "r": 0, "e": "Ohne sachlichen Grund: höchstens 2 Jahre."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["mündlich", "Textform", "Befristung", "Unterschrift", "Notar", "Zeugen"];
   var TEXT = ["Ein Arbeitsvertrag ist auch ", " gültig. Die Bedingungen muss der Betrieb aber nachweisen; dafür reicht meist die ", ". Nur die ", " muss schriftlich mit ", " vereinbart werden."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

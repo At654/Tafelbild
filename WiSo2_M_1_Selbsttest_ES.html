@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Kai bricht sich am Wochenende beim Fußball im Verein den Arm.", "f": "Welche Versicherung zahlt die Behandlung?", "o": ["Die Krankenversicherung", "Die Unfallversicherung (Berufsgenossenschaft)", "Die Rentenversicherung", "Die Arbeitslosenversicherung"], "r": 0, "e": "Ein privater Unfall in der Freizeit ist kein Arbeitsunfall – zuständig ist die Krankenversicherung.", "tr": {"es": {"situation": "Kai se rompe el brazo el fin de semana jugando al fútbol en su club.", "f": "¿Qué seguro paga el tratamiento?", "o": ["El seguro de enfermedad", "El seguro de accidentes (Berufsgenossenschaft)", "El seguro de pensiones", "El seguro de desempleo"], "e": "Un accidente privado en el tiempo libre no es un accidente laboral: paga el seguro de enfermedad."}}}, {"typ": "mc", "f": "Wer zahlt die Beiträge zur gesetzlichen Unfallversicherung?", "o": ["Nur der Arbeitgeber", "Nur der Arbeitnehmer", "Beide je zur Hälfte", "Der Staat"], "r": 0, "e": "Die Unfallversicherung (Berufsgenossenschaft) wird allein vom Arbeitgeber bezahlt.", "tr": {"es": {"f": "¿Quién paga las cuotas del seguro legal de accidentes?", "o": ["Solo el empresario", "Solo el trabajador", "Ambos a medias", "El Estado"], "e": "El seguro de accidentes (Berufsgenossenschaft) lo paga solo el empresario."}}}, {"typ": "mc", "situation": "Lena beginnt am 1. August ihre Ausbildung bei der Hafenhaus GmbH.", "f": "Wer meldet die neue Auszubildende bei der Sozialversicherung an?", "o": ["Der Arbeitgeber bei der Krankenkasse", "Die Auszubildende selbst bei der Rentenversicherung", "Die Berufsschule", "Die IHK"], "r": 0, "e": "Der Betrieb meldet an und überweist den Gesamtsozialversicherungsbeitrag an die Krankenkasse.", "tr": {"es": {"situation": "Lena empieza su formación en Hafenhaus GmbH el 1 de agosto.", "f": "¿Quién da de alta a la nueva aprendiz en la Seguridad Social?", "o": ["El empresario en la caja de enfermedad", "La aprendiz misma en el seguro de pensiones", "La escuela profesional", "La IHK"], "e": "La empresa da de alta y transfiere la cuota total a la caja de enfermedad."}}}, {"typ": "mc", "f": "Was bedeutet das Solidaritätsprinzip?", "o": ["Der Beitrag richtet sich nach dem Einkommen, alle bekommen dieselben Leistungen.", "Jeder zahlt gleich viel.", "Nur Kranke zahlen Beiträge.", "Wer mehr zahlt, bekommt bessere Behandlung."], "r": 0, "e": "Starke helfen Schwachen: Beiträge nach Einkommen, Leistungen nach Bedarf.", "tr": {"es": {"f": "¿Qué significa el principio de solidaridad?", "o": ["La cuota depende del ingreso y todos reciben las mismas prestaciones.", "Todos pagan lo mismo.", "Solo pagan los enfermos.", "Quien paga más recibe mejor tratamiento."], "e": "Los fuertes ayudan a los débiles: cuotas según ingresos, prestaciones según necesidad."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["seguro obligatorio", "ingresos", "mitad", "base máxima de cotización (Beitragsbemessungsgrenze)", "riesgo", "impuesto sobre el salario"];
   var TEXT = ["La seguridad social es un ", ". La cuota depende de los ", ". El trabajador y el empleador suelen pagar cada uno la ", ". Por encima de la ", " ya no se calculan cuotas."];
   var LP = 3;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
