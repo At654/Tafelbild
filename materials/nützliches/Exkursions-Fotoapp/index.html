@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exkursions-Fotos</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fotos">
+<script src="qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;color:#111}
+header{background:#1d4ed8;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}header button{background:#fff3;color:#fff;border:0;border-radius:8px;padding:6px 10px;margin-left:6px}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:12px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 3px #0002}
+.card img.foto{width:100%;display:block}
+.pad{padding:10px 12px}.meta{font-size:13px;color:#555}
+input,textarea,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin:4px 0}
+button.b{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:12px 14px;font-size:16px;width:100%;margin:4px 0}
+button.s{background:#e5e7eb;color:#111}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.c{font-size:14px;margin:4px 0}.c b{margin-right:4px}
+.tr{border:0;background:none;font-size:13px;padding:0 4px;cursor:pointer}
+.tlt{display:block;color:#1d4ed8;font-style:italic;font-size:13px;margin-left:2px}
+.ptr{display:block;color:#1d4ed8;font-style:italic;font-size:13px;margin-top:2px}
+.x{color:#b91c1c;border:0;background:none;font-size:13px}
+.like{border:0;background:none;font-size:18px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;display:none}
+.hint{background:#eff6ff;border:1px solid #bfdbfe}.hint summary{font-weight:600;cursor:pointer}.hint ol{padding-left:20px;margin:6px 0}.hint h4{margin:10px 0 2px}.hint p{font-size:14px;margin:6px 0}
+header{flex-wrap:wrap;gap:6px}header h1{font-size:16px}header button{padding:6px 8px;margin-left:4px}
+.chip{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:999px;padding:2px 8px;font-size:12px;margin:2px 0}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:2px 6px;font-size:12px}
+.ok{color:#15803d;border:0;background:none;font-size:13px;font-weight:600}
+.warn{background:#fffbeb;border:1px solid #fcd34d;padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:14px}
+.ov{position:fixed;inset:0;background:#f3f4f6;z-index:15;overflow:auto}
+.ov .bar{position:sticky;top:0;background:#1d4ed8;color:#fff;padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:2}
+.ov .bar button,.ov .bar select{background:#fff3;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:14px;width:auto;margin:0}
+.ov .bar select option{color:#111}.ov .in{max-width:760px;margin:0 auto;padding:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #e5e7eb}
+.opt input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;flex:0 0 auto}.opt small{display:block;color:#666;font-weight:400}
+.sub{padding:0 0 10px 32px}.sub textarea{font-size:15px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.egrid figure{margin:0;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0002;break-inside:avoid}
+.egrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:pointer}.egrid figcaption{padding:6px 8px;font-size:12px}
+#show{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+#show img{flex:1;min-height:0;object-fit:contain;width:100%}
+#show .cap{color:#fff;padding:12px 20px;font-size:clamp(16px,3vw,30px);text-align:center}
+#show .ctl{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+#show .ctl button{background:#0008;color:#fff;border:1px solid #fff5;border-radius:8px;padding:8px 12px;font-size:16px}
+@media print{body.pe>main,body.pe>header,body.pe>#set{display:none}body.pe .ov{position:static;overflow:visible;background:#fff}body.pe .ov .bar{display:none}body.pe .egrid{grid-template-columns:repeat(2,1fr)}#show{display:none}}
+#qrbox{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}#qrbox svg{width:min(80vw,70vh);height:auto}
+@media print{header,.new,.cf,.like,.x,.tr,.ok,.warn,#flt{display:none}.card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
+</style></head><body>
+<script>
+// ===== EINSTELLUNGEN (aus Supabase: Project Settings > API) =====
+const SUPABASE_URL = "https://ujbeugydrnmgawdubmts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H";
+const LEHRER_PIN   = "021176";
+// ================================================================
+const SPRACHEN = [["","keine Übersetzung"],["vi","Vietnamesisch"],["pt","Portugiesisch"],["ar","Arabisch"],["es","Spanisch"],["uk","Ukrainisch"],["en","Englisch"],["de","Deutsch"]];
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let me = null;
+try { me = JSON.parse(localStorage.getItem("fotoapp_me") || "null"); } catch(e) { me = null; }
+let teacher = false, timer = null;
+
+
+const HINT = {
+ de:{t:"📲 Als App auf den Startbildschirm legen",i:"iPhone",a:"Android",
+  ip:["Öffne diese Seite in <b>Safari</b> (nicht in WhatsApp o. Ä.).","Tippe unten auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).","Wähle „Zum Home-Bildschirm“.","Tippe oben rechts auf „Hinzufügen“."],
+  ap:["Öffne diese Seite in <b>Chrome</b>.","Tippe oben rechts auf die drei Punkte ⋮.","Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.","Bestätige mit „Hinzufügen“."],
+  n:"Danach startest du die App mit dem Symbol, ohne Link. Klassencode und Vorname musst du einmal neu eingeben.",b:"App installieren"},
+ en:{t:"📲 Add to your home screen as an app",i:"iPhone",a:"Android",
+  ip:["Open this page in <b>Safari</b> (not inside WhatsApp etc.).","Tap the Share icon at the bottom (square with an arrow pointing up).","Choose “Add to Home Screen”.","Tap “Add” at the top right."],
+  ap:["Open this page in <b>Chrome</b>.","Tap the three dots ⋮ at the top right.","Choose “Add to Home screen” or “Install app”.","Confirm with “Add”."],
+  n:"After that, start the app with its icon, no link needed. You have to enter your class code and first name once more.",b:"Install app"},
+ es:{t:"📲 Añadir a la pantalla de inicio como app",i:"iPhone",a:"Android",
+  ip:["Abre esta página en <b>Safari</b> (no dentro de WhatsApp, etc.).","Toca el icono de compartir abajo (cuadrado con una flecha hacia arriba).","Elige «Añadir a pantalla de inicio».","Toca «Añadir» arriba a la derecha."],
+  ap:["Abre esta página en <b>Chrome</b>.","Toca los tres puntos ⋮ arriba a la derecha.","Elige «Añadir a la pantalla de inicio» o «Instalar app».","Confirma con «Añadir»."],
+  n:"Después abres la app con su icono, sin enlace. Tienes que escribir otra vez el código de clase y tu nombre.",b:"Instalar app"},
+ pt:{t:"📲 Adicionar ao ecrã inicial como app",i:"iPhone",a:"Android",
+  ip:["Abre esta página no <b>Safari</b> (não dentro do WhatsApp, etc.).","Toca no ícone de partilhar em baixo (quadrado com uma seta para cima).","Escolhe «Adicionar ao ecrã principal».","Toca em «Adicionar» em cima à direita."],
+  ap:["Abre esta página no <b>Chrome</b>.","Toca nos três pontos ⋮ em cima à direita.","Escolhe «Adicionar ao ecrã inicial» ou «Instalar app».","Confirma com «Adicionar»."],
+  n:"Depois abres a app pelo ícone, sem link. Tens de escrever outra vez o código da turma e o teu nome.",b:"Instalar app"},
+ vi:{t:"📲 Thêm vào màn hình chính như một ứng dụng",i:"iPhone",a:"Android",
+  ip:["Mở trang này bằng <b>Safari</b> (không mở trong WhatsApp, v.v.).","Chạm vào biểu tượng Chia sẻ ở dưới (hình vuông có mũi tên hướng lên).","Chọn “Thêm vào MH chính”.","Chạm “Thêm” ở góc trên bên phải."],
+  ap:["Mở trang này bằng <b>Chrome</b>.","Chạm vào ba chấm ⋮ ở góc trên bên phải.","Chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.","Xác nhận bằng “Thêm”."],
+  n:"Sau đó em mở ứng dụng bằng biểu tượng, không cần link. Em phải nhập lại mã lớp và tên một lần.",b:"Cài đặt ứng dụng"},
+ ar:{t:"📲 أضف التطبيق إلى الشاشة الرئيسية",i:"iPhone",a:"Android",
+  ip:["افتح هذه الصفحة في <b>Safari</b> (وليس داخل WhatsApp وغيره).","اضغط على رمز المشاركة في الأسفل (مربع بسهم إلى الأعلى).","اختر «إضافة إلى الشاشة الرئيسية».","اضغط «إضافة» في أعلى اليمين."],
+  ap:["افتح هذه الصفحة في <b>Chrome</b>.","اضغط على النقاط الثلاث ⋮ في الأعلى.","اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».","أكّد بالضغط على «إضافة»."],
+  n:"بعد ذلك افتح التطبيق من الأيقونة بدون رابط. عليك إدخال رمز الصف والاسم مرة أخرى.",b:"تثبيت التطبيق",rtl:1},
+ uk:{t:"📲 Додати на головний екран як застосунок",i:"iPhone",a:"Android",
+  ip:["Відкрий цю сторінку в <b>Safari</b> (не у WhatsApp тощо).","Натисни внизу значок «Поділитися» (квадрат зі стрілкою вгору).","Обери «На екран «Додому»».","Натисни «Додати» вгорі праворуч."],
+  ap:["Відкрий цю сторінку в <b>Chrome</b>.","Натисни три крапки ⋮ вгорі праворуч.","Обери «Додати на головний екран» або «Установити застосунок».","Підтверди кнопкою «Додати»."],
+  n:"Потім запускай застосунок за значком, без посилання. Код класу та ім’я треба ввести ще раз.",b:"Установити застосунок"}
+};
+let installEv=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;const b=$("#instbtn");if(b)b.style.display="block"});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function hintHtml(l){
+  if(standalone()) return "";
+  const h=HINT[l]||HINT.de, ol=a=>"<ol>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ol>";
+  return `<details class="card pad hint" ${h.rtl?'dir="rtl"':""}><summary>${h.t}</summary>
+  <h4> ${h.i}</h4>${ol(h.ip)}<h4>${h.a}</h4>${ol(h.ap)}<p>${h.n}</p>
+  <button class="b" id="instbtn" style="display:${installEv?"block":"none"}" onclick="installEv&&installEv.prompt()">${h.b}</button></details>`;
+}
+function setLang(l){const e=$("#hint");if(e)e.innerHTML=hintHtml(l)}
+const urlCode=(new URLSearchParams(location.search).get("code")||"").trim().toLowerCase();
+function showQR(){
+  const url=location.origin+location.pathname+"?code="+encodeURIComponent(me.code);
+  const q=qrcode(0,"M");q.addData(url);q.make();
+  const d=document.createElement("div");d.id="qrbox";d.onclick=()=>d.remove();
+  d.innerHTML=q.createSvgTag({scalable:true,margin:2})+`<h2 style="margin:8px 0 0">Klassencode: ${esc(me.code.toUpperCase())}</h2><p style="margin:4px 0;color:#555;word-break:break-all">${esc(url)}</p><p style="color:#888">Zum Schließen tippen</p>`;
+  document.body.appendChild(d);
+}
+
+function toast(t){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
+
+// ===== Einstellungen der Lehrkraft (pro Klasse in Supabase) =====
+const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28};
+let cfg={...DEF}, DATA={posts:[],cm:[],lk:[]}, filterAuftrag="", cleaned=false;
+async function loadCfg(){
+  const r=await sb.from("einstellungen").select("daten").eq("klasse",me.code).maybeSingle();
+  const n={...DEF,...(r.error?{}:(r.data?.daten||{}))};
+  if(JSON.stringify(n)!==JSON.stringify(cfg)){cfg=n;drawTb();cleaned=false}
+}
+
+function start(){
+  document.body.innerHTML = `<header><h1>📸 Exkursions-Fotos</h1></header>
+  <main><div class="card pad"><p>Klassencode und dein Name:</p>
+  <input id="code" placeholder="Klassencode (z. B. VK25a)" value="${esc(urlCode||me?.code||"")}">
+  <input id="name" placeholder="Dein Vorname" value="${esc(me?.name||"")}">
+  <p>Kommentare übersetzen in (optional, nur auf deinem Gerät):</p>
+  <select id="lang" onchange="setLang(this.value)">${SPRACHEN.map(([v,n])=>`<option value="${v}" ${(me?.lang||"")===v?"selected":""}>${n}</option>`).join("")}</select>
+  <button class="b" onclick="login()">Los geht's</button></div><div id="hint">${hintHtml(me?.lang||"")}</div></main><div id="toast"></div>`;
+}
+function login(){
+  const code=$("#code").value.trim().toLowerCase(), name=$("#name").value.trim(), lang=$("#lang").value;
+  if(!code||!name) return toast("Bitte beides ausfüllen");
+  if(me&&me.code!==code){teacher=false;cfg={...DEF};cleaned=false}
+  me={code,name,lang}; localStorage.setItem("fotoapp_me",JSON.stringify(me)); feed();
+}
+function drawTb(){const e=$("#tb");if(!e)return;
+  e.innerHTML=`<button onclick="showQR()">QR</button><button onclick="window.print()">PDF</button>`+
+  (teacher?`${cfg.auswertung_an?'<button onclick="openEval()" title="Auswertung">📊</button>':""}${cfg.zip_an?'<button onclick="zipAlle()" title="Alle Fotos als ZIP">⬇️</button>':""}<button onclick="openSet()" title="Einstellungen">⚙️</button>`:"")+
+  `<button onclick="lehrer()" title="Lehrermodus" style="${teacher?"background:#fff;color:#1d4ed8":""}">🔑</button><button onclick="start()" title="Name/Klasse wechseln">👤</button>`}
+function feed(){
+  document.body.innerHTML = `<header><h1>📸 ${esc(me.code.toUpperCase())}</h1><div id="tb"></div></header>
+  <main><div id="queueinfo"></div><div id="pend"></div><div class="card pad new"><div class="row">
+    <button class="b" onclick="$('#cam').click()">📷 Foto</button>
+    <button class="b s" onclick="$('#gal').click()">🖼️ Galerie</button></div>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="pick(this)">
+    <input type="file" id="gal" accept="image/*" hidden onchange="pick(this)">
+    <div id="prev"></div></div>
+  <div id="flt"></div><div id="list">Lädt…</div></main><div id="toast"></div>`;
+  drawTb(); load(); clearInterval(timer); timer=setInterval(load,15000); flushQueue();
+}
+
+// ===== Foto aufnehmen und hochladen =====
+let pending=null;
+function pick(inp){
+  const f=inp.files[0]; if(!f) return;
+  const img=new Image(); img.onload=()=>{
+    const m=1280, r=Math.min(1,m/Math.max(img.width,img.height));
+    const c=document.createElement("canvas"); c.width=img.width*r; c.height=img.height*r;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{pending=b; showForm(b)},"image/jpeg",0.8);
+  }; img.src=URL.createObjectURL(f); inp.value="";
+}
+const DIKT=[["de-DE","Deutsch"],["vi-VN","Tiếng Việt"],["pt-PT","Português"],["ar-SA","العربية"],["es-ES","Español"],["uk-UA","Українська"],["en-GB","English"]];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function showForm(b){
+  const auf=cfg.aufgaben_an&&cfg.aufgaben.length?`<select id="auf"><option value="">📌 Zu welchem Auftrag? (frei)</option>${cfg.aufgaben.map(a=>`<option>${esc(a)}</option>`).join("")}</select>`:"";
+  const dl=({vi:"vi-VN",pt:"pt-PT",ar:"ar-SA",es:"es-ES",uk:"uk-UA",en:"en-GB"})[me.lang]||"de-DE";
+  const mic=cfg.diktat_an&&SR?`<div class="row" style="align-items:center"><button class="b s" id="micb" onclick="mic()" style="flex:2">🎤 Sprechen</button>
+    <select id="dl" style="flex:3">${DIKT.map(([v,n])=>`<option value="${v}" ${v===dl?"selected":""}>${n}</option>`).join("")}</select></div>`:"";
+  $("#prev").innerHTML=`<img src="${URL.createObjectURL(b)}" style="width:100%;border-radius:8px;margin-top:8px">${auf}
+    <textarea id="cap" rows="2" placeholder="Was zeigt das Foto? (z. B. Schaufenster, Preisschild …)"></textarea>${mic}
+    <button class="b" onclick="send()">Hochladen</button>`;
+}
+let rec=null;
+function mic(){
+  if(rec){rec.stop();return}
+  const lang=$("#dl").value; rec=new SR(); rec.lang=lang; rec.interimResults=false; rec.continuous=false;
+  $("#micb").textContent="⏹ Ich höre zu …";
+  rec.onresult=async e=>{
+    let t=[...e.results].map(r=>r[0].transcript).join(" ").trim(); if(!t) return;
+    if(cfg.diktat_uebersetzen&&!lang.startsWith("de")){
+      try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${encodeURIComponent(lang.slice(0,2)+"|de")}`);
+        const j=await r.json(); const d=j.responseData?.translatedText; if(d) t+="\n🇩🇪 "+d}catch(_){}}
+    const c=$("#cap"); if(c) c.value=(c.value?c.value+" ":"")+t;
+  };
+  rec.onerror=e=>toast("Mikrofon: "+(e.error==="not-allowed"?"nicht erlaubt":e.error));
+  rec.onend=()=>{rec=null;const b=$("#micb");if(b)b.textContent="🎤 Sprechen"};
+  try{rec.start()}catch(e){rec=null}
+}
+const netErr=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test(e?.message||"");
+async function upload(it){
+  const up=await sb.storage.from("fotos").upload(it.pfad,it.blob,{contentType:"image/jpeg",upsert:true});
+  if(up.error) return up.error;
+  const bild=sb.storage.from("fotos").getPublicUrl(it.pfad).data.publicUrl;
+  const row={klasse:it.klasse,autor:it.autor,text:it.text,bild,pfad:it.pfad,created_at:it.ts};
+  if(it.aufgabe) row.aufgabe=it.aufgabe;
+  if(it.moder) row.freigegeben=false;
+  const r=await sb.from("posts").insert(row);
+  return r.error||null;
+}
+async function send(){
+  if(!pending) return;
+  const rnd=Date.now()+"_"+Math.random().toString(36).slice(2,8);
+  const it={id:rnd,blob:pending,klasse:me.code,autor:me.name,text:($("#cap")?.value||"").trim(),aufgabe:$("#auf")?.value||"",ts:new Date().toISOString(),pfad:`${me.code}/${rnd}.jpg`,moder:!!cfg.moderation_an};
+  toast("Lädt hoch…");
+  const err=await upload(it);
+  if(!err){pending=null;$("#prev").innerHTML="";toast(it.moder?"Hochgeladen ✔ – wartet auf Freigabe":"Hochgeladen ✔");return load()}
+  if(cfg.offline_an&&netErr(err)){
+    try{await qPut(it);pending=null;$("#prev").innerHTML="";toast("Kein Netz – das Foto wird später automatisch gesendet 📤");return updQueue()}catch(e){}
+  }
+  toast("Fehler: "+err.message);
+}
+
+// ===== Offline-Zwischenspeicher (IndexedDB) =====
+function qdb(){return new Promise((ok,no)=>{const r=indexedDB.open("fotoapp",1);r.onupgradeneeded=()=>r.result.createObjectStore("q",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function qop(mode,fn){const d=await qdb();return new Promise((ok,no)=>{const t=d.transaction("q",mode),s=t.objectStore("q"),r=fn(s);t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})}
+const qPut=it=>qop("readwrite",s=>s.put(it)), qAll=()=>qop("readonly",s=>s.getAll()), qDel=id=>qop("readwrite",s=>s.delete(id));
+async function updQueue(){
+  let n=0;try{n=(await qAll()).filter(x=>x.klasse===me?.code).length}catch(e){}
+  const e=$("#queueinfo"); if(e) e.innerHTML=n?`<div class="warn">📤 ${n} Foto${n>1?"s":""} warte${n>1?"n":"t"} auf Netz und werden automatisch gesendet. <button class="ok" onclick="flushQueue()">Jetzt versuchen</button></div>`:"";
+}
+let flushing=false;
+async function flushQueue(){
+  if(flushing||!me) return; flushing=true;
+  try{
+    const all=(await qAll()).filter(x=>x.klasse===me.code); let sent=0;
+    for(const it of all){const err=await upload(it); if(err){if(netErr(err)) break; else continue} await qDel(it.id); sent++}
+    if(sent){toast(`${sent} Foto${sent>1?"s":""} nachträglich gesendet ✔`);load()}
+  }catch(e){}
+  flushing=false; updQueue();
+}
+addEventListener("online",flushQueue);
+
+// ===== Feed =====
+async function cleanup(){
+  if(cleaned||!cfg.auto_loeschen_an) return; cleaned=true;
+  const cut=new Date(Date.now()-Math.max(7,+cfg.auto_loeschen_tage||28)*864e5).toISOString();
+  const r=await sb.from("posts").select("id,pfad").eq("klasse",me.code).lt("created_at",cut);
+  if(r.error||!r.data.length) return;
+  await sb.storage.from("fotos").remove(r.data.map(x=>x.pfad));
+  await sb.from("posts").delete().in("id",r.data.map(x=>x.id));
+  toast(`${r.data.length} alte${r.data.length>1?"":"s"} Foto${r.data.length>1?"s":""} automatisch gelöscht`);
+}
+async function load(){
+  if(!me||!$("#list")) return;
+  await loadCfg(); await cleanup();
+  const p=await sb.from("posts").select("*").eq("klasse",me.code).order("created_at",{ascending:false});
+  if(p.error) return $("#list").textContent="Fehler: "+p.error.message;
+  const ids=p.data.map(x=>x.id);
+  const [cm,lk]=ids.length?await Promise.all([
+    sb.from("comments").select("*").in("post_id",ids).order("created_at"),
+    sb.from("likes").select("*").in("post_id",ids)]):[{data:[]},{data:[]}];
+  DATA={posts:p.data,cm:cm.data||[],lk:lk.data||[]};
+  render(); if(flushing===false) updQueue();
+}
+function render(){
+  if(!$("#list")) return;
+  const {posts,cm,lk}=DATA;
+  const sicht=posts.filter(x=>x.freigegeben!==false||teacher||x.autor===me.name);
+  const warten=posts.filter(x=>x.freigegeben===false);
+  $("#pend").innerHTML=teacher&&warten.length?`<div class="warn">⏳ ${warten.length} Foto${warten.length>1?"s":""} warte${warten.length>1?"n":"t"} auf deine Freigabe. <button class="ok" onclick="freigeben(null)">Alle freigeben</button></div>`:"";
+  const fe=$("#flt");
+  if(cfg.aufgaben_an&&cfg.aufgaben.length){
+    const opts=["",...cfg.aufgaben];
+    fe.innerHTML=`<select onchange="filterAuftrag=this.value;render()">${opts.map(a=>`<option value="${esc(a)}" ${a===filterAuftrag?"selected":""}>${a?"📌 "+esc(a):"Alle Aufträge"}</option>`).join("")}</select>`;
+  } else {fe.innerHTML="";filterAuftrag=""}
+  const list=sicht.filter(x=>!filterAuftrag||x.aufgabe===filterAuftrag);
+  const open=document.activeElement?.id, val=document.activeElement?.value;
+  const tb = t => me.lang ? `<button class="tr" data-t="${esc(t)}" onclick="tr(this)" title="übersetzen">🌐</button>` : "";
+  $("#list").innerHTML = list.length ? list.map(x=>{
+    const cs=cm.filter(c=>c.post_id==x.id), ls=lk.filter(l=>l.post_id==x.id);
+    const mine=ls.some(l=>l.autor==me.name), wait=x.freigegeben===false;
+    return `<div class="card"><img class="foto" src="${esc(x.bild)}" loading="lazy">
+    <div class="pad"><div class="meta"><b>${esc(x.autor)}</b> · ${new Date(x.created_at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+    ${wait?` <span class="badge">⏳ wartet auf Freigabe</span>`:""}
+    ${teacher&&wait?`<button class="ok" onclick="freigeben('${x.id}')">✔ freigeben</button>`:""}
+    ${teacher?`<button class="x" onclick="delPost('${x.id}','${esc(x.pfad)}')">löschen</button>`:""}</div>
+    ${x.aufgabe?`<div><span class="chip">📌 ${esc(x.aufgabe)}</span></div>`:""}
+    ${x.text?`<p style="white-space:pre-line">${esc(x.text)} ${tb(x.text)}</p>`:""}
+    <button class="like" onclick="like('${x.id}',${mine})">${mine?"❤️":"🤍"}</button> ${ls.length}
+    ${cs.map(c=>`<div class="c"><b>${esc(c.autor)}</b>${esc(c.text)} ${tb(c.text)}${teacher?` <button class="x" onclick="delC('${c.id}')">✕</button>`:""}<span class="tlt"></span></div>`).join("")}
+    <div class="row cf"><input id="k${x.id}" placeholder="Kommentar…" onkeydown="if(event.key=='Enter')com('${x.id}')">
+    <button class="b" style="flex:0 0 60px" onclick="com('${x.id}')">➤</button></div></div></div>`}).join("")
+    : `<p style="text-align:center;color:#666">${filterAuftrag?"Noch keine Fotos zu diesem Auftrag.":"Noch keine Fotos. Mach das erste! 📷"}</p>`;
+  if(open&&$("#"+open)){$("#"+open).value=val;$("#"+open).focus()}
+}
+async function freigeben(id){
+  const q=sb.from("posts").update({freigegeben:true}).eq("klasse",me.code);
+  const r=await (id?q.eq("id",id):q.eq("freigegeben",false));
+  if(r.error) return toast("Fehler: "+r.error.message); toast("Freigegeben ✔"); load();
+}
+// Übersetzung nur auf Wunsch (🌐), läuft über den kostenlosen Dienst MyMemory; Text wird dabei an diesen Dienst gesendet.
+async function tr(btn){
+  const out = btn.parentElement.querySelector(".tlt") || btn.parentElement.querySelector(".ptr") || (()=>{const s=document.createElement("span");s.className="ptr";btn.parentElement.appendChild(s);return s})();
+  if(out.dataset.open){ out.textContent=""; delete out.dataset.open; return; }
+  out.textContent="übersetze…"; out.dataset.open="1";
+  try{
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(btn.dataset.t)}&langpair=${encodeURIComponent("Autodetect|"+me.lang)}`);
+    const j = await r.json();
+    out.textContent = "→ " + (j.responseData?.translatedText || "Übersetzung nicht möglich");
+  }catch(e){ out.textContent="Übersetzung nicht möglich (keine Verbindung)"; }
+}
+async function com(id){const i=$("#k"+id),t=i.value.trim();if(!t)return;
+  const r=await sb.from("comments").insert({post_id:id,autor:me.name,text:t});
+  if(r.error)return toast(r.error.message);load()}
+async function like(id,mine){
+  if(mine) await sb.from("likes").delete().eq("post_id",id).eq("autor",me.name);
+  else await sb.from("likes").insert({post_id:id,autor:me.name}); load()}
+function lehrer(){if(teacher){teacher=false;drawTb();toast("Lehrermodus aus");return render()}
+  if(prompt("PIN")===LEHRER_PIN){teacher=true;drawTb();toast("Lehrermodus an");render()}else toast("Falsche PIN")}
+async function delPost(id,pfad){if(!confirm("Foto löschen?"))return;
+  await sb.storage.from("fotos").remove([pfad]);await sb.from("posts").delete().eq("id",id);load()}
+async function delC(id){await sb.from("comments").delete().eq("id",id);load()}
+
+// ===== Einstellungen (nur Lehrermodus) =====
+function openSet(){
+  $("#set")?.remove();
+  const d=document.createElement("div"); d.id="set"; d.className="ov";
+  const o=(k,t,s)=>`<label class="opt"><input type="checkbox" id="${k}" ${cfg[k]?"checked":""}><span><b>${t}</b><small>${s}</small></span></label>`;
+  d.innerHTML=`<div class="bar"><b>⚙️ Einstellungen · ${esc(me.code.toUpperCase())}</b><button onclick="saveSet()">💾 Speichern</button><button onclick="$('#set').remove()">✕</button></div>
+  <div class="in"><div class="card pad"><p style="margin-top:0;color:#555">Gilt für die Klasse <b>${esc(me.code.toUpperCase())}</b> und wird bei den Schülern innerhalb von etwa 15 Sekunden wirksam.</p>
+  ${o("aufgaben_an","📌 Fotoaufträge","Schüler wählen beim Hochladen einen Auftrag. Im Feed kann nach Auftrag gefiltert werden.")}
+  <div class="sub"><small>Ein Auftrag pro Zeile:</small><textarea id="aufgaben" rows="5" placeholder="Schaufenster fotografieren&#10;Preisschild mit Mengenangabe&#10;Werbung am Eingang">${esc((cfg.aufgaben||[]).join("\n"))}</textarea></div>
+  ${o("moderation_an","✅ Freigabe durch mich","Neue Fotos sind erst sichtbar, wenn du sie freigibst. Die Schüler sehen ihr eigenes Foto mit dem Hinweis „wartet auf Freigabe“.")}
+  ${o("auswertung_an","📊 Auswertungsansicht","Knopf 📊 im Lehrermodus: Fotos nach Auftrag, Schüler oder Datum, Beamer-Show und PDF.")}
+  ${o("zip_an","⬇️ ZIP-Download","Knopf ⬇️ im Lehrermodus: alle freigegebenen Fotos mit Beschriftungen als ZIP-Datei.")}
+  ${o("offline_an","📤 Offline-Zwischenspeicher","Bei schlechtem Netz speichert das Handy das Foto und sendet es automatisch später.")}
+  ${o("diktat_an","🎤 Sprachaufnahme","Schüler sprechen ihre Beschreibung ein, das Handy schreibt den Text. Der Knopf erscheint nur, wenn der Browser das kann.")}
+  ${o("diktat_uebersetzen","🇩🇪 Gesprochenes ins Deutsche übersetzen","Hängt an den diktierten Text eine deutsche Übersetzung an (Dienst MyMemory, der Text wird dafür dorthin gesendet).")}
+  ${o("auto_loeschen_an","🗑️ Fotos automatisch löschen","Alte Fotos dieser Klasse werden beim Öffnen der App endgültig gelöscht.")}
+  <div class="sub"><small>Löschen nach (Tagen, 7–365):</small><input id="tage" type="number" min="7" max="365" value="${+cfg.auto_loeschen_tage||28}"></div>
+  <button class="b" onclick="saveSet()">💾 Speichern</button></div></div>`;
+  document.body.appendChild(d);
+}
+async function saveSet(){
+  const n={...cfg};
+  ["aufgaben_an","moderation_an","auswertung_an","zip_an","offline_an","diktat_an","diktat_uebersetzen","auto_loeschen_an"].forEach(k=>n[k]=$("#"+k).checked);
+  n.aufgaben=$("#aufgaben").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  n.auto_loeschen_tage=Math.max(7,Math.min(365,parseInt($("#tage").value)||28));
+  if(n.aufgaben_an&&!n.aufgaben.length) return toast("Bitte mindestens einen Auftrag eintragen");
+  if(n.auto_loeschen_an&&!confirm(`Fotos, die älter als ${n.auto_loeschen_tage} Tage sind, werden endgültig gelöscht. Wirklich?`)) return;
+  const r=await sb.from("einstellungen").upsert({klasse:me.code,daten:n,updated_at:new Date().toISOString()});
+  if(r.error) return toast("Speichern nicht möglich ("+r.error.message+"). Bitte setup.sql in Supabase erneut ausführen.");
+  cfg=n; cleaned=false; $("#set").remove(); drawTb(); toast("Gespeichert ✔"); load();
+}
+
+// ===== Auswertung, Beamer-Show, ZIP =====
+let evMode="auftrag", shows=[], showI=0, showT=null;
+const approved=()=>DATA.posts.filter(p=>p.freigegeben!==false);
+function groups(mode){
+  const ps=approved().slice().sort((a,b)=>a.created_at<b.created_at?-1:1), m=new Map();
+  const key=p=>mode==="auftrag"?(p.aufgabe||"Ohne Auftrag"):mode==="schueler"?p.autor:new Date(p.created_at).toLocaleDateString("de-DE");
+  ps.forEach(p=>{const k=key(p);if(!m.has(k))m.set(k,[]);m.get(k).push(p)});
+  const arr=[...m.entries()];
+  if(mode==="auftrag"){const o=cfg.aufgaben||[];arr.sort((a,b)=>{const ia=o.indexOf(a[0]),ib=o.indexOf(b[0]);return (ia<0?999:ia)-(ib<0?999:ib)})}
+  if(mode==="schueler") arr.sort((a,b)=>a[0].localeCompare(b[0],"de"));
+  return arr;
+}
+function openEval(){
+  if(!$("#ev")){const d=document.createElement("div");d.id="ev";d.className="ov";document.body.appendChild(d)}
+  renderEval();
+}
+function renderEval(){
+  const g=groups(evMode); shows=g.flatMap(([k,l])=>l); let i=0;
+  const sel=(v,t)=>`<option value="${v}" ${evMode===v?"selected":""}>${t}</option>`;
+  $("#ev").innerHTML=`<div class="bar"><b>📊 ${esc(me.code.toUpperCase())}</b>
+    <select onchange="evMode=this.value;renderEval()">${sel("auftrag","nach Auftrag")}${sel("schueler","nach Schüler")}${sel("zeit","nach Datum")}</select>
+    <button onclick="playShow(0)">▶ Beamer</button><button onclick="printEval()">🖨️ PDF</button>${cfg.zip_an?'<button onclick="zipAlle()">⬇️ ZIP</button>':""}<button onclick="$('#ev').remove()">✕</button></div>
+  <div class="in"><h2 style="margin-top:0">Exkursions-Fotos ${esc(me.code.toUpperCase())}</h2>
+  ${g.length?g.map(([k,l])=>`<h3>${esc(k)} <small style="color:#666;font-weight:400">(${l.length})</small></h3><div class="egrid">${l.map(p=>{
+    const n=lk_(p.id),c=DATA.cm.filter(x=>x.post_id==p.id).length,idx=i++;
+    return `<figure><img src="${esc(p.bild)}" loading="lazy" onclick="playShow(${idx})"><figcaption><b>${esc(p.autor)}</b> ${esc(p.text||"")}<br>❤ ${n} · 💬 ${c}</figcaption></figure>`}).join("")}</div>`).join("")
+    :`<p>Noch keine freigegebenen Fotos.</p>`}</div>`;
+}
+const lk_=id=>DATA.lk.filter(l=>l.post_id==id).length;
+function printEval(){document.body.classList.add("pe");const off=()=>{document.body.classList.remove("pe");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(()=>window.print(),50)}
+function playShow(i){
+  if(!shows.length) return toast("Noch keine freigegebenen Fotos");
+  showI=i; if(!$("#show")){const s=document.createElement("div");s.id="show";document.body.appendChild(s)} drawShow();
+}
+function drawShow(){
+  const p=shows[showI];
+  $("#show").innerHTML=`<img src="${esc(p.bild)}"><div class="cap">${p.aufgabe?`<div style="opacity:.7;font-size:.7em">📌 ${esc(p.aufgabe)}</div>`:""}<b>${esc(p.autor)}</b> ${esc(p.text||"")} <span style="opacity:.6">· ❤ ${lk_(p.id)} · ${showI+1}/${shows.length}</span></div>
+  <div class="ctl"><button onclick="stepShow(-1)">◀</button><button onclick="autoShow()" id="pl">${showT?"⏸":"▶ Auto"}</button><button onclick="stepShow(1)">▶</button><button onclick="closeShow()">✕</button></div>`;
+}
+function stepShow(d){showI=(showI+d+shows.length)%shows.length;drawShow()}
+function autoShow(){if(showT){clearInterval(showT);showT=null}else showT=setInterval(()=>stepShow(1),7000);drawShow()}
+function closeShow(){clearInterval(showT);showT=null;$("#show")?.remove()}
+addEventListener("keydown",e=>{if(!$("#show"))return;if(e.key==="ArrowRight"||e.key===" ")stepShow(1);else if(e.key==="ArrowLeft")stepShow(-1);else if(e.key==="Escape")closeShow()});
+
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0};
+function makeZip(files){ // ZIP ohne Kompression (JPEG ist schon komprimiert), Dateinamen UTF-8
+  const enc=new TextEncoder(), parts=[], cen=[], d=new Date(); let off=0;
+  const dt=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), dd=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){
+    const nm=enc.encode(f.name), crc=crc32(f.data), sz=f.data.length, lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(lh.buffer,nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(ch.buffer,nm); off+=30+nm.length+sz;
+  }
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:"application/zip"});
+}
+const safe=s=>String(s||"").replace(/[\\/:*?"<>|\r\n]+/g,"_").trim().slice(0,50)||"_";
+async function zipAlle(){
+  const ps=approved().slice().sort((a,b)=>a.created_at<b.created_at?-1:1);
+  if(!ps.length) return toast("Noch keine freigegebenen Fotos");
+  const enc=new TextEncoder(), files=[], lines=[]; let fehler=0;
+  for(let i=0;i<ps.length;i++){
+    const p=ps[i]; toast(`ZIP wird vorbereitet … ${i+1}/${ps.length}`);
+    try{
+      const r=await fetch(p.bild); if(!r.ok) throw 0; const data=new Uint8Array(await r.arrayBuffer());
+      const t=new Date(p.created_at), st=t.toISOString().slice(0,10)+"_"+String(t.getHours()).padStart(2,"0")+String(t.getMinutes()).padStart(2,"0");
+      const nm=`${safe(p.aufgabe||"Ohne Auftrag")}/${st}_${safe(p.autor)}_${i+1}.jpg`;
+      files.push({name:nm,data});
+      const cs=DATA.cm.filter(c=>c.post_id==p.id).map(c=>`    Kommentar ${c.autor}: ${c.text}`).join("\n");
+      lines.push(`${nm}\n  ${p.autor}: ${(p.text||"").replace(/\n/g," ")}\n  Likes: ${lk_(p.id)}${cs?"\n"+cs:""}\n`);
+    }catch(e){fehler++}
+  }
+  files.push({name:"Beschriftungen.txt",data:enc.encode(`Exkursions-Fotos ${me.code.toUpperCase()}\n\n`+lines.join("\n"))});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(makeZip(files));
+  a.download=`Exkursionsfotos_${safe(me.code)}_${new Date().toISOString().slice(0,10)}.zip`; document.body.appendChild(a); a.click(); a.remove();
+  toast(fehler?`ZIP fertig, ${fehler} Foto(s) konnten nicht geladen werden`:"ZIP fertig ✔");
+}
+(me && (!urlCode || urlCode===me.code)) ? feed() : start();
+</script></body></html>
