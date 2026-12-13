@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Herr Lund ist seit acht Wochen krank.", "f": "Wer zahlt Herrn Lund ab der 7. Woche?", "o": ["Die Krankenkasse (Krankengeld)", "Der Arbeitgeber (Entgeltfortzahlung)", "Die Rentenversicherung", "Die Agentur für Arbeit"], "r": 0, "e": "Die ersten 6 Wochen zahlt der Betrieb. Danach zahlt die Krankenkasse Krankengeld.", "tr": {"es": {"situation": "El señor Lund está enfermo desde hace ocho semanas.", "f": "¿Quién le paga al señor Lund desde la 7.ª semana?", "o": ["La caja de enfermedad (subsidio por enfermedad)", "El empresario (pago continuado)", "El seguro de pensiones", "La Agencia de Empleo"], "e": "Las primeras 6 semanas paga la empresa. Después la caja de enfermedad paga el subsidio."}}}, {"typ": "mc", "situation": "Mia ist seit Montag krank.", "f": "Ab wann braucht Mia spätestens eine ärztliche Krankschreibung?", "o": ["Ab dem 4. Kalendertag", "Ab dem 1. Tag immer", "Ab der 2. Woche", "Nie"], "r": 0, "e": "Gesetzlich ab dem 4. Kalendertag – der Betrieb darf sie auch früher verlangen.", "tr": {"es": {"situation": "Mia está enferma desde el lunes.", "f": "¿Desde cuándo necesita Mia como muy tarde un certificado médico de baja?", "o": ["Desde el 4.º día natural", "Siempre desde el 1.er día", "Desde la 2.ª semana", "Nunca"], "e": "Por ley desde el 4.º día natural; la empresa puede pedirlo antes."}}}, {"typ": "mc", "f": "Wer ist in der Familienversicherung kostenlos mitversichert?", "o": ["Kinder ohne eigenes Einkommen", "Alle Verwandten", "Nur Ehepartner mit hohem Gehalt", "Niemand"], "r": 0, "e": "Kinder und Ehepartner ohne (oder mit geringem) eigenem Einkommen sind beitragsfrei mitversichert.", "tr": {"es": {"f": "¿Quién está asegurado gratis en el seguro familiar?", "o": ["Hijos sin ingresos propios", "Todos los parientes", "Solo cónyuges con sueldo alto", "Nadie"], "e": "Hijos y cónyuges sin ingresos (o con pocos) están asegurados sin cuota."}}}, {"typ": "mc", "f": "Wer legt den Pflegegrad fest?", "o": ["Der Medizinische Dienst", "Der Hausarzt allein", "Die Familie", "Der Arbeitgeber"], "r": 0, "e": "Der Medizinische Dienst begutachtet und legt den Pflegegrad fest.", "tr": {"es": {"f": "¿Quién fija el grado de dependencia (Pflegegrad)?", "o": ["El Servicio Médico (Medizinischer Dienst)", "Solo el médico de cabecera", "La familia", "El empresario"], "e": "El Servicio Médico evalúa y fija el grado de dependencia."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["caja del seguro de dependencia (Pflegekasse)", "automáticamente", "grado de dependencia (Pflegegrad)", "aportación propia", "subsidio por enfermedad (Krankengeld)", "voluntariamente"];
   var TEXT = ["La entidad del seguro de dependencia es la ", ". Quien tiene seguro médico público, tiene ", " seguro de dependencia. El ", " determina la cantidad de las prestaciones. En una residencia suele quedar una alta ", "."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

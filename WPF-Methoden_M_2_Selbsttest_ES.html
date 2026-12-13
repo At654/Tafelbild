@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Bringe die 5-Gang-Lesetechnik in die richtige Reihenfolge.", "schritte": ["Überfliegen: Überschrift, Anfang, Ende, Bilder", "Fragen an den Text stellen", "Gründlich lesen und Absätze gliedern", "Schlüsselwörter markieren und zusammenfassen", "Prüfen, ob die Fragen beantwortet sind, und wiederholen"], "e": "Erst den Überblick, dann Fragen, dann gründlich lesen, markieren und zum Schluss wiederholen.", "tr": {"es": {"f": "Ordena la técnica de lectura en 5 pasos.", "schritte": ["Leer por encima: título, inicio, final, imágenes", "Hacer preguntas al texto", "Leer a fondo y dividir en párrafos", "Marcar palabras clave y resumir", "Comprobar si las preguntas tienen respuesta y repasar"], "e": "Primero la visión general, luego preguntas, lectura a fondo, marcar y al final repasar."}}}, {"typ": "mc", "f": "Wie viel eines Textes solltest du ungefähr markieren?", "o": ["Höchstens ein Zehntel", "Die Hälfte", "Alles", "Nichts"], "r": 0, "e": "Wer alles markiert, findet das Wichtige nicht mehr.", "tr": {"es": {"f": "¿Cuánto de un texto deberías marcar más o menos?", "o": ["Como máximo una décima parte", "La mitad", "Todo", "Nada"], "e": "Quien marca todo ya no encuentra lo importante."}}}, {"typ": "mc", "f": "Was ist ein Schlüsselwort?", "o": ["Ein Wort, ohne das der Satz seinen Sinn verliert", "Das längste Wort im Satz", "Jedes Fremdwort", "Das erste Wort im Absatz"], "r": 0, "e": "Schlüsselwörter tragen die wichtigste Information.", "tr": {"es": {"f": "¿Qué es una palabra clave?", "o": ["Una palabra sin la que la frase pierde su sentido", "La palabra más larga de la frase", "Cualquier palabra extranjera", "La primera palabra del párrafo"], "e": "Las palabras clave llevan la información más importante."}}}, {"typ": "mc", "situation": "In einer Prüfungsaufgabe steht: „Nennen Sie zwei Vorteile der Kartenzahlung. (2 Punkte)“", "f": "Was ist wichtig?", "o": ["Genau zwei Vorteile nennen – Stichworte reichen", "Möglichst viele Vorteile aufschreiben", "Nachteile nennen", "Eine Zeichnung machen"], "r": 0, "e": "Die Aufgabe genau lesen: Zahl und Operator zeigen, was verlangt ist.", "tr": {"es": {"situation": "En una tarea de examen pone: «Nombre dos ventajas del pago con tarjeta. (2 puntos)»", "f": "¿Qué es importante?", "o": ["Nombrar exactamente dos ventajas; bastan palabras clave", "Escribir el mayor número posible de ventajas", "Nombrar desventajas", "Hacer un dibujo"], "e": "Leer bien la tarea: el número y el operador muestran lo que se pide."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["título", "palabras clave", "palabras propias", "operador", "palabras extranjeras"];
   var TEXT = ["Al leer por encima, primero miro el ", ". Al leer a fondo, subrayo en cada párrafo como máximo dos ", ". El resumen lo escribo con ", ". En una tarea de examen me fijo sobre todo en el ", ", porque me dice lo que tengo que hacer."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

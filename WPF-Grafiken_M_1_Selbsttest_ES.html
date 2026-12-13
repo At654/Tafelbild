@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "f": "Wie hoch war der Umsatz 2025?", "o": ["450.000 €", "450 €", "4.500 €", "45.000 €"], "r": 0, "e": "Die Einheit steht im Titel: „in Tausend €“ → 450 × 1.000 = 450.000 €.", "bild": "<svg viewBox=\"0 0 440 240\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"system-ui,Arial,sans-serif\" role=\"img\" aria-label=\"Säulendiagramm Umsatz\">\n<text x=\"220\" y=\"18\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Umsatz der Hafenhaus GmbH (in Tausend €)</text>\n<line x1=\"50\" y1=\"200\" x2=\"420\" y2=\"200\" stroke=\"#333\"/><line x1=\"50\" y1=\"200\" x2=\"50\" y2=\"30\" stroke=\"#333\"/>\n<g font-size=\"11\" fill=\"#555\" text-anchor=\"end\"><text x=\"44\" y=\"204\">0</text><text x=\"44\" y=\"144\">200</text><text x=\"44\" y=\"84\">400</text></g>\n<g fill=\"#1F4E79\"><rect x=\"80\" y=\"80\" width=\"60\" height=\"120\"/><rect x=\"180\" y=\"65\" width=\"60\" height=\"135\"/><rect x=\"280\" y=\"50\" width=\"60\" height=\"150\"/></g>\n<g font-size=\"13\" text-anchor=\"middle\"><text x=\"110\" y=\"74\">400</text><text x=\"210\" y=\"59\">450</text><text x=\"310\" y=\"44\">500</text>\n<text x=\"110\" y=\"218\">2024</text><text x=\"210\" y=\"218\">2025</text><text x=\"310\" y=\"218\">2026</text></g></svg>", "tr": {"es": {"f": "¿Cuánto fue la facturación en 2025?", "e": "La unidad está en el título: «in Tausend €» (en miles de €) → 450 × 1.000 = 450.000 €."}}}, {"typ": "mc", "f": "Welches Diagramm zeigt eine Entwicklung über die Zeit am besten?", "o": ["Liniendiagramm", "Kreisdiagramm", "Schaubild mit Kästen", "Tabelle ohne Zahlen"], "r": 0, "e": "Linien zeigen den Verlauf. Kreise zeigen Anteile an einem Ganzen.", "tr": {"es": {"f": "¿Qué gráfico muestra mejor una evolución en el tiempo?", "o": ["Gráfico de líneas", "Gráfico circular", "Esquema con cajas", "Tabla sin números"], "e": "Las líneas muestran la evolución. Los círculos muestran partes de un todo."}}}, {"typ": "mc", "f": "Was prüfst du beim Grafik-Check zuerst?", "o": ["Den Titel", "Die Farbe", "Die Schriftart", "Die Seitenzahl"], "r": 0, "e": "Titel → Einheit → Legende → Quelle.", "tr": {"es": {"f": "¿Qué compruebas primero al revisar un gráfico?", "o": ["El título", "El color", "El tipo de letra", "El número de página"], "e": "Título → unidad → leyenda → fuente."}}}, {"typ": "mc", "f": "Wozu dient die Legende?", "o": ["Sie zeigt, welches Muster oder welche Farbe zu welcher Reihe gehört.", "Sie nennt den Verfasser.", "Sie ist nur Dekoration.", "Sie zeigt die Seitenzahl."], "r": 0, "e": "Die Legende erklärt Farben und Muster.", "tr": {"es": {"f": "¿Para qué sirve la leyenda?", "o": ["Muestra qué patrón o color pertenece a cada serie.", "Nombra al autor.", "Es solo decoración.", "Muestra el número de página."], "e": "La leyenda explica colores y patrones."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["título", "unidad", "leyenda", "fuente", "columna"];
   var TEXT = ["El ", " dice de qué se trata. La ", " muestra si son euros, unidades o porcentajes. La ", " explica los dibujos. La ", " indica quién ha recogido los datos."];
   var LP = 6;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

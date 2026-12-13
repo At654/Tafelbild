@@ -86,6 +86,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -105,6 +110,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "rechnen", "situation": "Frau Schulz verdient 1.800,00 € brutto. Ihr Anteil zur Rentenversicherung beträgt 9,3 %.", "f": "Wie viel Rentenversicherung wird Frau Schulz abgezogen?", "loesung": 167.4, "weg": "1.800,00 € × 9,3 : 100 = 167,40 €", "einheit": "€", "tol": 0.01, "tr": {"es": {"situation": "La señora Schulz gana 1.800,00 € brutos. Su parte del seguro de pensiones es del 9,3 %.", "f": "¿Cuánto se le descuenta para el seguro de pensiones?"}}}, {"typ": "rechnen", "situation": "Das Bruttogehalt von Herrn Lund steigt um 150,00 €.", "f": "Wie viel Euro mehr Rentenbeitrag (9,3 %) wird abgezogen?", "loesung": 13.95, "weg": "150,00 € × 9,3 : 100 = 13,95 €", "einheit": "€", "tol": 0.01, "tr": {"es": {"situation": "El sueldo bruto del señor Lund sube 150,00 €.", "f": "¿Cuántos euros más de cuota de pensiones (9,3 %) se descuentan?"}}}, {"typ": "mc", "f": "Welchen Beitrag zieht der Betrieb NICHT vom Gehalt ab?", "o": ["Unfallversicherung", "Krankenversicherung", "Rentenversicherung", "Arbeitslosenversicherung"], "r": 0, "e": "Die Unfallversicherung zahlt der Arbeitgeber allein.", "tr": {"es": {"f": "¿Qué cuota NO descuenta la empresa del sueldo?", "o": ["Seguro de accidentes", "Seguro de enfermedad", "Seguro de pensiones", "Seguro de desempleo"], "e": "El seguro de accidentes lo paga solo el empresario."}}}, {"typ": "mc", "f": "Was ist das Nettogehalt?", "o": ["Brutto minus Steuern und Sozialversicherungsbeiträge", "Brutto plus Arbeitgeberanteil", "Das Gehalt vor allen Abzügen", "Nur die Lohnsteuer"], "r": 0, "e": "Netto = der Betrag, der aufs Konto kommt.", "tr": {"es": {"f": "¿Qué es el sueldo neto?", "o": ["Bruto menos impuestos y cuotas sociales", "Bruto más la parte del empresario", "El sueldo antes de descuentos", "Solo el impuesto sobre el salario"], "e": "Neto = la cantidad que llega a la cuenta."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -114,7 +123,7 @@
   var SPEICHER = ["bruto", "trabajador", "redondear", "neto", "empleador", "sumar"];
   var TEXT = ["La cotización se calcula a partir del ", ". Solo se descuenta la parte del ", ". El resultado hay que ", " a céntimos. Lo que queda después de todos los descuentos es el ", "."];
   var LP = 5;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -165,6 +174,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

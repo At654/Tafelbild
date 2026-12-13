@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Bringe die Teile einer Präsentation in die richtige Reihenfolge.", "schritte": ["Einstieg: Begrüßung, Thema, Überblick", "Hauptteil mit rotem Faden", "Schluss: Zusammenfassung, Dank, Fragen"], "e": "Der Schluss bleibt am längsten im Gedächtnis.", "tr": {"es": {"f": "Ordena las partes de una presentación.", "schritte": ["Inicio: saludo, tema, visión general", "Parte principal con hilo conductor", "Final: resumen, agradecimiento, preguntas"], "e": "El final es lo que más tiempo se recuerda."}}}, {"typ": "mc", "situation": "Mia hat ihre Folien in 12-pt-Schreibschrift auf dunkelrotem Hintergrund gestaltet.", "f": "Was rätst du Mia?", "o": ["Schrift Arial mindestens 24 pt, wenig Text, leicht getönter Hintergrund", "Kleine Schreibschrift auf dunkelrotem Grund", "Möglichst viel Text", "Gar keine Folien"], "r": 0, "e": "Folien müssen auch in der letzten Reihe gut lesbar sein.", "tr": {"es": {"situation": "Mia ha hecho sus diapositivas con letra cursiva de 12 pt sobre fondo rojo oscuro.", "f": "¿Qué le aconsejas a Mia?", "o": ["Letra Arial de al menos 24 pt, poco texto, fondo ligeramente tintado", "Letra cursiva pequeña sobre fondo rojo oscuro", "Mucho texto", "Ninguna diapositiva"], "e": "Las diapositivas deben leerse bien también en la última fila."}}}, {"typ": "mc", "f": "Was ist das wichtigste Mittel der Körpersprache beim Präsentieren?", "o": ["Blickkontakt", "Hände in den Taschen", "Auf die Folie schauen", "Schnell sprechen"], "r": 0, "e": "Blickkontakt bindet die Zuhörer.", "tr": {"es": {"f": "¿Cuál es el medio más importante del lenguaje corporal al presentar?", "o": ["El contacto visual", "Las manos en los bolsillos", "Mirar la diapositiva", "Hablar rápido"], "e": "El contacto visual mantiene la atención del público."}}}, {"typ": "mc", "f": "Wofür steht das „I“ in der SIE-Analyse?", "o": ["Interessen der Zuhörer", "Inhalt der Folien", "Internet", "Information des Lehrers"], "r": 0, "e": "Bei der Vorbereitung denkt man vor allem an die Zuhörer: Situation, Interessen, Erwartungen.", "tr": {"es": {"f": "¿Qué significa la «I» en el análisis SIE?", "o": ["Intereses del público", "Contenido de las diapositivas", "Internet", "Información del profesor"], "e": "Al preparar se piensa sobre todo en el público: situación, intereses, expectativas."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["inicio", "cuerpo", "cierre", "público", "diapositivas"];
   var TEXT = ["Una presentación tiene tres partes: el ", ", el ", " y el ", ". Al prepararla se piensa sobre todo en el ", "."];
   var LP = 0;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

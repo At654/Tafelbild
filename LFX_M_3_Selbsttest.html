@@ -87,6 +87,11 @@
     <div id="rech"></div>
     </div>
     <div class="schaetz">Bevor du auswertest: Wie viele der 11 Punkte hast du wohl? <input type="number" id="schaetzung" min="0" max="11" style="width:80px"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 5: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -106,6 +111,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Am Regal steht bei Kaffee nicht nur der Preis der Packung, sondern auch der Preis je kg.", "f": "Welche Vorschrift schützt die Kunden hier?", "o": ["Preisangabenverordnung (Grundpreis)", "Jugendarbeitsschutzgesetz", "Betriebsverfassungsgesetz", "Arbeitszeitgesetz"], "r": 0, "e": "Der Grundpreis (z. B. je kg) macht Packungen vergleichbar."}, {"typ": "mc", "situation": "Ein Kunde hat im Onlineshop der Hafenhaus GmbH eine Jacke bestellt und möchte sie zurückgeben.", "f": "Welches Recht hat der Kunde?", "o": ["14 Tage Widerrufsrecht", "Kein Recht, gekauft ist gekauft", "Nur Gutschein", "Umtausch nur mit Kassenbon im Laden"], "r": 0, "e": "Beim Online-Kauf gilt ein 14-tägiges Widerrufsrecht."}, {"typ": "mc", "f": "Wer berät Verbraucher unabhängig?", "o": ["Die Verbraucherzentrale", "Der Hersteller", "Der Verkäufer mit Provision", "Die Werbeagentur"], "r": 0, "e": "Verbraucherzentralen sind unabhängig."}, {"typ": "mc", "f": "Welchen Nutzen haben Testergebnisse (z. B. Stiftung Warentest)?", "o": ["Der Markt wird überschaubarer.", "Die Preise steigen.", "Waren werden verboten.", "Kein Nutzen"], "r": 0, "e": "Tests helfen Kunden beim Vergleichen."}], "teil": 5};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -116,7 +125,7 @@
   var TEXT = ["Durch Testergebnisse wird der Markt ", ". Grundpreise stehen in der ", "."];
   var LP = 3;
   var RECH = [];
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + RECH.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + RECH.length + (window.__pt?window.__pt.total:0);
   function zahl(s){s=String(s).replace(/\s/g,"").replace(/€|EUR|Stück|Stk|Tage|%/gi,"");if(s.indexOf(",")>=0){s=s.replace(/\./g,"").replace(",",".");}var v=parseFloat(s);return isNaN(v)?null:v;}
   if(RECH.length){document.getElementById("rechteil").style.display="block";var rb=document.getElementById("rech");
     RECH.forEach(function(q,i){var d=document.createElement("div");d.className="frage";
@@ -177,6 +186,7 @@
       else{ft="Rechenfehler – vergleiche deinen Rechenweg Schritt für Schritt";(q.falsch||[]).forEach(function(w){if(Math.abs(v-w[0])<=Math.max(tol,0.005))ft=w[1];});}
       det.push({t:"Teil 4, Rechnung "+(i+1),ok:ok,loesung:String(q.anzeige||q.r).replace(".",",")+" "+(q.einheit||""),erkl:q.weg||"",ft:ft});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

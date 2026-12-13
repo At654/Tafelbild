@@ -79,6 +79,11 @@
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Sara möchte sich auf die Klassenarbeit zu den Ausbildungsrechten vorbereiten.", "f": "Welche Lernmethode hilft Sara am meisten?", "o": ["Sich selbst abfragen, z. B. mit Lernkarten", "Das Heft fünfmal durchlesen", "Alles bunt markieren", "In der Nacht vorher alles lernen"], "r": 0, "e": "Abrufen (sich selbst testen) wirkt am besten. Wiederlesen fühlt sich nur gut an."}, {"typ": "mc", "f": "Was bedeutet „verteilt lernen“?", "o": ["Den Stoff auf mehrere kurze Einheiten an verschiedenen Tagen verteilen", "Alles an einem Tag lernen", "Den Stoff an Freunde verteilen", "Nur in der Schule lernen"], "r": 0, "e": "Kurze Einheiten an mehreren Tagen bleiben besser im Langzeitgedächtnis."}, {"typ": "mc", "situation": "In der Prüfung steht: „Nennen Sie drei Feedbackregeln. (3 Punkte)“", "f": "Was ist richtig?", "o": ["Drei Stichworte reichen.", "Ich schreibe eine ganze Seite.", "Ich nenne fünf Regeln, sicher ist sicher.", "Ich lasse die Aufgabe weg."], "r": 0, "e": "„Nennen“ verlangt nur eine Aufzählung. Mehr als verlangt bringt keine Punkte."}, {"typ": "mc", "f": "Was verlangt der Operator „erläutern“?", "o": ["Erklären und ein Beispiel geben", "Nur ein Wort aufschreiben", "Ankreuzen", "Abschreiben"], "r": 0, "e": "Erläutern = erklären + Beispiel. Nennen = aufzählen."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["Arbeitsgedächtnis", "Langzeitgedächtnis", "abfragen", "verteilt", "markieren"];
   var TEXT = ["Neues landet zuerst im ", ", das nur wenig halten kann. Damit es im ", " bleibt, muss ich es benutzen. Am besten ist es, mich selbst zu ", ". Außerdem lerne ich lieber ", " in kurzen Einheiten als alles am Abend vorher."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];

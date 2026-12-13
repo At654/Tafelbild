@@ -246,6 +246,11 @@ button.zweit::before{background:var(--d-blau)}
     <p class="hinweis">Setze in jede Lücke das passende Wort. Ein Wort bleibt übrig. Ein Punkt pro Lücke.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -264,6 +269,10 @@ button.zweit::before{background:var(--d-blau)}
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "rechnen", "situation": "4 kg Kartoffeln kosten 7,60 €.", "f": "Wie viel kosten 6 kg Kartoffeln?", "loesung": 11.4, "weg": "7,60 € : 4 kg = 1,90 € je kg → 1,90 € × 6 = 11,40 €", "einheit": "€", "tol": 0.01}, {"typ": "rechnen", "situation": "Eine Packung Kaffee mit 400 g kostet 3,60 €. Am Regal muss der Grundpreis je kg stehen.", "f": "Wie hoch ist der Grundpreis je kg?", "loesung": 9.0, "weg": "3,60 € : 400 g × 1.000 g = 9,00 € je kg", "einheit": "€", "tol": 0.01}, {"typ": "rechnen", "situation": "Eine Kundin bestellt an der Wursttheke 300 g Aufschnitt. 1 kg kostet 14,90 €.", "f": "Was kosten 300 g Aufschnitt?", "loesung": 4.47, "weg": "14,90 € je kg × 0,3 kg = 4,47 €", "einheit": "€", "tol": 0.01}, {"typ": "mc", "f": "Warum steht der Grundpreis am Regal?", "o": ["Damit Kunden verschiedene Packungsgrößen vergleichen können", "Damit der Händler mehr verdient", "Weil er schöner aussieht", "Weil er den Rabatt anzeigt"], "r": 0, "e": "Die Preisangabenverordnung verlangt den Grundpreis (z. B. je kg oder je l) zum Vergleich."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -273,7 +282,7 @@ button.zweit::before{background:var(--d-blau)}
   var SPEICHER = ["bekannt", "teilen", "1", "malnehmen", "addieren"];
   var TEXT = ["Im ersten Satz schreibe ich, was ", " ist. Dann muss ich ", ", um auf ", " zu kommen. Zum Schluss muss ich ", ", um auf die gesuchte Menge zu kommen."];
   var LP = 2;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -321,6 +330,7 @@ button.zweit::before{background:var(--d-blau)}
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
