@@ -79,6 +79,11 @@
     <p class="hinweis">Pon en cada hueco la palabra correcta. Sobra una palabra. Un punto por hueco.</p>
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Evaluar</button>
   </form>
   <div id="ergebnis">
@@ -97,6 +102,10 @@
     <button type="button" id="nochmal" class="zweit">Empezar el test otra vez</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Ein Kunde bezahlt in der Hafenhaus GmbH seinen Einkauf mit Kreditkarte.", "f": "Welcher Strom im Wirtschaftskreislauf ist das?", "o": ["Geldstrom vom Haushalt zum Unternehmen (Konsumausgaben)", "Güterstrom zum Unternehmen", "Geldstrom zum Haushalt (Lohn)", "Güterstrom zum Haushalt"], "r": 0, "e": "Der Kunde zahlt für Waren: Geld fließt zum Unternehmen.", "tr": {"es": {"situation": "Un cliente paga su compra en Hafenhaus GmbH con tarjeta de crédito.", "f": "¿Qué flujo del circuito económico es?", "o": ["Flujo de dinero del hogar a la empresa (gastos de consumo)", "Flujo de bienes hacia la empresa", "Flujo de dinero hacia el hogar (salario)", "Flujo de bienes hacia el hogar"], "e": "El cliente paga por mercancía: el dinero va a la empresa."}}}, {"typ": "mc", "f": "Welcher Strom ist der Gegenstrom zur Arbeitsleistung?", "o": ["Löhne und Gehälter", "Konsumgüter", "Konsumausgaben", "Steuern"], "r": 0, "e": "Geld fließt immer gegen die Leistung.", "tr": {"es": {"f": "¿Qué flujo es el contrario al trabajo realizado?", "o": ["Salarios y sueldos", "Bienes de consumo", "Gastos de consumo", "Impuestos"], "e": "El dinero siempre va en sentido contrario a la prestación."}}}, {"typ": "mc", "f": "Was zeigt der Schnittpunkt von Angebots- und Nachfragekurve?", "o": ["Den Gleichgewichtspreis", "Den höchsten Preis", "Den Angebotsüberschuss", "Die Kosten"], "r": 0, "e": "Im Schnittpunkt sind Angebot und Nachfrage gleich.", "tr": {"es": {"f": "¿Qué muestra el punto de corte de las curvas de oferta y demanda?", "o": ["El precio de equilibrio", "El precio más alto", "El exceso de oferta", "Los costes"], "e": "En el punto de corte oferta y demanda son iguales."}}}, {"typ": "mc", "f": "Welche Diagrammart passt, um die Kundenzahlen von sechs Tagen zu vergleichen?", "o": ["Säulendiagramm", "Kreisdiagramm", "Schaubild mit Pfeilen", "Gar keines"], "r": 0, "e": "Säulen eignen sich zum Vergleichen von Werten.", "tr": {"es": {"f": "¿Qué tipo de gráfico sirve para comparar el número de clientes de seis días?", "o": ["Gráfico de columnas", "Gráfico circular", "Esquema con flechas", "Ninguno"], "e": "Las columnas sirven para comparar valores."}}}], "sprache": "es", "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -106,7 +115,7 @@
   var SPEICHER = ["mercancía", "flechas", "tipo de línea", "punto de corte", "leyenda"];
   var TEXT = ["El dinero siempre va en sentido contrario a la ", ". En el esquema sigue las ", " y comprueba el ", ". En el diagrama de mercado, el ", " muestra el precio de equilibrio."];
   var LP = 6;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -154,6 +163,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Parte 3, hueco "+(i+1),ok:ok,loesung:w,erkl:""});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
