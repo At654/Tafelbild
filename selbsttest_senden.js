@@ -104,8 +104,9 @@
       var ok=!!k.querySelector('.ok');
       var label=deutsch(k).replace(/[\s:·,–-]+$/,'');
       var it={t:label.slice(0,120),ok:ok};
-      var mm=label.match(/^Teil 1, Frage (\d+)$/);
+      var mm=label.match(/^Teil 1, Frage (\d+)$/),m4=label.match(/^Teil (\d+), Aufgabe (\d+)$/);
       if(mm&&mcTexte[mm[1]-1])it.f=deutsch(mcTexte[mm[1]-1]).slice(0,200);
+      else if(m4){var pa=document.querySelector('[data-st-frage="'+m4[1]+'-'+m4[2]+'"] p.txt');if(pa)it.f=deutsch(pa).slice(0,200);}
       items.push(it);
     }
     if(isNaN(punkte))punkte=items.filter(function(x){return x.ok;}).length;
