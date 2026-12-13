@@ -119,7 +119,7 @@ function showQR(){
 function toast(t){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000)}
 
 // ===== Einstellungen der Lehrkraft (pro Klasse in Supabase) =====
-const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28,push_an:false,push_modus:"alle",collage_an:true,collagen:[],frage_an:false,frage:""};
+const DEF={aufgaben_an:false,aufgaben:[],moderation_an:false,auswertung_an:true,zip_an:true,offline_an:true,diktat_an:true,diktat_uebersetzen:false,auto_loeschen_an:false,auto_loeschen_tage:28,push_an:false,push_modus:"alle",collage_an:true,collagen:[],frage_an:false,frage:"",live:null};
 let cfg={...DEF}, DATA={posts:[],cm:[],lk:[]}, filterAuftrag="", cleaned=false;
 async function loadCfg(){
   const r=await sb.from("einstellungen").select("daten").eq("klasse",me.code).maybeSingle();
@@ -269,7 +269,7 @@ function render(){
   const sicht=posts.filter(x=>x.freigegeben!==false||teacher||x.autor===me.name);
   const warten=posts.filter(x=>x.freigegeben===false);
   $("#pend").innerHTML=teacher&&warten.length?`<div class="warn">⏳ ${warten.length} Foto${warten.length>1?"s":""} warte${warten.length>1?"n":"t"} auf deine Freigabe. <button class="ok" onclick="freigeben(null)">Alle freigeben</button></div>`:"";
-  $("#coll").innerHTML=collHtml();
+  $("#coll").innerHTML=collHtml(); drawLive();
   const fe=$("#flt");
   if(cfg.aufgaben_an&&cfg.aufgaben.length){
     const opts=["",...cfg.aufgaben];
@@ -298,10 +298,57 @@ function render(){
 // ===== Collagen der Lehrkraft (Schüleransicht) + Abstimmungsfrage =====
 function collHtml(){
   const fr=cfg.frage_an&&cfg.frage?`<div class="card pad" style="background:#fdf2f8;border:1px solid #f9a8d4">🗳️ <b>${esc(cfg.frage)}</b><br><small>Vergib dein ❤ bei den Fotos, die dir am besten gefallen.</small></div>`:"";
-  return fr+(cfg.collagen||[]).map((c,i)=>`<div class="card"><img class="foto" src="${esc(c.bild)}" onclick="viewColl(${i})">
+  return liveHtml()+fr+(cfg.collagen||[]).map((c,i)=>`<div class="card"><img class="foto" src="${esc(c.bild)}" onclick="viewColl(${i})">
     <div class="pad"><b>🖼️ ${esc(c.titel||"Collage")}</b> <span class="meta">· ${new Date(c.ts).toLocaleDateString("de-DE")}</span>
     <div class="row"><button class="b s" onclick="viewColl(${i})">🔍 Vergrößern</button><button class="b s" onclick="saveColl(${i})">⬇ Speichern</button></div>
     ${teacher?`<button class="x" onclick="delColl(${i})">Collage löschen</button>`:""}</div></div>`).join("");
+}
+// ===== Live-Collage: Schüler sehen die Collage, kommentieren die Fotos und laden eigene Bilder hoch (wenn die Lehrkraft es freigibt) =====
+function liveHtml(){
+  const L=cfg.live; if(!L||!L.on) return "";
+  return `<div class="card pad" style="background:#fef2f2;border:2px solid #fca5a5"><b>🔴 Live-Collage: ${esc(L.titel||"")}</b><br><small>${L.kom?"Tippe auf die Fotos und schreibe einen Kommentar.":"Schau dir die Collage an."}${L.up?" Du kannst auch eigene Bilder hinzufügen.":""}</small>
+  <button class="b" onclick="openLive()">👀 Collage öffnen</button></div>`;
+}
+function openLive(){
+  const L=cfg.live; if(!L||!L.on) return; $("#lv")?.remove();
+  const d=document.createElement("div"); d.className="ov"; d.id="lv"; d.style.cssText="z-index:22;background:#111;display:flex;flex-direction:column";
+  document.body.appendChild(d); drawLive(true);
+}
+function drawLive(force){
+  const d=$("#lv"); if(!d) return; const L=cfg.live;
+  if(!L||!L.on){d.remove();$("#lsh")?.remove();return}
+  const sig=[L.ts,L.kom,L.up,DATA.cm.length].join(); if(!force&&d.dataset.sig===sig) return; d.dataset.sig=sig;
+  const sc=d.querySelector(".lvs"), top=sc?sc.scrollTop:0;
+  d.innerHTML=`<div class="bar"><b>🔴 ${esc(L.titel||"Live")}</b><button onclick="load()">🔄</button>${L.up?'<button onclick="liveUp()">📷 Eigenes Bild</button>':""}<button onclick="$('#lv').remove()">✕</button></div>
+  <div class="lvs" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"><div style="position:relative;width:100%"><img src="${esc(L.bild)}" style="width:100%;display:block">
+  ${L.kom?(L.spots||[]).map(s=>{const n=DATA.cm.filter(c=>c.post_id==s.pid).length;
+    return `<button onclick="liveSheet('${esc(s.pid)}')" style="position:absolute;left:${s.x*100}%;top:${s.y*100}%;width:${s.w*100}%;height:${s.h*100}%;background:transparent;border:2px dashed #fff9;border-radius:6px;padding:2px;text-align:right;vertical-align:top;font-size:14px;color:#fff"><span style="background:#000b;border-radius:10px;padding:2px 8px">💬 ${n}</span></button>`}).join(""):""}</div></div>`;
+  const n=d.querySelector(".lvs"); if(n&&top) n.scrollTop=top;
+}
+function liveUp(){$("#lv")?.remove();$("#gal").click()}
+function liveSheet(pid){
+  const p=DATA.posts.find(x=>x.id==pid); if(!p) return; $("#lsh")?.remove();
+  const cs=DATA.cm.filter(c=>c.post_id==pid), ls=DATA.lk.filter(l=>l.post_id==pid), mine=ls.some(l=>l.autor==me.name);
+  const d=document.createElement("div"); d.id="lsh"; d.className="ov"; d.style.cssText="z-index:24;background:#000a;display:flex;align-items:flex-end";
+  const tb = t => me.lang ? `<button class="tr" data-t="${esc(t)}" onclick="tr(this)" title="übersetzen">🌐</button>` : "";
+  d.innerHTML=`<div style="background:#fff;width:100%;max-height:88%;overflow:auto;border-radius:16px 16px 0 0;padding:12px;max-width:560px;margin:0 auto">
+  <div class="row" style="align-items:center"><b>${esc(p.autor)}</b><button class="x" style="text-align:right" onclick="$('#lsh').remove()">✕ Schließen</button></div>
+  <img src="${esc(p.bild)}" style="width:100%;max-height:36vh;object-fit:contain;background:#eee;border-radius:8px">
+  ${p.text?`<p style="white-space:pre-line">${esc(p.text)} ${tb(p.text)}</p>`:""}
+  <button class="like" onclick="liveLike('${esc(pid)}',${mine})">${mine?"❤️":"🤍"}</button> ${ls.length}
+  ${cs.map(c=>`<div class="c"><b>${esc(c.autor)}</b>${esc(c.text)} ${tb(c.text)}<span class="tlt"></span></div>`).join("")}
+  <div class="row"><input id="lvk" placeholder="Dein Kommentar…" onkeydown="if(event.key=='Enter')liveCom('${esc(pid)}')"><button class="b" style="flex:0 0 60px" onclick="liveCom('${esc(pid)}')">➤</button></div></div>`;
+  document.body.appendChild(d);
+}
+async function liveCom(pid){
+  const i=$("#lvk"),t=i.value.trim(); if(!t) return;
+  const r=await sb.from("comments").insert({post_id:pid,autor:me.name,text:t});
+  if(r.error) return toast("Fehler: "+r.error.message);
+  await load(); liveSheet(pid); toast("Kommentar gesendet ✔");
+}
+async function liveLike(pid,mine){
+  if(mine) await sb.from("likes").delete().eq("post_id",pid).eq("autor",me.name); else await sb.from("likes").insert({post_id:pid,autor:me.name});
+  await load(); liveSheet(pid);
 }
 function viewColl(i){
   const c=(cfg.collagen||[])[i]; if(!c) return; $("#cz")?.remove();
