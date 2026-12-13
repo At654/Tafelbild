@@ -1,0 +1,233 @@
+# WiSo 2 – Sozialversicherung, Arbeitsvertrag, Arbeitsschutz (deutsch + spanisch)
+
+beide("WiSo2_M_1", [
+  mc("Welche Versicherung zahlt die Behandlung?", ["Die Krankenversicherung", "Die Unfallversicherung (Berufsgenossenschaft)", "Die Rentenversicherung", "Die Arbeitslosenversicherung"], 0,
+     "Ein privater Unfall in der Freizeit ist kein Arbeitsunfall – zuständig ist die Krankenversicherung.",
+     sit="Kai bricht sich am Wochenende beim Fußball im Verein den Arm."),
+  mc("Wer zahlt die Beiträge zur gesetzlichen Unfallversicherung?", ["Nur der Arbeitgeber", "Nur der Arbeitnehmer", "Beide je zur Hälfte", "Der Staat"], 0,
+     "Die Unfallversicherung (Berufsgenossenschaft) wird allein vom Arbeitgeber bezahlt."),
+  mc("Wer meldet die neue Auszubildende bei der Sozialversicherung an?", ["Der Arbeitgeber bei der Krankenkasse", "Die Auszubildende selbst bei der Rentenversicherung",
+     "Die Berufsschule", "Die IHK"], 0, "Der Betrieb meldet an und überweist den Gesamtsozialversicherungsbeitrag an die Krankenkasse.",
+     sit="Lena beginnt am 1. August ihre Ausbildung bei der Hafenhaus GmbH."),
+  mc("Was bedeutet das Solidaritätsprinzip?", ["Der Beitrag richtet sich nach dem Einkommen, alle bekommen dieselben Leistungen.", "Jeder zahlt gleich viel.",
+     "Nur Kranke zahlen Beiträge.", "Wer mehr zahlt, bekommt bessere Behandlung."], 0, "Starke helfen Schwachen: Beiträge nach Einkommen, Leistungen nach Bedarf."),
+], [
+  T(sit="Kai se rompe el brazo el fin de semana jugando al fútbol en su club.", f="¿Qué seguro paga el tratamiento?",
+    o=["El seguro de enfermedad", "El seguro de accidentes (Berufsgenossenschaft)", "El seguro de pensiones", "El seguro de desempleo"],
+    e="Un accidente privado en el tiempo libre no es un accidente laboral: paga el seguro de enfermedad."),
+  T(f="¿Quién paga las cuotas del seguro legal de accidentes?", o=["Solo el empresario", "Solo el trabajador", "Ambos a medias", "El Estado"],
+    e="El seguro de accidentes (Berufsgenossenschaft) lo paga solo el empresario."),
+  T(sit="Lena empieza su formación en Hafenhaus GmbH el 1 de agosto.", f="¿Quién da de alta a la nueva aprendiz en la Seguridad Social?",
+    o=["El empresario en la caja de enfermedad", "La aprendiz misma en el seguro de pensiones", "La escuela profesional", "La IHK"],
+    e="La empresa da de alta y transfiere la cuota total a la caja de enfermedad."),
+  T(f="¿Qué significa el principio de solidaridad?", o=["La cuota depende del ingreso y todos reciben las mismas prestaciones.", "Todos pagan lo mismo.",
+    "Solo pagan los enfermos.", "Quien paga más recibe mejor tratamiento."], e="Los fuertes ayudan a los débiles: cuotas según ingresos, prestaciones según necesidad."),
+])
+
+beide("WiSo2_M_2", [
+  mc("Wer zahlt Herrn Lund ab der 7. Woche?", ["Die Krankenkasse (Krankengeld)", "Der Arbeitgeber (Entgeltfortzahlung)", "Die Rentenversicherung", "Die Agentur für Arbeit"], 0,
+     "Die ersten 6 Wochen zahlt der Betrieb. Danach zahlt die Krankenkasse Krankengeld.", sit="Herr Lund ist seit acht Wochen krank."),
+  mc("Ab wann braucht Mia spätestens eine ärztliche Krankschreibung?", ["Ab dem 4. Kalendertag", "Ab dem 1. Tag immer", "Ab der 2. Woche", "Nie"], 0,
+     "Gesetzlich ab dem 4. Kalendertag – der Betrieb darf sie auch früher verlangen.", sit="Mia ist seit Montag krank."),
+  mc("Wer ist in der Familienversicherung kostenlos mitversichert?", ["Kinder ohne eigenes Einkommen", "Alle Verwandten", "Nur Ehepartner mit hohem Gehalt", "Niemand"], 0,
+     "Kinder und Ehepartner ohne (oder mit geringem) eigenem Einkommen sind beitragsfrei mitversichert."),
+  mc("Wer legt den Pflegegrad fest?", ["Der Medizinische Dienst", "Der Hausarzt allein", "Die Familie", "Der Arbeitgeber"], 0,
+     "Der Medizinische Dienst begutachtet und legt den Pflegegrad fest."),
+], [
+  T(sit="El señor Lund está enfermo desde hace ocho semanas.", f="¿Quién le paga al señor Lund desde la 7.ª semana?",
+    o=["La caja de enfermedad (subsidio por enfermedad)", "El empresario (pago continuado)", "El seguro de pensiones", "La Agencia de Empleo"],
+    e="Las primeras 6 semanas paga la empresa. Después la caja de enfermedad paga el subsidio."),
+  T(sit="Mia está enferma desde el lunes.", f="¿Desde cuándo necesita Mia como muy tarde un certificado médico de baja?",
+    o=["Desde el 4.º día natural", "Siempre desde el 1.er día", "Desde la 2.ª semana", "Nunca"], e="Por ley desde el 4.º día natural; la empresa puede pedirlo antes."),
+  T(f="¿Quién está asegurado gratis en el seguro familiar?", o=["Hijos sin ingresos propios", "Todos los parientes", "Solo cónyuges con sueldo alto", "Nadie"],
+    e="Hijos y cónyuges sin ingresos (o con pocos) están asegurados sin cuota."),
+  T(f="¿Quién fija el grado de dependencia (Pflegegrad)?", o=["El Servicio Médico (Medizinischer Dienst)", "Solo el médico de cabecera", "La familia", "El empresario"],
+    e="El Servicio Médico evalúa y fija el grado de dependencia."),
+])
+
+beide("WiSo2_M_3", [
+  mc("Was beschreibt der Generationenvertrag?", ["Die heute Arbeitenden zahlen die Renten der heutigen Rentner.", "Jeder spart seine eigene Rente an.",
+     "Die Rentner zahlen für die Jungen.", "Der Arbeitgeber zahlt die ganze Rente."], 0, "Umlageverfahren: Die Beiträge von heute bezahlen die Renten von heute."),
+  mc("Was ist eine Folge des demografischen Wandels?", ["Weniger Beitragszahler je Rentner", "Mehr Beitragszahler je Rentner", "Die Renten steigen automatisch stark",
+     "Niemand braucht mehr Vorsorge"], 0, "Weniger Geburten und längeres Leben → weniger Zahler, mehr Rentner."),
+  mc("Zu welcher Säule der Altersvorsorge gehört das?", ["Zweite Säule: betriebliche Altersvorsorge", "Erste Säule: gesetzliche Rente", "Dritte Säule: private Vorsorge", "Zu keiner"], 0,
+     "Betriebsrente (z. B. über Entgeltumwandlung) = zweite Säule.",
+     sit="Frau Petersen lässt jeden Monat 100 € von ihrem Gehalt in eine Betriebsrente der Hafenhaus GmbH einzahlen."),
+  mc("Welche Leistung zahlt die Rentenversicherung auch?", ["Eine Kur (Rehabilitation), damit man arbeitsfähig bleibt", "Das Arbeitslosengeld",
+     "Die Behandlung beim Zahnarzt", "Das Kindergeld"], 0, "Reha vor Rente: Die Rentenversicherung zahlt auch Kuren."),
+], [
+  T(f="¿Qué describe el contrato entre generaciones?", o=["Los que trabajan hoy pagan las pensiones de los jubilados de hoy.", "Cada uno ahorra su propia pensión.",
+    "Los jubilados pagan por los jóvenes.", "El empresario paga toda la pensión."], e="Sistema de reparto: las cuotas de hoy pagan las pensiones de hoy."),
+  T(f="¿Qué es una consecuencia del cambio demográfico?", o=["Menos cotizantes por jubilado", "Más cotizantes por jubilado", "Las pensiones suben mucho automáticamente",
+    "Nadie necesita previsión"], e="Menos nacimientos y vida más larga → menos cotizantes, más jubilados."),
+  T(sit="La señora Petersen hace que cada mes se ingresen 100 € de su sueldo en una pensión de empresa de Hafenhaus GmbH.", f="¿A qué pilar de la previsión pertenece?",
+    o=["Segundo pilar: previsión de empresa", "Primer pilar: pensión legal", "Tercer pilar: previsión privada", "A ninguno"],
+    e="Pensión de empresa (p. ej. por conversión de sueldo) = segundo pilar."),
+  T(f="¿Qué prestación paga también el seguro de pensiones?", o=["Una cura (rehabilitación) para seguir pudiendo trabajar", "La prestación por desempleo",
+    "El tratamiento en el dentista", "La ayuda por hijos"], e="Rehabilitación antes que pensión: el seguro de pensiones también paga curas."),
+])
+
+beide("WiSo2_M_4", [
+  mc("Was droht Jana?", ["Eine Sperrzeit von 12 Wochen ohne Arbeitslosengeld", "Nichts", "Eine Geldstrafe", "Sie bekommt doppeltes Arbeitslosengeld"], 0,
+     "Wer selbst ohne wichtigen Grund kündigt, bekommt eine Sperrzeit.", sit="Jana kündigt ihre Stelle selbst, ohne wichtigen Grund, und hat noch keine neue Arbeit."),
+  mc("Wann muss sich Lukas spätestens arbeitsuchend melden?", ["Drei Monate vor dem Ende der Ausbildung", "Am letzten Ausbildungstag", "Ein Jahr vorher", "Erst wenn das Geld knapp wird"], 0,
+     "Steht das Ende fest, muss man sich spätestens drei Monate vorher melden – sonst droht eine Sperrzeit.",
+     sit="Lukas weiß seit Januar, dass er nach der Ausbildung Ende Juli nicht übernommen wird."),
+  mc("Welche Leistung hilft dem Betrieb?", ["Kurzarbeitergeld", "Arbeitslosengeld", "Grundsicherung", "Krankengeld"], 0,
+     "Kurzarbeitergeld gleicht vorübergehend weniger Arbeit aus – so muss niemand entlassen werden.",
+     sit="Wegen einer Baustelle vor dem Laden hat die Hafenhaus GmbH drei Monate lang viel weniger Kunden und Arbeit."),
+  mc("Wie hoch ist das Arbeitslosengeld für eine Person ohne Kind?", ["60 % des letzten Nettoentgelts", "100 %", "67 %", "40 %"], 0, "Ohne Kind 60 %, mit Kind 67 %."),
+], [
+  T(sit="Jana deja su trabajo por su cuenta, sin motivo grave, y todavía no tiene otro.", f="¿Qué le puede pasar a Jana?",
+    o=["Un periodo de bloqueo de 12 semanas sin prestación", "Nada", "Una multa", "Recibe el doble de prestación"],
+    e="Quien deja el trabajo sin motivo grave recibe un periodo de bloqueo."),
+  T(sit="Lukas sabe desde enero que no lo contratarán después de la formación a finales de julio.", f="¿Cuándo debe inscribirse Lukas como demandante de empleo como muy tarde?",
+    o=["Tres meses antes del fin de la formación", "El último día de la formación", "Un año antes", "Cuando se le acabe el dinero"],
+    e="Si se conoce el final, hay que inscribirse como mínimo tres meses antes; si no, hay bloqueo."),
+  T(sit="Por unas obras delante de la tienda, Hafenhaus GmbH tiene durante tres meses muchos menos clientes y trabajo.", f="¿Qué prestación ayuda a la empresa?",
+    o=["Prestación por jornada reducida (Kurzarbeitergeld)", "Prestación por desempleo", "Ingreso básico", "Subsidio por enfermedad"],
+    e="La prestación por jornada reducida compensa la falta temporal de trabajo; así nadie es despedido."),
+  T(f="¿Qué cuantía tiene la prestación por desempleo para una persona sin hijos?", o=["60 % del último sueldo neto", "100 %", "67 %", "40 %"], e="Sin hijos 60 %, con hijos 67 %."),
+])
+
+beide("WiSo2_M_5", [
+  mc("Ist das ein Wegeunfall?", ["Ja – der Umweg zur Kita ist mitversichert.", "Nein – Umwege sind nie versichert.", "Nur wenn das Kind dabei ist.", "Nein, das zahlt die Krankenkasse."], 0,
+     "Versichert ist der direkte Weg zur Arbeit, auch Umwege zur Kita oder wegen Fahrgemeinschaft.",
+     sit="Frau Petersen bringt morgens ihre Tochter in die Kita und fährt dann zur Arbeit. Auf dem Weg von der Kita zur Arbeit hat sie einen Unfall."),
+  mc("Zahlt die Berufsgenossenschaft der Hafenhaus GmbH für die Kundin?", ["Nein, Kunden sind nicht über die BG versichert.", "Ja, immer.", "Ja, aber nur zur Hälfte.", "Nur am Samstag."], 0,
+     "Die BG versichert Beschäftigte, nicht Kunden.", sit="Eine Kundin rutscht im Laden auf einer Pfütze aus."),
+  mc("Wohin trägst du die kleine Verletzung ein?", ["Ins Verbandbuch", "Nirgendwo", "In den Kassenbericht", "In den Dienstplan"], 0,
+     "Auch kleine Verletzungen gehören ins Verbandbuch – falls später Folgen auftreten.", sit="Du schneidest dich beim Öffnen eines Kartons leicht in den Finger."),
+  mc("Wann muss der Arbeitgeber eine Unfallanzeige an die BG schicken?", ["Wenn man mehr als 3 Tage arbeitsunfähig ist", "Bei jedem kleinen Kratzer",
+     "Nur bei Todesfällen", "Nie"], 0, "Unfallanzeige bei mehr als drei Tagen Arbeitsunfähigkeit."),
+], [
+  T(sit="La señora Petersen lleva por la mañana a su hija a la guardería y luego va al trabajo. En el camino de la guardería al trabajo tiene un accidente.",
+    f="¿Es un accidente in itinere (Wegeunfall)?", o=["Sí: el desvío a la guardería está asegurado.", "No: los desvíos nunca están asegurados.",
+    "Solo si la niña va con ella.", "No, eso lo paga la caja de enfermedad."], e="Está asegurado el camino directo al trabajo, también desvíos a la guardería o por coche compartido."),
+  T(sit="Una clienta resbala en un charco dentro de la tienda.", f="¿Paga la Berufsgenossenschaft de Hafenhaus GmbH por la clienta?",
+    o=["No, los clientes no están asegurados por la BG.", "Sí, siempre.", "Sí, pero solo la mitad.", "Solo el sábado."], e="La BG asegura a los empleados, no a los clientes."),
+  T(sit="Te cortas un poco el dedo al abrir una caja.", f="¿Dónde anotas la pequeña herida?", o=["En el libro de primeros auxilios (Verbandbuch)", "En ninguna parte",
+    "En el informe de caja", "En el plan de turnos"], e="También las heridas pequeñas van al libro de primeros auxilios, por si hay consecuencias después."),
+  T(f="¿Cuándo debe el empresario enviar una notificación de accidente a la BG?", o=["Si la baja dura más de 3 días", "Por cada arañazo", "Solo si hay muertos", "Nunca"],
+    e="Notificación de accidente cuando la incapacidad dura más de tres días."),
+])
+
+beide("WiSo2_M_6", [
+  rech("Wie viel Rentenversicherung wird Frau Schulz abgezogen?", 167.40, "1.800,00 € × 9,3 : 100 = 167,40 €",
+       sit="Frau Schulz verdient 1.800,00 € brutto. Ihr Anteil zur Rentenversicherung beträgt 9,3 %."),
+  rech("Wie viel Euro mehr Rentenbeitrag (9,3 %) wird abgezogen?", 13.95, "150,00 € × 9,3 : 100 = 13,95 €", sit="Das Bruttogehalt von Herrn Lund steigt um 150,00 €."),
+  mc("Welchen Beitrag zieht der Betrieb NICHT vom Gehalt ab?", ["Unfallversicherung", "Krankenversicherung", "Rentenversicherung", "Arbeitslosenversicherung"], 0,
+     "Die Unfallversicherung zahlt der Arbeitgeber allein."),
+  mc("Was ist das Nettogehalt?", ["Brutto minus Steuern und Sozialversicherungsbeiträge", "Brutto plus Arbeitgeberanteil", "Das Gehalt vor allen Abzügen", "Nur die Lohnsteuer"], 0,
+     "Netto = der Betrag, der aufs Konto kommt."),
+], [
+  T(sit="La señora Schulz gana 1.800,00 € brutos. Su parte del seguro de pensiones es del 9,3 %.", f="¿Cuánto se le descuenta para el seguro de pensiones?"),
+  T(sit="El sueldo bruto del señor Lund sube 150,00 €.", f="¿Cuántos euros más de cuota de pensiones (9,3 %) se descuentan?"),
+  T(f="¿Qué cuota NO descuenta la empresa del sueldo?", o=["Seguro de accidentes", "Seguro de enfermedad", "Seguro de pensiones", "Seguro de desempleo"],
+    e="El seguro de accidentes lo paga solo el empresario."),
+  T(f="¿Qué es el sueldo neto?", o=["Bruto menos impuestos y cuotas sociales", "Bruto más la parte del empresario", "El sueldo antes de descuentos", "Solo el impuesto sobre el salario"],
+    e="Neto = la cantidad que llega a la cuenta."),
+])
+
+beide("WiSo2_M_7", [
+  mc("Was gilt für Mia?", ["Sie hat einen unbefristeten Arbeitsvertrag.", "Sie ist weiter Auszubildende.", "Sie hat keinen Vertrag.", "Sie muss sofort gehen."], 0,
+     "Wer nach der Ausbildung ohne Vereinbarung weiterbeschäftigt wird, hat ein unbefristetes Arbeitsverhältnis.",
+     sit="Mia hat die Prüfung bestanden und arbeitet am nächsten Tag einfach weiter. Es wurde nichts vereinbart."),
+  mc("Welche Frage ist im Vorstellungsgespräch unzulässig?", ["„Planen Sie Kinder?“", "„Warum möchten Sie bei uns arbeiten?“", "„Welche Erfahrungen haben Sie an der Kasse?“",
+     "„Ab wann können Sie anfangen?“"], 0, "Fragen zu Familienplanung oder Schwangerschaft sind unzulässig."),
+  mc("Was muss schriftlich mit Unterschrift vereinbart werden?", ["Die Befristung eines Arbeitsvertrags", "Der ganze Arbeitsvertrag", "Die Pausenzeiten", "Nichts"], 0,
+     "Ein Arbeitsvertrag ist auch mündlich gültig – nur die Befristung braucht die Schriftform."),
+  mc("Wie lange darf ein Vertrag ohne sachlichen Grund höchstens befristet sein?", ["2 Jahre", "6 Monate", "5 Jahre", "Unbegrenzt"], 0,
+     "Ohne sachlichen Grund: höchstens 2 Jahre."),
+], [
+  T(sit="Mia ha aprobado el examen y al día siguiente sigue trabajando. No se acordó nada.", f="¿Qué vale para Mia?",
+    o=["Tiene un contrato de trabajo indefinido.", "Sigue siendo aprendiz.", "No tiene contrato.", "Tiene que irse enseguida."],
+    e="Quien sigue trabajando después de la formación sin acuerdo tiene una relación laboral indefinida."),
+  T(f="¿Qué pregunta no está permitida en la entrevista de trabajo?", o=["«¿Piensa tener hijos?»", "«¿Por qué quiere trabajar con nosotros?»",
+    "«¿Qué experiencia tiene en la caja?»", "«¿Desde cuándo puede empezar?»"], e="Las preguntas sobre planificación familiar o embarazo no están permitidas."),
+  T(f="¿Qué debe acordarse por escrito con firma?", o=["La limitación temporal (Befristung) del contrato", "Todo el contrato de trabajo", "Los horarios de pausa", "Nada"],
+    e="Un contrato de trabajo vale también de palabra; solo la limitación temporal necesita forma escrita."),
+  T(f="¿Cuánto tiempo puede durar como máximo un contrato temporal sin motivo objetivo?", o=["2 años", "6 meses", "5 años", "Sin límite"], e="Sin motivo objetivo: máximo 2 años."),
+])
+
+beide("WiSo2_M_8", [
+  mc("Welche Note bedeutet dieser Satz?", ["Sehr gut", "Gut", "Befriedigend", "Ausreichend"], 0, "„stets zu unserer vollsten Zufriedenheit“ = sehr gut.",
+     sit="Im Arbeitszeugnis von Frau Ahmadi steht: „Sie erledigte ihre Aufgaben stets zu unserer vollsten Zufriedenheit.“"),
+  mc("Welche Pflicht verletzt die Hafenhaus GmbH?", ["Fürsorgepflicht", "Schweigepflicht", "Wettbewerbsverbot", "Arbeitspflicht"], 0,
+     "Der Arbeitgeber muss für sichere Arbeitsmittel sorgen.", sit="Im Lager gibt es nur eine wackelige, kaputte Leiter."),
+  mc("Welche Pflicht verletzt die Verkäuferin?", ["Wettbewerbsverbot", "Fürsorgepflicht", "Vergütungspflicht", "Urlaubspflicht"], 0,
+     "Arbeitnehmer dürfen ihrem Arbeitgeber keine Konkurrenz machen.", sit="Eine Verkäuferin verkauft privat Ware an Kunden der Hafenhaus GmbH."),
+  mc("Wann bekommt man ein qualifiziertes Zeugnis?", ["Wenn man es verlangt", "Immer automatisch", "Nur bei Kündigung durch den Arbeitgeber", "Nie"], 0,
+     "Das qualifizierte Zeugnis beurteilt auch Leistung und Verhalten – auf Verlangen."),
+], [
+  T(sit="En el certificado de trabajo de la señora Ahmadi pone: «Realizó sus tareas siempre a nuestra más plena satisfacción».", f="¿Qué nota significa esta frase?",
+    o=["Muy bien", "Bien", "Satisfactorio", "Suficiente"], e="«stets zu unserer vollsten Zufriedenheit» = muy bien."),
+  T(sit="En el almacén solo hay una escalera rota y que se tambalea.", f="¿Qué deber incumple Hafenhaus GmbH?", o=["Deber de protección (Fürsorgepflicht)",
+    "Deber de secreto", "Prohibición de competencia", "Deber de trabajar"], e="El empresario debe ofrecer medios de trabajo seguros."),
+  T(sit="Una vendedora vende mercancía de forma privada a clientes de Hafenhaus GmbH.", f="¿Qué deber incumple la vendedora?",
+    o=["Prohibición de competencia", "Deber de protección", "Deber de pagar", "Deber de vacaciones"], e="Los trabajadores no pueden hacer competencia a su empresa."),
+  T(f="¿Cuándo se recibe un certificado cualificado?", o=["Cuando se pide", "Siempre automáticamente", "Solo si despide el empresario", "Nunca"],
+    e="El certificado cualificado valora también rendimiento y conducta, si se pide."),
+])
+
+beide("WiSo2_M_9", [
+  mc("Welche Kündigungsfrist gilt?", ["2 Wochen", "4 Wochen zum 15. oder Monatsende", "3 Monate", "Keine Frist"], 0,
+     "In der Probezeit (höchstens 6 Monate) beträgt die Frist 2 Wochen.", sit="Herr Brandt ist seit zwei Monaten bei der Hafenhaus GmbH in der Probezeit."),
+  mc("Bis wann muss Frau Kaya Kündigungsschutzklage erheben?", ["Innerhalb von 3 Wochen nach Zugang der Kündigung", "Innerhalb eines Jahres", "Jederzeit", "Innerhalb von 3 Tagen"], 0,
+     "Klage beim Arbeitsgericht innerhalb von drei Wochen.", sit="Frau Kaya hält ihre Kündigung für ungerecht und will sich wehren."),
+  mc("Welche Art der Kündigung ist das?", ["Betriebsbedingte Kündigung", "Verhaltensbedingte Kündigung", "Personenbedingte Kündigung", "Fristlose Kündigung"], 0,
+     "Gründe im Betrieb (Schließung einer Abteilung) → betriebsbedingt.", sit="Die Hafenhaus GmbH schließt ihre Elektroabteilung und kündigt dort drei Beschäftigten."),
+  mc("In welcher Form muss eine Kündigung erfolgen?", ["Schriftlich mit eigenhändiger Unterschrift", "Per WhatsApp", "Per E-Mail", "Mündlich reicht"], 0,
+     "Kündigungen per E-Mail oder Messenger sind unwirksam."),
+], [
+  T(sit="El señor Brandt lleva dos meses en Hafenhaus GmbH en periodo de prueba.", f="¿Qué plazo de despido vale?", o=["2 semanas", "4 semanas al día 15 o a fin de mes",
+    "3 meses", "Sin plazo"], e="En el periodo de prueba (máximo 6 meses) el plazo es de 2 semanas."),
+  T(sit="La señora Kaya considera injusto su despido y quiere defenderse.", f="¿Hasta cuándo debe presentar la demanda de protección contra el despido?",
+    o=["En 3 semanas desde que recibe el despido", "En un año", "En cualquier momento", "En 3 días"], e="Demanda ante el tribunal laboral en tres semanas."),
+  T(sit="Hafenhaus GmbH cierra su sección de electrónica y despide a tres empleados allí.", f="¿Qué tipo de despido es?",
+    o=["Despido por causas de la empresa", "Despido por conducta", "Despido por causas personales", "Despido sin preaviso"],
+    e="Motivos en la empresa (cierre de una sección) → por causas de la empresa."),
+  T(f="¿En qué forma debe hacerse un despido?", o=["Por escrito con firma de puño y letra", "Por WhatsApp", "Por correo electrónico", "De palabra basta"],
+    e="Los despidos por correo electrónico o mensajería no son válidos."),
+])
+
+beide("WiSo2_M_10", [
+  mc("Was bedeutet ein rundes, blaues Schild?", ["Gebot", "Verbot", "Warnung", "Rettung"], 0,
+     "Rund + blau = Gebot (z. B. Sicherheitsschuhe tragen). Rund + rot = Verbot. Gelbes Dreieck = Warnung. Grünes Rechteck = Rettung."),
+  mc("Was tust du richtig?", ["Den Mangel sofort melden und die Leiter nicht benutzen", "Vorsichtig trotzdem benutzen", "Selbst mit Klebeband reparieren", "Nichts sagen"], 0,
+     "Defekte Arbeitsmittel nicht benutzen und sofort melden.", sit="Im Lager bemerkst du, dass bei der Leiter eine Sprosse locker ist."),
+  mc("Was ist ein Verstoß gegen den Brandschutz?", ["Eine Brandschutztür mit einem Keil offen halten", "Den Feuerlöscher frei zugänglich lassen",
+     "Den Fluchtweg freihalten", "An der Brandschutzübung teilnehmen"], 0, "Brandschutztüren müssen selbstständig schließen können."),
+  mc("Was ist die häufigste Unfallursache im Einzelhandel?", ["Stolpern, Rutschen, Stürzen", "Stromschläge", "Explosionen", "Verbrennungen"], 0,
+     "Darum: Gänge frei halten, Pfützen sofort beseitigen, rutschfeste Schuhe tragen."),
+], [
+  T(f="¿Qué significa una señal redonda y azul?", o=["Obligación", "Prohibición", "Advertencia", "Salvamento"],
+    e="Redonda + azul = obligación (p. ej. llevar calzado de seguridad). Redonda + roja = prohibición. Triángulo amarillo = advertencia. Rectángulo verde = salvamento."),
+  T(sit="En el almacén ves que un peldaño de la escalera está suelto.", f="¿Qué haces correctamente?", o=["Comunicar el defecto enseguida y no usar la escalera",
+    "Usarla con cuidado", "Repararla tú con cinta adhesiva", "No decir nada"], e="No usar medios de trabajo defectuosos y comunicarlo enseguida."),
+  T(f="¿Qué incumple la protección contra incendios?", o=["Mantener abierta una puerta cortafuegos con una cuña", "Dejar el extintor accesible",
+    "Mantener libre la vía de evacuación", "Participar en el simulacro de incendio"], e="Las puertas cortafuegos deben poder cerrarse solas."),
+  T(f="¿Cuál es la causa de accidente más frecuente en el comercio?", o=["Tropezar, resbalar, caer", "Descargas eléctricas", "Explosiones", "Quemaduras"],
+    e="Por eso: pasillos libres, secar charcos enseguida, llevar calzado antideslizante."),
+])
+
+beide("WiSo2_M_11", [
+  mc("Wie viel Pause braucht Lea?", ["60 Minuten", "30 Minuten", "45 Minuten", "15 Minuten"], 0, "Jugendliche: mehr als 6 Stunden Arbeit → 60 Minuten Pause.",
+     sit="Lea (17) arbeitet heute 7 Stunden."),
+  mc("Muss Lea danach noch in den Laden?", ["Nein – einmal pro Woche ist sie nach mehr als 5 Unterrichtsstunden frei.", "Ja, immer.", "Ja, bis 20 Uhr.", "Nur wenn viel los ist."], 0,
+     "Ein Berufsschultag mit mehr als fünf Unterrichtsstunden (je 45 Min.) zählt einmal pro Woche als voller Arbeitstag.",
+     sit="Lea (17) hat am Dienstag 6 Stunden Berufsschule. Es ist ihr erster langer Schultag in dieser Woche."),
+  mc("Wann muss der Betrieb Azubis vor der schriftlichen Abschlussprüfung freistellen?", ["Am Arbeitstag unmittelbar davor", "Eine Woche vorher", "Gar nicht", "Nur bei Jugendlichen unter 16"], 0,
+     "Freistellung am Arbeitstag vor der schriftlichen Abschlussprüfung."),
+  mc("Wie viel Urlaub hat eine 17-Jährige mindestens?", ["25 Werktage", "24 Werktage", "27 Werktage", "30 Werktage"], 0, "Unter 18 zu Jahresbeginn: 25 Werktage."),
+], [
+  T(sit="Lea (17 años) trabaja hoy 7 horas.", f="¿Cuánta pausa necesita Lea?", o=["60 minutos", "30 minutos", "45 minutos", "15 minutos"],
+    e="Jóvenes: más de 6 horas de trabajo → 60 minutos de pausa."),
+  T(sit="Lea (17 años) tiene el martes 6 horas de escuela profesional. Es su primer día largo de escuela esta semana.", f="¿Tiene que ir Lea después a la tienda?",
+    o=["No: una vez por semana queda libre tras más de 5 horas de clase.", "Sí, siempre.", "Sí, hasta las 20:00.", "Solo si hay mucho trabajo."],
+    e="Un día de escuela con más de cinco horas de clase (de 45 min.) cuenta una vez por semana como día completo de trabajo."),
+  T(f="¿Cuándo debe la empresa liberar a los aprendices antes del examen final escrito?", o=["El día laborable inmediatamente anterior", "Una semana antes", "Nunca",
+    "Solo a menores de 16"], e="Liberación el día laborable antes del examen final escrito."),
+  T(f="¿Cuántas vacaciones tiene como mínimo una joven de 17 años?", o=["25 días laborables", "24 días laborables", "27 días laborables", "30 días laborables"],
+    e="Menor de 18 al inicio del año: 25 días laborables."),
+])
