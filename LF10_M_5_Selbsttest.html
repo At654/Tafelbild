@@ -82,6 +82,11 @@
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
     <div class="schaetz">Bevor du auswertest: Wie viele der 16 Punkte hast du wohl? <input type="number" id="schaetzung" min="0" max="16" style="width:80px"></div>
+    <!-- PT-HTML -->
+    <h2>Teil 4: Prüfungstraining</h2>
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
     <button type="button" id="auswerten">Auswerten</button>
   </form>
   <div id="ergebnis">
@@ -101,6 +106,10 @@
     <button type="button" id="nochmal" class="zweit">Test noch einmal starten</button>
   </div>
 </div>
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Ein Kunde bringt nach drei Wochen einen Wasserkocher zurück. Das Gerät schaltet sich nicht mehr ab. Den Kassenbon hat er dabei.", "f": "Welches Recht hat der Kunde zuerst?", "o": ["Nacherfüllung: Er wählt zwischen Reparatur und einem neuen Wasserkocher.", "Sofort das Geld zurück (Rücktritt vom Kaufvertrag).", "Nur einen Gutschein.", "Keines – er muss sich an den Hersteller wenden."], "r": 0, "e": "Zuerst kommt die Nacherfüllung (Nachbesserung oder Ersatzlieferung). Erst wenn sie scheitert: Rücktritt, Minderung, Schadensersatz.", "tipp": "Vertragspartner ist der Händler, nicht der Hersteller."}, {"typ": "mehr", "f": "Welche zwei Aussagen sind richtig?", "o": ["Bei neuer Ware beträgt die Gewährleistungsfrist zwei Jahre ab Übergabe.", "Eine Garantie ist eine freiwillige Leistung.", "Jeder Hersteller muss eine Garantie geben.", "Die Beweislastumkehr gilt nur sechs Monate.", "Die Minderung ist ein vorrangiges Recht."], "r": [0, 1], "e": "Gewährleistung = Gesetz, 2 Jahre. Garantie = freiwillig. Beweislastumkehr seit 2022: 1 Jahr. Minderung ist nachrangig."}, {"typ": "mc", "situation": "Acht Monate nach dem Kauf löst sich bei einem Sessel eine Naht. Der Händler meint, die Kundin habe den Sessel falsch benutzt.", "f": "Wer muss beweisen, ob der Mangel schon beim Kauf da war?", "o": ["Der Händler – im ersten Jahr wird vermutet, dass der Mangel schon beim Kauf da war.", "Die Kundin – sie muss immer alles beweisen.", "Niemand – nach sechs Monaten gibt es keine Rechte mehr.", "Der Hersteller"], "r": 0, "e": "Beweislastumkehr: Zeigt sich der Mangel im ersten Jahr, muss der Händler das Gegenteil beweisen."}, {"typ": "rechnen", "situation": "Eine Kundin hat eine Jacke für 129,90 € gekauft. Sie hat einen kleinen Webfehler. Die Kundin behält die Jacke und bekommt 20 % Minderung.", "f": "Wie viel Euro bekommt die Kundin zurück?", "einheit": "€", "loesung": 25.98, "tol": 0.01, "weg": "129,90 € × 20 : 100 = 25,98 €"}]};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -110,7 +119,7 @@
   var SPEICHER = ["Nacherfüllung", "Kunde", "nachrangig", "freiwillig", "Kulanz"];
   var TEXT = ["Bei einem Mangel kommt zuerst die ", ". Dabei wählt der ", " zwischen Reparatur und neuer Ware. Rücktritt, Minderung und Schadensersatz sind ", ". Eine Garantie ist ", " und geht über die Gewährleistung hinaus."];
   var LP = 4;
-  var TOTAL = MC.length + ZUORD.length + LUECKEN.length;
+  var TOTAL = MC.length + ZUORD.length + LUECKEN.length + (window.__pt?window.__pt.total:0);
   function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   var mcBox=document.getElementById("mc");
@@ -159,6 +168,7 @@
       var ok=v===w; if(ok)punkte++;
       det.push({t:"Teil 3, Lücke "+(i+1),ok:ok,loesung:w,erkl:"",ft:v?"Fachbegriff verwechselt":"nicht beantwortet"});
     });
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
     var proz=Math.round(punkte/TOTAL*100), n=note(proz);
     document.getElementById("notezahl").textContent=n[0];
     document.getElementById("notetext").textContent=n[1];
