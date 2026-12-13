@@ -268,6 +268,15 @@ button.zweit::before{background:var(--d-blau)}
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
 
+    <!-- PT-HTML -->
+
+    <h2>Teil 4: Prüfungstraining</h2>
+
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
+
     <button type="button" id="auswerten">Auswerten</button>
   </form>
 
@@ -290,6 +299,10 @@ button.zweit::before{background:var(--d-blau)}
 
 </div>
 
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "reihe", "f": "Bringe die Phasen der Teamarbeit in die richtige Reihenfolge.", "schritte": ["Zielvereinbarung", "Einzelbeiträge", "Diskussion", "Gemeinsame Lösung", "Präsentation"], "e": "1 Ziel – 2 Beiträge – 3 Diskussion – 4 Lösung – 5 Präsentation."}, {"typ": "mc", "situation": "Marie leitet nächste Woche eine Teamsitzung zur Umgestaltung der Kassenzone.", "f": "Was gehört zur Vorbereitung einer Teamsitzung?", "o": ["Eine Tagesordnung mit Zeitrahmen aufstellen und verschicken", "Ohne Plan anfangen", "Nur die Teamleitung einladen", "Das Protokoll vorher schreiben"], "r": 0, "e": "Eine gute Sitzung braucht eine Tagesordnung und Informationen im Voraus."}, {"typ": "mc", "f": "Welche Protokollart passt, wenn nur die Beschlüsse festgehalten werden sollen?", "o": ["Ergebnisprotokoll", "Verlaufsprotokoll", "Wortprotokoll", "Kein Protokoll"], "r": 0, "e": "Ergebnisprotokoll: nur Ergebnisse. Verlaufsprotokoll: auch der Ablauf der Diskussion."}, {"typ": "mehr", "f": "Welche zwei Regeln gehören zu einer guten Gesprächsführung im Team?", "o": ["Andere ausreden lassen", "Sachlich bleiben", "Wer am lautesten spricht, hat recht", "Kritik persönlich nehmen und zurückschlagen", "Nebenbei telefonieren"], "r": [0, 1], "e": "Ausreden lassen und sachlich bleiben sorgen für eine gute Atmosphäre."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -437,7 +450,9 @@ button.zweit::before{background:var(--d-blau)}
       det.push({ t:"Teil 3, Lücke "+(i+1), ok:ok, frage:"Lücke "+(i+1)+" im Text", loesung: w, erkl:"" });
     });
 
-    var proz = Math.round(punkte / 20 * 100);
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
+
+    var proz = Math.round(punkte / (20+(window.__pt?window.__pt.total:0)) * 100);
     var n = note(proz);
 
     document.getElementById("notezahl").textContent = n[0];
