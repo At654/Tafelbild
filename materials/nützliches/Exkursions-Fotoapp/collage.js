@@ -6,7 +6,7 @@ const W=1600, M=30, G=20, FS=24, LH=30;                 // Brettbreite, Rand, Ab
 const COLORS=["#1d4ed8","#15803d","#b91c1c","#d97706","#7c3aed","#111827"];
 const PAL=["#111827","#dc2626","#ea580c","#facc15","#16a34a","#2563eb","#7c3aed","#db2777","#ffffff"];
 const BGS=["","#fef08a","#ffffff","#bfdbfe","#bbf7d0","#fecaca","#111827"];
-let col=null, sel=null, S=1, zf=1, zc=1, hist=[], drag=null, pres=false, trayF="", saveT=0;
+let book=null, col=null, sel=null, S=1, zf=1, zc=1, hist=[], drag=null, pres=false, trayF="", saveT=0;
 let tool="sel", penC="#dc2626", penW=8, cur=null;
 const IMG=new Map(), IMGS=new Map();
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -15,7 +15,7 @@ const get=id=>col.items.find(i=>i.id===id);
 const post=id=>DATA.posts.find(p=>p.id==id);
 const POS=()=>DATA.posts.filter(p=>p.freigegeben!==false);
 const KEY=()=>"fotoapp_collage_"+me.code;
-const newCol=()=>({v:1,titel:"",items:[],caps:true,likes:false,anon:false,snap:true});
+const newCol=()=>({v:1,name:"",titel:"",items:[],caps:true,likes:false,anon:false,snap:true});
 
 // ---------- Styles ----------
 const css=document.createElement("style");
@@ -57,7 +57,14 @@ css.textContent=`
 .cdot{display:inline-block;width:32px;height:32px;border-radius:50%;border:3px solid #fff;cursor:pointer}
 #cexit{display:none;position:fixed;top:8px;right:8px;z-index:7;background:#0009;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:16px}
 #col.pres #cexit{display:block}
-#col.pres #cbar,#col.pres #ctray,#col.pres #csel{display:none!important}
+#col.pres #cbar,#col.pres #ctray,#col.pres #csel,#col.pres #cpg{display:none!important}
+#cpg{flex:0 0 auto;display:flex;gap:6px;align-items:center;background:#1e40af;padding:5px 10px;overflow-x:auto}
+#cpg button{flex:0 0 auto;background:#fff3;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:14px;white-space:nowrap}
+#cpg button.on{background:#fff;color:#1d4ed8;font-weight:600}
+#cpg i{flex:0 0 1px;align-self:stretch;background:#fff5;margin:0 4px}
+#cpn{display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:7;background:#0009;color:#fff;border-radius:12px;padding:4px 8px;align-items:center;gap:6px}
+#cpn button{background:none;border:0;color:#fff;font-size:22px;padding:6px 12px}
+#col.pres #cpn.m{display:flex}
 #col.pres .ci{cursor:zoom-in}#col.pres .ci.sel{outline:none}
 .cdlg{position:fixed;inset:0;background:#0007;z-index:40;display:flex;align-items:center;justify-content:center;padding:12px}
 .cdb{background:#fff;border-radius:14px;padding:14px;width:min(520px,100%);max-height:96vh;overflow:auto}
@@ -82,15 +89,18 @@ css.textContent=`
 #col.dr #cbd{touch-action:none;cursor:crosshair}
 .cdb label{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:16px}.cdb label input{width:22px;height:22px;margin:0;flex:0 0 auto}
 #cpr{display:none}
-@media print{body.pc>*:not(#cpr){display:none!important}body.pc #cpr{display:block}#cpr img{display:block;margin:0 auto;max-width:100%;max-height:188mm}}
+@media print{body.pc>*:not(#cpr){display:none!important}body.pc #cpr{display:block}#cpr img{display:block;margin:0 auto;max-width:100%;max-height:188mm;break-after:page}#cpr img:last-child{break-after:auto}}
 `;
 document.head.appendChild(css);
 
 // ---------- Zustand ----------
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(KEY())||"null");if(d&&Array.isArray(d.items))return {...newCol(),...d}}catch(e){}return newCol()}
-function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY(),JSON.stringify(col))}catch(e){toast("Entwurf konnte nicht gespeichert werden")}},300)}
+function loadBook(){try{const d=JSON.parse(localStorage.getItem(KEY())||"null");
+ if(d&&Array.isArray(d.pages)&&d.pages.length)return {cur:Math.min(d.cur|0,d.pages.length-1),pages:d.pages.map((p,i)=>({...newCol(),name:"Seite "+(i+1),...p}))};
+ if(d&&Array.isArray(d.items))return {cur:0,pages:[{...newCol(),...d,name:d.name||d.titel||"Seite 1"}]}}catch(e){}
+ return {cur:0,pages:[{...newCol(),name:"Seite 1"}]}}
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY(),JSON.stringify(book))}catch(e){toast("Entwurf konnte nicht gespeichert werden")}},300)}
 function pushHist(){hist.push(JSON.stringify(col));if(hist.length>40)hist.shift()}
-function undo(){if(!hist.length)return toast("Nichts zum Rückgängigmachen");col=JSON.parse(hist.pop());ANON=!!col.anon;sel=null;full();persist()}
+function undo(){if(!hist.length)return toast("Nichts zum Rückgängigmachen");col=JSON.parse(hist.pop());book.pages[book.cur]=col;ANON=!!col.anon;sel=null;full();persist()}
 
 // ---------- Bilder ----------
 function getImg(url){
@@ -156,11 +166,11 @@ function vis(){const sc=$("#cscroll"),n=(col.items.length%8)*26;return{x:Math.ro
 // ---------- Oberfläche ----------
 function init(){
   if(!me||!teacher) return toast("Bitte zuerst den Lehrermodus (🔑) einschalten");
-  col=loadDraft();sel=null;hist=[];pres=false;zf=1;trayF="";tool="sel";cur=null;ANON=!!col.anon;
+  book=loadBook();col=book.pages[book.cur];sel=null;hist=[];pres=false;zf=1;trayF="";tool="sel";cur=null;ANON=!!col.anon;
   zc=Math.max(1,...col.items.map(i=>i.z||0))+1;
   $("#col")?.remove();
   const d=document.createElement("div");d.id="col";d.className="ov";
-  d.innerHTML=`<div class="bar" id="cbar"></div><div id="cmain"><div id="ctray"></div><div id="cscroll"><div id="cbw"><div id="cbd"></div></div></div></div><div id="csel"></div><button id="cexit" onclick="COL.pres(false)">✕ Bearbeiten</button><input type="file" id="cfile" accept="image/*,application/pdf,.pdf,.svg" multiple hidden>`;
+  d.innerHTML=`<div class="bar" id="cbar"></div><div id="cpg"></div><div id="cmain"><div id="ctray"></div><div id="cscroll"><div id="cbw"><div id="cbd"></div></div></div></div><div id="csel"></div><div id="cpn"></div><button id="cexit" onclick="COL.pres(false)">✕ Bearbeiten</button><input type="file" id="cfile" accept="image/*,application/pdf,.pdf,.svg" multiple hidden>`;
   document.body.appendChild(d);
   $("#cfile").onchange=e=>{handleFiles([...e.target.files]);e.target.value=""};
   const scr=$("#cscroll");scr.addEventListener("dragover",e=>e.preventDefault());
@@ -169,8 +179,36 @@ function init(){
   full();
   if(!col.items.length) toast("Tippe links auf Fotos, um sie auf die Fläche zu legen – oder „＋ Alle“");
 }
-function full(){drawBar();fit();renderTray();syncSel()}
+function full(){drawBar();drawPages();fit();renderTray();syncSel()}
 function fit(){const sc=$("#cscroll");if(!sc)return;S=Math.max(.15,(sc.clientWidth-24)/W*zf);renderBoard()}
+function drawPages(){
+  const el=$("#cpg");if(!el)return;
+  el.innerHTML=book.pages.map((p,i)=>`<button class="${i===book.cur?"on":""}" onclick="COL.page(${i})">${esc(p.name||"Seite "+(i+1))}</button>`).join("")
+   +`<i></i><button onclick="COL.newPage()" title="Neues Thema auf neuer Seite beginnen – die alten Seiten bleiben">＋ Neue Seite</button><button onclick="COL.renamePage()" title="Seite umbenennen">✏</button><button onclick="COL.dupPage()" title="Seite duplizieren">⧉</button><button onclick="COL.delPage()" title="Seite löschen">🗑</button>`
+   +(book.pages.length>1?`<button onclick="COL.pdfAll()" title="Alle Seiten drucken / als PDF">🖨 Alle Seiten</button>`:"");
+  const n=$("#cpn");if(n){n.classList.toggle("m",book.pages.length>1);n.innerHTML=`<button onclick="COL.page(${book.cur-1})">‹</button><span>${esc(col.name||"")} (${book.cur+1}/${book.pages.length})</span><button onclick="COL.page(${book.cur+1})">›</button>`}
+}
+function gotoPage(i){
+  if(i<0||i>=book.pages.length||i===book.cur)return;
+  persist();book.cur=i;col=book.pages[i];hist=[];sel=null;cur=null;ANON=!!col.anon;
+  if(tool!=="sel")setTool("sel");
+  full();const sc=$("#cscroll");if(sc)sc.scrollTop=0;persist();
+}
+async function newPage(){
+  const n=await ask("Neue Seite – Thema?","Seite "+(book.pages.length+1),{});
+  if(n===null)return;
+  const p={...newCol(),name:n.trim()||"Seite "+(book.pages.length+1),snap:col.snap,caps:col.caps,anon:col.anon};
+  book.pages.push(p);book.cur=book.pages.length-1;col=p;hist=[];sel=null;cur=null;
+  if(tool!=="sel")setTool("sel");
+  full();persist();toast("Neue Seite – die alten bleiben erhalten")
+}
+async function renamePage(){const n=await ask("Seite umbenennen",col.name||"",{});if(n===null)return;col.name=n.trim()||col.name;drawPages();persist()}
+function dupPage(){const p=JSON.parse(JSON.stringify(col));p.name=(col.name||"Seite")+" (Kopie)";book.pages.splice(book.cur+1,0,p);book.cur++;col=p;hist=[];sel=null;full();persist();toast("Seite dupliziert")}
+function delPage(){
+  if(book.pages.length<2){if(!confirm("Das ist die einzige Seite. Inhalt leeren?"))return;pushHist();col.items=[];sel=null;full();persist();return}
+  if(!confirm(`Seite „${col.name}“ endgültig löschen? (Nicht rückgängig zu machen.)`))return;
+  book.pages.splice(book.cur,1);book.cur=Math.min(book.cur,book.pages.length-1);col=book.pages[book.cur];hist=[];sel=null;ANON=!!col.anon;full();persist()
+}
 function drawBar(){
   const tg=(on,k,t,ti)=>`<button class="${on?"on":""}" onclick="COL.tog('${k}')" title="${ti||""}">${t}</button>`;
   const tl=(k,t,ti)=>`<button class="${tool===k?"on":""}" onclick="COL.tool('${k}')" title="${ti}">${t}</button>`;
@@ -508,7 +546,7 @@ async function publishLive(kom,up){
   const u=await sb.storage.from("fotos").upload(pfad,b,{contentType:"image/jpeg",upsert:true});if(u.error)throw u.error;
   const ts=Date.now(),bild=sb.storage.from("fotos").getPublicUrl(pfad).data.publicUrl+"?v="+ts;
   const spots=col.items.filter(i=>i.t==="f"&&i.pid).map(i=>({pid:i.pid,x:+(i.x/W).toFixed(4),y:+(i.y/H).toFixed(4),w:+(i.w/W).toFixed(4),h:+(i.h/H).toFixed(4)}));
-  await saveCfgPatch({live:{on:true,titel:col.titel||"Collage",bild,pfad,ts,kom,up,w:W,h:H,spots}});
+  await saveCfgPatch({live:{on:true,titel:col.titel||col.name||"Collage",bild,pfad,ts,kom,up,w:W,h:H,spots}});
   return true;
 }
 async function liveDlg(){
@@ -733,7 +771,7 @@ async function renderCanvas(scale){
   }
   return c;
 }
-const fname=ext=>`Collage_${safe(me.code)}_${new Date().toISOString().slice(0,10)}.${ext}`;
+const fname=ext=>`Collage_${safe(me.code)}${col.name?"_"+safe(col.name):""}_${new Date().toISOString().slice(0,10)}.${ext}`;
 function dl(b,name){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const blobOf=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
 const maxScale=s=>Math.min(s,5000/boardH());
@@ -746,7 +784,18 @@ async function pdf(){
   if(needPhotos())return;toast("Druckansicht wird erstellt …");
   try{
     const url=(await renderCanvas(maxScale(1.5))).toDataURL("image/jpeg",.92);
-    const d=document.createElement("div");d.id="cpr";d.innerHTML=`<img src="${url}">`;document.body.appendChild(d);
+    printImgs([url])
+  }catch(e){toast("Export nicht möglich: "+(e.message||e))}
+}
+async function pdfAll(){
+  toast("Alle Seiten werden vorbereitet …");const keep=col,urls=[];
+  try{for(const p of book.pages){col=p;if(!p.items.length)continue;urls.push((await renderCanvas(maxScale(1.5))).toDataURL("image/jpeg",.9))}}
+  catch(e){col=keep;return toast("Export nicht möglich: "+(e.message||e))}
+  col=keep;if(!urls.length)return toast("Alle Seiten sind leer");printImgs(urls)
+}
+function printImgs(urls){
+  try{
+    const d=document.createElement("div");d.id="cpr";d.innerHTML=urls.map(u=>`<img src="${u}">`).join("");document.body.appendChild(d);
     const st=document.createElement("style");st.id="cprs";st.textContent="@page{size:A4 landscape;margin:8mm}";document.head.appendChild(st);
     document.body.classList.add("pc");
     addEventListener("afterprint",()=>{d.remove();st.remove();document.body.classList.remove("pc")},{once:true});
@@ -757,13 +806,13 @@ async function share(){
   if(needPhotos())return;toast("Bild wird erstellt …");
   try{
     const b=await blobOf(await renderCanvas(maxScale(1.5)),"image/jpeg",.9),f=new File([b],fname("jpg"),{type:"image/jpeg"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:col.titel||"Collage"});return}catch(e){if(e.name==="AbortError")return}}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:col.titel||col.name||"Collage"});return}catch(e){if(e.name==="AbortError")return}}
     dl(b,fname("jpg"));toast("Teilen geht hier nicht – die Datei wurde stattdessen gespeichert");
   }catch(e){toast("Export nicht möglich: "+(e.message||e))}
 }
 async function send(){
   if(needPhotos())return;
-  const titel=await ask("Titel der Collage",col.titel||("Auswertung "+new Date().toLocaleDateString("de-DE")),{note:`Die Collage wird für alle Schüler der Klasse ${me.code.toUpperCase()} oben in der App sichtbar (zum Vergrößern und Speichern).`});
+  const titel=await ask("Titel der Collage",col.titel||col.name||("Auswertung "+new Date().toLocaleDateString("de-DE")),{note:`Die Collage wird für alle Schüler der Klasse ${me.code.toUpperCase()} oben in der App sichtbar (zum Vergrößern und Speichern).`});
   if(titel===null)return;col.titel=titel;persist();toast("Wird an die Klasse gesendet …");
   try{
     const b=await blobOf(await renderCanvas(maxScale(1.5)),"image/jpeg",.85);
@@ -780,8 +829,8 @@ async function send(){
 }
 
 // ---------- Steuerung ----------
-function reset(){if(!confirm("Neue, leere Collage beginnen? (Mit ↶ holst du die alte zurück.)"))return;pushHist();col.items=[];sel=null;full();persist()}
-function close(){clearTimeout(saveT);try{localStorage.setItem(KEY(),JSON.stringify(col))}catch(e){}document.removeEventListener("keydown",key);document.removeEventListener("paste",onPaste);$("#col")?.remove();ANON=false;col=null}
+function reset(){if(!confirm("Diese Seite leeren? (Mit ↶ holst du die alte zurück.)"))return;pushHist();col.items=[];sel=null;full();persist()}
+function close(){clearTimeout(saveT);try{localStorage.setItem(KEY(),JSON.stringify(book))}catch(e){}document.removeEventListener("keydown",key);document.removeEventListener("paste",onPaste);$("#col")?.remove();ANON=false;col=null}
 function key(e){
   if(!col||!$("#col"))return;
   if(/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName))return;
@@ -794,7 +843,7 @@ addEventListener("pointermove",move);addEventListener("pointerup",up);addEventLi
 addEventListener("resize",()=>{if(col&&$("#col"))fit()});
 function start(){document.addEventListener("keydown",key);document.addEventListener("paste",onPaste);init()}
 
-window.COL={undo,addText,addB,addA,stk,cmp,arr:arrange,tog,zoom:d=>{zf=clamp(zf*(d>0?1.25:.8),.4,2.5);fit()},pres:setPres,
+window.COL={page:gotoPage,newPage,renamePage,dupPage,delPage,pdfAll,undo,addText,addB,addA,stk,cmp,arr:arrange,tog,zoom:d=>{zf=clamp(zf*(d>0?1.25:.8),.4,2.5);fit()},pres:setPres,
   send,png,pdf,share,reset,close,edit,cap,clr,tclr,bgc,bold,fill,sz,del,dup,big:()=>sel&&openShow(sel),
   tool:setTool,pc:c=>{penC=c;syncPen()},pw:w=>{penW=w;syncPen()},shp:addShape,url:()=>addUrl(),file:()=>$("#cfile").click(),live:liveDlg,
   tray:trayClick,all:addAll,flt:v=>{trayF=v;renderTray()},
