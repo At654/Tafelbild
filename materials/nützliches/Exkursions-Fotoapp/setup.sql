@@ -51,3 +51,28 @@ drop policy if exists "fotos hochladen" on storage.objects;
 create policy "fotos hochladen" on storage.objects for insert with check (bucket_id='fotos');
 drop policy if exists "fotos loeschen" on storage.objects;
 create policy "fotos loeschen" on storage.objects for delete using (bucket_id='fotos');
+
+-- ===== Erweiterung: Aufträge, Freigabe, Einstellungen pro Klasse =====
+alter table posts add column if not exists aufgabe text default '';
+alter table posts add column if not exists freigegeben boolean not null default true;
+
+create table if not exists einstellungen (
+  klasse text primary key,
+  daten jsonb not null default '{}'::jsonb,
+  updated_at timestamptz default now()
+);
+alter table einstellungen enable row level security;
+grant select, insert, update on einstellungen to anon, authenticated;
+grant update on posts to anon, authenticated;
+
+drop policy if exists "alle lesen einstellungen" on einstellungen;
+create policy "alle lesen einstellungen" on einstellungen for select using (true);
+drop policy if exists "alle schreiben einstellungen" on einstellungen;
+create policy "alle schreiben einstellungen" on einstellungen for insert with check (true);
+drop policy if exists "alle aendern einstellungen" on einstellungen;
+create policy "alle aendern einstellungen" on einstellungen for update using (true) with check (true);
+drop policy if exists "alle aendern posts" on posts;
+create policy "alle aendern posts" on posts for update using (true) with check (true);
+-- Storage: erneutes Hochladen (Offline-Zwischenspeicher) darf Dateien überschreiben
+drop policy if exists "fotos ueberschreiben" on storage.objects;
+create policy "fotos ueberschreiben" on storage.objects for update using (bucket_id='fotos') with check (bucket_id='fotos');
