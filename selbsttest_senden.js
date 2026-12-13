@@ -1,6 +1,8 @@
 /* Senden-Knopf für Selbsttests: Schüler schicken ihr Ergebnis (auf Wunsch anonym) an die Lehrkraft.
    Einbinden mit <script src="selbsttest_senden.js"></script> vor </body>.
    Liest nach „Auswerten“ das Ergebnis aus der Seite (#punkte, #details .detail .kopfz) und speichert es in Supabase.
+   Mehrsprachige Tests: Der Kasten zeigt unter dem Deutschen die Übersetzung der gerade gewählten Sprache
+   (erkannt über html[data-lang] oder einen gedrückten Sprachknopf .lb/.sp mit data-l).
    Auswertung: Lehreransicht/index.html */
 (function(){
   if(window.__stSenden)return;window.__stSenden=1;
@@ -11,30 +13,66 @@
   var erg=document.getElementById('ergebnis'), ausw=document.getElementById('auswerten');
   if(!erg||!ausw)return;
 
+  /* Reihenfolge: titel, klasse, anonym, mitname, vorname, senden, gesendet, danke, fKlasse, fName, fNetz, info, wird */
+  var K=['titel','klasse','anonym','mitname','vorname','senden','gesendet','danke','fKlasse','fName','fNetz','info','wird'];
+  var TX={
+    de:['📨 Ergebnis an deine Lehrerin senden','Deine Klasse:','anonym senden (ohne Namen)','mit meinem Namen senden','Vorname:','Ergebnis senden','✓ Gesendet','Danke! Dein Ergebnis ist angekommen.','Bitte wähle zuerst deine Klasse aus.','Bitte gib deinen Vornamen ein – oder wähle „anonym senden“.','Das Senden hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal.','Gesendet werden nur: Test, Klasse, Punkte und welche Aufgaben richtig oder falsch waren – bei „anonym“ ohne Namen.','Wird gesendet …'],
+    uk:['Надіслати результат своїй вчительці','Твій клас','надіслати анонімно (без імені)','надіслати з моїм ім’ям','Ім’я','Надіслати результат','Надіслано','Дякуємо! Твій результат отримано.','Спочатку вибери свій клас.','Введи своє ім’я – або вибери «надіслати анонімно».','Не вдалося надіслати. Перевір інтернет і спробуй ще раз.','Надсилаються лише: тест, клас, бали та які завдання правильні чи неправильні – при «анонімно» без імені.','Надсилається …'],
+    ru:['Отправить результат своей учительнице','Твой класс','отправить анонимно (без имени)','отправить с моим именем','Имя','Отправить результат','Отправлено','Спасибо! Твой результат получен.','Сначала выбери свой класс.','Введи своё имя – или выбери «отправить анонимно».','Отправить не удалось. Проверь интернет и попробуй ещё раз.','Отправляются только: тест, класс, баллы и какие задания верны или неверны – при «анонимно» без имени.','Отправляется …'],
+    pt:['Enviar o resultado à tua professora','A tua turma','enviar anonimamente (sem nome)','enviar com o meu nome','Nome próprio','Enviar resultado','Enviado','Obrigado! O teu resultado chegou.','Escolhe primeiro a tua turma.','Escreve o teu nome próprio – ou escolhe «enviar anonimamente».','O envio não funcionou. Verifica a internet e tenta outra vez.','Só é enviado: teste, turma, pontos e que tarefas estavam certas ou erradas – em «anónimo» sem nome.','A enviar …'],
+    es:['Enviar el resultado a tu profesora','Tu clase','enviar de forma anónima (sin nombre)','enviar con mi nombre','Nombre','Enviar resultado','Enviado','¡Gracias! Tu resultado ha llegado.','Primero elige tu clase.','Escribe tu nombre – o elige «enviar de forma anónima».','El envío no ha funcionado. Revisa tu internet e inténtalo otra vez.','Solo se envía: test, clase, puntos y qué tareas estaban bien o mal – con «anónimo» sin nombre.','Enviando …'],
+    ar:['أرسل نتيجتك إلى معلّمتك','صفّك','إرسال بدون اسم','إرسال مع اسمي','الاسم الأول','إرسال النتيجة','تم الإرسال','شكرًا! وصلت نتيجتك.','اختر صفّك أولًا.','اكتب اسمك الأول – أو اختر «إرسال بدون اسم».','لم ينجح الإرسال. تحقّق من الإنترنت وحاول مرة أخرى.','يُرسَل فقط: الاختبار والصف والنقاط وأيّ المهام كانت صحيحة أو خاطئة – وعند «بدون اسم» لا يُرسَل الاسم.','جارٍ الإرسال …'],
+    vi:['Gửi kết quả cho cô giáo','Lớp của bạn','gửi ẩn danh (không có tên)','gửi kèm tên của tôi','Tên','Gửi kết quả','Đã gửi','Cảm ơn! Kết quả của bạn đã được gửi đến.','Hãy chọn lớp của bạn trước.','Hãy nhập tên của bạn – hoặc chọn «gửi ẩn danh».','Gửi không thành công. Hãy kiểm tra internet và thử lại.','Chỉ gửi: bài kiểm tra, lớp, điểm và câu nào đúng hay sai – nếu chọn «ẩn danh» thì không có tên.','Đang gửi …'],
+    tr:['Sonucunu öğretmenine gönder','Sınıfın','isimsiz gönder (adsız)','adımla gönder','Adın','Sonucu gönder','Gönderildi','Teşekkürler! Sonucun ulaştı.','Önce sınıfını seç.','Adını yaz – ya da «isimsiz gönder» seçeneğini seç.','Gönderme başarısız oldu. İnternetini kontrol et ve tekrar dene.','Yalnızca şunlar gönderilir: test, sınıf, puan ve hangi görevlerin doğru ya da yanlış olduğu – «isimsiz» seçilirse adsız.','Gönderiliyor …']
+  };
+  function roh(k,l){var a=TX[l];return a?a[K.indexOf(k)]:'';}
+  function sprache(){
+    var b=document.querySelector('button.lb[aria-pressed="true"][data-l],button.sp[aria-pressed="true"][data-l]');
+    var l=b?b.getAttribute('data-l'):(document.documentElement.getAttribute('data-lang')||'');
+    return TX[l]&&l!=='de'?l:'';
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function T(k){
+    var l=sprache(),h=esc(roh(k,'de'));
+    if(l)h+='<span class="sttr" lang="'+l+'"'+(l==='ar'?' dir="rtl"':'')+'>'+esc(roh(k,l))+'</span>';
+    return h;
+  }
+
   var st=document.createElement('style');
   st.textContent='#stsend{margin:18px 0;padding:16px 18px;border:2px solid #13275a;border-radius:14px;background:#f2f5fc;font-family:system-ui,Arial,sans-serif;color:#13275a}'+
   '#stsend h3{margin:0 0 10px;font-size:18px}#stsend .z{margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}'+
   '#stsend select,#stsend input[type=text]{font-size:16px;padding:8px 10px;border:1px solid #9aa6c4;border-radius:8px;min-width:200px}'+
-  '#stsend label.r{display:flex;align-items:center;gap:6px;font-size:16px;cursor:pointer;padding:4px 0}'+
+  '#stsend label.r{display:flex;align-items:flex-start;gap:6px;font-size:16px;cursor:pointer;padding:4px 0}#stsend label.r input{margin-top:4px}'+
   '#stsend button{margin-top:8px;padding:12px 22px;font:700 17px system-ui,Arial,sans-serif;border:0;border-radius:10px;background:#13275a;color:#fff;cursor:pointer}'+
   '#stsend button:disabled{opacity:.55;cursor:default}#stsend .msg{margin-top:10px;font-weight:600}#stsend .ok{color:#1b7a3a}#stsend .err{color:#b3261e}'+
+  '#stsend .sttr{display:block;font-weight:normal;font-size:.85em;color:#7a3d00;margin-top:2px}#stsend button .sttr{color:#ffe3b8}'+
   '#stsend .klein{font-size:13px;color:#475069;margin-top:6px}@media print{#stsend{display:none}}';
   document.head.appendChild(st);
 
   var box=document.createElement('div');box.id='stsend';
-  box.innerHTML='<h3>📨 Ergebnis an deine Lehrerin senden</h3>'+
-    '<div class="z"><b>Deine Klasse:</b> <select id="stKlasse"><option value="">– bitte wählen –</option>'+
+  box.innerHTML='<h3 data-k="titel"></h3>'+
+    '<div class="z"><b data-k="klasse"></b> <select id="stKlasse"><option value="">– bitte wählen –</option>'+
       KLASSEN.map(function(k){return '<option>'+k+'</option>';}).join('')+'</select></div>'+
-    '<label class="r"><input type="radio" name="stArt" value="anonym" checked> anonym senden (ohne Namen)</label>'+
-    '<label class="r"><input type="radio" name="stArt" value="name"> mit meinem Namen senden</label>'+
-    '<div class="z" id="stNameZeile" style="display:none"><b>Vorname:</b> <input type="text" id="stName" maxlength="40" autocomplete="given-name" placeholder="z. B. Lena"></div>'+
-    '<button type="button" id="stBtn">Ergebnis senden</button>'+
+    '<label class="r"><input type="radio" name="stArt" value="anonym" checked> <span data-k="anonym"></span></label>'+
+    '<label class="r"><input type="radio" name="stArt" value="name"> <span data-k="mitname"></span></label>'+
+    '<div class="z" id="stNameZeile" style="display:none"><b data-k="vorname"></b> <input type="text" id="stName" maxlength="40" autocomplete="given-name" placeholder="z. B. Lena"></div>'+
+    '<button type="button" id="stBtn" data-k="senden"></button>'+
     '<div class="msg" id="stMsg" role="status"></div>'+
-    '<div class="klein">Gesendet werden nur: Test, Klasse, Punkte und welche Aufgaben richtig oder falsch waren – bei „anonym“ ohne Namen.</div>';
+    '<div class="klein" data-k="info"></div>';
   var det=document.getElementById('details');
   if(det&&det.parentNode===erg)erg.insertBefore(box,det);else erg.appendChild(box);
 
-  var gesendet=false;
+  var gesendet=false,msgKey='',msgCls='';
+  function texte(){
+    var els=box.querySelectorAll('[data-k]');
+    for(var i=0;i<els.length;i++)els[i].innerHTML=T(els[i].getAttribute('data-k'));
+    var m=document.getElementById('stMsg');m.innerHTML=msgKey?T(msgKey):'';m.className='msg '+msgCls;
+  }
+  function meld(k,cls){msgKey=k;msgCls=cls||'';texte();}
+  texte();
+  var letzte=sprache();
+  document.addEventListener('click',function(){setTimeout(function(){var l=sprache();if(l!==letzte){letzte=l;texte();}},0);});
+
   var radios=box.querySelectorAll('input[name=stArt]');
   for(var i=0;i<radios.length;i++)radios[i].addEventListener('change',function(){
     var mitName=box.querySelector('input[name=stArt]:checked').value==='name';
@@ -46,9 +84,17 @@
   if(KLASSEN.indexOf(gespKlasse)>=0)document.getElementById('stKlasse').value=gespKlasse;
 
   function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():'';}
+  /* nur der deutsche Text: Übersetzungen, Nummern und Sprachleisten entfernen */
+  function deutsch(el){
+    if(!el)return '';var c=el.cloneNode(true);
+    var weg=c.querySelectorAll('.tr,.trl,.sttr,.qlang,.qtr,.nr,span,small,[lang]:not([lang=de])');
+    for(var i=0;i<weg.length;i++)if(weg[i].parentNode)weg[i].parentNode.removeChild(weg[i]);
+    return txt(c);
+  }
   function sammle(){
-    var punkte=parseFloat(txt(document.getElementById('punkte')).replace(',','.'));
-    var m=txt(document.getElementById('punkte')&&document.getElementById('punkte').parentNode).match(/von\s+([\d.,]+)/);
+    var pEl=document.getElementById('punkte');
+    var punkte=parseFloat(txt(pEl).replace(',','.'));
+    var m=txt(pEl&&pEl.parentNode).match(/von\s+([\d.,]+)/);
     var max=m?parseFloat(m[1].replace(',','.')):null;
     var mcTexte=document.querySelectorAll('#mc .frage .txt');
     var items=[];
@@ -56,10 +102,10 @@
     for(var i=0;i<ds.length;i++){
       var k=ds[i].querySelector('.kopfz');if(!k)continue;
       var ok=!!k.querySelector('.ok');
-      var label=txt(k).replace(/:\s*(richtig|falsch)\s*$/i,'');
+      var label=deutsch(k).replace(/:\s*$/,'');
       var it={t:label.slice(0,120),ok:ok};
       var mm=label.match(/^Teil 1, Frage (\d+)$/);
-      if(mm&&mcTexte[mm[1]-1])it.f=txt(mcTexte[mm[1]-1]).replace(/^\d+\.\s*/,'').slice(0,200);
+      if(mm&&mcTexte[mm[1]-1])it.f=deutsch(mcTexte[mm[1]-1]).slice(0,200);
       items.push(it);
     }
     if(isNaN(punkte))punkte=items.filter(function(x){return x.ok;}).length;
@@ -67,28 +113,27 @@
     var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'')||document.title;
     return {test:datei.slice(0,99),titel:document.title.slice(0,150),punkte:punkte,max:max,items:items};
   }
-  function meld(t,cls){var m=document.getElementById('stMsg');m.textContent=t;m.className='msg '+(cls||'');}
 
   document.getElementById('stBtn').addEventListener('click',function(){
     if(gesendet)return;
     var klasse=document.getElementById('stKlasse').value;
-    if(!klasse){meld('Bitte wähle zuerst deine Klasse aus.','err');return;}
+    if(!klasse){meld('fKlasse','err');return;}
     var mitName=box.querySelector('input[name=stArt]:checked').value==='name';
     var name=mitName?document.getElementById('stName').value.trim().slice(0,40):null;
-    if(mitName&&!name){meld('Bitte gib deinen Vornamen ein – oder wähle „anonym senden“.','err');return;}
+    if(mitName&&!name){meld('fName','err');return;}
     var d=sammle();
-    var btn=this;btn.disabled=true;meld('Wird gesendet …');
+    var btn=this;btn.disabled=true;meld('wird');
     try{localStorage.setItem('stKlasse',klasse);}catch(e){}
     fetch(SB_URL+'/rest/v1/selbsttest_ergebnisse',{method:'POST',
       headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
       body:JSON.stringify({test:d.test,klasse:klasse,name:name,punkte:d.punkte,max_punkte:d.max,fragen:{titel:d.titel,items:d.items}})
     }).then(function(r){
       if(!r.ok)throw new Error('HTTP '+r.status);
-      gesendet=true;btn.textContent='✓ Gesendet';
-      meld('Danke! Dein Ergebnis ist angekommen.','ok');
+      gesendet=true;btn.setAttribute('data-k','gesendet');
+      meld('danke','ok');
     }).catch(function(){
       btn.disabled=false;
-      meld('Das Senden hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal.','err');
+      meld('fNetz','err');
     });
   });
 })();
