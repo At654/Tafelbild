@@ -10,8 +10,8 @@
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
   var KLASSEN=['V26/1','V26/2','V26/4'];
 
-  var erg=document.getElementById('ergebnis'), ausw=document.getElementById('auswerten');
-  if(!erg||!ausw)return;
+  var erg=document.getElementById('ergebnis');
+  if(!erg)return;
 
   /* Reihenfolge: titel, klasse, anonym, mitname, vorname, senden, gesendet, danke, fKlasse, fName, fNetz, info, wird */
   var K=['titel','klasse','anonym','mitname','vorname','senden','gesendet','danke','fKlasse','fName','fNetz','info','wird'];
@@ -92,9 +92,9 @@
     return txt(c);
   }
   function sammle(){
-    var pEl=document.getElementById('punkte');
-    var punkte=parseFloat(txt(pEl).replace(',','.'));
-    var m=txt(pEl&&pEl.parentNode).match(/von\s+([\d.,]+)/);
+    var pEl=document.getElementById('punkte'),punkte,m;
+    if(pEl){punkte=parseFloat(txt(pEl).replace(',','.'));m=txt(pEl.parentNode).match(/von\s+([\d.,]+)/);}
+    else{var np=txt(document.getElementById('npunkte'));var mm2=np.match(/([\d.,]+)\s*von\s+([\d.,]+)/);punkte=mm2?parseFloat(mm2[1].replace(',','.')):NaN;m=mm2?[0,mm2[2]]:null;}
     var max=m?parseFloat(m[1].replace(',','.')):null;
     var mcTexte=document.querySelectorAll('#mc .frage .txt');
     var items=[];
@@ -102,7 +102,7 @@
     for(var i=0;i<ds.length;i++){
       var k=ds[i].querySelector('.kopfz');if(!k)continue;
       var ok=!!k.querySelector('.ok');
-      var label=deutsch(k).replace(/:\s*$/,'');
+      var label=deutsch(k).replace(/[\s:·,–-]+$/,'');
       var it={t:label.slice(0,120),ok:ok};
       var mm=label.match(/^Teil 1, Frage (\d+)$/);
       if(mm&&mcTexte[mm[1]-1])it.f=deutsch(mcTexte[mm[1]-1]).slice(0,200);
@@ -114,6 +114,7 @@
     return {test:datei.slice(0,99),titel:document.title.slice(0,150),punkte:punkte,max:max,items:items};
   }
 
+  window.__stSammle=sammle;
   document.getElementById('stBtn').addEventListener('click',function(){
     if(gesendet)return;
     var klasse=document.getElementById('stKlasse').value;
