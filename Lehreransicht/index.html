@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lehreransicht – Selbsttests</title>
+<style>
+  :root{--navy:#13275a;--rot:#b3261e;--gelb:#b26a00;--gruen:#1b7a3a;--grau:#5b6478;--hell:#f2f5fc;--linie:#d6dcea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#f7f8fb}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;flex:1}
+  header button{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+  main{max-width:1100px;margin:0 auto;padding:18px}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .login{max-width:380px;margin:60px auto}
+  .login label{display:block;margin:12px 0 4px;font-weight:600}
+  .login input{width:100%;font-size:16px;padding:10px;border:1px solid #9aa6c4;border-radius:8px}
+  .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer}
+  .btn.zweit{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .btn.rot{background:var(--rot)}
+  .fehler{color:var(--rot);font-weight:600;margin-top:10px}
+  .filter{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+  .filter label{font-size:13px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
+  .filter select{font-size:15px;padding:8px;border:1px solid #9aa6c4;border-radius:8px;min-width:150px}
+  .kpis{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 0}
+  .kpi{flex:1;min-width:150px;background:var(--hell);border-radius:12px;padding:12px 14px}
+  .kpi .w{font-size:26px;font-weight:800;color:var(--navy)}
+  .kpi .l{font-size:13px;color:var(--grau)}
+  h2{font-size:18px;margin:0 0 10px;color:var(--navy)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--grau)}
+  tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
+  .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ampel{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .a-rot{background:var(--rot)}.a-gelb{background:var(--gelb)}.a-gruen{background:var(--gruen)}
+  .frage{display:grid;grid-template-columns:minmax(0,1fr) 220px 52px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linie)}
+  .frage .t{font-size:14px}.frage .t small{display:block;color:var(--grau)}
+  .balken{height:14px;background:#e8ebf3;border-radius:7px;overflow:hidden}
+  .balken i{display:block;height:100%;border-radius:7px}
+  .leg{font-size:13px;color:var(--grau);margin:0 0 10px}
+  .zurueck{margin-bottom:12px}
+  .anon{color:var(--grau);font-style:italic}
+  .leer{color:var(--grau);padding:20px 0;text-align:center}
+  .knopfzeile{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  @media (max-width:640px){.frage{grid-template-columns:1fr 70px 46px}}
+  @media print{header button,.filter,.knopfzeile,.zurueck,.del{display:none!important}}
+</style>
+</head>
+<body>
+<header><h1>📊 Lehreransicht – Selbsttests</h1><span id="wer"></span><button id="neu" hidden>Neu laden</button><button id="abmelden" hidden>Abmelden</button></header>
+<main id="app"></main>
+<script>
+(function(){
+  "use strict";
+  var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
+  var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+  var KLASSEN=['V26/1','V26/2','V26/4'];
+  var app=document.getElementById('app');
+  var sitzung=null,daten=[],ansicht={test:null},filter={klasse:'',zeit:'30'};
+  try{sitzung=JSON.parse(sessionStorage.getItem('lvSitzung')||'null');}catch(e){}
+  try{var f=JSON.parse(localStorage.getItem('lvFilter')||'null');if(f)filter=f;}catch(e){}
+
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function proz(e){return e.max_punkte?Math.round(e.punkte/e.max_punkte*100):0;}
+  function ampel(p){return p<50?'rot':p<75?'gelb':'gruen';}
+  function farbe(p){return p<50?'var(--rot)':p<75?'var(--gelb)':'var(--gruen)';}
+  function datum(s){var d=new Date(s);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+  function testName(e){var t=(e.fragen&&e.fragen.titel)||e.test;return t.replace(/^.*Selbsttest:\s*/,'')||e.test;}
+  function kurz(test){var m=test.match(/^([A-Za-zÄÖÜäöü0-9-]+?)_M_(\d+)/);return m?m[1]+' · M '+m[2]:test;}
+
+  /* ---------- Anmeldung ---------- */
+  function zeigeLogin(meldung){
+    document.getElementById('abmelden').hidden=true;document.getElementById('neu').hidden=true;document.getElementById('wer').textContent='';
+    app.innerHTML='<div class="karte login"><h2>Anmelden</h2><p style="color:var(--grau);margin-top:0">Mit der E-Mail-Adresse und dem Passwort, die du in Supabase unter „Users“ angelegt hast.</p>'+
+      '<form id="lf"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" required>'+
+      '<label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>'+
+      '<div style="margin-top:16px"><button class="btn" type="submit">Anmelden</button></div><div class="fehler" id="lerr">'+esc(meldung||'')+'</div></form></div>';
+    document.getElementById('lf').addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var b=this.querySelector('button');b.disabled=true;document.getElementById('lerr').textContent='';
+      fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+      .then(function(j){sitzung={token:j.access_token,refresh:j.refresh_token,email:j.user&&j.user.email};speichereSitzung();laden();})
+      .catch(function(){b.disabled=false;document.getElementById('lerr').textContent='Anmeldung fehlgeschlagen – E-Mail oder Passwort stimmt nicht.';});
+    });
+  }
+  function speichereSitzung(){try{sessionStorage.setItem('lvSitzung',JSON.stringify(sitzung));}catch(e){}}
+  function erneuern(){
+    return fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sitzung.refresh})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){sitzung.token=j.access_token;sitzung.refresh=j.refresh_token;speichereSitzung();});
+  }
+  function api(pfad,opt,nochmal){
+    opt=opt||{};opt.headers=Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token},opt.headers||{});
+    return fetch(SB_URL+'/rest/v1/'+pfad,opt).then(function(r){
+      if(r.status===401&&!nochmal)return erneuern().then(function(){return api(pfad,opt,true);});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.status===204?null:r.json();
+    });
+  }
+  document.getElementById('abmelden').onclick=function(){
+    if(sitzung)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token}}).catch(function(){});
+    sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}zeigeLogin();
+  };
+  document.getElementById('neu').onclick=function(){laden();};
+
+  /* ---------- Daten ---------- */
+  function laden(){
+    document.getElementById('abmelden').hidden=false;document.getElementById('neu').hidden=false;
+    document.getElementById('wer').textContent=sitzung.email||'';
+    app.innerHTML='<p class="leer">Lade Ergebnisse …</p>';
+    var alle=[],seite=0;
+    (function hol(){
+      api('selbsttest_ergebnisse?select=*&order=erstellt.desc',{headers:{'Range':(seite*1000)+'-'+(seite*1000+999)}}).then(function(rows){
+        alle=alle.concat(rows);
+        if(rows.length===1000){seite++;hol();}else{daten=alle;zeichne();}
+      }).catch(function(){sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}zeigeLogin('Bitte neu anmelden.');});
+    })();
+  }
+  function gefiltert(){
+    var grenze=filter.zeit==='alle'?0:Date.now()-Number(filter.zeit)*864e5;
+    return daten.filter(function(e){return (!filter.klasse||e.klasse===filter.klasse)&&new Date(e.erstellt).getTime()>=grenze;});
+  }
+  function filterLeiste(){
+    var z=[['7','letzte 7 Tage'],['30','letzte 30 Tage'],['120','letzte 4 Monate'],['365','letztes Jahr'],['alle','alles']];
+    return '<div class="karte filter">'+
+      '<label>Klasse<select id="fk"><option value="">alle Klassen</option>'+KLASSEN.map(function(k){return '<option'+(filter.klasse===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select></label>'+
+      '<label>Zeitraum<select id="fz">'+z.map(function(o){return '<option value="'+o[0]+'"'+(filter.zeit===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label></div>';
+  }
+  function filterBinden(){
+    document.getElementById('fk').onchange=function(){filter.klasse=this.value;merke();zeichne();};
+    document.getElementById('fz').onchange=function(){filter.zeit=this.value;merke();zeichne();};
+  }
+  function merke(){try{localStorage.setItem('lvFilter',JSON.stringify(filter));}catch(e){}}
+
+  /* Statistik je Frage */
+  function fragenStat(liste){
+    var map={},reihe=[];
+    liste.forEach(function(e){
+      ((e.fragen&&e.fragen.items)||[]).forEach(function(it){
+        if(!map[it.t]){map[it.t]={t:it.t,f:it.f||'',n:0,ok:0};reihe.push(it.t);}
+        map[it.t].n++;if(it.ok)map[it.t].ok++;if(it.f&&!map[it.t].f)map[it.t].f=it.f;
+      });
+    });
+    return reihe.map(function(k){var s=map[k];s.p=Math.round(s.ok/s.n*100);return s;});
+  }
+
+  function zeichne(){ if(ansicht.test)zeichneTest(ansicht.test); else zeichneUebersicht(); window.scrollTo(0,0); }
+
+  function zeichneUebersicht(){
+    var liste=gefiltert();
+    var tests={};
+    liste.forEach(function(e){(tests[e.test]=tests[e.test]||[]).push(e);});
+    var zeilen=Object.keys(tests).map(function(t){
+      var l=tests[t],sum=0;l.forEach(function(e){sum+=proz(e);});
+      var fs=fragenStat(l).sort(function(a,b){return a.p-b.p;});
+      return {test:t,name:testName(l[0]),n:l.length,avg:Math.round(sum/l.length),schwach:fs[0],letzte:l[0].erstellt};
+    }).sort(function(a,b){return new Date(b.letzte)-new Date(a.letzte);});
+    var gesamt=0;liste.forEach(function(e){gesamt+=proz(e);});
+    var h=filterLeiste();
+    h+='<div class="karte"><div class="kpis">'+
+      '<div class="kpi"><div class="w">'+liste.length+'</div><div class="l">gesendete Ergebnisse</div></div>'+
+      '<div class="kpi"><div class="w">'+Object.keys(tests).length+'</div><div class="l">verschiedene Tests</div></div>'+
+      '<div class="kpi"><div class="w">'+(liste.length?Math.round(gesamt/liste.length)+' %':'–')+'</div><div class="l">Ø richtig</div></div>'+
+      '<div class="kpi"><div class="w">'+liste.filter(function(e){return !e.name;}).length+'</div><div class="l">davon anonym</div></div></div></div>';
+    h+='<div class="karte"><h2>Tests</h2><p class="leg">Auf eine Zeile tippen, um die Fragen im Detail zu sehen. <span class="ampel a-rot"></span>unter 50 % <span class="ampel a-gelb"></span>50–74 % <span class="ampel a-gruen"></span>ab 75 %</p>';
+    if(!zeilen.length)h+='<p class="leer">Im gewählten Zeitraum hat noch niemand ein Ergebnis gesendet.</p>';
+    else{
+      h+='<table><thead><tr><th>Test</th><th class="num">Abgaben</th><th class="num">Ø richtig</th><th>Größtes Problem</th><th class="num">zuletzt</th></tr></thead><tbody>';
+      zeilen.forEach(function(z){
+        h+='<tr class="klick" data-test="'+esc(z.test)+'"><td><b>'+esc(kurz(z.test))+'</b><br><span style="color:var(--grau)">'+esc(z.name)+'</span></td>'+
+          '<td class="num">'+z.n+'</td><td class="num"><span class="ampel a-'+ampel(z.avg)+'"></span>'+z.avg+' %</td>'+
+          '<td>'+(z.schwach?esc(z.schwach.f||z.schwach.t)+' <span style="color:'+farbe(z.schwach.p)+';font-weight:700">('+z.schwach.p+' %)</span>':'')+'</td>'+
+          '<td class="num">'+datum(z.letzte)+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    }
+    h+='</div>';
+    app.innerHTML=h;filterBinden();
+    var tr=app.querySelectorAll('tr.klick');
+    for(var i=0;i<tr.length;i++)tr[i].onclick=function(){ansicht.test=this.getAttribute('data-test');zeichne();};
+  }
+
+  function zeichneTest(test){
+    var liste=gefiltert().filter(function(e){return e.test===test;});
+    var alle=daten.filter(function(e){return e.test===test;});
+    var name=alle.length?testName(alle[0]):test;
+    var sum=0;liste.forEach(function(e){sum+=proz(e);});
+    var fs=fragenStat(liste);
+    var sortiert=ansicht.sort==='schwach'?fs.slice().sort(function(a,b){return a.p-b.p;}):fs;
+    var h='<button class="btn zweit zurueck" id="zur">← zurück zur Übersicht</button>'+filterLeiste();
+    h+='<div class="karte"><h2>'+esc(kurz(test))+' – '+esc(name)+'</h2><div class="kpis">'+
+      '<div class="kpi"><div class="w">'+liste.length+'</div><div class="l">Abgaben</div></div>'+
+      '<div class="kpi"><div class="w">'+(liste.length?Math.round(sum/liste.length)+' %':'–')+'</div><div class="l">Ø richtig</div></div>'+
+      '<div class="kpi"><div class="w">'+fs.filter(function(s){return s.p<50;}).length+'</div><div class="l">Fragen unter 50 %</div></div>'+
+      '<div class="kpi"><div class="w">'+fs.filter(function(s){return s.p>=75;}).length+'</div><div class="l">Fragen ab 75 %</div></div></div></div>';
+    h+='<div class="karte"><h2>Was läuft gut, wo gibt es Probleme?</h2>'+
+      '<p class="leg">Anteil der Schüler, die die Aufgabe richtig hatten. Sortierung: '+
+      '<a href="#" id="sReihe">'+(ansicht.sort!=='schwach'?'<b>Reihenfolge im Test</b>':'Reihenfolge im Test')+'</a> · '+
+      '<a href="#" id="sSchwach">'+(ansicht.sort==='schwach'?'<b>schwächste zuerst</b>':'schwächste zuerst')+'</a></p>';
+    if(!liste.length)h+='<p class="leer">Keine Abgaben für diese Auswahl.</p>';
+    sortiert.forEach(function(s){
+      h+='<div class="frage"><div class="t">'+(s.f?esc(s.f)+'<small>'+esc(s.t)+'</small>':esc(s.t))+'</div>'+
+        '<div class="balken" title="'+s.ok+' von '+s.n+' richtig"><i style="width:'+Math.max(s.p,2)+'%;background:'+farbe(s.p)+'"></i></div>'+
+        '<div class="num" style="color:'+farbe(s.p)+';font-weight:700">'+s.p+' %</div></div>';
+    });
+    h+='</div>';
+    h+='<div class="karte"><h2>Einzelne Abgaben</h2>';
+    if(liste.length){
+      h+='<table><thead><tr><th>Zeit</th><th>Klasse</th><th>Name</th><th class="num">Punkte</th><th class="num">%</th><th>Falsch</th><th class="del"></th></tr></thead><tbody>';
+      liste.forEach(function(e){
+        var p=proz(e),falsch=((e.fragen&&e.fragen.items)||[]).filter(function(i){return !i.ok;}).map(function(i){return i.t.replace(/^Teil (\d), (Frage |Lücke )?/,'T$1 ');});
+        h+='<tr><td class="num">'+datum(e.erstellt)+'</td><td>'+esc(e.klasse)+'</td><td>'+(e.name?esc(e.name):'<span class="anon">anonym</span>')+'</td>'+
+          '<td class="num">'+esc(String(e.punkte).replace('.',','))+' / '+esc(e.max_punkte)+'</td><td class="num"><span class="ampel a-'+ampel(p)+'"></span>'+p+'</td>'+
+          '<td style="font-size:12px;color:var(--grau)">'+esc(falsch.join(' · '))+'</td>'+
+          '<td class="del"><button class="btn zweit" style="padding:4px 10px" data-id="'+e.id+'" title="Diese Abgabe löschen">✕</button></td></tr>';
+      });
+      h+='</tbody></table>';
+      h+='<div class="knopfzeile"><button class="btn rot" id="alleWeg">Alle '+liste.length+' angezeigten Abgaben löschen</button><button class="btn zweit" onclick="window.print()">Drucken</button></div>';
+    }else h+='<p class="leer">Keine Abgaben für diese Auswahl.</p>';
+    h+='</div>';
+    app.innerHTML=h;filterBinden();
+    document.getElementById('zur').onclick=function(){ansicht.test=null;zeichne();};
+    document.getElementById('sReihe').onclick=function(e){e.preventDefault();ansicht.sort='';zeichne();};
+    document.getElementById('sSchwach').onclick=function(e){e.preventDefault();ansicht.sort='schwach';zeichne();};
+    var dels=app.querySelectorAll('button[data-id]');
+    for(var i=0;i<dels.length;i++)dels[i].onclick=function(){
+      if(!confirm('Diese Abgabe wirklich löschen?'))return;
+      loeschen([this.getAttribute('data-id')]);
+    };
+    var aw=document.getElementById('alleWeg');
+    if(aw)aw.onclick=function(){
+      if(!confirm('Wirklich alle '+liste.length+' angezeigten Abgaben dieses Tests löschen? Das kann nicht rückgängig gemacht werden.'))return;
+      loeschen(liste.map(function(e){return e.id;}));
+    };
+  }
+  function loeschen(ids){
+    var teile=[];for(var i=0;i<ids.length;i+=200)teile.push(ids.slice(i,i+200));
+    Promise.all(teile.map(function(t){return api('selbsttest_ergebnisse?id=in.('+t.join(',')+')',{method:'DELETE'});}))
+      .then(function(){daten=daten.filter(function(e){return ids.indexOf(String(e.id))<0&&ids.indexOf(e.id)<0;});zeichne();})
+      .catch(function(){alert('Löschen hat nicht geklappt. Bitte neu laden und noch einmal versuchen.');});
+  }
+
+  if(sitzung&&sitzung.token)laden();else zeigeLogin();
+})();
+</script>
+</body>
+</html>
