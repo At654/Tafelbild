@@ -32,6 +32,14 @@
   #info span:empty{display:none}
   #fortschritt{position:fixed;left:0;bottom:0;height:.8vmin;background:linear-gradient(90deg,#9fe3a9,#ffd86a);width:0;transition:width .9s linear;box-shadow:0 0 12px rgba(255,255,255,.5)}
 
+  /* ---------- Lesehinweis oben (Arbeitsblatt + Buchseiten) ---------- */
+  #lies{position:fixed;top:2vmin;left:50%;transform:translateX(-50%);width:min(46vw,900px);text-align:center;pointer-events:none;display:none;z-index:3}
+  #lies.an{display:block}
+  #lies .l1{font-size:clamp(16px,3.1vmin,38px);font-weight:700;line-height:1.15}
+  #lies .l2{display:inline-block;margin-top:.8vmin;font-size:clamp(18px,4.2vmin,50px);font-weight:800;line-height:1.1;color:#fff6c8;background:rgba(10,14,32,.55);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:.5vmin 2.4vmin}
+  #lies .lt{margin-top:.7vmin;font-size:clamp(13px,2.2vmin,26px);line-height:1.25;opacity:.92;min-height:2.6em;transition:opacity .7s}
+  #lies .lt b{font-weight:700;color:#fff6c8}
+
   /* ---------- Spruch ---------- */
   #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22vh 6vw 10vh;pointer-events:none;text-align:center}
   #msg{position:relative;transition:opacity 1.4s ease;animation:atmen 9s ease-in-out infinite}
@@ -116,6 +124,7 @@
 </div>
 <div id="info" class="sh"><span id="uhr"></span><span id="datum"></span></div>
 <div id="fortschritt"></div>
+<div id="lies" class="sh"><div class="l1"></div><div class="l2"></div><div class="lt"></div></div>
 
 <div id="stage"><div id="msg"><div id="de"></div><div id="tr"></div></div></div>
 <div id="ort" class="sh"></div>
@@ -728,7 +737,7 @@ function gong(){if(!AC)return;const t=AC.currentTime;[[523.25,0],[659.25,.35],[7
    Einstellungen
    ===================================================================== */
 function chip(txt,on,fn){const b=document.createElement('button');b.className='chip'+(on?' an':'');b.textContent=txt;b.onclick=fn;return b}
-function klasseWahl(n){S.klasse=n;save();PL=playlist();plI=P().b%Math.max(1,PL.length);renderAlles();showScene(PL[plI]);zeigeSpruch(besonders||MSGS[msgI],false)}
+function klasseWahl(n){S.klasse=n;save();if(typeof liesZeigen==='function')liesZeigen();PL=playlist();plI=P().b%Math.max(1,PL.length);renderAlles();showScene(PL[plI]);zeigeSpruch(besonders||MSGS[msgI],false)}
 function renderKlassen(){[$('klassen'),$('sKlassen')].forEach(box=>{box.innerHTML='';Object.keys(S.klassen).forEach(n=>box.appendChild(chip(n,n===S.klasse,()=>klasseWahl(n))))})}
 function renderSprachen(){const s=$('sprachen');s.innerHTML='';const cur=K().l;LORDER.forEach(l=>s.appendChild(chip(LDE[l]+' · '+LANGS[l].n,cur.includes(l),()=>{const i=cur.indexOf(l);if(i<0)cur.push(l);else cur.splice(i,1);cur.sort((a,b)=>LORDER.indexOf(a)-LORDER.indexOf(b));save();renderSprachen();zeigeSpruch(besonders||MSGS[msgI],false)})))}
 function renderLaender(){const s=$('laender');s.innerHTML='';const cur=K().b;Object.keys(LAND).forEach(x=>s.appendChild(chip(LAND[x],cur.includes(x),()=>{const i=cur.indexOf(x);if(i<0)cur.push(x);else if(cur.length>1)cur.splice(i,1);save();PL=playlist();plI=0;renderLaender();renderBilder()})))}
@@ -764,8 +773,29 @@ addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('bPlay').cli
 let idle=null;function wake(){document.body.classList.remove('ruhe');clearTimeout(idle);idle=setTimeout(()=>{if(!panel.classList.contains('offen')&&T.end)document.body.classList.add('ruhe')},4000)}
 ['mousemove','pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
 
+/* =====================================================================
+   Lesehinweis oben: Arbeitsblatt „Zum Nachlesen“ + Seiten im Lehrbuch (URL: lies=1, buch=118–121)
+   ===================================================================== */
+const LIES={
+ en:['Read the part “Zum Nachlesen” in the worksheet','Textbook p. {p}'],es:['Lee en la hoja de trabajo la parte «Zum Nachlesen»','Libro, pág. {p}'],
+ pt:['Leia na ficha de trabalho a parte «Zum Nachlesen»','Livro, pág. {p}'],ru:['Прочитай в рабочем листе раздел «Zum Nachlesen»','Учебник, стр. {p}'],
+ uk:['Прочитай у робочому аркуші розділ «Zum Nachlesen»','Підручник, стор. {p}'],pl:['Przeczytaj w karcie pracy część «Zum Nachlesen»','Podręcznik, s. {p}'],
+ ro:['Citește în fișa de lucru partea «Zum Nachlesen»','Manual, p. {p}'],vi:['Đọc phần «Zum Nachlesen» trong phiếu bài tập','Sách giáo khoa, trang {p}'],
+ ar:['اقرأ في ورقة العمل الجزء «Zum Nachlesen»','الكتاب المدرسي، ص {p}'],tr:['Çalışma kâğıdındaki «Zum Nachlesen» bölümünü oku','Ders kitabı, s. {p}'],
+ lt:['Darbo lape perskaityk dalį «Zum Nachlesen»','Vadovėlis, p. {p}']};
+const BUCH=(Q.get('buch')||'').slice(0,24);
+let liesT=null;
+function liesZeigen(){const box=$('lies');if(Q.get('lies')!=='1'&&!BUCH){box.classList.remove('an');return}
+  box.classList.add('an');box.querySelector('.l1').textContent='📖 Lies im Arbeitsblatt den Teil „Zum Nachlesen“';
+  const l2=box.querySelector('.l2');l2.textContent=BUCH?'Lehrbuch S. '+BUCH:'';l2.style.display=BUCH?'inline-block':'none';
+  const ls=K().l.filter(l=>LIES[l]);const lt=box.querySelector('.lt');clearInterval(liesT);let i=0;
+  const show=()=>{if(!ls.length){lt.textContent='';return}const l=ls[i%ls.length];lt.style.opacity=0;setTimeout(()=>{lt.innerHTML='';lt.lang=l;lt.dir=LANGS[l].rtl?'rtl':'ltr';
+    const a=document.createElement('div');a.textContent=LIES[l][0];lt.appendChild(a);if(BUCH){const b=document.createElement('div');const bb=document.createElement('b');bb.textContent=LIES[l][1].replace('{p}',BUCH);b.appendChild(bb);lt.appendChild(b)}
+    lt.style.opacity=1},i?600:0);i++};
+  show();if(ls.length>1)liesT=setInterval(show,S.rotSek*1000)}
+
 /* Start */
-css();renderAlles();showScene(PL[plI],true);zeigeSpruch(MSGS[0],false);msgI=P().m||0;requestAnimationFrame(loop);tick();wake();
+css();renderAlles();liesZeigen();showScene(PL[plI],true);zeigeSpruch(MSGS[0],false);msgI=P().m||0;requestAnimationFrame(loop);tick();wake();
 if(Q.get('run')==='1'){T.started=true;startTimer()}
 </script>
 </body>
