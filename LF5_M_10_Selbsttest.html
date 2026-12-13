@@ -268,6 +268,15 @@ button.zweit::before{background:var(--d-blau)}
     <div class="speicher" id="speicher"></div>
     <div class="lueckentext" id="luecken"></div>
 
+    <!-- PT-HTML -->
+
+    <h2>Teil 4: Prüfungstraining</h2>
+
+    <p class="hinweis">Aufgaben wie in der Abschlussprüfung Teil 1: Lies die Situation genau. Manchmal musst du rechnen, eine Grafik oder Tabelle lesen oder Schritte ordnen. Ein Punkt pro Aufgabe.</p>
+
+    <div id="pruef"></div>
+<!-- /PT-HTML -->
+
     <button type="button" id="auswerten">Auswerten</button>
   </form>
 
@@ -290,6 +299,10 @@ button.zweit::before{background:var(--d-blau)}
 
 </div>
 
+<!-- PT-DATEN -->
+<script>window.PRUEFUNG={"aufgaben": [{"typ": "mc", "situation": "Ein Fahrer der Hafenhaus GmbH bringt eine Waschmaschine mit dem eigenen Lkw zu einer Kundin. Unterwegs wird sie beschädigt.", "f": "Wer haftet für den Schaden?", "o": ["Die Hafenhaus GmbH", "Der Kunde", "Der Hersteller", "Niemand"], "r": 0, "e": "Liefert der Händler mit eigenem Fahrzeug, haftet er bis zur Übergabe beim Kunden."}, {"typ": "mc", "f": "Was bestätigt die Kundin mit ihrer Unterschrift auf dem Lieferschein?", "o": ["Die ordnungsgemäße Zustellung", "Dass sie die Rechnung bezahlt hat", "Dass das Gerät nie kaputtgeht", "Die Garantie"], "r": 0, "e": "Der Lieferschein-Durchschlag beweist die Zustellung."}, {"typ": "mc", "f": "Was darf der Fahrer mit Inkassovollmacht?", "o": ["Den fälligen Rechnungsbetrag sofort kassieren", "Den Preis ändern", "Die Ware behalten", "Rabatt geben"], "r": 0, "e": "Inkassovollmacht = Berechtigung, Geld einzunehmen."}, {"typ": "mc", "situation": "Eine Firma organisiert für die Hafenhaus GmbH den Versand von Möbeln und beauftragt dafür verschiedene Transportunternehmen.", "f": "Wer ist das?", "o": ["Ein Spediteur", "Ein Frachtführer", "Ein Lagerhalter", "Ein Handelsvertreter"], "r": 0, "e": "Der Spediteur besorgt die Versendung im eigenen Namen für fremde Rechnung. Der Frachtführer befördert selbst."}], "teil": 4};</script>
+<script src="selbsttest_pruefung.js"></script>
+<!-- /PT-DATEN -->
 <script>
 (function(){
   "use strict";
@@ -440,7 +453,9 @@ button.zweit::before{background:var(--d-blau)}
       det.push({ t:"Teil 3, Lücke "+(i+1), ok:ok, frage:"Lücke "+(i+1)+" im Text", loesung: w, erkl:"" });
     });
 
-    var proz = Math.round(punkte / 20 * 100);
+    if(window.__pt){var __ptr=window.__pt.auswerten();punkte+=__ptr.punkte;det=det.concat(__ptr.det);} /*PT-HOOK*/
+
+    var proz = Math.round(punkte / (20+(window.__pt?window.__pt.total:0)) * 100);
     var n = note(proz);
 
     document.getElementById("notezahl").textContent = n[0];
