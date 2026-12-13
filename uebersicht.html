@@ -117,6 +117,8 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .kc.on{border:2px solid var(--ok);background:var(--okbg);color:var(--ok)}
 .matrow .klrow{max-width:none;align-items:center;justify-content:flex-start}
 .matrow .kc{padding:3px 7px;font-size:12px}
+.stb{border:2px dashed #94a3b8;background:transparent;border-radius:10px;padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer;color:#64748b;white-space:nowrap;line-height:1.2;align-self:center}
+.stb.on{border-style:solid;border-color:#16a34a;background:#dcfce7;color:#166534}
 .kc small{display:block;font-weight:600;font-size:11px}
 .klbox{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:10px 14px;margin:10px 0}
 .klbox h3{margin:0 0 6px;font-size:16px}
@@ -247,7 +249,16 @@ var G={},S={};
 /* Schülerversion (?stu=1): Einstiegsmaterial, Weiteres und Lehrerhandreichungen ausblenden */
 var STU=params.get('stu')==='1',HIDE_STU=['einstiegsmat','weiteres','lhr'];
 
-D.groups.forEach(function(g){g.sections.forEach(function(s){s.modules.forEach(function(m){if(STU)m.mats=m.mats.filter(function(x){return HIDE_STU.indexOf(x.c)<0;});});});});
+/* Sichtbarkeit in der Schülerversion: Standard = Einstiegsmaterial/Weiteres/Lehrerhandreichungen aus; in „Nützliches“ nur Notenrechner,
+   Berichtsheft und Klingel-Kasse Advent. Die Lehrkraft kann je Dokument per Knopf (🎓) umschalten (settings.stuVis im Stundenplan,
+   mit „Planungsdaten exportieren“ in stundenplan_backup.json). */
+var NUETZ_STU=['N1','N2','N7'];
+function stuDefault(g,m,x){return g.id==='NUETZ'?NUETZ_STU.indexOf(m.id)>-1:HIDE_STU.indexOf(x.c)<0;}
+function stuOn(g,m,x){var o=(evSettings().stuVis)||{},b=evBase(x.u);return Object.prototype.hasOwnProperty.call(o,b)?!!o[b]:stuDefault(g,m,x);}
+function stuApply(){D.groups.forEach(function(g){g.sections.forEach(function(s){s.modules.forEach(function(m){if(!m.mats0)m.mats0=m.mats;m.mats=STU?m.mats0.filter(function(x){return stuOn(g,m,x);}):m.mats0;});});});}
+function stuExOn(x){var o=(evSettings().stuVis)||{},b=evBase(x.u);return Object.prototype.hasOwnProperty.call(o,b)?!!o[b]:true;}
+function stuHideMod(g,m){return STU&&g.id==='NUETZ'&&!m.mats.length;}
+stuApply();
 /* Gruppen mit "lehrer":1 (z. B. Fachgespräch) nur in der Lehreransicht */
 if(STU)D.groups=D.groups.filter(function(g){return !g.lehrer;});
 var ONLY=(params.get('only')||'').split(',').filter(Boolean);
@@ -270,6 +281,17 @@ function klChips(g,s,m){
   var kls=klFor(g.id);if(!kls.length)return '';var k=mkey(g,s,m);
   return '<div class="klrow">'+kls.map(function(kl){var d=klGet(kl,k);
     return '<button class="kc'+(d?' on':'')+'" data-act="kl" data-kl="'+esc(kl)+'" data-k="'+esc(k)+'" title="'+(d?'Bearbeitet am '+esc(dmy(d))+' – tippen zum Ändern':'Als bearbeitet markieren (heute)')+'">'+(d?'✓ ':'')+esc(kl)+(d?'<small>'+esc(dmy(d))+'</small>':'')+'</button>';}).join('')+'</div>';
+}
+function stuSet(u,val){
+  var h=spHook(),st=spState(),b=evBase(u);if(!st)st=SPST={settings:{}};
+  var S=st.settings=st.settings||{},V=S.stuVis=S.stuVis||{};V[b]=!!val;
+  if(h){try{h.save();}catch(e){}}
+  else{try{var raw=JSON.parse(localStorage.getItem('stundenplan_dashboard_v1')||'null')||{};raw.settings=raw.settings||{};raw.settings.stuVis=V;localStorage.setItem('stundenplan_dashboard_v1',JSON.stringify(raw));}catch(e){}}
+}
+function stuBtn(g,m,x){
+  if(STU||x._ev==='d')return '';
+  var on=m.id==='x'?stuExOn(x):stuOn(g,m,x);
+  return '<button class="stb'+(on?' on':'')+'" data-act="stu" data-u="'+esc(x.u)+'" aria-pressed="'+on+'" title="'+(on?'In der Schüleransicht sichtbar – tippen zum Ausblenden':'In der Schüleransicht ausgeblendet – tippen zum Einblenden')+'">'+(on?'🎓 für Schüler':'🚫 versteckt')+'</button>';
 }
 function klDocKey(g,s,m,x){return 'D|'+g.id+'|'+s.id+'|'+(m?m.id:'x')+'|'+x.u;}
 function klDocChips(g,s,m,x,lab){
@@ -372,7 +394,7 @@ function evLoad(){
   }).catch(function(){});
   var done2=spHook()?Promise.resolve():STU?fetch('stundenplan_backup.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){SPST=j;}).catch(function(){}):
     Promise.resolve().then(function(){try{SPST=JSON.parse(localStorage.getItem('stundenplan_dashboard_v1')||'null');}catch(e){}});
-  Promise.all([done1,done2]).then(function(){if(EV)render(true);});
+  Promise.all([done1,done2]).then(function(){if(STU)stuApply();if(EV||STU)render(true);});
 }
 /* ---------- Bausteine ---------- */
 var GENERIC=/^(aufgaben|lösungen|lösung|einstiegsmaterial|selbsttest|einstieg|live|digital|übersetzt|mehrsprachig|online-fassung|arbeitsblatt|online|digitales|live-app|pt|es|pt\/es|portugiesisch|de|ar|vi|uk|ti|-|–|·|:)$/i;
@@ -467,9 +489,10 @@ function viewGroup(gid){
     out+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">'+ub.map(function(x){return '<a class="chip" href="'+x[1]+'" target="_blank" rel="noopener" style="font-weight:700">'+g.icon+' Überblick '+esc(g.tag)+' · '+esc(x[0])+'</a>';}).join('')+'</div>';}
   out+=klStat(g);
   g.sections.forEach(function(s){
+    if(STU&&!s.modules.some(function(m){return !stuHideMod(g,m);}))return;
     if(multi)out+='<h3 style="margin-top:26px"><span aria-hidden="true" style="font-size:26px">'+s.icon+'</span> '+esc(tr(s.name))+'</h3><p class="small" style="margin:-4px 0 8px">'+esc(tr(s.desc))+'</p>';
     out+=folder(g,s);
-    out+='<div class="mods">'+s.modules.map(function(m){return modCard(g,s,m);}).join('')+'</div>';
+    out+='<div class="mods">'+s.modules.filter(function(m){return !stuHideMod(g,m);}).map(function(m){return modCard(g,s,m);}).join('')+'</div>';
   });
   return out;
 }
@@ -499,7 +522,7 @@ function viewModule(gid,sid,mid){
         if(c==='weiteres')sub='';
         if(x._ev)sub=(sub?sub+' · ':'')+(x._ev==='d'?'🖥️ zum digitalen Einstieg':'📄 zum Papier-Einstieg');
         else if(sub&&sub.toLowerCase()===title.toLowerCase())sub='';
-        return '<div><div class="matrow">'+matRow(x,CI[c],title,sub)+mlLinks(x)+klDocChips(g,s,m,x,m.label+' · '+(sub||title))+'</div></div>';
+        return '<div><div class="matrow">'+matRow(x,CI[c],title,sub)+mlLinks(x)+klDocChips(g,s,m,x,m.label+' · '+(sub||title))+stuBtn(g,m,x)+'</div></div>';
       }).join('')+'</div>';
   });
   if(!shown)out+='<div class="empty">'+esc(m.mats.length?t('noneInLang'):t('noMat'))+'</div>';
@@ -513,13 +536,13 @@ function viewExtras(gid,sid){
   out+='<div class="hero" style="--h:'+g.h+'"><span class="bub" aria-hidden="true">📂</span><div><div class="tag">'+esc(g.tag)+(g.sections.length>1?' · '+esc(tr(s.name)):'')+'</div><h2>'+esc(t('cross'))+'</h2><p>'+esc(t('crossDesc'))+'</p></div></div>'+legend(true);
   var any=0;
   KINDS.forEach(function(kd){
-    var list=sortMats(s.extras.filter(function(x){return x.kind===kd&&visible(x);}));
+    var list=sortMats(s.extras.filter(function(x){return x.kind===kd&&visible(x)&&(!STU||stuExOn(x));}));
     if(!list.length)return;any+=list.length;
     out+='<div class="catg"><span aria-hidden="true" style="font-size:22px">'+KI[kd]+'</span> '+esc(t('k_'+kd))+'</div><div class="mats">'+list.map(function(x){
       var row=matRow(x,KI[kd],x.label,'');
       var belongs='<div class="chips"><span class="small">'+esc(t('belongs'))+':</span> '+rangeChips(g,s,x.mods)+'</div>';
       var sol=x.sol?'<a class="sol'+(isMulti(x)?' mu':'')+'" href="'+x.sol+'" target="_blank" rel="noopener">✅ '+esc(t('solution'))+(newish(x.solmt)?' <span class="pill new">'+esc(t('isNew'))+'</span>':'')+'</a>':'';
-      return '<div><div class="matrow">'+row+mlLinks(x)+sol+klDocChips(g,s,null,x,x.label)+'</div>'+belongs+'</div>';
+      return '<div><div class="matrow">'+row+mlLinks(x)+sol+klDocChips(g,s,null,x,x.label)+stuBtn(g,{id:'x'},x)+'</div>'+belongs+'</div>';
     }).join('')+'</div>';
   });
   if(!any)out+='<div class="empty">'+esc(onlyLang&&lang!=='de'?t('noneInLang'):t('noMat'))+'</div>';
@@ -529,6 +552,7 @@ function viewSearch(){
   var needle=q.trim().toLowerCase(),res=[];
   D.groups.forEach(function(g){g.sections.forEach(function(s){
     s.modules.forEach(function(m){
+      if(stuHideMod(g,m))return;
       var hay=(m.title+' '+tr(m.title)+' '+m.label+' '+(m.blurb||'')+' '+(m.fit||'')+' '+g.tag+' '+g.name).toLowerCase();
       if(hay.indexOf(needle)>-1)res.push({i:'📘',t:tr(m.title),c:g.tag+' · '+m.label,h:'#/m/'+g.id+'/'+s.id+'/'+m.id,hue:g.h});
     });
@@ -578,6 +602,7 @@ app.addEventListener('click',function(e){
   if(a.hasAttribute('data-clear')){q='';setTimeout(function(){render(false);},0);return;}
   var act=a.getAttribute('data-act'),k=a.getAttribute('data-k');
   if(act==='tplan'){var hk=spHook(),kl2=a.getAttribute('data-kl'),sel=app.querySelector('select[data-tpd="'+kl2.replace(/"/g,'')+'"]');if(hk&&hk.tplan&&sel)hk.tplan(kl2,sel.value,k);return;}
+  if(act==='stu'){var su=a.getAttribute('data-u');stuSet(su,a.getAttribute('aria-pressed')!=='true');render(true);return;}
   if(act==='ev'){evSet(k,a.getAttribute('data-kl'),a.getAttribute('data-v'));render(true);return;}
   if(act==='done'){done[k]=!done[k];if(!done[k])delete done[k];store.set('ueb_done_v1',done);render(true);}
   else if(act==='fav'){favs[k]=!favs[k];if(!favs[k])delete favs[k];store.set('ueb_fav_v1',favs);render(true);}
