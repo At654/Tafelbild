@@ -226,7 +226,7 @@ function slug(s){return String(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replac
 
 /* ================= ZUSTAND ================= */
 let state=null,C={chains:{},byDate:{},occById:{}},AB={};
-let STUDENT=false,LOAD_ERR=false;
+let STUDENT=false,LOAD_ERR=false,KL_LOCK=false; /* KL_LOCK: Schüler-Link mit ?klasse=… zeigt nur diese Klasse (keine Klassenwahl) */
 const ui={tab:'woche',week:'',filterKlasse:'',chainKey:'',adminSec:'raster',adminKlasse:'V26/1',matPart:'LF1',open:{},modal:null};
 
 const PERIODS=['1./2. Std · 07:55','3./4. Std · 09:50','5./6. Std · 11:35','7./8. Std · 13:20'];
@@ -637,6 +637,7 @@ async function copyText(txt){
  catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('In die Zwischenablage kopiert');}catch(_){toast('Kopieren nicht möglich',true);}a.remove();}
 }
 function klasseSelect(attr,val,allLabel){
+ if(STUDENT&&KL_LOCK)return '';
  return `<select ${attr}>${allLabel!==undefined?`<option value="">${allLabel}</option>`:''}${KLASSEN.map(k=>`<option value="${esc(k.id)}" ${k.id===val?'selected':''}>${esc(k.id)}</option>`).join('')}</select>`;
 }
 
@@ -1546,7 +1547,7 @@ async function init(){
   try{state=await fetchJson();}catch(e){state=defaultState();LOAD_ERR=true;}
   await new Promise(res=>{const sc=document.createElement('script');sc.src='stundenplan_uebersetzungen.js';sc.charset='utf-8';sc.onload=()=>{TRD=window.TR||null;res();};sc.onerror=()=>res();document.head.appendChild(sc);});
   if(TRD)await new Promise(res=>{const sc=document.createElement('script');sc.src='stundenplan_uebersetzungen_tr.js';sc.charset='utf-8';sc.onload=()=>{try{trMerge(TRD,window.TR_TR);}catch(e){}res();};sc.onerror=()=>res();document.head.appendChild(sc);});
-  ui.filterKlasse=KLASSEN.some(k=>k.id===q.get('klasse'))?q.get('klasse'):'';
+  ui.filterKlasse=KLASSEN.some(k=>k.id===q.get('klasse'))?q.get('klasse'):'';KL_LOCK=!!ui.filterKlasse;
   document.getElementById('title').textContent='Stundenplan – Schüleransicht';
  }else{
   state=loadLocal();
