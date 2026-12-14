@@ -351,8 +351,8 @@ function evBase(u){u=String(u||'').split(/[?#]/)[0].replace(/^\.\//,'');try{u=de
 function spHook(){try{if(window.parent!==window&&window.parent.SP_EINSTIEG)return window.parent.SP_EINSTIEG;}catch(e){}return null;}
 function spState(){var h=spHook();if(h){try{return h.get();}catch(e){}}return SPST;}
 function evSettings(){var st=spState();return (st&&st.settings)||{};}
-function evMode(key){var S=evSettings(),M=S.einstiegMod||{};return M[(KL_Q?KL_Q+'|':'')+key]||M[key]||S.einstieg||'papier';}
-function evModeKl(key,kl){var S=evSettings(),M=S.einstiegMod||{};return M[(kl?kl+'|':'')+key]||M[key]||S.einstieg||'papier';}
+function evMode(key){var S=evSettings(),M=S.einstiegMod||{};return M[(KL_Q?KL_Q+'|':'')+key]||M[key]||S.einstieg||'digital';}
+function evModeKl(key,kl){var S=evSettings(),M=S.einstiegMod||{};return M[(kl?kl+'|':'')+key]||M[key]||S.einstieg||'digital';}
 function evView(key,gid){ /* Lehreransicht ohne Klassenfilter: Klassen mit unterschiedlicher Wahl → beide Fassungen */
   if(STU||KL_Q)return evMode(key);
   var kls=klFor(gid);if(!kls.length)return evMode(key);
@@ -370,7 +370,7 @@ function evOf(s,m){var r=null;m.mats.forEach(function(x){var e=EVF[evBase(x.u)];
 function evSet(key,kl,val){
   var h=spHook(),st=spState();if(!st){if(STU)return;st={settings:{}};}
   var S=st.settings=st.settings||{},M=S.einstiegMod=S.einstiegMod||{},k=(kl?kl+'|':'')+key;
-  if(val===(kl?(M[key]||S.einstieg||'papier'):(S.einstieg||'papier')))delete M[k];else M[k]=val;
+  if(val===(kl?(M[key]||S.einstieg||'digital'):(S.einstieg||'digital')))delete M[k];else M[k]=val;
   if(h){try{h.save();}catch(e){}}
   else{try{var raw=JSON.parse(localStorage.getItem('stundenplan_dashboard_v1')||'null');if(raw){raw.settings=raw.settings||{};raw.settings.einstiegMod=M;localStorage.setItem('stundenplan_dashboard_v1',JSON.stringify(raw));}}catch(e){}}
 }
