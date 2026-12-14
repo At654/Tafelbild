@@ -322,7 +322,7 @@ function onClick(ev){
   case 'down':if(i<ED.items.length-1){[ED.items[i+1],ED.items[i]]=[ED.items[i],ED.items[i+1]];persist();renderItems();}break;
   case 'del':ED.items.splice(i,1);persist();renderItems();renderCands();break;
   case 'addOwn':{const l=$('tpOwnL').value.trim(),u=$('tpOwnU').value.trim();if(!l){toast('Bitte einen Text für den Auftrag eintragen',true);break;}ED.items.push({l,u});$('tpOwnL').value='';$('tpOwnU').value='';persist();renderItems();break;}
-  case 'board':makeLink().then(u=>{window.open(u,'_blank','noopener');showLink(u);});break;
+  case 'board':makeLink().then(u=>{window.open(u,'_blank','noopener');showLink(u);makeShort().then(showLink);});break;
   case 'copy':makeShort().then(u=>{showLink(u);copyText(u);});break;
   case 'share':makeShort().then(async u=>{showLink(u);const d={title:'Unser Plan für heute',text:'Unser Plan für heute – '+TAGE[wd(ED.date)]+' '+de(ED.date)+' ('+ED.klasse+')',url:u};if(navigator.share){try{await navigator.share(d);}catch(e){}}else copyText(u);});break;
   case 'mail':makeShort().then(u=>{showLink(u);const sub='Unser Plan für heute – '+TAGE[wd(ED.date)]+' '+de(ED.date);location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Hallo zusammen,\n\nhier ist unser Plan für heute (Aufträge, Leitfrage und Key Learning Points – in eurer Sprache):\n\n'+u+'\n');});break;
@@ -340,7 +340,7 @@ function plan(){
 const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 async function makeLink(){
  const base=new URL('tagesplan.html',location.href);base.search='';base.hash='';
- const bytes=new TextEncoder().encode(JSON.stringify(plan()));
+ const bytes=new TextEncoder().encode(JSON.stringify(plan(),function(k,v){return !Array.isArray(this)&&(v===''||(Array.isArray(v)&&!v.length)||k==='v')?undefined:v;}));
  let tag='p',out=bytes;
  if(typeof CompressionStream!=='undefined'){
   try{const r=new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')));out=new Uint8Array(await r.arrayBuffer());tag='z';}catch(e){out=bytes;tag='p';}
@@ -354,12 +354,14 @@ async function makeShort(){
  if(!shortOn()||!/^https:\/\//i.test(u))return u;
  const ck='tp_short:'+u.length+':'+u.slice(-40);
  try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.l===u)return c.s;}catch(e){}
- try{
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
-  const r=await fetch('https://is.gd/create.php?format=json&url='+encodeURIComponent(u),{signal:ac.signal});clearTimeout(t);
-  const j=await r.json();
-  if(j&&/^https:\/\/is\.gd\//.test(j.shorturl||'')){try{localStorage.setItem(ck,JSON.stringify({l:u,s:j.shorturl}));}catch(e){}return j.shorturl;}
- }catch(e){}
+ for(const host of ['is.gd','v.gd']){
+  try{
+   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+   const r=await fetch('https://'+host+'/create.php?format=json&url='+encodeURIComponent(u),{signal:ac.signal});clearTimeout(t);
+   const j=await r.json();
+   if(j&&/^https:\/\/(is|v)\.gd\//.test(j.shorturl||'')){try{localStorage.setItem(ck,JSON.stringify({l:u,s:j.shorturl}));}catch(e){}return j.shorturl;}
+  }catch(e){}
+ }
  toast('Kürzen nicht möglich – der lange Link wird benutzt',true);
  return u;
 }
