@@ -36,7 +36,7 @@ function walk(dir, rel, out) {
   await b.close();
   const raw = fs.readFileSync(path.join(ROOT, 'uebersicht_daten.js'), 'utf8');
   const U = JSON.parse(raw.slice(raw.indexOf('=') + 1).trim().replace(/;$/, ''));
-  const KMAP = { 'MATHE.B1': 'MATHE.M2', 'MATHE.D1': 'MATHE.M3', 'MATHE.G1': 'MATHE' };
+  const KMAP = { 'MATHE.B1': 'MATHE.M2', 'MATHE.D1': 'MATHE.M3', 'MATHE.G1': 'MATHE', ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['MATHE.P' + (i + 1), 'MATHE.M4'])) };
   const mat = {};
   const base = u => String(u || '').split('?')[0]; /* Links mit ?quiz=… (Quiz-Arena) zählen über ihre Datei */
   const ok = u => /^https?:/i.test(u) || has.has(base(u));
@@ -53,7 +53,7 @@ function walk(dir, rel, out) {
       if (!has.has(base(x.u))) return;
       if (x.c === 'aufgaben' && /\.pdf$/i.test(x.u) && !e.pdf) { e.pdf = x.u; return; }
       if (x.u === e.pdf || e.links.some(l => l.u === x.u)) return;
-      e.links.push({ l: x.c === 'loesung' ? 'Lösungen (PDF)' : x.label, u: x.u });
+      e.links.push({ l: x.c === 'loesung' && !/^Termin/.test(x.label) ? 'Lösungen (PDF)' : x.label, u: x.u });
     });
   })));
   /* Zusatz-Zuordnungen für Schlüssel ohne eigenes Modul in der Übersicht */
@@ -61,7 +61,7 @@ function walk(dir, rel, out) {
   Object.keys(EXTRA).forEach(k => { const e = mat[k] || (mat[k] = { pdf: '', links: [] }); EXTRA[k].forEach(([l, u]) => { if (has.has(u) && !e.links.some(x => x.u === u)) e.links.push({ l, u }); }); });
   AUTO(files, has, keys, mat);
   /* Lösungen und Lehrerhandreichungen ans Ende */
-  Object.values(mat).forEach(e => { const t = /l[öo]e?sung|lehrerhandreichung/i; e.links = e.links.filter(l => !t.test(l.l)).concat(e.links.filter(l => t.test(l.l))); });
+  Object.values(mat).forEach(e => { const t = /l[öo]e?sung|lehrerhandreichung/i, mv = l => t.test(l.l) && !/^Termin/.test(l.l); e.links = e.links.filter(l => !mv(l)).concat(e.links.filter(mv)); });
   const out = { built: new Date().toISOString().slice(0, 10) + '.' + Date.now().toString(36), files, mat };
   fs.writeFileSync(path.join(ROOT, 'stundenplan_material.json'), JSON.stringify(out));
   const n = Object.values(mat).reduce((a, e) => a + e.links.length, 0);
