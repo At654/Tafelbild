@@ -383,16 +383,30 @@ function fillLang(){const s=$('lang');s.textContent='';LANGS.forEach(([c,n])=>{c
 function setLang(l){if(!UI[l])l='de';LANG=l;lsSet(LSK,l);fillLang();render();}
 function setZoom(z){z=Math.max(.7,Math.min(2,z));document.documentElement.style.setProperty('--fs',z);lsSet(ZK,String(z));}
 const zoom=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||1;
-function showQr(){
- const u=location.href;$('ovT').textContent='📱 '+UI.de.plan;
+/* Link zum Weiterschicken kürzen (is.gd, sonst v.gd); bei Fehler bleibt der lange Link. Ergebnis wird gemerkt. */
+async function shortUrl(){
+ const u=location.href;if(!/^https:\/\//i.test(u))return u;
+ const ck='tp_short:'+u.length+':'+u.slice(-40);
+ try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.l===u)return c.s;}catch(e){}
+ for(const h of ['is.gd','v.gd']){
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+   const r=await fetch('https://'+h+'/create.php?format=json&url='+encodeURIComponent(u),{signal:ac.signal});clearTimeout(t);
+   const j=await r.json();
+   if(j&&/^https:\/\/(is|v)\.gd\//.test(j.shorturl||'')){try{localStorage.setItem(ck,JSON.stringify({l:u,s:j.shorturl}));}catch(e){}return j.shorturl;}
+  }catch(e){}
+ }
+ return u;
+}
+async function showQr(){
+ const u=await shortUrl();$('ovT').textContent='📱 '+UI.de.plan;
  const cv=$('ovC');if(!drawQr(cv,u)){$('ovU').textContent='QR konnte nicht erzeugt werden (Link zu lang).';}else $('ovU').textContent=/^file:/.test(u)?'Hinweis: Die Datei ist nur lokal geöffnet – der Code funktioniert erst online.':u;
  $('ov').classList.add('on');
 }
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Link kopiert');}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Link kopiert');}catch(_){toast('Kopieren nicht möglich');}a.remove();}}
 $('bMinus').onclick=()=>setZoom(zoom()-.1);$('bPlus').onclick=()=>setZoom(zoom()+.1);
 $('lang').onchange=e=>setLang(e.target.value);
-$('bQr').onclick=showQr;$('bCopy').onclick=()=>copy(location.href);
-$('bShare').onclick=async()=>{const d={title:UI.de.plan,text:UI.de.plan+' '+dateLine(),url:location.href};if(navigator.share){try{await navigator.share(d);}catch(e){}}else copy(location.href);};
+$('bQr').onclick=showQr;$('bCopy').onclick=async()=>copy(await shortUrl());
+$('bShare').onclick=async()=>{const u=await shortUrl(),d={title:UI.de.plan,text:UI.de.plan+' '+dateLine(),url:u};if(navigator.share){try{await navigator.share(d);}catch(e){}}else copy(u);};
 $('bFull').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen();};
 $('ovX').onclick=()=>$('ov').classList.remove('on');$('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('on');};
 document.addEventListener('keydown',e=>{
