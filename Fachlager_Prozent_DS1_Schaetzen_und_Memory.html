@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prozent-Memory und Schätzen</title><style>:root{--bg:#f4f1ea;--panel:#fff;--ink:#1c1b19;--muted:#5f5a52;--line:#d8d2c4;--acc:#1f6f54;--accink:#fff;--bad:#a3291f;--good:#1f6f54;--gold:#b8860b;font-size:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#15140f;--panel:#201f19;--ink:#f1efe6;--muted:#b0aa9c;--line:#3a382e;--acc:#4cb892;--accink:#0c1512;--bad:#e2685c;--good:#4cb892;--gold:#e0b24a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Atkinson Hyperlegible,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.3em 0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:var(--accink);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;margin:4px 4px 4px 0;min-height:48px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input:not([type]){font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:280px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.muted{color:var(--muted)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.big{font-size:1.6rem;font-weight:800}
+.hint{background:#fff2cc;color:#3a2d00;border-radius:10px;padding:10px;margin-top:8px}
+.tafel .wrap{max-width:1200px}.tafel{font-size:26px}
+.zoom{position:fixed;right:8px;bottom:8px;display:flex;gap:6px}
+.zoom button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer}
+
+.grid{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.mc{min-height:76px;font:inherit;font-weight:800;font-size:1.05rem;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.mc.up{background:#fff2cc;color:#3a2d00}.mc.done{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.shelf{display:grid;gap:6px;margin:8px 0}.slot{aspect-ratio:1.4;border-radius:6px;border:2px solid var(--line)}.slot.f{background:#8a6a3a;border-color:#6a4f28}
+</style></head><body><div class="wrap" id="app"></div><script>(function(){var z=document.createElement('div');z.className='zoom';z.innerHTML='<button id="zm">A−</button><button id="zp">A+</button><button id="zt">Tafel</button>';document.body.appendChild(z);
+var s=20;function set(){document.documentElement.style.fontSize=s+'px'}
+document.getElementById('zm').onclick=function(){s=Math.max(14,s-2);set()};document.getElementById('zp').onclick=function(){s=Math.min(36,s+2);set()};
+document.getElementById('zt').onclick=function(){document.body.classList.toggle('tafel');s=document.body.classList.contains('tafel')?26:20;set()}})();
+function parseNum(v){v=String(v).trim().replace(/\s|€|%|kg|m²|kWh|Stück/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return parseFloat(v)}
+function de(x){var r=Math.round(x*100)/100;var p=String(r).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return p.join(',')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function note(pct){return pct>=92?1:pct>=82?2:pct>=67?3:pct>=50?4:pct>=30?5:6}
+</script>
+<script>
+var app=document.getElementById('app');
+var SH=[{n:24,f:18,txt:'Regal A'},{n:40,f:12,txt:'Regal B'},{n:16,f:10,txt:'Regal C'}];
+var si=0,sd=0;
+function schaetz(){var s=SH[si],cols=s.n===24?6:s.n===40?8:4;var h='<h1>1 · Schätzen: Wie viel Prozent sind belegt?</h1><div class="card"><div class="top"><span>'+s.txt+' ('+(si+1)+'/3)</span></div><div class="shelf" style="grid-template-columns:repeat('+cols+',1fr)">';
+ for(var k=0;k<s.n;k++)h+='<div class="slot'+(k<s.f?' f':'')+'"></div>';
+ h+='</div><p>Braune Felder = belegt. Schätze: <b id="v">50</b> %</p><input type="range" id="r" min="0" max="100" value="50" style="width:100%"><br><button class="btn" id="ok">Auflösen</button><div id="fb"></div></div>';app.innerHTML=h;
+ var r=document.getElementById('r');r.oninput=function(){document.getElementById('v').textContent=r.value};
+ document.getElementById('ok').onclick=function(){var p=s.f/s.n*100,d=Math.abs(p-r.value);sd+=d;this.disabled=true;
+  document.getElementById('fb').innerHTML='<p>Richtig: '+s.f+' von '+s.n+' = <b>'+de(p)+' %</b>. Deine Schätzung war '+de(d)+' Prozentpunkte daneben.</p><button class="btn" id="nx">'+(si<2?'Weiter':'Zum Memory')+'</button>';
+  document.getElementById('nx').onclick=function(){si++;if(si<3)schaetz();else memStart()}}}
+var P1=[['1/2','50 %'],['1/4','25 %'],['3/4','75 %'],['1/5','20 %'],['3/10','30 %'],['7/10','70 %'],['3/8','37,5 %'],['1/10','10 %']];
+var P2=[['0,5','50 %'],['0,25','25 %'],['0,75','75 %'],['0,2','20 %'],['0,3','30 %'],['0,07','7 %'],['0,375','37,5 %'],['1,2','120 %']];
+var lvl=0,cards,open,found,moves,lock;
+function memStart(){app.innerHTML='<h1>2 · Prozent-Memory</h1><div class="card"><p>Finde die Paare. Wähle eine Stufe:</p><button class="btn" data-l="0">Stufe 1: Bruch ↔ Prozent</button><button class="btn" data-l="1">Stufe 2: Dezimalzahl ↔ Prozent</button><button class="btn alt" id="sc">Schätzen nochmal</button></div>';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-l]'),function(b){b.onclick=function(){lvl=+b.dataset.l;play()}});document.getElementById('sc').onclick=function(){si=0;sd=0;schaetz()}}
+function play(){var P=lvl?P2:P1;cards=[];P.forEach(function(p,k){cards.push({t:p[0],k:k,up:false,done:false});cards.push({t:p[1],k:k,up:false,done:false})});cards=shuffle(cards);open=[];found=0;moves=0;lock=false;draw()}
+function draw(){var h='<div class="top"><span>Züge: '+moves+'</span><span>Paare: '+found+' / 8</span></div><div class="grid">';
+ cards.forEach(function(c,i){h+='<button class="mc'+(c.done?' done':c.up?' up':'')+'" data-i="'+i+'">'+((c.up||c.done)?esc(c.t):'?')+'</button>'});h+='</div>';
+ if(found===8)h+='<div class="card"><p class="big">Geschafft in '+moves+' Zügen!</p><button class="btn" id="m1">Andere Stufe</button></div>';
+ app.innerHTML='<h1>Prozent-Memory</h1>'+h;
+ Array.prototype.forEach.call(document.querySelectorAll('.mc'),function(b){b.onclick=function(){flip(+b.dataset.i)}});var m=document.getElementById('m1');if(m)m.onclick=memStart}
+function flip(i){if(lock)return;var c=cards[i];if(c.up||c.done)return;c.up=true;open.push(i);draw();
+ if(open.length===2){moves++;var a=cards[open[0]],b=cards[open[1]];lock=true;setTimeout(function(){if(a.k===b.k&&a.t!==b.t){a.done=b.done=true;found++}a.up=b.up=false;open=[];lock=false;draw()},800)}}
+schaetz();
+</script></body></html>
