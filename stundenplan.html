@@ -1116,6 +1116,25 @@ function listRows(arr,fn,act){
  return `<table class="tbl"><tbody>${arr.map(x=>`<tr><td>${fn(x)}</td><td style="text-align:right"><button class="btn sm danger" data-act="${act}" data-id="${esc(x.id)}">Löschen</button></td></tr>`).join('')}</tbody></table>`;
 }
 const studentLink=k=>location.origin+location.pathname+'?mode=schueler&klasse='+encodeURIComponent(k);
+/* Schüler-Links kürzen (is.gd, sonst v.gd); bei Fehler/offline/lokal bleibt der lange Link. Ergebnis wird je Link gemerkt. */
+const shortKey=u=>'sp_short:'+u.length+':'+u.slice(-40);
+function shortCached(u){try{const c=JSON.parse(localStorage.getItem(shortKey(u))||'null');if(c&&c.l===u)return c.s;}catch(e){}return u;}
+async function shortUrl(u){
+ if(!/^https:\/\//i.test(u))return u;
+ const c=shortCached(u);if(c!==u)return c;
+ for(const h of ['is.gd','v.gd']){
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+   const r=await fetch('https://'+h+'/create.php?format=json&url='+encodeURIComponent(u),{signal:ac.signal});clearTimeout(t);
+   const j=await r.json();
+   if(j&&/^https:\/\/(is|v)\.gd\//.test(j.shorturl||'')){try{localStorage.setItem(shortKey(u),JSON.stringify({l:u,s:j.shorturl}));}catch(e){}return j.shorturl;}
+  }catch(e){}
+ }
+ return u;
+}
+const studentShort=k=>shortCached(studentLink(k));
+async function shortenStudentLinks(){
+ for(const k of KLASSEN){const i=document.querySelector('input[data-slink="'+k.id+'"]');if(!i)continue;const s=await shortUrl(studentLink(k.id));const j=document.querySelector('input[data-slink="'+k.id+'"]');if(j)j.value=s;}
+}
 const itemLabel=x=>`${x.part.tag}${x.item.lab?' · '+x.item.lab:''}: ${x.item.name}`;
 function optGroups(ch,sel){
  const groups=[];
@@ -1255,7 +1274,7 @@ if(ui.adminSec==='fehl'){
   <div class="card"><h2>Hover-Übersetzung in der Schüleransicht</h2><p class="small">Welche Sprachen sehen die Schüler einer Klasse, wenn sie auf Modulnamen, Themen und Klassenbuch-Einträge zeigen (am Handy: antippen)? Die Texte stehen in der Datei <code>stundenplan_uebersetzungen.js</code> (neben der <code>index.html</code>; derzeit Lernfelder 1–5). Die Übersetzungen sind maschinell erstellt – bitte vor dem Einsatz gegenlesen lassen.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th>Klasse</th>${TRLANGS.map(l=>`<th>${TR_INFO[l][0]} ${esc(TR_INFO[l][1])}</th>`).join('')}</tr></thead><tbody>${KLASSEN.map(k=>`<tr><td>${esc(k.id)}</td>${TRLANGS.map(l=>`<td><input type="checkbox" data-hl="${esc(k.id)}|${l}" ${((S.hoverLangs||{})[k.id]||[]).includes(l)?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2>Schüler-Links</h2><p class="small">Die Schüleransicht liest die Datei <code>stundenplan_backup.json</code> aus dem GitHub-Repository (neben der <code>index.html</code>). Nach Planänderungen: „Planungsdaten exportieren“ und die Datei im Repository ersetzen. Schüler können dort Einträge mit einem Klick kopieren; Admin, Ampel und Notizen sind ausgeblendet.</p>
-  ${KLASSEN.map(k=>`<div class="row"><span style="min-width:80px">${esc(k.id)}</span><input type="text" readonly style="flex:1;min-width:220px" value="${esc(studentLink(k.id))}"><button class="btn sm" data-act="copyLink" data-k="${esc(k.id)}">Link kopieren</button></div>`).join('')}</div>`;
+  ${KLASSEN.map(k=>`<div class="row"><span style="min-width:80px">${esc(k.id)}</span><input type="text" readonly data-slink="${esc(k.id)}" style="flex:1;min-width:220px" value="${esc(studentShort(k.id))}"><button class="btn sm" data-act="copyLink" data-k="${esc(k.id)}">Link kopieren</button></div>`).join('')}</div>`;
  }
  return h;
 }
@@ -1308,6 +1327,7 @@ function fillOpts(sel,opts){const old=sel.value;sel.innerHTML=opts.map(o=>`<opti
 function perOpts(klasse,date,fach){const sl=date?slotsOn(klasse,date,fach):[];return sl.length?sl.map(x=>[x.p,periodLabel(x.p)+(fach?'':' · '+x.fach)]):[['',date?'– laut Raster kein Unterricht –':'– erst Datum wählen –']];}
 function fillAdminForms(){
  const g=id=>document.getElementById(id);
+ if(ui.adminSec==='einst')shortenStudentLinks();
  if(g('exK')){fillOpts(g('exF'),(FAECHER[typOf(g('exK').value)]||[]).map(x=>[x,x]));fillOpts(g('exP'),perOpts(g('exK').value,g('exDate').value,g('exF').value));}
  if(g('inK')){fillOpts(g('inF'),(FAECHER[typOf(g('inK').value)]||[]).map(x=>[x,x]));fillOpts(g('inP'),perOpts(g('inK').value,g('inDate').value,g('inF').value));}
  if(g('xkPs')){const d=g('xkDate').value,sl=d?slotsOn(g('xkK').value,d):[];
@@ -1429,7 +1449,7 @@ document.addEventListener('click',e=>{
   case 'matDel':{matEnsure(t.dataset.key).links.splice(+t.dataset.i,1);save();renderAll();break;}
   case 'copyChain':{const from=val('cpFrom'),to=ui.adminKlasse;if(from===to||typOf(from)!==typOf(to)){toast('Bitte eine andere Klasse desselben Typs wählen',true);break;}if(!confirm(`Stoffpläne von ${from} nach ${to} übernehmen? Bestehende Einstellungen von ${to} werden überschrieben.`))break;FAECHER[typOf(to)].forEach(f=>{state.chains[to+'|'+f]=JSON.parse(JSON.stringify(state.chains[from+'|'+f]));});save();refresh();toast('Übernommen');break;}
   case 'smark':{const u=t.dataset.u,d=smAll()['U|'+u];if(d)smDialog(u);else{smSet(u,todayStr());renderAll();}break;}
-  case 'copyLink':copyText(studentLink(t.dataset.k));break;
+  case 'copyLink':shortUrl(studentLink(t.dataset.k)).then(copyText);break;
   case 'kvMenu':ui.kvMenu=!ui.kvMenu;kvLangFab();break;
   case 'kvLang':KV_LANG=t.dataset.v;try{localStorage.setItem(KV_LANGKEY,KV_LANG);}catch(e){}ui.kvMenu=false;renderAll();break;
   case 'kvCopy':{const cfg=state.trainer[t.dataset.pid];if(cfg){const u=new URL(kvUrl(cfg,1),location.href);u.searchParams.delete('k');u.searchParams.delete('lang');copyText(u.href);}break;}
