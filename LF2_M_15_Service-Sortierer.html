@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service-Sortierer – LF 2 Modul 15</title>
+<style>
+:root{--bg:#f3efe4;--ink:#1d1d1f;--navy:#13275a;--gold:#b8901c;--paper:#fbf9f3;--line:#d8d1bf;--ok:#2d6b3a;--bad:#a32626}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{max-width:680px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.top{background:var(--navy);color:#fff;padding:10px 14px 8px}
+.top h1{font-family:Georgia,serif;font-size:24px;margin:0;line-height:1.1}
+.top .sub{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.top .sub .tl{color:#c9d4f0}
+.langs{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.langs button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+.langs button.on{background:#fff;color:var(--navy)}
+.tl{display:block;font-size:.86em;color:#4b5a86;font-weight:400;margin-top:2px}
+.main{flex:1;padding:16px}
+.btn{border:0;border-radius:10px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:17px;padding:12px 20px;cursor:pointer;width:100%;box-shadow:0 3px 0 #0b1838}
+.btn.gold{background:var(--gold);box-shadow:0 3px 0 #8a6a10}
+.btn:disabled{opacity:.45;cursor:default}
+.btn .tl{color:#fff;opacity:.85}
+h2{font-family:Georgia,serif;font-size:26px;margin:0 0 8px}
+input.nm{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1px solid #bdb5a2;border-radius:8px;margin:6px 0 14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}
+.seg button{border:2px solid #b9b19d;background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.seg button.on .tl{color:#dfe6fb}
+.opt{display:block;width:100%;text-align:left;border:2px solid #c9c1ad;background:#fff;border-radius:12px;padding:9px 12px;margin:6px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:#dcefdf}
+.opt.wrong{border-color:var(--bad);background:#f6dada}
+.note{margin:10px 0;font-size:15px;padding:10px 12px;border-radius:10px}
+.note.good{background:#dcefdf;border-left:5px solid var(--ok)}
+.note.bad{background:#f6dada;border-left:5px solid var(--bad)}
+.stars{color:var(--gold);letter-spacing:3px}
+.end{text-align:center}
+.end h2{font-size:30px}
+.end table{width:100%;border-collapse:collapse;margin:12px 0;text-align:left}
+.end td{padding:6px 4px;border-bottom:1px solid #e3ddcd;vertical-align:top}
+.merke{background:#fdf0cc;border-radius:10px;padding:10px 12px;text-align:left;margin:12px 0}
+.prog{height:8px;background:#e5e0d2;border-radius:4px;overflow:hidden;margin:4px 0 12px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:#555}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.pop{animation:pop .3s ease-out}
+.tl[dir=rtl]{text-align:right}
+.task{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:10px}
+.tem{font-size:36px;line-height:1}
+.small{font-size:14px;color:#555;margin:4px 0 8px}
+.scard{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:18px;text-align:center;margin:8px 0 12px}
+.scard .em{font-size:56px;line-height:1}
+.scard .txt{font-size:20px;font-weight:700;font-family:Georgia,serif;margin-top:8px}
+.bins{display:grid;gap:8px}
+.bin{border:2px solid #b9b19d;background:#fff;border-radius:12px;padding:10px 6px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.bin .ic{display:block;font-size:28px}
+.bin.right{border-color:var(--ok);background:#dcefdf}.bin.wrong{border-color:var(--bad);background:#f6dada}
+.bin:disabled{cursor:default;color:var(--ink)}
+.bin{overflow-wrap:anywhere}
+.svgw{border-radius:12px;overflow:hidden;border:2px solid var(--navy);background:#fff;margin-bottom:10px}
+.pic{display:block;width:100%;height:auto;touch-action:manipulation}
+.hs{fill:transparent;cursor:pointer}
+.hs.fd{fill:rgba(45,107,58,.18);stroke:#2d6b3a;stroke-width:4}
+.hs.pulse{stroke:#b8901c;stroke-width:5;stroke-dasharray:8 6;animation:pl 1s infinite}
+@keyframes pl{50%{stroke-opacity:.2}}
+.lbl{font-size:22px;font-weight:700;fill:#2d6b3a}
+.slot{fill:rgba(255,255,255,.12);stroke:#13275a;stroke-width:2;stroke-dasharray:6 5;cursor:pointer}
+.slot.act{fill:rgba(255,207,107,.28);stroke:#b8901c;stroke-width:3}
+.sll{font-size:14px;font-weight:700;fill:#13275a}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.titem,.pk{border:2px solid #c9c1ad;background:#fff;border-radius:12px;padding:8px;font:inherit;font-size:14px;cursor:pointer;text-align:center;line-height:1.25}
+.titem .ic,.pk .ic{display:block;font-size:28px}
+.titem.on{border-color:var(--gold);background:#fdf0cc;box-shadow:0 0 0 2px var(--gold) inset}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-bottom:10px}
+.pk.on{border-color:var(--navy);background:#e4e9f5}
+.pk.right{border-color:var(--ok);background:#dcefdf}.pk.wrong{border-color:var(--bad);background:#f6dada}
+.pk:disabled{cursor:default}
+.btn.light{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;margin:6px 0}
+.found{background:#fff;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.found div{margin:3px 0}
+.calc{display:flex;gap:8px;align-items:center;margin:10px 0}
+.calc input{flex:1;font:inherit;font-size:22px;padding:10px 12px;border:2px solid #bdb5a2;border-radius:10px}
+.unit{font-size:20px;font-weight:700}
+.ladder{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.ladder span{flex:1;text-align:center;font-size:12px;padding:3px 0;border-radius:6px;background:#e5e0d2;color:#666;min-width:34px}
+.ladder span.ok{background:#2d6b3a;color:#fff}.ladder span.cur{background:var(--gold);color:#fff;font-weight:700}
+.opt .tl{margin-top:2px}
+
+</style>
+<style id="zd-style">
+/* Zufallsdesign für die Kärtchen – je Sitzung (Browser-Tab) ein anderes Design, 🎨 wechselt */
+.zd-btn{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer;line-height:1}
+.top{position:relative}
+.scard{position:relative;overflow:hidden;transition:transform .25s}
+.scard .em{display:inline-flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;background:var(--zsoft);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--zacc)}
+.scard .txt{position:relative}
+.scard.pop{animation:zdIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes zdIn{from{opacity:0;transform:var(--zfrom)}}
+.bin,.pk,.titem{transition:transform .12s,box-shadow .12s}
+.bin:hover:not(:disabled),.pk:hover:not(:disabled),.titem:hover{transform:translateY(-2px)}
+.bin .ic,.pk .ic,.titem .ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+
+/* 1 Karteikarte */
+body[data-zd=kartei]{--zacc:#c0392b;--zsoft:#fdeee9;--zfrom:rotate(-6deg) translateY(20px)}
+[data-zd=kartei] .scard{background:repeating-linear-gradient(#fffef8 0 27px,#cfe0f3 27px 28px);border-radius:4px;border-left:0;transform:rotate(-1.2deg);box-shadow:0 10px 22px rgba(0,0,0,.18)}
+[data-zd=kartei] .scard:before{content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;background:#e8908a}
+[data-zd=kartei] .scard:after{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:#e8908a55}
+[data-zd=kartei] .scard .txt{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive}
+[data-zd=kartei] .bin,[data-zd=kartei] .pk,[data-zd=kartei] .titem{border-radius:4px;border-color:#9db7d6;background:#fffef8}
+
+/* 2 Polaroid mit Klebeband */
+body[data-zd=polaroid]{--zacc:#e2a63b;--zsoft:#fff3d9;--zfrom:rotate(8deg) scale(.8)}
+[data-zd=polaroid] .scard{background:#fff;border-radius:3px;padding:16px 16px 26px;transform:rotate(1.5deg);box-shadow:0 12px 26px rgba(0,0,0,.22);overflow:visible}
+[data-zd=polaroid] .scard:before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;background:rgba(245,215,120,.75);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+[data-zd=polaroid] .scard .em{width:100%;height:130px;border-radius:2px;box-shadow:none;background:linear-gradient(135deg,#ffe8b8,#ffd1dc 55%,#cfe8ff);font-size:72px}
+[data-zd=polaroid] .scard .txt{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+[data-zd=polaroid] .bin,[data-zd=polaroid] .pk,[data-zd=polaroid] .titem{border-radius:3px;border:0;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+
+/* 3 Neon */
+body[data-zd=neon]{--zacc:#22e3ff;--zsoft:#16224a;--zfrom:scale(.6)}
+[data-zd=neon] .scard{background:radial-gradient(circle at 30% 0,#2c3f8a,#0d1330 70%);color:#fff;border-radius:20px;border:2px solid #22e3ff;box-shadow:0 0 18px #22e3ff88,inset 0 0 22px #22e3ff33}
+[data-zd=neon] .scard .em{box-shadow:0 0 0 3px #ff3fd0,0 0 22px #ff3fd0}
+[data-zd=neon] .scard .txt{font-family:inherit;letter-spacing:.02em;text-shadow:0 0 10px #22e3ffaa}
+[data-zd=neon] .scard .tl{color:#b9f6ff}
+[data-zd=neon] .bin,[data-zd=neon] .pk,[data-zd=neon] .titem{border-color:#22e3ff;border-radius:14px;box-shadow:0 0 8px #22e3ff55}
+
+/* 4 Bonbon / Pastell */
+body[data-zd=bonbon]{--zacc:#ff8fb8;--zsoft:#fff;--zfrom:translateY(40px) scale(.9)}
+[data-zd=bonbon] .scard{background:radial-gradient(#ffffff88 2px,transparent 2.5px) 0 0/18px 18px,linear-gradient(135deg,#ffd6e7,#d9d4ff 50%,#c9f3e8);border-radius:28px;box-shadow:0 10px 0 #f3a9c8,0 14px 24px rgba(0,0,0,.15)}
+[data-zd=bonbon] .scard .txt{font-family:"Trebuchet MS",inherit;color:#5a2a6e}
+[data-zd=bonbon] .bin,[data-zd=bonbon] .pk,[data-zd=bonbon] .titem{border-radius:22px;border-color:#e7b8f2;background:#fff8fd}
+
+/* 5 Spielkarte */
+body[data-zd=spielkarte]{--zacc:#b3202a;--zsoft:#fff6e3;--zfrom:rotateY(90deg)}
+[data-zd=spielkarte] .scard{background:#fffdf7;border-radius:14px;border:2px solid #222;outline:2px solid #b3202a;outline-offset:-9px;padding:28px 22px;box-shadow:4px 6px 0 #222}
+[data-zd=spielkarte] .scard:before,[data-zd=spielkarte] .scard:after{content:attr(data-e);position:absolute;font-size:22px;line-height:1}
+[data-zd=spielkarte] .scard:before{top:14px;left:16px}
+[data-zd=spielkarte] .scard:after{bottom:14px;right:16px;transform:rotate(180deg)}
+[data-zd=spielkarte] .scard .txt{font-family:Georgia,serif;color:#222}
+[data-zd=spielkarte] .bin,[data-zd=spielkarte] .pk,[data-zd=spielkarte] .titem{border:2px solid #222;border-radius:10px;box-shadow:2px 3px 0 #222}
+
+/* 6 Haftnotiz */
+body[data-zd=postit]{--zacc:#e0a800;--zsoft:#fff9c4;--zfrom:translateY(-40px) rotate(-10deg)}
+[data-zd=postit] .scard{background:linear-gradient(170deg,#fff59d,#ffe95c);border-radius:2px 2px 30px 2px;transform:rotate(-1.5deg);box-shadow:0 14px 18px -8px rgba(0,0,0,.35);overflow:visible}
+[data-zd=postit] .scard:before{content:"📌";position:absolute;top:-16px;left:50%;margin-left:-12px;font-size:28px}
+[data-zd=postit] .scard .em{box-shadow:none;background:transparent}
+[data-zd=postit] .scard .txt{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+[data-zd=postit] .bin,[data-zd=postit] .pk,[data-zd=postit] .titem{border:0;border-radius:2px;background:#fffbd6;box-shadow:0 4px 8px rgba(0,0,0,.15)}
+
+/* 7 Comic */
+body[data-zd=comic]{--zacc:#111;--zsoft:#ffd23f;--zfrom:scale(1.4)}
+[data-zd=comic] .scard{background:radial-gradient(#00000014 1.5px,transparent 2px) 0 0/10px 10px,#4fc3f7;border:4px solid #111;border-radius:16px;box-shadow:8px 8px 0 #111}
+[data-zd=comic] .scard .em{box-shadow:0 0 0 4px #111}
+[data-zd=comic] .scard .txt{background:#fff;border:3px solid #111;border-radius:12px;padding:8px 10px;display:inline-block;font-family:"Comic Sans MS","Chalkboard SE",inherit;text-transform:uppercase;letter-spacing:.02em}
+[data-zd=comic] .scard .tl{color:#111;font-weight:600}
+[data-zd=comic] .bin,[data-zd=comic] .pk,[data-zd=comic] .titem{border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111}
+
+/* 8 Kreidetafel */
+body[data-zd=kreide]{--zacc:#f4f1d0;--zsoft:#2f5d46;--zfrom:translateX(-60px)}
+[data-zd=kreide] .scard{background:radial-gradient(circle at 20% 20%,#3f7a5d,#244a37 75%);color:#f4f1d0;border:10px solid #8a5a2b;border-radius:8px;box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.25)}
+[data-zd=kreide] .scard .em{box-shadow:0 0 0 3px #f4f1d0}
+[data-zd=kreide] .scard .txt{font-family:"Chalkboard SE","Segoe Print","Comic Sans MS",cursive}
+[data-zd=kreide] .scard .tl{color:#d8e8c8}
+[data-zd=kreide] .bin,[data-zd=kreide] .pk,[data-zd=kreide] .titem{border-color:#8a5a2b;border-radius:8px}
+
+/* 9 Ticket */
+body[data-zd=ticket]{--zacc:#f28c28;--zsoft:#fff1e2;--zfrom:translateX(80px)}
+[data-zd=ticket] .scard{background:radial-gradient(circle at 0 50%,transparent 16px,#fff 17px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 16px,#fff 17px) right/51% 100% no-repeat;border-radius:14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));box-shadow:none;border-top:8px solid #f28c28}
+[data-zd=ticket] .scard:after{content:"";position:absolute;left:24px;right:24px;bottom:12px;border-bottom:2px dashed #f2b680}
+[data-zd=ticket] .scard .txt{font-family:"Courier New",monospace;letter-spacing:.01em}
+[data-zd=ticket] .bin,[data-zd=ticket] .pk,[data-zd=ticket] .titem{border-style:dashed;border-color:#f28c28;border-radius:12px}
+/* Rückmeldung richtig/falsch bleibt in jedem Design sichtbar */
+body[data-zd] .bin.right,body[data-zd] .pk.right{background:#dcefdf;border-color:var(--ok);border-style:solid}
+body[data-zd] .bin.wrong,body[data-zd] .pk.wrong{background:#f6dada;border-color:var(--bad);border-style:solid}
+body[data-zd] .pk.on{background:#e4e9f5;border-color:var(--navy)}
+body[data-zd] .titem.on{background:#fdf0cc;border-color:var(--gold)}
+.top .sub{padding-right:40px}
+</style>
+<script id="zd-script">
+(function(){
+  var D=["kartei","polaroid","neon","bonbon","spielkarte","postit","comic","kreide","ticket"],K="zd_design",d;
+  try{d=sessionStorage.getItem(K);}catch(e){}
+  if(D.indexOf(d)<0){var last=null;try{last=localStorage.getItem(K+"_last");}catch(e){}
+    var pool=D.filter(function(x){return x!==last;});d=pool[Math.floor(Math.random()*pool.length)];
+    try{sessionStorage.setItem(K,d);localStorage.setItem(K+"_last",d);}catch(e){}}
+  function apply(){document.body.setAttribute("data-zd",d);}
+  function mark(){var c=document.querySelectorAll(".scard");for(var i=0;i<c.length;i++){var e=c[i].querySelector(".em");if(e)c[i].setAttribute("data-e",e.textContent);}}
+  document.addEventListener("DOMContentLoaded",function(){
+    apply();mark();
+    new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+    var top=document.querySelector(".top");
+    if(top){var b=document.createElement("button");b.className="zd-btn";b.title="Anderes Design";b.textContent="🎨";
+      b.onclick=function(){var i=D.indexOf(d);d=D[(i+1+Math.floor(Math.random()*(D.length-1)))%D.length];try{sessionStorage.setItem(K,d);localStorage.setItem(K+"_last",d);}catch(e){}apply();};
+      top.appendChild(b);}
+  });
+})();
+</script>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="app">
+ <div class="top"><h1>Service-Sortierer</h1><div class="sub" id="sub"></div><div class="langs" id="langs"></div></div>
+ <div class="main" id="main"></div>
+</div>
+<script>
+const LANGSET=[["de","Deutsch"],["es","Español"],["pt","Português"],["ru","Русский"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"]];
+const U={"name":["Dein Name (oder eure Namen)","Tu nombre (o vuestros nombres)","O teu nome (ou os vossos nomes)","Твоё имя (или ваши имена)","Adın (veya adlarınız)","Tên của bạn (hoặc tên các bạn)","اسمك (أو أسماؤكم)"],"stufe":["Stufe","Nivel","Nível","Уровень","Seviye","Cấp độ","المستوى"],"basis":["Basis","Básico","Básico","Базовый","Temel","Cơ bản","أساسي"],"profi":["Profi – mit Zusatzaufgaben","Profi – con tareas extra","Profi – com tarefas extra","Профи — с доп. заданиями","Uzman – ek görevlerle","Nâng cao – kèm bài tập thêm","محترف – مع مهام إضافية"],"los":["Los geht’s","¡Vamos!","Vamos!","Поехали!","Başlayalım","Bắt đầu thôi","هيا نبدأ"],"teil":["Teil","Parte","Parte","Часть","Bölüm","Phần","الجزء"],"von":["von","de","de","из","/","trên","من"],"punkte":["Punkte","puntos","pontos","очков","Puan","Điểm","نقاط"],"richtig":["Richtig!","¡Correcto!","Certo!","Верно!","Doğru!","Đúng rồi!","صحيح!"],"falsch":["Leider falsch.","Lo siento, incorrecto.","Infelizmente errado.","К сожалению, неверно.","Maalesef yanlış.","Tiếc là sai rồi.","للأسف خطأ."],"richtigist":["Richtig ist:","Lo correcto es:","O certo é:","Правильно:","Doğrusu:","Đáp án đúng là:","الصحيح هو:"],"weiter":["Weiter ➜","Seguir ➜","Continuar ➜","Дальше ➜","Devam ➜","Tiếp ➜","التالي ➜"],"pruefen":["Prüfen","Comprobar","Verificar","Проверить","Kontrol et","Kiểm tra","تحقّق"],"tipp":["💡 Tipp (−50)","💡 Pista (−50)","💡 Dica (−50)","💡 Подсказка (−50)","💡 İpucu (−50)","💡 Gợi ý (−50)","💡 تلميح (−50)"],"gefunden":["gefunden","encontrado","encontrado","найдено","bulundu","đã tìm thấy","وُجد"],"tippe":["Tippe ins Bild.","Toca en la imagen.","Toca na imagem.","Нажимай на картинку.","Resme dokun.","Chạm vào hình.","المس الصورة."],"waehleware":["1. Tippe unten auf eine Karte. 2. Tippe dann auf den passenden Platz im Bild.","1. Toca una tarjeta abajo. 2. Después toca el lugar correcto en la imagen.","1. Toca num cartão em baixo. 2. Depois toca no lugar certo na imagem.","1. Нажми на карточку внизу. 2. Потом нажми на нужное место на картинке.","1. Aşağıdan bir karta dokun. 2. Sonra resimde uygun yere dokun.","1. Chạm vào một thẻ ở dưới. 2. Rồi chạm vào vị trí phù hợp trong hình.","1. المس بطاقة في الأسفل. 2. ثم المس المكان المناسب في الصورة."],"passtnicht":["Passt hier nicht.","No encaja aquí.","Não combina aqui.","Сюда не подходит.","Buraya uymuyor.","Không hợp ở đây.","لا يناسب هنا."],"alleaus":["Wähle alle passenden aus.","Elige todos los correctos.","Escolhe todos os corretos.","Выбери все подходящие.","Uygun olanların hepsini seç.","Chọn tất cả đáp án phù hợp.","اختر كل ما يناسب."],"eingabe":["Deine Antwort","Tu respuesta","A tua resposta","Твой ответ","Cevabın","Câu trả lời của bạn","إجابتك"],"hinweis":["Noch nicht. Hinweis:","Todavía no. Pista:","Ainda não. Dica:","Пока нет. Подсказка:","Henüz değil. İpucu:","Chưa đúng. Gợi ý:","ليس بعد. تلميح:"],"loesung":["Lösung:","Solución:","Solução:","Решение:","Çözüm:","Lời giải:","الحل:"],"geschafft":["Geschafft!","¡Lo lograste!","Conseguiste!","Готово!","Tamamlandı!","Xong rồi!","أنجزت!"],"merke":["Merke","Recuerda","Lembra-te","Запомни","Unutma","Ghi nhớ","تذكّر"],"neustart":["Nochmal spielen","Jugar otra vez","Jogar outra vez","Играть снова","Tekrar oyna","Chơi lại","العب مرة أخرى"],"t3":["Profi 🏆","Experto 🏆","Especialista 🏆","Профи 🏆","Uzman 🏆","Nâng cao 🏆","محترف 🏆"],"t2":["Gut gemacht 👍","Bien hecho 👍","Bom trabalho 👍","Хорошо сделано 👍","Aferin 👍","Làm tốt lắm 👍","أحسنت 👍"],"t1":["Weiter üben 💪","Sigue practicando 💪","Continua a praticar 💪","Продолжай тренироваться 💪","Çalışmaya devam et 💪","Tiếp tục luyện tập 💪","واصل التدرّب 💪"],"joker":["50:50-Joker","Comodín 50:50","Joker 50:50","Подсказка 50:50","50:50 jokeri","Quyền trợ giúp 50:50","جوكر 50:50"],"frage":["Frage","Pregunta","Pergunta","Вопрос","Soru","Câu hỏi","سؤال"],"naechster":["Tippe immer den nächsten Schritt an.","Toca siempre el siguiente paso.","Toca sempre no passo seguinte.","Всегда нажимай на следующий шаг.","Her zaman bir sonraki adıma dokun.","Luôn chạm vào bước tiếp theo.","المس دائمًا الخطوة التالية."],"nichtdran":["Das ist noch nicht dran.","Todavía no toca este.","Ainda não é este.","Это ещё не сейчас.","Henüz sırası değil.","Chưa đến bước này.","ليست هذه الخطوة الآن."]};
+const GAME={"icon":"🛎️","h1":"Service-Sortierer","title":"Service-Sortierer – LF 2 Modul 15","file":"LF2_M_15_Service-Sortierer.html","lskey":"lf2m15_lang","txt":{"sub":["Service-Sortierer · LF 2 Modul 15 · KLA Bremerhaven"],"head":["Allgemein, Zahlung oder Ware?","¿General, pago o mercancía?","Geral, pagamento ou mercadoria?","Общая, оплата или товар?","Genel mi, ödeme mi, ürün mü?","Chung, thanh toán hay hàng hóa?","عامة أم دفع أم بضاعة؟"],"intro":["Löse die Aufgaben allein oder zu zweit am Handy. Für richtige Antworten gibt es Punkte. Wähle Basis oder Profi.","Resuelve las tareas solo o en pareja en el móvil. Las respuestas correctas dan puntos. Elige Básico o Profi.","Resolve as tarefas sozinho ou a dois no telemóvel. As respostas certas dão pontos. Escolhe Básico ou Profi.","Выполняй задания один или вдвоём на телефоне. За верные ответы начисляются очки. Выбери «Базовый» или «Профи».","Görevleri tek başına veya iki kişi telefonda çöz. Doğru cevaplara puan verilir. Temel veya Profesyonel seç.","Làm bài một mình hoặc hai người trên điện thoại. Trả lời đúng được điểm. Chọn Cơ bản hoặc Nâng cao.","حلّ المهام وحدك أو مع زميل على الهاتف. الإجابات الصحيحة تمنح نقاطًا. اختر أساسي أو متقدم."],"merktext":["Serviceleistungen gibt es in drei Bereichen. Allgemein: für alle Kunden, zum Beispiel Parkplätze, Kinderbetreuung, Einkaufswagen und Toiletten. Zahlungserleichterung: alles rund ums Bezahlen, zum Beispiel Girocard, Rechnung, Ratenzahlung, Teilzahlung und Leasing. Warenbezogen: hängt an einer bestimmten Ware, zum Beispiel Lieferung, Montage, Änderung und Reparatur. Sie heben den Betrieb von der Konkurrenz ab und sind ein Werbemittel. Zwei Fragen helfen: Geht es ums Bezahlen? Hängt es an einer bestimmten Ware? Zur Verabschiedung gehören Dank, Name, ein Wunsch zur Situation und die Einladung wiederzukommen. Nach dem Kauf ist vor dem Kauf.","Los servicios al cliente se dividen en tres áreas. Generales: para todos los clientes, por ejemplo aparcamiento, guardería, carritos y aseos. Facilidades de pago: todo lo relacionado con pagar, por ejemplo tarjeta Girocard, factura, pago a plazos, pago parcial y leasing. Ligados al producto: dependen de un producto concreto, por ejemplo entrega, montaje, arreglos y reparación. Distinguen al negocio de la competencia y son un medio publicitario. Dos preguntas ayudan: ¿Se trata de pagar? ¿Depende de un producto concreto? La despedida incluye agradecimiento, nombre, un deseo adecuado a la situación y la invitación a volver. Después de la compra es antes de la compra.","Os serviços ao cliente dividem-se em três áreas. Gerais: para todos os clientes, por exemplo estacionamento, creche, carrinhos e casas de banho. Facilidades de pagamento: tudo o que tem a ver com pagar, por exemplo cartão Girocard, fatura, pagamento em prestações, pagamento parcial e leasing. Ligados ao produto: dependem de um produto concreto, por exemplo entrega, montagem, arranjos e reparação. Distinguem o negócio da concorrência e são um meio publicitário. Duas perguntas ajudam: Trata-se de pagar? Depende de um produto concreto? A despedida inclui agradecimento, nome, um desejo adequado à situação e o convite para voltar. Depois da compra é antes da compra.","Услуги для клиентов делятся на три области. Общие: для всех клиентов, например парковка, детская комната, тележки и туалеты. Облегчение оплаты: всё, что связано с оплатой, например карта Girocard, оплата по счёту, рассрочка, частичная оплата и лизинг. Связанные с товаром: зависят от конкретного товара, например доставка, монтаж, подгонка и ремонт. Они выделяют магазин среди конкурентов и являются средством рекламы. Помогают два вопроса: Речь об оплате? Это связано с конкретным товаром? В прощание входят благодарность, имя, пожелание по ситуации и приглашение прийти снова. После покупки — перед покупкой.","Müşteri hizmetleri üç alana ayrılır. Genel: tüm müşteriler için, örneğin otopark, çocuk bakımı, alışveriş arabaları ve tuvaletler. Ödeme kolaylıkları: ödemeyle ilgili her şey, örneğin Girocard, fatura ile ödeme, taksit, kısmi ödeme ve leasing. Ürüne bağlı: belirli bir ürüne bağlıdır, örneğin teslimat, montaj, tadilat ve onarım. İşletmeyi rakiplerden ayırır ve bir reklam aracıdır. İki soru yardımcı olur: Mesele ödeme mi? Belirli bir ürüne mi bağlı? Vedalaşmada teşekkür, isim, duruma uygun bir dilek ve tekrar gelme daveti bulunur. Alışverişten sonrası, bir sonraki alışverişten öncesidir.","Dịch vụ khách hàng chia thành ba nhóm. Chung: dành cho mọi khách, ví dụ bãi đỗ xe, trông trẻ, xe đẩy mua hàng và nhà vệ sinh. Hỗ trợ thanh toán: mọi thứ liên quan đến việc trả tiền, ví dụ thẻ Girocard, thanh toán theo hóa đơn, trả góp, trả từng phần và thuê mua (leasing). Gắn với hàng hóa: gắn với một món hàng cụ thể, ví dụ giao hàng, lắp đặt, sửa đồ và sửa chữa. Chúng giúp cửa hàng nổi bật so với đối thủ và là một công cụ quảng cáo. Hai câu hỏi giúp ích: Có phải về việc trả tiền không? Có gắn với một món hàng cụ thể không? Lời chào tạm biệt gồm lời cảm ơn, tên khách, lời chúc hợp tình huống và lời mời quay lại. Sau lần mua này là trước lần mua sau.","تنقسم خدمات العملاء إلى ثلاثة مجالات. عامة: لجميع الزبائن، مثل مواقف السيارات ورعاية الأطفال وعربات التسوق ودورات المياه. تسهيلات الدفع: كل ما يتعلق بالدفع، مثل بطاقة Girocard والدفع بفاتورة والتقسيط والدفع الجزئي والتأجير التمويلي (Leasing). مرتبطة بالبضاعة: ترتبط ببضاعة محددة، مثل التوصيل والتركيب والتعديل والإصلاح. تميّز المتجر عن المنافسين وهي وسيلة دعاية. يساعد سؤالان: هل الأمر يتعلق بالدفع؟ هل يرتبط ببضاعة محددة؟ يتضمن الوداع الشكر والاسم وأمنية مناسبة للموقف والدعوة للعودة. ما بعد الشراء هو ما قبل الشراء التالي."]},"stages":[{"type":"sort","task":["Zu welchem Bereich gehört die Serviceleistung?","¿A qué área pertenece el servicio?","A que área pertence o serviço?","К какой области относится услуга?","Bu hizmet hangi alana ait?","Dịch vụ này thuộc nhóm nào?","إلى أي مجال تنتمي هذه الخدمة؟"],"bins":[{"e":"🅿️","n":["Allgemein","General","Geral","Общие","Genel","Chung","عامة"]},{"e":"💳","n":["Zahlung","Pago","Pagamento","Оплата","Ödeme","Thanh toán","الدفع"]},{"e":"📦","n":["Ware","Producto","Produto","Товар","Ürün","Hàng hóa","البضاعة"]}],"items":[{"e":"🅿️","b":0,"t":["Kostenlose Kundenparkplätze","Aparcamiento gratuito para clientes","Estacionamento gratuito para clientes","Бесплатная парковка для клиентов","Müşteriler için ücretsiz otopark","Bãi đỗ xe miễn phí cho khách","مواقف مجانية للزبائن"]},{"e":"💳","b":1,"t":["Zahlung mit Girocard","Pago con tarjeta Girocard","Pagamento com cartão Girocard","Оплата картой Girocard","Girocard ile ödeme","Thanh toán bằng thẻ Girocard","الدفع ببطاقة Girocard"]},{"e":"🚚","b":2,"t":["Gekaufte Ware nach Hause zustellen","Entregar en casa lo comprado","Entregar em casa o que foi comprado","Доставить купленный товар домой","Satın alınan ürünü eve teslim etmek","Giao hàng đã mua tận nhà","توصيل البضاعة المشتراة إلى المنزل"]},{"e":"🛒","b":0,"t":["Einkaufswagen und Kinderbuggys","Carritos de compra y sillitas infantiles","Carrinhos de compras e carrinhos de bebé","Тележки и детские коляски","Alışveriş arabaları ve bebek arabaları","Xe đẩy mua hàng và xe đẩy trẻ em","عربات تسوق وعربات أطفال"]},{"e":"🧾","b":1,"t":["Zahlung gegen Rechnung","Pago contra factura","Pagamento contra fatura","Оплата по счёту","Fatura karşılığı ödeme","Thanh toán theo hóa đơn","الدفع مقابل فاتورة"]},{"e":"🧵","b":2,"t":["Hose in der Länge ändern","Arreglar el largo de un pantalón","Ajustar o comprimento das calças","Подшить брюки по длине","Pantolonun boyunu kısaltmak","Sửa chiều dài quần","تعديل طول البنطال"]},{"e":"🚻","b":0,"t":["Toilette für Kunden","Aseos para clientes","Casa de banho para clientes","Туалет для клиентов","Müşteri tuvaleti","Nhà vệ sinh cho khách","دورة مياه للزبائن"]},{"e":"📅","b":1,"t":["Ratenzahlung bei Möbeln","Pago a plazos de muebles","Pagamento em prestações de móveis","Рассрочка на мебель","Mobilyada taksitli ödeme","Trả góp khi mua đồ nội thất","تقسيط ثمن الأثاث"]},{"e":"🎁","b":2,"t":["Ware als Geschenk verpacken","Envolver la mercancía como regalo","Embrulhar a mercadoria para oferta","Упаковать товар в подарок","Ürünü hediye paketi yapmak","Gói hàng làm quà tặng","تغليف البضاعة كهدية"]}]},{"type":"mc","e":"🛋️","q":["Der Betrieb liefert das neue Sofa und baut es auf. Welche Serviceleistung ist das?","El negocio entrega el sofá nuevo y lo monta. ¿Qué tipo de servicio es?","A loja entrega o sofá novo e monta-o. Que tipo de serviço é?","Магазин доставляет новый диван и собирает его. Какая это услуга?","İşletme yeni koltuğu getirip kuruyor. Bu hangi hizmet?","Cửa hàng giao chiếc ghế sofa mới và lắp ráp. Đây là dịch vụ nào?","يوصّل المتجر الأريكة الجديدة ويركّبها. أي خدمة هذه؟"],"o":[["Warenbezogene Serviceleistung","Servicio ligado al producto","Serviço ligado ao produto","Услуга, связанная с товаром","Ürüne bağlı hizmet","Dịch vụ gắn với hàng hóa","خدمة مرتبطة بالبضاعة"],["Zahlungserleichterung","Facilidad de pago","Facilidade de pagamento","Облегчение оплаты","Ödeme kolaylığı","Hỗ trợ thanh toán","تسهيل الدفع"],["Allgemeine Serviceleistung","Servicio general","Serviço geral","Общая услуга","Genel hizmet","Dịch vụ chung","خدمة عامة"]],"r":0,"w":["Die Leistung hängt an einer bestimmten Ware, dem Sofa. Darum ist sie warenbezogen.","El servicio depende de un producto concreto, el sofá. Por eso está ligado al producto.","O serviço depende de um produto concreto, o sofá. Por isso está ligado ao produto.","Услуга связана с конкретным товаром — диваном. Поэтому она связана с товаром.","Hizmet belirli bir ürüne, yani koltuğa bağlı. Bu yüzden ürüne bağlıdır.","Dịch vụ gắn với một món hàng cụ thể là chiếc sofa. Vì vậy nó gắn với hàng hóa.","الخدمة مرتبطة ببضاعة محددة هي الأريكة، لذلك فهي مرتبطة بالبضاعة."]},{"type":"mc","e":"❓","q":["Welche zwei Fragen helfen beim Einordnen einer Serviceleistung?","¿Qué dos preguntas ayudan a clasificar un servicio?","Que duas perguntas ajudam a classificar um serviço?","Какие два вопроса помогают отнести услугу к области?","Bir hizmeti sınıflandırmaya hangi iki soru yardımcı olur?","Hai câu hỏi nào giúp xếp một dịch vụ vào đúng nhóm?","أي سؤالين يساعدان على تصنيف الخدمة؟"],"o":[["Geht es ums Bezahlen? Hängt es an einer bestimmten Ware?","¿Se trata de pagar? ¿Depende de un producto concreto?","Trata-se de pagar? Depende de um produto concreto?","Речь об оплате? Это связано с конкретным товаром?","Mesele ödeme mi? Belirli bir ürüne mi bağlı?","Có phải về việc trả tiền không? Có gắn với một món hàng cụ thể không?","هل الأمر يتعلق بالدفع؟ هل يرتبط ببضاعة محددة؟"],["Ist es kostenlos? Ist es teuer?","¿Es gratis? ¿Es caro?","É gratuito? É caro?","Это бесплатно? Это дорого?","Ücretsiz mi? Pahalı mı?","Có miễn phí không? Có đắt không?","هل هو مجاني؟ هل هو غالٍ؟"],["Ist es groß? Ist es klein?","¿Es grande? ¿Es pequeño?","É grande? É pequeno?","Это большое? Это маленькое?","Büyük mü? Küçük mü?","Có lớn không? Có nhỏ không?","هل هو كبير؟ هل هو صغير؟"]],"r":0,"w":["Ums Bezahlen: Zahlungserleichterung. An einer bestimmten Ware: warenbezogen. Sonst: allgemein.","Si es pagar: facilidad de pago. Si es un producto concreto: ligado al producto. Si no: general.","Se é pagar: facilidade de pagamento. Se é um produto concreto: ligado ao produto. Senão: geral.","Об оплате — облегчение оплаты. О конкретном товаре — связана с товаром. Иначе — общая.","Ödemeyse: ödeme kolaylığı. Belirli bir ürünse: ürüne bağlı. Değilse: genel.","Về trả tiền: hỗ trợ thanh toán. Gắn với món hàng cụ thể: gắn với hàng hóa. Còn lại: chung.","إن كان عن الدفع: تسهيل دفع. إن ارتبط ببضاعة محددة: مرتبطة بالبضاعة. وإلا: عامة."]},{"type":"pick","task":["Was gehört zu den Zahlungserleichterungen?","¿Qué forma parte de las facilidades de pago?","O que faz parte das facilidades de pagamento?","Что относится к облегчению оплаты?","Hangileri ödeme kolaylıklarına aittir?","Điều nào thuộc nhóm hỗ trợ thanh toán?","ما الذي يدخل ضمن تسهيلات الدفع؟"],"w":["Zahlungserleichterungen betreffen das Bezahlen: Karte, Rechnung, Raten- und Teilzahlung, Leasing. Parkplätze sind allgemein, Änderungen warenbezogen.","Las facilidades de pago se refieren a pagar: tarjeta, factura, pago a plazos o parcial, leasing. El aparcamiento es general; los arreglos, ligados al producto.","As facilidades de pagamento dizem respeito ao pagar: cartão, fatura, prestações, pagamento parcial, leasing. O estacionamento é geral; os arranjos, ligados ao produto.","Облегчение оплаты — это всё об оплате: карта, счёт, рассрочка, частичная оплата, лизинг. Парковка — общая услуга, подгонка — связана с товаром.","Ödeme kolaylıkları ödemeyle ilgilidir: kart, fatura, taksit, kısmi ödeme, leasing. Otopark geneldir, tadilat ürüne bağlıdır.","Hỗ trợ thanh toán liên quan đến trả tiền: thẻ, hóa đơn, trả góp, trả từng phần, thuê mua. Bãi đỗ xe là dịch vụ chung, sửa đồ gắn với hàng hóa.","تسهيلات الدفع تخص عملية الدفع: البطاقة والفاتورة والتقسيط والدفع الجزئي والتأجير التمويلي. المواقف خدمة عامة والتعديل مرتبط بالبضاعة."],"items":[{"e":"💳","ok":1,"t":["Kreditkarte","Tarjeta de crédito","Cartão de crédito","Кредитная карта","Kredi kartı","Thẻ tín dụng","بطاقة ائتمان"]},{"e":"📅","ok":1,"t":["Ratenzahlung","Pago a plazos","Pagamento em prestações","Рассрочка","Taksitli ödeme","Trả góp","التقسيط"]},{"e":"🧾","ok":1,"t":["Zahlung gegen Rechnung","Pago contra factura","Pagamento contra fatura","Оплата по счёту","Fatura karşılığı ödeme","Thanh toán theo hóa đơn","الدفع مقابل فاتورة"]},{"e":"🅿️","ok":0,"t":["Kundenparkplatz","Aparcamiento para clientes","Estacionamento para clientes","Парковка для клиентов","Müşteri otoparkı","Bãi đỗ xe cho khách","موقف سيارات للزبائن"]},{"e":"🧵","ok":0,"t":["Anzug an der Taille anpassen","Ajustar la cintura de un traje","Ajustar a cintura de um fato","Подогнать костюм по талии","Takımı belden daraltmak","Chỉnh vòng eo bộ vest","تعديل خصر البدلة"]},{"e":"🚚","ok":0,"t":["Lieferung nach Hause","Entrega a domicilio","Entrega ao domicílio","Доставка на дом","Eve teslimat","Giao hàng tận nhà","التوصيل إلى المنزل"]}]},{"type":"sort","task":["Profi: Auch die kniffligen Fälle! Wohin gehört die Leistung?","Profi: ¡También los casos difíciles! ¿Adónde va el servicio?","Profi: Também os casos difíceis! Onde se encaixa o serviço?","Профи: и сложные случаи! Куда относится услуга?","Profi: Zor olanlar da var! Hizmet nereye ait?","Nâng cao: Cả những ca khó! Dịch vụ thuộc nhóm nào?","متقدم: حتى الحالات الصعبة! إلى أين تنتمي الخدمة؟"],"bins":[{"e":"🅿️","n":["Allgemein","General","Geral","Общие","Genel","Chung","عامة"]},{"e":"💳","n":["Zahlung","Pago","Pagamento","Оплата","Ödeme","Thanh toán","الدفع"]},{"e":"📦","n":["Ware","Producto","Produto","Товар","Ürün","Hàng hóa","البضاعة"]}],"items":[{"e":"📱","b":0,"t":["Kundenkarte und Kunden-App mit Bonuspunkten","Tarjeta de cliente y app con puntos de bonificación","Cartão de cliente e app com pontos de bónus","Клубная карта и приложение с бонусными баллами","Bonus puanlı müşteri kartı ve müşteri uygulaması","Thẻ khách hàng và ứng dụng tích điểm","بطاقة الزبون وتطبيقه مع نقاط مكافآت"],"w":["Für alle Stammkunden, ohne bestimmte Ware und ohne Bezahlvorgang: allgemein.","Para todos los clientes habituales, sin producto concreto ni pago: general.","Para todos os clientes habituais, sem produto concreto nem pagamento: geral.","Для всех постоянных клиентов, без конкретного товара и без оплаты: общая.","Tüm düzenli müşteriler için, belirli bir ürün ve ödeme işlemi olmadan: genel.","Dành cho mọi khách quen, không gắn món hàng cụ thể và không phải việc trả tiền: chung.","لجميع الزبائن الدائمين، بلا بضاعة محددة وبلا عملية دفع: عامة."]},{"e":"🏷️","b":1,"t":["Zahlung mit Kundenkarte","Pago con la tarjeta de cliente","Pagamento com o cartão de cliente","Оплата клубной картой","Müşteri kartıyla ödeme","Thanh toán bằng thẻ khách hàng","الدفع ببطاقة الزبون"],"w":["Hier geht es ums Bezahlen: Zahlungserleichterung.","Aquí se trata de pagar: facilidad de pago.","Aqui trata-se de pagar: facilidade de pagamento.","Здесь речь об оплате: облегчение оплаты.","Burada mesele ödeme: ödeme kolaylığı.","Ở đây là việc trả tiền: hỗ trợ thanh toán.","الأمر هنا عن الدفع: تسهيل دفع."]},{"e":"🖨️","b":1,"t":["Leasing eines Fotokopiergeräts","Leasing de una fotocopiadora","Leasing de uma fotocopiadora","Лизинг копировального аппарата","Fotokopi makinesini leasing ile kiralamak","Thuê mua một máy photocopy","تأجير تمويلي لآلة تصوير مستندات"],"w":["Leasing heißt mieten statt kaufen und regelmäßig zahlen: Zahlungserleichterung.","Leasing es alquilar en vez de comprar y pagar con regularidad: facilidad de pago.","Leasing é alugar em vez de comprar e pagar regularmente: facilidade de pagamento.","Лизинг — это аренда вместо покупки с регулярными платежами: облегчение оплаты.","Leasing, satın almak yerine kiralamak ve düzenli ödemektir: ödeme kolaylığı.","Thuê mua là thuê thay vì mua và trả đều đặn: hỗ trợ thanh toán.","التأجير التمويلي هو الاستئجار بدل الشراء مع الدفع بانتظام: تسهيل دفع."]},{"e":"☕","b":0,"t":["Cafeteria im Haus","Cafetería en el local","Cafetaria na loja","Кафетерий в магазине","İçeride kafeterya","Quán cà phê trong cửa hàng","كافتيريا داخل المتجر"]},{"e":"🔧","b":2,"t":["Reparatur eines gekauften Geräts","Reparación de un aparato comprado","Reparação de um aparelho comprado","Ремонт купленного прибора","Satın alınan cihazın onarımı","Sửa chữa thiết bị đã mua","إصلاح جهاز تم شراؤه"]},{"e":"♻️","b":2,"t":["Altgerät bei Lieferung mitnehmen und entsorgen","Llevarse y desechar el aparato viejo al entregar","Levar e eliminar o aparelho velho na entrega","Забрать и утилизировать старый прибор при доставке","Teslimatta eski cihazı alıp bertaraf etmek","Mang thiết bị cũ đi và xử lý khi giao hàng","أخذ الجهاز القديم والتخلص منه عند التوصيل"]},{"e":"🪚","b":2,"t":["Holz auf Wunschmaß zuschneiden","Cortar la madera a la medida deseada","Cortar a madeira à medida pretendida","Распилить дерево на нужный размер","Ahşabı istenen ölçüye kesmek","Cắt gỗ theo kích thước khách muốn","قص الخشب على المقاس المطلوب"]},{"e":"📰","b":0,"t":["Kundenzeitschrift für Stammkunden","Revista del cliente para clientes habituales","Revista do cliente para clientes habituais","Журнал для постоянных клиентов","Düzenli müşterilere müşteri dergisi","Tạp chí khách hàng cho khách quen","مجلة الزبائن للزبائن الدائمين"]}],"p":1},{"type":"mc","e":"📣","q":["Profi: Warum sind warenbezogene Serviceleistungen ein Werbemittel?","Profi: ¿Por qué los servicios ligados al producto son un medio publicitario?","Profi: Porque é que os serviços ligados ao produto são um meio publicitário?","Профи: Почему услуги, связанные с товаром, — это средство рекламы?","Profi: Ürüne bağlı hizmetler neden bir reklam aracıdır?","Nâng cao: Vì sao dịch vụ gắn với hàng hóa là một công cụ quảng cáo?","متقدم: لماذا تُعدّ الخدمات المرتبطة بالبضاعة وسيلة دعاية؟"],"o":[["Sie heben den Betrieb von der Konkurrenz ab und binden Kunden.","Distinguen al negocio de la competencia y fidelizan a los clientes.","Distinguem o negócio da concorrência e fidelizam os clientes.","Они выделяют магазин среди конкурентов и привязывают клиентов.","İşletmeyi rakiplerden ayırır ve müşteriyi bağlar.","Chúng giúp cửa hàng nổi bật so với đối thủ và giữ chân khách.","تميّز المتجر عن المنافسين وتربط الزبائن به."],["Sie senken die Einkaufspreise des Betriebs.","Bajan los precios de compra del negocio.","Baixam os preços de compra da loja.","Они снижают закупочные цены магазина.","İşletmenin alış fiyatlarını düşürür.","Chúng làm giảm giá nhập của cửa hàng.","تخفّض أسعار شراء المتجر."],["Sie sind gesetzlich vorgeschrieben.","Son obligatorios por ley.","São obrigatórios por lei.","Они обязательны по закону.","Yasal olarak zorunludur.","Luật bắt buộc phải có.","هي إلزامية بحكم القانون."],["Sie ersetzen das Verkaufsgespräch.","Sustituyen la conversación de venta.","Substituem a conversa de venda.","Они заменяют разговор о продаже.","Satış görüşmesinin yerini tutar.","Chúng thay thế cuộc trò chuyện bán hàng.","تحلّ محل حديث البيع."]],"r":0,"w":["Ein Service, den die Konkurrenz nicht hat, ist ein Kaufgrund – und der Betrieb wirbt damit.","Un servicio que la competencia no tiene es un motivo de compra, y el negocio hace publicidad con él.","Um serviço que a concorrência não tem é um motivo de compra, e a loja faz publicidade com ele.","Услуга, которой нет у конкурентов, — повод купить, и магазин рекламирует её.","Rakibin sunmadığı bir hizmet satın alma nedenidir ve işletme bununla reklam yapar.","Dịch vụ mà đối thủ không có là một lý do để mua – và cửa hàng quảng cáo bằng nó.","خدمة لا يقدّمها المنافس هي سبب للشراء، والمتجر يعلن عنها."],"p":1},{"type":"order","task":["Bringe die Verabschiedung in die richtige Reihenfolge.","Ordena la despedida correctamente.","Põe a despedida na ordem certa.","Расставь прощание в правильном порядке.","Vedalaşmayı doğru sıraya koy.","Sắp xếp lời chào tạm biệt đúng thứ tự.","رتّب عبارات الوداع بالترتيب الصحيح."],"h":["Zuerst bedanken, dann den Namen nennen, dann ein Wunsch zur Situation, am Ende die Einladung wiederzukommen.","Primero dar las gracias, luego decir el nombre, después un deseo adecuado y al final invitar a volver.","Primeiro agradecer, depois dizer o nome, a seguir um desejo adequado e no fim convidar a voltar.","Сначала поблагодарить, затем назвать имя, потом пожелание по ситуации и в конце пригласить прийти снова.","Önce teşekkür, sonra isim, ardından duruma uygun bir dilek ve sonunda tekrar gelme daveti.","Trước tiên cảm ơn, rồi gọi tên khách, sau đó chúc theo tình huống, cuối cùng mời quay lại.","أولًا الشكر، ثم ذكر الاسم، ثم أمنية تناسب الموقف، وأخيرًا الدعوة للعودة."],"items":[{"e":"🙏","t":["Bedanken: „Vielen Dank für Ihren Einkauf.“","Dar las gracias: «Muchas gracias por su compra».","Agradecer: «Muito obrigado pela sua compra».","Поблагодарить: «Большое спасибо за покупку».","Teşekkür: „Alışverişiniz için çok teşekkürler.“","Cảm ơn: „Cảm ơn bạn đã mua hàng.“","الشكر: «شكرًا جزيلًا على مشترياتك»."]},{"e":"🏷️","t":["Mit Namen ansprechen: „Frau Peters …“","Decir el nombre: «Señora Peters…»","Dizer o nome: «Dona Peters…»","Назвать по имени: «Госпожа Петерс …»","İsimle hitap: „Bayan Peters …“","Gọi tên khách: „Chị Peters …“","مناداة الزبونة باسمها: «السيدة بيترس …»"]},{"e":"🌞","t":["Wunsch zur Situation: „… ein schönes Wochenende.“","Deseo adecuado: «…que tenga un buen fin de semana».","Desejo adequado: «…um bom fim de semana».","Пожелание по ситуации: «… хороших выходных».","Duruma uygun dilek: „… iyi hafta sonları.“","Lời chúc hợp tình huống: „… chúc cuối tuần vui vẻ.“","أمنية مناسبة للموقف: «… عطلة أسبوع سعيدة»."]},{"e":"🔁","t":["Zum Wiederkommen einladen: „Unser Service steht Ihnen immer zur Seite.“","Invitar a volver: «Nuestro servicio siempre está a su disposición».","Convidar a voltar: «O nosso serviço está sempre ao seu dispor».","Пригласить снова: «Наш сервис всегда к вашим услугам».","Tekrar gelmeye davet: „Hizmetimiz her zaman yanınızda.“","Mời quay lại: „Dịch vụ của chúng tôi luôn sẵn sàng hỗ trợ bạn.“","الدعوة للعودة: «خدمتنا دائمًا في خدمتك»."]}]},{"type":"mc","e":"👋","q":["Frau Peters hat freitags eine Winterjacke bezahlt. Welche Verabschiedung passt am besten?","La señora Peters ha pagado un viernes una chaqueta de invierno. ¿Qué despedida es la mejor?","A dona Peters pagou um casaco de inverno numa sexta-feira. Que despedida é a melhor?","Госпожа Петерс в пятницу оплатила зимнюю куртку. Какое прощание лучше всего?","Bayan Peters cuma günü bir kışlık mont ödedi. Hangi vedalaşma en uygun?","Chị Peters vừa thanh toán một chiếc áo khoác mùa đông vào thứ Sáu. Lời tạm biệt nào phù hợp nhất?","دفعت السيدة بيترس ثمن سترة شتوية يوم الجمعة. أي وداع هو الأنسب؟"],"o":[["„Vielen Dank, Frau Peters, und ein schönes Wochenende!“","«Muchas gracias, señora Peters, ¡y que tenga un buen fin de semana!»","«Muito obrigado, dona Peters, e bom fim de semana!»","«Большое спасибо, госпожа Петерс, и хороших выходных!»","„Çok teşekkürler Bayan Peters, iyi hafta sonları!“","„Cảm ơn chị Peters, chúc chị cuối tuần vui vẻ!“","«شكرًا جزيلًا سيدة بيترس، وعطلة أسبوع سعيدة!»"],["„Der Nächste bitte.“","«El siguiente, por favor».","«O próximo, por favor».","«Следующий, пожалуйста».","„Sıradaki lütfen.“","„Mời người tiếp theo.“","«التالي من فضلك»."],["„Tschüss.“","«Adiós».","«Tchau».","«Пока».","„Hoşça kal.“","„Tạm biệt.“","«مع السلامة»."],["„Das wäre dann alles, oder?“","«Eso sería todo, ¿no?»","«Isso seria tudo, certo?»","«Это всё, да?»","„Hepsi bu kadar, değil mi?“","„Vậy là hết rồi nhỉ?“","«هذا كل شيء، أليس كذلك؟»"]],"r":0,"w":["Dank, Name und ein Wunsch zur Situation: So bleibt der letzte Eindruck positiv.","Agradecimiento, nombre y un deseo adecuado: así la última impresión es positiva.","Agradecimento, nome e um desejo adequado: assim a última impressão é positiva.","Благодарность, имя и пожелание по ситуации — так последнее впечатление остаётся хорошим.","Teşekkür, isim ve duruma uygun bir dilek: Son izlenim böylece olumlu kalır.","Lời cảm ơn, tên khách và lời chúc hợp tình huống: ấn tượng cuối cùng sẽ tốt đẹp.","شكر واسم وأمنية مناسبة للموقف: هكذا يبقى الانطباع الأخير إيجابيًا."],"p":1},{"type":"calc","e":"🛋️","q":["Profi: Ein Sofa kostet 840 €. Der Betrieb bietet 12 gleiche Monatsraten an und verlangt dafür eine Kostenpauschale von 24 €. Wie hoch ist eine Rate?","Profi: Un sofá cuesta 840 €. El negocio ofrece 12 cuotas mensuales iguales y cobra 24 € de gastos fijos. ¿Cuánto es una cuota?","Profi: Um sofá custa 840 €. A loja oferece 12 prestações mensais iguais e cobra 24 € de custos fixos. Quanto é uma prestação?","Профи: Диван стоит 840 €. Магазин предлагает 12 равных ежемесячных платежей и берёт паушальную плату 24 €. Сколько составляет один платёж?","Profi: Bir koltuk 840 €. İşletme 12 eşit aylık taksit sunuyor ve 24 € sabit masraf alıyor. Bir taksit kaç €?","Nâng cao: Một chiếc sofa giá 840 €. Cửa hàng cho trả góp 12 kỳ đều nhau và thu phí cố định 24 €. Mỗi kỳ phải trả bao nhiêu?","متقدم: سعر الأريكة 840 €. يعرض المتجر 12 قسطًا شهريًا متساويًا ويأخذ رسمًا مقطوعًا 24 €. كم قيمة القسط الواحد؟"],"unit":"€","a":72,"hint":["840 + 24 = 864; 864 : 12","840 + 24 = 864; 864 : 12","840 + 24 = 864; 864 : 12","840 + 24 = 864; 864 : 12","840 + 24 = 864; 864 : 12","840 + 24 = 864; 864 : 12","840 + 24 = 864; 864 : 12"],"sol":["840 € + 24 € = 864 €; 864 € : 12 = 72 €","840 € + 24 € = 864 €; 864 € : 12 = 72 €","840 € + 24 € = 864 €; 864 € : 12 = 72 €","840 € + 24 € = 864 €; 864 € : 12 = 72 €","840 € + 24 € = 864 €; 864 € : 12 = 72 €","840 € + 24 € = 864 €; 864 € : 12 = 72 €","840 € + 24 € = 864 €; 864 € : 12 = 72 €"],"p":1,"tol":0.004}]};
+const LSKEY="lf2m15_lang";
+
+const LANGS=(typeof LANGSET!=="undefined")?LANGSET:[["de","Deutsch"],["es","Español"],["pt","Português"],["ru","Русский"],["ti","ትግርኛ"]];
+const LI={};LANGS.slice(1).forEach((l,i)=>LI[l[0]]=i);
+let lang="de";
+try{const s=localStorage.getItem(LSKEY);if(s&&LANGS.some(l=>l[0]===s))lang=s;}catch(e){}
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const tl=a=>{if(lang==="de"||!a)return "";const s=a[LI[lang]+1];return s&&s!==a[0]?`<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`:"";};
+const L=a=>esc(a[0])+tl(a);
+const T=k=>L(U[k]);
+const D=k=>U[k][0];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function head(){
+  $("sub").innerHTML=T("sub");
+  $("langs").innerHTML=LANGS.map(([c,n])=>`<button class="${c===lang?"on":""}" data-l="${c}">${n}</button>`).join("");
+  $("langs").querySelectorAll("button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(LSKEY,lang);}catch(e){}render();});
+}
+function startScreen(S,onGo,extra){
+  return `<div class="pop"><h2>${D("head")}</h2>${tl(U.head)}<p>${T("intro")}</p>${extra||""}
+  <label><b>${D("name")}</b>${tl(U.name)}</label><input class="nm" id="nm" maxlength="30" value="${esc(S.name)}" autocomplete="off">
+  <b>${D("stufe")}</b>${tl(U.stufe)}<div class="seg"><button id="b0" class="${S.profi?"":"on"}">${T("basis")}</button><button id="b1" class="${S.profi?"on":""}">${T("profi")}</button></div>
+  <button class="btn gold" id="go">${T("los")}</button></div>`;
+}
+function bindStart(S,onGo){
+  $("nm").oninput=e=>S.name=e.target.value;
+  $("b0").onclick=()=>{S.profi=false;render();};
+  $("b1").onclick=()=>{S.profi=true;render();};
+  $("go").onclick=()=>{S.name=$("nm").value.trim();onGo();};
+}
+let cfStop=false;
+function confetti(){
+  cfStop=false;const c=$("cf");c.style.display="block";const x=c.getContext("2d");
+  let W=c.width=innerWidth,H=c.height=innerHeight;
+  const cols=["#b8901c","#13275a","#a32626","#2d6b3a","#e7c35a","#22508f","#f28c28","#d94f8c","#3fb6a8"];
+  const P=[];for(let i=0;i<320;i++)P.push({x:Math.random()*W,y:-Math.random()*H*1.3,w:6+Math.random()*8,h:9+Math.random()*10,vy:2.2+Math.random()*3.8,vx:-1.5+Math.random()*3,r:Math.random()*6.28,vr:-.22+Math.random()*.44,c:cols[i%cols.length],s:Math.random()*6.28,round:Math.random()<.25});
+  const t0=performance.now();
+  function f(t){
+    if(cfStop){x.clearRect(0,0,W,H);c.style.display="none";return;}
+    x.clearRect(0,0,W,H);let alive=false;
+    for(const p of P){p.y+=p.vy;p.x+=p.vx+Math.sin(t/380+p.s)*1.3;p.r+=p.vr;
+      if(t-t0<5000&&p.y>H+20){p.y=-20;p.x=Math.random()*W;}
+      if(p.y<H+20)alive=true;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
+      if(p.round){x.beginPath();x.arc(0,0,p.w/2,0,6.28);x.fill();}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.max(.15,Math.abs(Math.cos(p.r*1.3))));
+      x.restore();}
+    if(alive)requestAnimationFrame(f);else c.style.display="none";
+  }
+  requestAnimationFrame(f);
+}
+
+Object.assign(U,GAME.txt);
+let S={screen:"start",name:"",profi:false,st:[],si:0,pts:0,max:0,r:{}};
+const stage=()=>S.st[S.si];
+
+function startGame(){
+  S.st=GAME.stages.filter(s=>!s.p||S.profi).map(s=>Object.assign({},s));
+  S.si=0;S.pts=0;S.max=0;S.joker=false;S.screen="game";initStage();render();
+}
+function initStage(){
+  const s=stage();S.r={done:false,note:null};
+  if(s.type==="sort"){S.r.order=shuffle(s.items.map((_,i)=>i));S.r.k=0;S.r.ans=null;S.max+=100*s.items.length;}
+  if(s.type==="spot"){S.r.found=[];S.r.miss=0;S.max+=100*s.spots.filter(x=>x.ok).length;}
+  if(s.type==="place"){S.r.placed={};S.r.sel=null;S.r.fails={};S.r.order=shuffle(s.items.map((_,i)=>i));S.max+=100*s.items.length;}
+  if(s.type==="pick"){S.r.sel=new Set();S.r.order=shuffle(s.items.map((_,i)=>i));S.max+=25*s.items.filter(x=>x.ok).length;}
+  if(s.type==="mc"){S.r.order=shuffle(s.o.map((_,i)=>i));S.r.ans=null;S.r.hidden=[];S.max+=100;}
+  if(s.type==="order"){S.r.k=0;S.r.fails={};S.r.order=shuffle(s.items.map((_,i)=>i));S.max+=25*s.items.length;}
+  if(s.type==="calc"){S.r.tries=0;S.r.val="";S.max+=100;}
+}
+function hdr(){
+  return `<div class="meta"><span>${D("teil")} ${S.si+1} ${D("von")} ${S.st.length}</span><span>${S.pts} ${D("punkte")}</span></div><div class="prog"><i style="width:${S.si/S.st.length*100}%"></i></div>`;
+}
+function taskBox(t,ico){return `<div class="task"><div class="tem">${ico||GAME.icon}</div><div><b>${esc(t[0])}</b>${tl(t)}</div></div>`;}
+function nextBtn(){const last=S.si===S.st.length-1;return `<button class="btn ${last?"gold":""}" id="nx">${T("weiter")}</button>`;}
+
+/* ---------- Sortieren ---------- */
+function rSort(s){
+  const it=s.items[S.r.order[S.r.k]];
+  let h=taskBox(s.task)+`<div class="small">${S.r.k+1} / ${s.items.length}</div>`;
+  h+=`<div class="scard pop"><div class="em">${it.e}</div><div class="txt">${esc(it.t[0])}</div>${tl(it.t)}</div><div class="bins" style="grid-template-columns:repeat(${s.bins.length>3?2:s.bins.length},minmax(0,1fr))">`;
+  s.bins.forEach((b,i)=>{let c="bin";if(S.r.ans!==null){if(i===it.b)c+=" right";else if(i===S.r.ans)c+=" wrong";}
+    h+=`<button class="${c}" data-b="${i}" ${S.r.ans!==null?"disabled":""}><span class="ic">${b.e}</span>${esc(b.n[0])}${tl(b.n)}</button>`;});
+  h+=`</div>`;
+  if(S.r.ans!==null){const ok=S.r.ans===it.b;
+    h+=`<div class="note ${ok?"good":"bad"}"><b>${ok?"✔ "+D("richtig"):"✘ "+D("falsch")}</b> ${ok?"":D("richtigist")+" <b>"+esc(s.bins[it.b].n[0])+"</b>"}${it.w?`<div>${L(it.w)}</div>`:""}</div>`;
+    h+=S.r.k<s.items.length-1?`<button class="btn" id="nk">${T("weiter")}</button>`:nextBtn();}
+  return h;
+}
+/* ---------- Suchbild ---------- */
+function rSpot(s){
+  const need=s.spots.filter(x=>x.ok).length,f=S.r.found;
+  let h=taskBox(s.task)+`<div class="small">${D("tippe")}${tl(U.tippe)} · <b>${f.length} / ${need} ${D("gefunden")}</b></div>`;
+  h+=`<div class="svgw"><svg viewBox="0 0 ${s.vb||"600 400"}" class="pic">${s.svg}`;
+  s.spots.forEach((x,i)=>{const fd=f.includes(i);
+    h+=`<circle class="hs ${fd?"fd":""} ${S.r.hint===i?"pulse":""}" data-s="${i}" cx="${x.x}" cy="${x.y}" r="${x.r||32}"/>`;
+    if(fd)h+=`<text x="${x.x}" y="${x.y-(x.r||32)-4}" class="lbl" text-anchor="middle">✔</text>`;});
+  h+=`</svg></div>`;
+  if(S.r.note)h+=`<div class="note ${S.r.note.ok?"good":"bad"}"><b>${S.r.note.ok?"✔ ":"✘ "}${esc(S.r.note.n[0])}</b>${tl(S.r.note.n)}<div>${L(S.r.note.w)}</div></div>`;
+  if(f.length<need)h+=`<button class="btn light" id="hint">${T("tipp")}</button>`;
+  else {h+=`<div class="found">${s.spots.filter(x=>x.ok).map(x=>`<div>✔ <b>${esc(x.n[0])}</b>${tl(x.n)}</div>`).join("")}</div>`+nextBtn();}
+  return h;
+}
+/* ---------- Platzieren ---------- */
+function rPlace(s){
+  let h=taskBox(s.task)+`<div class="small">${D("waehleware")}${tl(U.waehleware)}</div>`;
+  h+=`<div class="svgw"><svg viewBox="0 0 ${s.vb||"600 400"}" class="pic">${s.svg}`;
+  s.slots.forEach(sl=>{
+    const here=Object.keys(S.r.placed).filter(k=>S.r.placed[k]===sl.id).map(k=>s.items[k].e).join("");
+    h+=`<rect class="slot ${S.r.sel!==null?"act":""}" data-sl="${sl.id}" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="8"/>`;
+    if(sl.n)h+=`<text x="${sl.x+6}" y="${sl.y+16}" class="sll">${esc(sl.n)}</text>`;
+    if(here)h+=`<text x="${sl.x+sl.w/2}" y="${sl.y+sl.h/2+12}" text-anchor="middle" font-size="30">${here}</text>`;
+  });
+  h+=`</svg></div><div class="tray">`;
+  for(const i of S.r.order){if(S.r.placed[i]!==undefined)continue;const it=s.items[i];
+    h+=`<button class="titem ${S.r.sel===i?"on":""}" data-it="${i}"><span class="ic">${it.e}</span>${esc(it.t[0])}${tl(it.t)}</button>`;}
+  h+=`</div>`;
+  if(S.r.note)h+=`<div class="note ${S.r.note.ok?"good":"bad"}"><b>${S.r.note.ok?"✔ "+D("richtig"):"✘ "+D("passtnicht")}</b> ${S.r.note.e} ${esc(S.r.note.t[0])}<div>${L(S.r.note.w)}</div></div>`;
+  if(Object.keys(S.r.placed).length===s.items.length)h+=nextBtn();
+  return h;
+}
+/* ---------- Auswählen ---------- */
+function rPick(s){
+  let h=taskBox(s.task)+`<div class="small">${D("alleaus")}${tl(U.alleaus)}</div><div class="pgrid">`;
+  for(const i of S.r.order){const it=s.items[i];let c="pk";if(S.r.sel.has(i))c+=" on";
+    if(S.r.done){if(it.ok)c+=" right";else if(S.r.sel.has(i))c+=" wrong";}
+    h+=`<button class="${c}" data-pk="${i}" ${S.r.done?"disabled":""}><span class="ic">${it.e}</span>${esc(it.t[0])}${tl(it.t)}</button>`;}
+  h+=`</div>`;
+  if(!S.r.done)h+=`<button class="btn gold" id="chk">${T("pruefen")}</button>`;
+  else h+=`<div class="note ${S.r.gain===S.r.maxg?"good":"bad"}"><b>+${S.r.gain} ${D("punkte")}</b><div>${L(s.w)}</div></div>`+nextBtn();
+  return h;
+}
+/* ---------- Reihenfolge ---------- */
+function rOrder(s){
+  let h=taskBox(s.task)+`<div class="small">${D("naechster")}${tl(U.naechster)}</div>`;
+  if(S.r.k>0){h+=`<div class="found">`;for(let i=0;i<S.r.k;i++){const it=s.items[i];h+=`<div>✔ <b>${i+1}.</b> ${it.e} ${esc(it.t[0])}${tl(it.t)}</div>`;}h+=`</div>`;}
+  if(S.r.k<s.items.length){h+=`<div class="tray">`;
+    for(const i of S.r.order){if(i<S.r.k)continue;const it=s.items[i];h+=`<button class="titem" data-o="${i}"><span class="ic">${it.e}</span>${esc(it.t[0])}${tl(it.t)}</button>`;}
+    h+=`</div>`;
+    if(S.r.note)h+=`<div class="note bad"><b>✘ ${D("nichtdran")}</b>${tl(U.nichtdran)}<div>${L(s.h)}</div></div>`;
+  } else h+=`<div class="note good"><b>✔ ${D("richtig")}</b>${tl(U.richtig)}</div>`+nextBtn();
+  return h;
+}
+/* ---------- Quiz ---------- */
+function rMc(s){
+  let h="";
+  if(s.ladder)h+=`<div class="ladder">${S.st.filter(x=>x.ladder).map((x,i)=>`<span class="${S.st.indexOf(x)<S.si?"ok":S.st.indexOf(x)===S.si?"cur":""}">${(i+1)*100}</span>`).join("")}</div>`;
+  h+=taskBox(s.q,s.e||"❓")+`<div>`;
+  for(const i of S.r.order){let c="opt";if(S.r.hidden.includes(i))continue;
+    if(S.r.ans!==null){if(i===s.r)c+=" right";else if(i===S.r.ans)c+=" wrong";}
+    h+=`<button class="${c}" data-mc="${i}" ${S.r.ans!==null?"disabled":""}>${L(s.o[i])}</button>`;}
+  h+=`</div>`;
+  if(s.ladder&&S.r.ans===null&&!S.joker)h+=`<button class="btn light" id="jk">${T("joker")}</button>`;
+  if(S.r.ans!==null){const ok=S.r.ans===s.r;h+=`<div class="note ${ok?"good":"bad"}"><b>${ok?"✔ "+D("richtig"):"✘ "+D("falsch")}</b><div>${L(s.w)}</div></div>`+nextBtn();}
+  return h;
+}
+/* ---------- Rechnen ---------- */
+function rCalc(s){
+  let h=taskBox(s.q,s.e||"🧮");
+  if(!S.r.done)h+=`<div class="calc"><input id="cv" inputmode="decimal" placeholder="${D("eingabe")}" value="${esc(S.r.val)}" autocomplete="off"><span class="unit">${s.unit}</span></div><button class="btn gold" id="cc">${T("pruefen")}</button>`;
+  if(S.r.note)h+=`<div class="note ${S.r.note==="ok"?"good":"bad"}">${S.r.note==="ok"?`<b>✔ ${D("richtig")}</b> ${fmt(s.a)} ${s.unit}<div>${L(s.sol)}</div>`:S.r.note==="hint"?`<b>${D("hinweis")}</b><div>${L(s.hint)}</div>`:`<b>✘ ${D("loesung")}</b> ${fmt(s.a)} ${s.unit}<div>${L(s.sol)}</div>`}</div>`;
+  if(S.r.done)h+=nextBtn();
+  return h;
+}
+const fmt=n=>n.toFixed(2).replace(".",",");
+
+function renderGame(){
+  const s=stage();
+  let h=hdr();
+  h+=({sort:rSort,spot:rSpot,place:rPlace,pick:rPick,mc:rMc,calc:rCalc,order:rOrder})[s.type](s);
+  $("main").innerHTML=`<div class="pop">${h}</div>`;
+  bindGame(s);
+}
+function bindGame(s){
+  const q=(sel,fn)=>$("main").querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  q("[data-b]",b=>{S.r.ans=+b.dataset.b;const it=s.items[S.r.order[S.r.k]];if(S.r.ans===it.b)S.pts+=100;renderGame();});
+  if($("nk"))$("nk").onclick=()=>{S.r.k++;S.r.ans=null;renderGame();};
+  q("[data-s]",b=>{const i=+b.dataset.s,x=s.spots[i];if(S.r.found.includes(i))return;
+    if(x.ok){S.r.found.push(i);S.pts+=100;if(S.r.hint===i)S.r.hint=null;}else S.r.miss++;
+    S.r.note={ok:x.ok,n:x.n,w:x.w};renderGame();});
+  if($("hint"))$("hint").onclick=()=>{const i=s.spots.findIndex((x,k)=>x.ok&&!S.r.found.includes(k));S.r.hint=i;S.pts=Math.max(0,S.pts-50);renderGame();};
+  q("[data-it]",b=>{S.r.sel=+b.dataset.it;S.r.note=null;renderGame();});
+  q("[data-sl]",b=>{if(S.r.sel===null)return;const i=S.r.sel,it=s.items[i],id=b.dataset.sl;
+    if(it.s.includes(id)){S.r.placed[i]=id;if(!S.r.fails[i])S.pts+=100;S.r.note={ok:1,e:it.e,t:it.t,w:it.w};S.r.sel=null;}
+    else{S.r.fails[i]=1;S.r.note={ok:0,e:it.e,t:it.t,w:it.h||it.w};}
+    renderGame();});
+  q("[data-o]",b=>{const i=+b.dataset.o;if(i===S.r.k){if(!S.r.fails[i])S.pts+=25;S.r.note=null;S.r.k++;}else{S.r.fails[S.r.k]=1;S.r.note=1;}renderGame();});
+  q("[data-pk]",b=>{const i=+b.dataset.pk;S.r.sel.has(i)?S.r.sel.delete(i):S.r.sel.add(i);renderGame();});
+  if($("chk"))$("chk").onclick=()=>{let g=0;s.items.forEach((it,i)=>{if(S.r.sel.has(i))g+=it.ok?25:-25;});
+    S.r.maxg=25*s.items.filter(x=>x.ok).length;S.r.gain=Math.max(0,g);S.pts+=S.r.gain;S.r.done=true;renderGame();};
+  q("[data-mc]",b=>{S.r.ans=+b.dataset.mc;if(S.r.ans===s.r)S.pts+=100;renderGame();});
+  if($("jk"))$("jk").onclick=()=>{S.joker=true;S.r.hidden=shuffle(s.o.map((_,i)=>i).filter(i=>i!==s.r)).slice(0,s.o.length-2);renderGame();};
+  if($("cv")){$("cv").oninput=e=>S.r.val=e.target.value;$("cv").onkeydown=e=>{if(e.key==="Enter")$("cc").click();};}
+  if($("cc"))$("cc").onclick=()=>{const v=parseFloat(String(S.r.val).replace(/−/g,"-").replace(/[^\d,.\-]/g,"").replace(",","."));
+    S.r.tries++;
+    if(Math.abs(v-s.a)<=(s.tol||0.011)){S.pts+=S.r.tries===1?100:50;S.r.note="ok";S.r.done=true;}
+    else if(S.r.tries===1)S.r.note="hint";
+    else{S.r.note="sol";S.r.done=true;}
+    renderGame();};
+  if($("nx"))$("nx").onclick=()=>{if(S.si<S.st.length-1){S.si++;initStage();renderGame();window.scrollTo(0,0);}else{S.screen="end";render();confetti();}};
+}
+function renderEnd(){
+  const pc=S.max?S.pts/S.max:0,tk=pc>=.85?"t3":pc>=.6?"t2":"t1",st=pc>=.85?3:pc>=.6?2:1;
+  let h=`<div class="end pop"><div style="font-size:60px">${GAME.icon}🏆</div><h2>${D("geschafft")}</h2>${tl(U.geschafft)}`;
+  if(S.name)h+=`<div style="font-size:20px;font-weight:700">${esc(S.name)}</div>`;
+  h+=`<div class="stars" style="font-size:34px">${"★".repeat(st)}${"☆".repeat(3-st)}</div><div style="font-size:20px;font-weight:700">${S.pts} / ${S.max} ${D("punkte")}</div><div style="font-size:22px;margin-top:6px"><b>${D(tk)}</b>${tl(U[tk])}</div>`;
+  h+=`<div class="merke"><b>💡 ${D("merke")}</b>${tl(U.merke)}<div>${esc(U.merktext[0])}</div>${tl(U.merktext)}</div><button class="btn gold" id="again">${T("neustart")}</button></div>`;
+  $("main").innerHTML=h;window.scrollTo(0,0);
+  $("again").onclick=()=>{cfStop=true;S.screen="start";render();};
+}
+function render(){
+  head();
+  if(S.screen==="start"){$("main").innerHTML=startScreen(S);bindStart(S,startGame);}
+  else if(S.screen==="game")renderGame();
+  else renderEnd();
+}
+render();
+
+</script>
+<script src="qr_button.js"></script>
+<script src="tafel_zoom.js"></script>
+<script src="lernspiel_titelbild.js"></script>
+</body>
+</html>
