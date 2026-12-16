@@ -49,7 +49,7 @@ function parse(file) {
     if (key === 'solution') { inSol = true; if (val) m.solution.push(val); continue; }
     if (key === 'sheet') {
       const p = val.split('|').map(s => s.trim());
-      sheet = { name: p[0], color: p[1] || 'blue', grid: p[2] || '', repeat: 1, cards: [] };
+      sheet = { name: p[0], color: p[1] || 'blue', grid: p[2] || '', maxfs: p[3] || '', repeat: 1, cards: [] };
       m.sheets.push(sheet); card = null; continue;
     }
     if (key === 'repeat') { sheet.repeat = parseInt(val, 10); continue; }
@@ -99,7 +99,7 @@ function build(m, ver, id) {
           ['de', ...langs].forEach(l => { if (!c.t[l]) miss.push(`${id} ${sh.name} ${c.code || k}: ${l}`); });
           return cardHtml(c, langs, foot, k % cols, Math.floor(k / cols));
         }).join('');
-        pages.push(`<section class="page${cols >= 4 ? ' dense' : ''}${langs.length === 1 ? ' mono' : ''}" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${html}</section>`);
+        pages.push(`<section data-max="${sh.maxfs}" class="page${cols >= 4 ? ' dense' : ''}${langs.length === 1 ? ' mono' : ''}" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${html}</section>`);
       }
     }
   });
@@ -157,7 +157,7 @@ body{font-family:'Liberation Sans','DejaVu Sans',sans-serif;color:#1d2733}
 const FIT = () => {
   document.querySelectorAll('.card').forEach(card => {
     const inner = card.querySelector('.in');
-    let fs = 22;
+    let fs = +(card.closest('.page').dataset.max) || 22;
     inner.style.setProperty('--fs', fs);
     while (fs > 4 && (inner.scrollHeight > inner.clientHeight + 0.5 || inner.scrollWidth > inner.clientWidth + 0.5)) {
       fs -= 0.25; inner.style.setProperty('--fs', fs);
