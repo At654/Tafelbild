@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weihnachtsmarkt-Showdown – LF 2 Modul 14 Der Kaufabschluss</title>
+<style>
+:root{--red:#b3202f;--red2:#7d1420;--green:#0f4c3a;--green2:#093325;--gold:#f2c14e;--cream:#fff9ec;--ink:#1d1d1f;--ok:#2d7a45;--bad:#b3202f;--line:#e5d9bd}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;min-height:100vh;color:var(--ink);font:1rem/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(ellipse at top,#1b6b52 0,var(--green) 40%,var(--green2) 100%) fixed}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:.5rem .8rem 2rem}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;color:#fff;padding:.3rem 0}
+header h1{font-family:Georgia,serif;font-size:1.5rem;margin:0;flex:1;min-width:14rem;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+header h1 small{display:block;font:600 .62rem/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.tools{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
+.tools button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:.9rem;padding:.2rem .65rem;font:inherit;font-size:.8rem;cursor:pointer}
+.tools button.on{background:#fff;color:var(--green)}
+.tools .sep{width:.5rem}
+.score{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 .7rem}
+.chip{flex:1;min-width:8rem;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:.9rem;padding:.35rem .6rem;text-align:center;transition:.3s}
+.chip.act{background:var(--gold);color:#3a2a00;border-color:#fff;transform:scale(1.05);box-shadow:0 0 22px rgba(242,193,78,.8)}
+.chip .nm{font-weight:700;font-size:.95rem}
+.chip .pt{font:800 1.6rem/1.1 Georgia,serif}
+.chip .ex{font-size:.75rem;min-height:1em}
+.card{background:var(--cream);border-radius:1.1rem;padding:1.1rem 1.3rem;box-shadow:0 8px 28px rgba(0,0,0,.35);border:4px solid var(--gold)}
+.card h2{font-family:Georgia,serif;margin:.1rem 0 .4rem;font-size:1.7rem;color:var(--red2)}
+.tr{font-size:.86em;color:#44546a;margin-top:.1rem}
+.tr[dir=rtl]{text-align:right}
+.btn{display:block;border:0;border-radius:.8rem;background:var(--red);color:#fff;font:700 1.1rem inherit;font-family:inherit;padding:.65rem 1.4rem;cursor:pointer;box-shadow:0 4px 0 var(--red2);margin:.8rem auto 0}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red2)}
+.btn.gold{background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #a47d12}
+.btn.sm{font-size:.9rem;padding:.35rem .9rem;display:inline-block;margin:.2rem}
+.btn .tr{color:#fff;opacity:.9;font-weight:400}
+.btn.gold .tr{color:#3a2a00}
+.banner{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.5rem}
+.banner .who{background:var(--red);color:#fff;border-radius:2rem;padding:.25rem .9rem;font-weight:700}
+.banner .rd{color:#6a5a2a;font-weight:700;font-size:.9rem}
+.scene{display:flex;gap:1rem;align-items:center;background:#fff;border-radius:.9rem;padding:.8rem 1rem;border:2px dashed var(--line)}
+.scene .em{font-size:4rem;line-height:1}
+.scene .tx{font-size:1.25rem;font-weight:600}
+.scene .tr{font-size:1rem;font-weight:400}
+.q{font:700 1.3rem Georgia,serif;margin:.8rem 0 .4rem;color:var(--green)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:700px){.opts{grid-template-columns:1fr}.scene .em{font-size:3rem}}
+.opt{display:flex;gap:.6rem;text-align:left;align-items:flex-start;background:#fff;border:3px solid #c8bd9d;border-radius:.9rem;padding:.55rem .75rem;font:inherit;cursor:pointer;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--red);transform:translateY(-2px)}
+.opt .l{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt .t{font-weight:600;font-size:1.05rem}
+.opt:disabled{cursor:default}
+.opt.right{background:#d9f0df;border-color:var(--ok)}
+.opt.wrong{background:#f8d9dc;border-color:var(--bad)}
+.opt.off{opacity:.28}
+.opt.hid .t,.opt.hid .tr{visibility:hidden}
+.fb{margin-top:.8rem;border-radius:.9rem;padding:.7rem 1rem;border-left:8px solid var(--ok);background:#e3f4e7}
+.fb.bad{border-color:var(--bad);background:#fbe3e5}
+.fb .big{font:800 1.5rem Georgia,serif}
+.fb .why{margin-top:.3rem;font-size:1.05rem}
+.jk{margin:.7rem 0 0;text-align:center}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+.start label{font-weight:700;display:block;margin:.8rem 0 .3rem}
+.seg{display:flex;gap:.4rem;flex-wrap:wrap}
+.seg button{border:3px solid #c8bd9d;background:#fff;border-radius:.7rem;padding:.35rem .9rem;font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.5rem}
+.names input{font:inherit;font-size:1rem;padding:.45rem .6rem;border:2px solid #c8bd9d;border-radius:.6rem;width:100%}
+.wheel{font-size:5rem;text-align:center;margin:.5rem 0;min-height:6rem}
+.wtxt{text-align:center;font:700 1.6rem Georgia,serif;color:var(--red2)}
+.final{background:linear-gradient(#fff9ec,#ffe9b8)}
+.bets{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:.6rem;margin:1rem 0 .5rem;min-height:15rem}
+.pod{width:min(9.5rem,24%);text-align:center;border-radius:.8rem .8rem 0 0;background:var(--red);color:#fff;padding:.4rem .2rem;font-weight:700;animation:rise 1s ease-out both}
+.pod.p1{background:var(--gold);color:#3a2a00}.pod.p2{background:#c9ccd3;color:#222}.pod.p3{background:#c8905a;color:#2a1600}
+.pod .md{font-size:2rem}.pod .pp{font:800 1.4rem Georgia,serif}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+table.rv{width:100%;border-collapse:collapse;margin:.5rem 0}
+table.rv td,table.rv th{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:1rem;overflow:auto}
+.modal.show{display:flex}
+.modal .card{max-width:900px;width:100%}
+.modal table{width:100%;border-collapse:collapse;font-size:.85rem}
+.modal td,.modal th{border-bottom:1px solid var(--line);padding:.25rem .35rem;text-align:left;vertical-align:top}
+.foot{color:#cfe3d9;text-align:center;font-size:.75rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+ <header>
+  <h1><small>LF 2 · Modul 14 · Der Kaufabschluss</small>🎄 Weihnachtsmarkt-Showdown</h1>
+  <div class="tools">
+   <span id="langs"></span><span class="sep"></span>
+   <button id="aMinus" title="Schrift kleiner">A−</button><button id="aPlus" title="Schrift größer">A+</button>
+   <button id="snd">🔔 Ton an</button><button id="fs">⛶ Vollbild</button>
+   <button id="info">👩‍🏫 Lehrkraft</button>
+  </div>
+ </header>
+ <div id="score" class="score"></div>
+ <main id="main"></main>
+ <div class="foot">Läuft offline – eine Datei, ein Gerät, ein Beamer. Teams spielen abwechselnd an der Tafel.</div>
+</div>
+<div class="modal" id="modal"><div class="card" id="modalbody"></div></div>
+
+<script>
+"use strict";
+/* ============================ Daten ============================ */
+const T=(de,vi,ar,tr)=>({de,vi,ar,tr});
+const LANGS=[["de","Deutsch"],["vi","Tiếng Việt"],["ar","العربية"],["tr","Türkçe"]];
+const UI={
+ weiter:T(`Weiter`,`Tiếp tục`,`متابعة`,`Devam`),
+ los:T(`Los geht's!`,`Bắt đầu nào!`,`هيا نبدأ!`,`Haydi başlayalım!`),
+ richtig:T(`Richtig!`,`Đúng rồi!`,`صحيح!`,`Doğru!`),
+ falsch:T(`Leider falsch.`,`Tiếc là sai.`,`للأسف خطأ.`,`Maalesef yanlış.`),
+ klau:T(`Klau-Chance`,`Cơ hội giành điểm`,`فرصة الاستيلاء`,`Çalma şansı`),
+ dran:T(`ist dran`,`đến lượt`,`دور`,`sırada`),
+ runde:T(`Runde`,`Vòng`,`الجولة`,`Tur`),
+ joker:T(`Rentier-Joker 50:50`,`Quyền trợ giúp 50:50`,`ورقة المساعدة 50:50`,`50:50 jokeri`),
+ drehen:T(`Glücksrad drehen`,`Quay vòng quay may mắn`,`أدِر عجلة الحظ`,`Çarkı çevir`),
+ fin:T(`Das große Weihnachtsmann-Finale`,`Chung kết ông già Noel`,`النهائي الكبير لبابا نويل`,`Büyük Noel Baba finali`),
+ einsatz:T(`Wie viele Punkte setzt ihr?`,`Các bạn đặt cược bao nhiêu điểm?`,`كم نقطة تراهنون؟`,`Kaç puan yatırıyorsunuz?`),
+ punkte:T(`Punkte`,`điểm`,`نقاط`,`puan`),
+ frohe:T(`Frohe Weihnachten und schöne Ferien!`,`Chúc mừng Giáng sinh và kỳ nghỉ vui vẻ!`,`عيد ميلاد مجيد وعطلة سعيدة!`,`Mutlu Noeller ve iyi tatiller!`)
+};
+const QP={
+ sig:T(`Was ist das?`,`Đây là gì?`,`ما هذا؟`,`Bu nedir?`),
+ tech:T(`Welche Abschlusstechnik passt jetzt?`,`Kỹ thuật chốt bán nào phù hợp lúc này?`,`أي أسلوب لإتمام البيع يناسب الآن؟`,`Şimdi hangi satış kapatma tekniği uygun?`),
+ tech2:T(`Welche Technik nutzt die Verkäuferin?`,`Người bán dùng kỹ thuật nào?`,`ما الأسلوب الذي تستخدمه البائعة؟`,`Satıcı hangi tekniği kullanıyor?`),
+ druck:T(`Welcher Satz setzt den Kunden unter Druck?`,`Câu nào gây áp lực cho khách?`,`أي جملة تضغط على الزبون؟`,`Hangi cümle müşteriye baskı yapıyor?`),
+ name:T(`Wie nennt man das?`,`Hiện tượng này gọi là gì?`,`ماذا يُسمّى هذا؟`,`Buna ne denir?`),
+ bek:T(`Welcher Satz bekräftigt die Kaufentscheidung richtig?`,`Câu nào củng cố đúng quyết định mua?`,`أي جملة تعزّز قرار الشراء بشكل صحيح؟`,`Hangi cümle satın alma kararını doğru pekiştirir?`),
+ fin:T(`Welche Aussage ist richtig?`,`Phát biểu nào đúng?`,`أي عبارة صحيحة؟`,`Hangi ifade doğru?`)
+};
+const O={
+ sigV:T(`Sprachliches Kaufsignal`,`Tín hiệu mua bằng lời`,`إشارة شراء لفظية`,`Sözlü satın alma sinyali`),
+ sigK:T(`Körpersprachliches Kaufsignal`,`Tín hiệu mua bằng ngôn ngữ cơ thể`,`إشارة شراء بلغة الجسد`,`Beden diliyle satın alma sinyali`),
+ sigN:T(`Kein Kaufsignal`,`Không phải tín hiệu mua`,`ليست إشارة شراء`,`Satın alma sinyali değil`),
+ sigE:T(`Einwand des Kunden`,`Phản đối của khách`,`اعتراض من الزبون`,`Müşterinin itirazı`),
+ ja:T(`Ja-Fragen`,`Câu hỏi dẫn đến „có“`,`أسئلة تُجاب بـ«نعم»`,`Evet soruları`),
+ aus:T(`Verringerung der Auswahl`,`Thu hẹp lựa chọn`,`تقليل الخيارات`,`Seçimi azaltma`),
+ alt:T(`Alternativfrage`,`Câu hỏi lựa chọn (A hay B?)`,`سؤال البدائل (هذا أم ذاك؟)`,`Seçenek sorusu (A mı B mi?)`),
+ zus:T(`Zusammenfassung`,`Tóm tắt`,`تلخيص`,`Özetleme`),
+ emp:T(`Empfehlung`,`Lời khuyên`,`توصية`,`Tavsiye`),
+ dir:T(`Direkte Kaufaufforderung`,`Mời mua trực tiếp`,`دعوة مباشرة للشراء`,`Doğrudan satın alma çağrısı`),
+ kater:T(`Kaufkater`,`Hối hận sau khi mua (Kaufkater)`,`ندم ما بعد الشراء (Kaufkater)`,`Satın alma sonrası pişmanlık (Kaufkater)`),
+ kSig:T(`Kaufsignal`,`Tín hiệu mua`,`إشارة شراء`,`Satın alma sinyali`),
+ kTech:T(`Abschlusstechnik`,`Kỹ thuật chốt bán`,`أسلوب إتمام البيع`,`Satış kapatma tekniği`)
+};
+/* Runden: o = Antwortmöglichkeiten (richtige zuerst, wird gemischt) */
+const R={
+ s1:{em:`🍪`,q:'sig',
+  sc:T(`Eine Kundin am Lebkuchenstand: „Wie lange sind die haltbar? Und kann ich die auch verschicken?“`,`Khách ở quầy bánh gừng hỏi: „Bánh để được bao lâu? Và có gửi đi được không?“`,`زبونة عند كشك كعك الزنجبيل: «كم مدة صلاحيتها؟ وهل يمكن إرسالها بالبريد؟»`,`Zencefilli kurabiye standında bir müşteri: „Ne kadar dayanır? Posta ile gönderebilir miyim?“`),
+  o:[O.sigV,O.sigK,O.sigN,O.sigE],
+  why:T(`Fragen zu Service und Versand sind ein sprachliches Kaufsignal – sie denkt schon ans Danach.`,`Câu hỏi về dịch vụ và gửi hàng là tín hiệu mua bằng lời – khách đã nghĩ đến bước sau khi mua.`,`الأسئلة عن الخدمة والشحن إشارة شراء لفظية – فهي تفكر بما بعد الشراء.`,`Hizmet ve gönderim soruları sözlü satın alma sinyalidir – müşteri satın alma sonrasını düşünüyor.`)},
+ s2:{em:`⌚`,q:'sig',
+  sc:T(`Ein Kunde schaut zum dritten Mal auf die Uhr, murmelt „Ich muss los“ und dreht sich zum Ausgang.`,`Khách nhìn đồng hồ lần thứ ba, lẩm bẩm „Tôi phải đi rồi“ và quay ra cửa.`,`الزبون ينظر إلى الساعة للمرة الثالثة ويتمتم «يجب أن أذهب» ويتجه نحو المخرج.`,`Müşteri üçüncü kez saatine bakıyor, „Gitmem lazım“ diye mırıldanıp çıkışa yöneliyor.`),
+  o:[O.sigN,O.sigV,O.sigK],
+  why:T(`Wer auf die Uhr schaut und zum Ausgang geht, will gehen. Das ist KEIN Kaufsignal.`,`Nhìn đồng hồ và đi ra cửa nghĩa là khách muốn rời đi – KHÔNG phải tín hiệu mua.`,`النظر إلى الساعة والتوجه للخروج يعني أن الزبون يريد المغادرة – ليست إشارة شراء.`,`Saate bakıp çıkışa yönelmek ayrılmak istediğini gösterir – satın alma sinyali DEĞİL.`)},
+ s3:{em:`🧢`,q:'sig',
+  sc:T(`Ein Jugendlicher nimmt die Strickmütze zum dritten Mal in die Hand, setzt sie auf, schaut in den Spiegel – und lächelt.`,`Một bạn trẻ lần thứ ba cầm chiếc mũ len lên, đội thử, soi gương – và mỉm cười.`,`شاب يمسك قبعة الصوف للمرة الثالثة، يضعها على رأسه وينظر في المرآة – ويبتسم.`,`Genç, bereyi üçüncü kez eline alıyor, takıyor, aynaya bakıp gülümsüyor.`),
+  o:[O.sigK,O.sigV,O.sigN],
+  why:T(`Die Ware erneut in die Hand nehmen, anprobieren und lächeln: ein körpersprachliches (nonverbales) Kaufsignal.`,`Cầm lại hàng, thử và mỉm cười là tín hiệu mua bằng ngôn ngữ cơ thể (không lời).`,`إمساك البضاعة مجددًا وتجربتها والابتسام: إشارة شراء بلغة الجسد (غير لفظية).`,`Ürünü tekrar eline almak, denemek ve gülümsemek: beden dili (sözsüz) satın alma sinyali.`)},
+ s4:{em:`🕯️`,q:'tech',
+  sc:T(`Fünf Duftkerzen stehen vor der Kundin. Sie seufzt: „Die gefallen mir alle …“`,`Năm cây nến thơm trước mặt khách. Khách thở dài: „Cái nào tôi cũng thích…“`,`خمس شموع معطّرة أمام الزبونة. تتنهد: «كلها تعجبني…»`,`Müşterinin önünde beş kokulu mum var. İç çekiyor: „Hepsini beğendim…“`),
+  o:[O.aus,O.zus,O.dir,O.ja],
+  why:T(`Zu viel Auswahl blockiert. Zwei Kerzen stehen lassen, den Rest wegräumen – danach eine Alternativfrage.`,`Quá nhiều lựa chọn làm khách bế tắc. Để lại hai cây, cất phần còn lại – rồi hỏi câu hỏi lựa chọn.`,`كثرة الخيارات تعيق القرار. نترك شمعتين ونزيل الباقي – ثم نسأل سؤال البدائل.`,`Çok seçenek kararı zorlaştırır. İki mumu bırakıp gerisini kaldırın – sonra seçenek sorusu sorun.`)},
+ s5:{em:`🎁`,q:'tech',
+  sc:T(`Der Kunde schwankt zwischen der großen und der kleinen Lebkuchendose. Beide gefallen ihm.`,`Khách phân vân giữa hộp bánh gừng lớn và nhỏ. Cả hai đều hợp ý.`,`الزبون متردد بين علبة كعك الزنجبيل الكبيرة والصغيرة. وكلتاهما تعجبانه.`,`Müşteri büyük ve küçük zencefilli kurabiye kutusu arasında kararsız. İkisini de beğeniyor.`),
+  o:[O.alt,O.ja,O.emp,O.dir],
+  why:T(`Zwei positive Möglichkeiten, kein Ja-Nein: „Möchten Sie die große für die Familie oder die kleine als Mitbringsel?“`,`Hai lựa chọn tích cực, không phải có/không: „Bạn lấy hộp lớn cho gia đình hay hộp nhỏ làm quà?“`,`خياران إيجابيان وليس نعم/لا: «هل تريد العلبة الكبيرة للعائلة أم الصغيرة كهدية؟»`,`İki olumlu seçenek, evet/hayır yok: „Aile için büyüğünü mü, hediye olarak küçüğünü mü istersiniz?“`)},
+ s6:{em:`🧣`,q:'tech',
+  sc:T(`Die Kundin hat viele Wünsche genannt: warm, waschbar, nicht zu teuer. Jetzt wirkt sie erschöpft.`,`Khách đã nêu nhiều yêu cầu: ấm, giặt được, không quá đắt. Giờ khách trông mệt rồi.`,`ذكرت الزبونة طلبات كثيرة: دافئ، قابل للغسل، غير غالٍ. والآن تبدو متعبة.`,`Müşteri çok istek sıraladı: sıcak, yıkanabilir, çok pahalı olmayan. Şimdi yorgun görünüyor.`),
+  o:[O.zus,O.aus,O.ja,O.alt],
+  why:T(`Die Zusammenfassung zeigt: Ich habe zugehört. „Sie suchen einen warmen, waschbaren Schal – dieser erfüllt alles.“`,`Tóm tắt cho thấy: tôi đã lắng nghe. „Bạn cần một chiếc khăn ấm, giặt được – chiếc này đáp ứng tất cả.“`,`التلخيص يُظهر أنني استمعت. «تبحثين عن وشاح دافئ وقابل للغسل – وهذا يحقق كل ذلك.»`,`Özet, dinlediğimi gösterir. „Sıcak, yıkanabilir bir atkı arıyorsunuz – bu hepsini karşılıyor.“`)},
+ s7:{em:`🦌`,q:'tech',
+  sc:T(`Ein unsicherer Kunde fragt: „Was würden Sie denn nehmen?“`,`Khách đang phân vân hỏi: „Thế bạn sẽ chọn cái nào?“`,`زبون متردد يسأل: «وماذا كنت ستختار أنت؟»`,`Kararsız bir müşteri soruyor: „Siz olsanız hangisini alırdınız?“`),
+  o:[O.emp,O.dir,O.aus,O.zus],
+  why:T(`Der Kunde gibt die Verantwortung ab – übernehmen und begründen: „Ich würde die graue nehmen, weil …“`,`Khách giao trách nhiệm cho bạn – hãy nhận và giải thích: „Tôi chọn cái màu xám vì…“`,`الزبون يُحمّلك المسؤولية – تحمّلها وبرّر: «كنت سأختار الرمادي لأن…»`,`Müşteri sorumluluğu size bırakıyor – üstlenin ve gerekçelendirin: „Ben grisini alırdım, çünkü …“`)},
+ s8:{em:`👛`,q:'tech',
+  sc:T(`Die Kundin hat alle Fragen gestellt und greift zur Geldbörse.`,`Khách đã hỏi hết mọi điều và đưa tay lấy ví.`,`الزبونة سألت كل أسئلتها وتمد يدها إلى محفظتها.`,`Müşteri tüm sorularını sordu ve cüzdanına uzanıyor.`),
+  o:[O.dir,O.aus,O.zus,O.ja],
+  why:T(`Das Signal ist eindeutig – nicht weiterreden: „Dann packe ich Ihnen das gleich als Geschenk ein.“`,`Tín hiệu rất rõ – đừng nói thêm: „Vậy tôi gói quà ngay cho bạn nhé.“`,`الإشارة واضحة – لا تُكثر الكلام: «إذن سأغلّفها لك كهدية فورًا.»`,`Sinyal çok net – fazla konuşmayın: „O zaman hemen hediye paketi yapıyorum.“`)},
+ s9:{em:`🧤`,q:'tech2',
+  sc:T(`Eine Kundin sucht Handschuhe für ihre Oma. Die Verkäuferin fragt: „Sie möchten etwas, das wirklich wärmt? – Und es soll lange halten? – Dann ist Wolle doch genau richtig, oder?“`,`Khách tìm găng tay cho bà. Người bán hỏi: „Bạn muốn loại thật ấm, đúng không? – Và phải bền, đúng không? – Vậy len là hợp nhất, phải không?“`,`زبونة تبحث عن قفازات لجدّتها. تسأل البائعة: «تريدين شيئًا يدفّئ فعلًا؟ – وأن يدوم طويلًا؟ – إذن الصوف هو الأنسب، أليس كذلك؟»`,`Müşteri büyükannesi için eldiven arıyor. Satıcı soruyor: „Gerçekten ısıtan bir şey istiyorsunuz, değil mi? – Uzun ömürlü olsun, değil mi? – O zaman yün tam size göre, değil mi?“`),
+  o:[O.ja,O.alt,O.emp,O.aus],
+  why:T(`Fragen, auf die man nur „Ja“ sagen kann – der Kunde stimmt Schritt für Schritt zu.`,`Những câu hỏi chỉ có thể trả lời „có“ – khách đồng ý từng bước.`,`أسئلة لا يمكن الإجابة عنها إلا بـ«نعم» – يوافق الزبون خطوة بخطوة.`,`Yalnızca „evet“ diye yanıtlanabilecek sorular – müşteri adım adım onaylar.`)},
+ s10:{em:`😬`,q:'druck',
+  sc:T(`Ein Paar kann sich nicht zwischen zwei Mützen entscheiden.`,`Một cặp đôi không chọn được giữa hai chiếc mũ.`,`زوجان لا يستطيعان الاختيار بين قبعتين.`,`Bir çift iki bere arasında karar veremiyor.`),
+  o:[
+   T(`„Entscheiden Sie sich jetzt – sonst sind die Mützen gleich weg!“`,`„Quyết định ngay đi – không thì mũ hết mất!“`,`«قرّر الآن – وإلا ستنفد القبعات!»`,`„Hemen karar verin – yoksa bereler tükenir!“`),
+   T(`„Möchten Sie die rote oder die graue Mütze?“`,`„Bạn muốn mũ đỏ hay mũ xám?“`,`«هل تفضّل القبعة الحمراء أم الرمادية؟»`,`„Kırmızı mı, gri mi bere istersiniz?“`),
+   T(`„Die Mütze ist waschbar und hält warm – das passt zu Ihren Wünschen.“`,`„Mũ giặt được và giữ ấm – đúng với yêu cầu của bạn.“`,`«القبعة قابلة للغسل وتدفّئ – تناسب طلباتك.»`,`„Bere yıkanabilir ve sıcak tutar – isteklerinize uyuyor.“`),
+   T(`„Ich würde Ihnen die graue empfehlen.“`,`„Tôi khuyên bạn chọn cái màu xám.“`,`«أنصحك بالقبعة الرمادية.»`,`„Size grisini öneririm.“`)],
+  why:T(`Zeitdruck und Drohung („sonst weg“) sind Druck. Gedrängte Kunden bereuen den Kauf – Umtausch und Ärger folgen.`,`Áp lực thời gian và đe dọa („không thì hết“) là gây áp lực. Khách bị thúc ép sẽ hối hận – dẫn đến đổi trả và bực bội.`,`ضغط الوقت والتهديد («وإلا نفدت») هو ضغط. الزبون المضغوط يندم – فيأتي الاستبدال والانزعاج.`,`Zaman baskısı ve tehdit („yoksa tükenir“) baskıdır. Sıkıştırılan müşteri pişman olur – iade ve sorun gelir.`)},
+ s11:{em:`😟`,q:'name',
+  sc:T(`Die Kundin hat bezahlt, hält die Tüte fest und murmelt: „Ob das nicht doch zu teuer war …?“`,`Khách đã trả tiền, ôm chặt túi và lẩm bẩm: „Không biết có đắt quá không nhỉ…?“`,`دفعت الزبونة، تمسك الكيس وتتمتم: «هل كان الثمن مرتفعًا جدًا يا ترى…؟»`,`Müşteri ödemeyi yaptı, poşeti sıkıca tutuyor ve mırıldanıyor: „Acaba çok mu pahalıydı…?“`),
+  o:[O.kater,O.kSig,O.sigE,O.kTech],
+  why:T(`Zweifel direkt nach dem Kauf = Kaufkater. Der Verkäufer fängt ihn mit einem Gespräch an der Kasse auf.`,`Nghi ngờ ngay sau khi mua = Kaufkater. Người bán xử lý bằng một cuộc trò chuyện ở quầy thu ngân.`,`الشك مباشرة بعد الشراء = Kaufkater. يعالجه البائع بحديث عند الصندوق.`,`Satın almadan hemen sonra şüphe = Kaufkater. Satıcı bunu kasada konuşarak giderir.`)},
+ s12:{em:`🛍️`,q:'bek',
+  sc:T(`Dieselbe Kundin hat Lammfell-Handschuhe gekauft und zweifelt noch. Was sagst du an der Kasse?`,`Khách vừa mua đôi găng da cừu vẫn còn nghi ngờ. Bạn nói gì ở quầy thu ngân?`,`الزبونة نفسها اشترت قفازات من جلد الخروف وما زالت تشك. ماذا تقول عند الصندوق؟`,`Aynı müşteri kuzu postu eldiven aldı ve hâlâ şüpheli. Kasada ne söylersiniz?`),
+  o:[
+   T(`„Mit diesen Handschuhen bleiben Ihre Hände jeden Winter warm – eine gute Wahl. Tauschen können Sie sie mit dem Kassenbon jederzeit.“`,`„Với đôi găng này tay bạn ấm mỗi mùa đông – lựa chọn tốt. Bạn có thể đổi bất cứ lúc nào với hóa đơn.“`,`«بهذه القفازات تبقى يداك دافئتين كل شتاء – اختيار موفق. ويمكنك استبدالها في أي وقت بإيصال الدفع.»`,`„Bu eldivenlerle elleriniz her kış sıcak kalır – iyi bir seçim. Fişle istediğiniz zaman değiştirebilirsiniz.“`),
+   T(`„Na ja, billig war das nicht gerade.“`,`„Ừ, đâu có rẻ.“`,`«حسنًا، لم تكن رخيصة تمامًا.»`,`„Eh, ucuz sayılmaz.“`),
+   T(`„Das war das letzte Paar – Glück gehabt!“`,`„Đây là đôi cuối cùng – bạn may đấy!“`,`«كان هذا آخر زوج – حظّك جيد!»`,`„Son çiftti – şanslısınız!“`),
+   T(`„Umtausch gibt es nicht. Kauf ist Kauf.“`,`„Không đổi trả. Mua là mua.“`,`«لا استبدال. ما بيع لا يُردّ.»`,`„Değişim yok. Alınan alınmıştır.“`)],
+  why:T(`Drei Wege zur Bekräftigung: Kaufmotiv unterstützen („warm“), langlebige Qualität betonen („jeden Winter“), Umtauschmöglichkeit nennen.`,`Ba cách củng cố: ủng hộ động cơ mua („ấm“), nhấn mạnh chất lượng bền („mỗi mùa đông“), nêu khả năng đổi hàng.`,`ثلاث طرق للتعزيز: دعم دافع الشراء («دافئة»)، إبراز الجودة المتينة («كل شتاء»)، ذكر إمكانية الاستبدال.`,`Pekiştirmenin üç yolu: satın alma nedenini desteklemek („sıcak“), kalıcı kaliteyi vurgulamak („her kış“), değişim imkânını belirtmek.`)}
+};
+const ORDER_LONG=['s1','s4','s2','s5','s6','s3','s7','s9','s8','s10','s11','s12'];
+const ORDER_SHORT=['s1','s4','s5','s8','s10','s12'];
+const FINALE={
+ q:'fin',
+ o:[
+  T(`Erst das Kaufsignal erkennen, dann die Abschlusstechnik wählen.`,`Trước tiên nhận ra tín hiệu mua, sau đó mới chọn kỹ thuật chốt bán.`,`أولًا نتعرف على إشارة الشراء ثم نختار أسلوب الإتمام.`,`Önce satın alma sinyalini fark et, sonra satış kapatma tekniğini seç.`),
+  T(`Gleich nach der Begrüßung zum Kauf auffordern – das spart Zeit.`,`Mời mua ngay sau lời chào – tiết kiệm thời gian.`,`ندعو إلى الشراء فور التحية – هذا يوفّر الوقت.`,`Selamlamadan hemen sonra satın almaya çağır – zaman kazandırır.`),
+  T(`Nach dem Bezahlen ist das Gespräch zu Ende – Bekräftigen ist unnötig.`,`Sau khi thanh toán là xong – không cần củng cố nữa.`,`بعد الدفع ينتهي الحديث – لا حاجة للتعزيز.`,`Ödemeden sonra konuşma biter – pekiştirmeye gerek yok.`),
+  T(`Kaufsignale gibt es nur in Worten, nie in Gesten.`,`Tín hiệu mua chỉ có bằng lời, không bao giờ bằng cử chỉ.`,`إشارات الشراء تكون بالكلام فقط وليس بالإيماءات.`,`Satın alma sinyalleri yalnızca sözlüdür, asla jestle olmaz.`)],
+ why:T(`Wer ohne Signal abschließt, setzt den Kunden unter Druck – und genau dann entsteht der Kaufkater. Bekräftigen gehört dazu, und Kaufsignale gibt es auch körpersprachlich.`,`Chốt bán khi chưa có tín hiệu là gây áp lực – và đúng lúc đó sinh ra Kaufkater. Củng cố là một phần của quy trình, và tín hiệu mua cũng có thể bằng ngôn ngữ cơ thể.`,`من يُتمّ البيع دون إشارة يضغط على الزبون – وعندها ينشأ الندم. التعزيز جزء من العملية، وإشارات الشراء تكون أيضًا بلغة الجسد.`,`Sinyal olmadan satışı kapatan müşteriye baskı yapar – pişmanlık tam da böyle doğar. Pekiştirme sürecin parçasıdır; satın alma sinyalleri beden diliyle de olur.`)
+};
+const EVENTS=[
+ {id:'gift',em:`🎁`,t:T(`Weihnachtsgeschenk: +100 Punkte!`,`Quà Giáng sinh: +100 điểm!`,`هدية الميلاد: ‎+100 نقطة!`,`Noel hediyesi: +100 puan!`)},
+ {id:'joker',em:`🦌`,t:T(`Das Rentier schenkt dir einen Extra-Joker (50:50)!`,`Tuần lộc tặng bạn thêm một quyền trợ giúp 50:50!`,`الرنة تمنحك ورقة مساعدة إضافية 50:50!`,`Ren geyiği sana ekstra bir 50:50 jokeri veriyor!`)},
+ {id:'snow',em:`⛄`,t:T(`Schneeballschlacht! Das führende Team verliert 100 Punkte.`,`Trận ném tuyết! Đội dẫn đầu mất 100 điểm.`,`معركة كرات الثلج! الفريق المتصدّر يخسر 100 نقطة.`,`Kartopu savaşı! Lider takım 100 puan kaybeder.`)},
+ {id:'swap',em:`🧝`,t:T(`Wichteln! Tausche deine Punkte mit dem Team auf dem letzten Platz.`,`Bốc thăm quà! Đổi điểm với đội xếp cuối.`,`لعبة التبادل! بدّل نقاطك مع الفريق الأخير.`,`Kura hediyesi! Puanlarını son sıradaki takımla değiştir.`)},
+ {id:'dbl',em:`⭐`,t:T(`Goldener Stern: Deine nächste richtige Antwort zählt doppelt!`,`Ngôi sao vàng: câu đúng tiếp theo của bạn được gấp đôi!`,`النجمة الذهبية: إجابتك الصحيحة التالية تُحتسب مضاعفة!`,`Altın yıldız: Bir sonraki doğru cevabın çift sayılır!`)}
+];
+const TEAMS=[[`🦌`,`Rentiere`],[`🧝`,`Wichtel`],[`🍪`,`Lebkuchen`],[`⛄`,`Schneemänner`],[`⭐`,`Sterne`],[`🎄`,`Tannenbäume`]];
+
+/* ============================ Zustand ============================ */
+let lang="de";try{const s=localStorage.getItem("wms_lang");if(s&&LANGS.some(l=>l[0]===s))lang=s;}catch(e){}
+let scale=1;try{scale=parseFloat(localStorage.getItem("wms_scale"))||1;}catch(e){}
+let soundOn=true;
+let S=null; // Spielzustand
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const B=o=>esc(o.de)+(lang!=="de"?`<div class="tr" dir="${lang==="ar"?"rtl":"ltr"}">${esc(o[lang])}</div>`:"");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+let setup={n:4,len:'long',names:TEAMS.map(t=>t[1])};
+
+function newGame(){
+ const n=setup.n;
+ S={phase:"start",n,
+  teams:Array.from({length:n},(_,i)=>({e:TEAMS[i][0],name:(setup.names[i]||TEAMS[i][1]).trim()||TEAMS[i][1],pts:0,joker:1,dbl:false})),
+  order:(setup.len==='long'?ORDER_LONG:ORDER_SHORT).slice(),
+  r:0,rs:null,wheel:null,fin:null};
+}
+function startRound(){
+ const id=S.order[S.r];const d=R[id];
+ const idx=shuffle(d.o.map((_,i)=>i));
+ S.rs={id,idx,who:S.r%S.n,status:"ask",off:new Set(),wrongPick:-1,res:null,jokerUsed:false,thief:null};
+ S.phase="round";
+}
+
+/* ============================ Ton ============================ */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,t0,dur,type,vol){const a=ac();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.15,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+dur);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.05);}
+const sfx={
+ ok(){tone(784,0,.18,"triangle");tone(1047,.12,.3,"triangle");},
+ bad(){tone(180,0,.3,"sawtooth",.1);tone(140,.18,.4,"sawtooth",.1);},
+ tick(){tone(900+Math.random()*300,0,.05,"square",.05);},
+ win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.35,"triangle",.14));},
+ bell(){tone(1319,0,.6,"sine",.1);tone(1760,.05,.6,"sine",.07);}
+};
+
+/* ============================ Rendering ============================ */
+function renderScore(){
+ if(!S||S.phase==="start"){$("score").innerHTML="";return;}
+ const act=S.phase==="round"?(S.rs.status==="steal"?S.rs.thief:S.rs.who):(S.phase==="wheel"?S.wheel.who:-1);
+ $("score").innerHTML=S.teams.map((t,i)=>`<div class="chip ${i===act?"act":""}"><div class="nm">${t.e} ${esc(t.name)}</div><div class="pt">${t.pts}</div><div class="ex">${"🦌".repeat(t.joker)}${t.dbl?" ⭐×2":""}</div></div>`).join("");
+}
+function render(){
+ renderScore();
+ const m=$("main");
+ if(!S)newGame();
+ if(S.phase==="start")m.innerHTML=vStart();
+ else if(S.phase==="round")m.innerHTML=vRound();
+ else if(S.phase==="wheel")m.innerHTML=vWheel();
+ else if(S.phase==="fin")m.innerHTML=vFin();
+ else if(S.phase==="end")m.innerHTML=vEnd();
+ $("langs").innerHTML=LANGS.map(([c,n])=>`<button data-lang="${c}" class="${c===lang?"on":""}">${n}</button>`).join("");
+ const html=document.documentElement;
+}
+function vStart(){
+ const names=Array.from({length:setup.n},(_,i)=>`<input data-name="${i}" maxlength="18" value="${esc(setup.names[i]||TEAMS[i][1])}" aria-label="Team ${i+1}">`).join("");
+ return `<div class="card start pop"><h2>🎅 Der Weihnachtsmarkt-Showdown</h2>
+ <div>Ihr führt einen Stand auf dem Weihnachtsmarkt. Kunden zeigen Kaufsignale – ihr wählt die richtige Technik. Wer klug abschließt, ohne Druck zu machen, sammelt die meisten Punkte.</div>
+ ${lang!=="de"?`<div class="tr" dir="${lang==="ar"?"rtl":"ltr"}">${{vi:`Bạn điều hành một quầy hàng ở chợ Giáng sinh. Khách hàng thể hiện tín hiệu mua – bạn chọn đúng kỹ thuật. Ai chốt bán khéo léo, không gây áp lực, sẽ được nhiều điểm nhất.`,ar:`تديرون كشكًا في سوق الميلاد. يُظهر الزبائن إشارات شراء – وأنتم تختارون الأسلوب الصحيح. من يُتمّ البيع بذكاء ودون ضغط يجمع أكثر النقاط.`,tr:`Noel pazarında bir stant işletiyorsunuz. Müşteriler satın alma sinyali veriyor – siz doğru tekniği seçiyorsunuz. Baskı yapmadan akıllıca satışı kapatan en çok puanı toplar.`}[lang]}</div>`:""}
+ <label>Wie viele Teams?${lang!=="de"?` <span class="tr" style="display:inline">· ${{vi:"Mấy đội?",ar:"كم فريقًا؟",tr:"Kaç takım?"}[lang]}</span>`:""}</label>
+ <div class="seg">${[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===setup.n?"on":""}">${n}</button>`).join("")}</div>
+ <label>Teamnamen</label><div class="names">${names}</div>
+ <label>Wie lang?${lang!=="de"?` <span class="tr" style="display:inline">· ${{vi:"Dài bao lâu?",ar:"كم المدة؟",tr:"Ne kadar sürsün?"}[lang]}</span>`:""}</label>
+ <div class="seg"><button data-len="short" class="${setup.len==="short"?"on":""}">Kurz · 6 Runden · ca. 15 Min.</button><button data-len="long" class="${setup.len==="long"?"on":""}">Normal · 12 Runden · ca. 30 Min.</button></div>
+ <button class="btn" data-act="start">🎄 ${B(UI.los)}</button></div>`;
+}
+function vRound(){
+ const rs=S.rs,d=R[rs.id],t=S.teams;
+ const active=rs.status==="steal"?rs.thief:rs.who;
+ const done=rs.status==="done";
+ const tot=S.order.length;
+ let ban=`<div class="banner"><span class="rd">Runde ${S.r+1} / ${tot}${lang!=="de"?" · "+esc(UI.runde[lang]):""}</span>`;
+ if(!done)ban+=`<span class="who">${t[active].e} ${esc(t[active].name)} ${rs.status==="steal"?"· 🏃 "+esc(UI.klau.de)+" (+50)":"ist dran"}</span>`;
+ ban+=`</div>`;
+ const opts=rs.idx.map((oi,k)=>{
+  const o=d.o[oi];const isRight=oi===0;
+  let cls="opt";
+  if(done){cls+=isRight?" right":(oi===rs.wrongPick||rs.picked&&rs.picked.includes(oi)?" wrong":" off");}
+  else if(rs.off.has(oi))cls+=" off";
+  const dis=done||rs.off.has(oi);
+  return `<button class="${cls}" data-opt="${oi}" ${dis?"disabled":""}><span class="l">${"ABCD"[k]}</span><span class="t">${B(o)}</span></button>`;
+ }).join("");
+ let fb="";
+ if(done){
+  const ok=rs.res&&rs.res.ok;
+  fb=`<div class="fb pop ${ok?"":"bad"}"><div class="big">${ok?"✅ "+esc(UI.richtig.de)+" +"+rs.res.pts+" "+esc(UI.punkte.de)+" · "+t[rs.res.team].e+" "+esc(t[rs.res.team].name):"❌ Keiner hat es getroffen."}</div>${lang!=="de"?`<div class="tr" dir="${lang==="ar"?"rtl":"ltr"}">${ok?esc(UI.richtig[lang]):esc(UI.falsch[lang])}</div>`:""}<div class="why">💡 ${B(d.why)}</div></div><button class="btn" data-act="next">${B(UI.weiter)}</button>`;
+ }else{
+  const jk=t[active].joker>0&&!rs.jokerUsed&&(opts.length>2);
+  fb=jk?`<div class="jk"><button class="btn sm gold" data-act="joker">🦌 ${B(UI.joker)}</button></div>`:"";
+  if(rs.status==="steal")fb+=`<div class="fb bad pop" style="margin-top:.6rem"><b>${t[rs.who].e} ${esc(t[rs.who].name)}: ${esc(UI.falsch.de)}</b><br>${t[active].e} ${esc(t[active].name)} – ${B(UI.klau)}!</div>`;
+ }
+ return `<div class="card pop">${ban}<div class="scene"><div class="em">${d.em}</div><div class="tx">${B(d.sc)}</div></div><div class="q">${B(QP[d.q])}</div><div class="opts">${opts}</div>${fb}</div>`;
+}
+function vWheel(){
+ const w=S.wheel,t=S.teams[w.who];
+ let body;
+ if(!w.ev){body=`<div class="wheel" id="wheelem">🎡</div><div class="wtxt">${t.e} ${esc(t.name)}</div><button class="btn gold" data-act="spin">🎡 ${B(UI.drehen)}</button>`;}
+ else if(w.spinning){body=`<div class="wheel" id="wheelem">${w.ev.em}</div>`;}
+ else{body=`<div class="wheel pop">${w.ev.em}</div><div class="wtxt pop">${B(w.ev.t)}</div><button class="btn" data-act="wnext">${B(UI.weiter)}</button>`;}
+ return `<div class="card pop" style="text-align:center"><h2>🎡 Wichtel-Glücksrad</h2>${body}</div>`;
+}
+function vFin(){
+ const f=S.fin,t=S.teams;
+ if(f.step==="intro"){
+  return `<div class="card final pop" style="text-align:center"><h2>🎅 ${B(UI.fin)}</h2><div style="font-size:1.2rem;font-weight:600">Alle Teams beantworten dieselbe Frage – geheim, einzeln am Gerät. Vorher setzt ihr Punkte ein: Richtig = Einsatz dazu, falsch = Einsatz weg.</div>${lang!=="de"?`<div class="tr" dir="${lang==="ar"?"rtl":"ltr"}">${{vi:"Mọi đội trả lời cùng một câu hỏi – bí mật, lần lượt từng đội. Trước đó đặt cược điểm: đúng = cộng thêm điểm cược, sai = mất điểm cược.",ar:"كل الفرق تجيب عن السؤال نفسه – سرًّا وبالتناوب. قبل ذلك تراهنون بنقاط: صحيح = تُضاف نقاط الرهان، خطأ = تُخسر.",tr:"Tüm takımlar aynı soruyu gizlice, tek tek cevaplar. Önce puan yatırırsınız: doğru = yatırdığınız kadar kazanırsınız, yanlış = kaybedersiniz."}[lang]}</div>`:""}<div style="font-size:4rem">🎅🎄🎁</div><button class="btn gold" data-act="finstart">${B(UI.weiter)}</button></div>`;
+ }
+ if(f.step==="turn"){
+  const tm=t[f.i];
+  if(f.sub==="bet"){
+   const maxb=Math.max(tm.pts,0);
+   return `<div class="card final pop"><h2>${tm.e} ${esc(tm.name)}</h2><div class="q">${B(UI.einsatz)}</div><div class="bets">${[0,50,100,200].map(b=>`<button class="btn sm gold" data-bet="${b}">${b} ${esc(UI.punkte.de)}</button>`).join("")}</div><div class="tr">Alle anderen Teams: 🙈 Augen zu bzw. wegschauen!${lang!=="de"?" · "+{vi:"Các đội khác: nhắm mắt/quay đi!",ar:"باقي الفرق: أغمضوا أعينكم/انظروا بعيدًا!",tr:"Diğer takımlar: gözlerinizi kapatın / başınızı çevirin!"}[lang]:""}</div></div>`;
+  }
+  const opts=f.idx.map((oi,k)=>`<button class="opt" data-fopt="${oi}"><span class="l">${"ABCD"[k]}</span><span class="t">${B(FINALE.o[oi])}</span></button>`).join("");
+  return `<div class="card final pop"><h2>${tm.e} ${esc(tm.name)} · ${esc(UI.einsatz.de.replace("Wie viele Punkte setzt ihr?","Einsatz"))}: ${f.bets[f.i]}</h2><div class="q">${B(QP.fin)}</div><div class="opts">${opts}</div></div>`;
+ }
+ if(f.step==="pass"){
+  const nxt=t[f.i];
+  return `<div class="card final pop" style="text-align:center"><h2>🙈 Gespeichert!</h2><div style="font-size:1.3rem">Jetzt ist <b>${nxt?nxt.e+" "+esc(nxt.name):""}</b> dran. Alle anderen schauen weg.</div><button class="btn gold" data-act="finnext">${B(UI.weiter)}</button></div>`;
+ }
+ if(f.step==="reveal"){
+  const rows=t.map((tm,i)=>{const ok=f.ans[i]===0;const pos=f.idx.indexOf(f.ans[i]);return `<tr><td>${tm.e} ${esc(tm.name)}</td><td>${f.bets[i]}</td><td>${"ABCD"[pos]}</td><td style="font-weight:800;color:${ok?"var(--ok)":"var(--bad)"}">${ok?"✅ +":"❌ −"}${f.bets[i]}</td></tr>`;}).join("");
+  const rpos="ABCD"[f.idx.indexOf(0)];
+  return `<div class="card final pop"><h2>🎅 Auflösung</h2><div class="q">Richtig ist: ${rpos}</div><div class="opts">${f.idx.map((oi,k)=>`<div class="opt ${oi===0?"right":"off"}"><span class="l">${"ABCD"[k]}</span><span class="t">${B(FINALE.o[oi])}</span></div>`).join("")}</div><div class="fb pop"><div class="why">💡 ${B(FINALE.why)}</div></div><table class="rv"><tr><th>Team</th><th>Einsatz</th><th>Antwort</th><th></th></tr>${rows}</table><button class="btn gold" data-act="end">🏆 Siegerehrung</button></div>`;
+ }
+}
+function vEnd(){
+ const rank=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.pts-a.pts);
+ const top=rank.slice(0,3);
+ const order=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:[top[0]];
+ const cls=t=>t===top[0]?"p1":t===top[1]?"p2":"p3";
+ const med=t=>t===top[0]?"🥇":t===top[1]?"🥈":"🥉";
+ const h=t=>Math.max(5,Math.round(5+t.pts/Math.max(top[0].pts,1)*9));
+ const rest=rank.slice(3).map(t=>`<div>${t.e} ${esc(t.name)}: ${t.pts}</div>`).join("");
+ return `<div class="card pop" style="text-align:center"><h2>🏆 Siegerehrung</h2><div class="podium">${order.map(t=>`<div class="pod ${cls(t)}" style="height:${h(t)}rem"><div class="md">${med(t)}</div><div style="font-size:2.2rem">${t.e}</div><div>${esc(t.name)}</div><div class="pp">${t.pts}</div></div>`).join("")}</div>${rest?`<div>${rest}</div>`:""}
+ <div style="font:700 1.6rem Georgia,serif;color:var(--red2);margin-top:1rem">🎄 Frohe Weihnachten und schöne Ferien! 🎄</div>
+ <div class="tr" style="font-size:1.15rem">${{vi:"Chúc mừng Giáng sinh và kỳ nghỉ vui vẻ!",ar:"عيد ميلاد مجيد وعطلة سعيدة!",tr:"Mutlu Noeller ve iyi tatiller!"}[lang]||""}</div>
+ <div style="margin-top:.7rem"><b>Merke:</b> Erst das Signal erkennen – dann die Technik wählen – ohne Druck abschließen – danach die Entscheidung bekräftigen.</div>
+ <button class="btn gold" data-act="again">🔁 Noch einmal</button></div>`;
+}
+
+/* ============================ Aktionen ============================ */
+function award(team,pts){S.teams[team].pts=Math.max(0,S.teams[team].pts+pts);}
+function answer(oi){
+ const rs=S.rs;if(rs.status==="done")return;
+ const active=rs.status==="steal"?rs.thief:rs.who;
+ const ok=oi===0;
+ if(ok){
+  let pts=rs.status==="steal"?50:100;
+  if(rs.status==="ask"&&S.teams[active].dbl){pts*=2;S.teams[active].dbl=false;}
+  award(active,pts);rs.res={ok:true,team:active,pts};rs.status="done";sfx.ok();confetti(40);
+ }else{
+  sfx.bad();
+  if(rs.status==="ask"&&S.teams[active].dbl){/* Stern verfällt nicht bei Fehler */}
+  rs.picked=(rs.picked||[]).concat(oi);rs.off.add(oi);rs.wrongPick=oi;
+  if(rs.status==="ask"&&S.n>1){rs.status="steal";rs.thief=(rs.who+1)%S.n;}
+  else{rs.status="done";rs.res={ok:false};}
+ }
+ render();
+}
+function joker(){
+ const rs=S.rs,d=R[rs.id];const active=rs.status==="steal"?rs.thief:rs.who;
+ if(S.teams[active].joker<1||rs.jokerUsed)return;
+ const wrong=[];d.o.forEach((_,i)=>{if(i!==0&&!rs.off.has(i))wrong.push(i);});
+ const rem=shuffle(wrong).slice(0,Math.max(0,wrong.length-1));
+ rem.forEach(i=>rs.off.add(i));S.teams[active].joker--;rs.jokerUsed=true;sfx.bell();render();
+}
+function nextRound(){
+ const lastWho=S.rs.who;
+ S.r++;
+ if(S.r>=S.order.length){S.phase="fin";S.fin={step:"intro",i:0,bets:[],ans:[],idx:shuffle(FINALE.o.map((_,i)=>i))};render();return;}
+ if(S.r%3===0&&S.r<S.order.length){S.phase="wheel";S.wheel={who:lastWho,ev:null,spinning:false};render();return;}
+ startRound();render();
+}
+function spin(){
+ const w=S.wheel;w.spinning=true;w.ev=EVENTS[0];render();
+ const final=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+ let n=0;const total=22;
+ (function step(){
+  n++;
+  w.ev=n>=total?final:EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  const el=$("wheelem");if(el)el.textContent=w.ev.em;
+  sfx.tick();
+  if(n<total)setTimeout(step,60+n*9);
+  else{
+   w.spinning=false;applyEvent(final,w.who);sfx.bell();confetti(60);render();
+  }
+ })();
+}
+function applyEvent(ev,who){
+ const t=S.teams;
+ if(ev.id==="gift")award(who,100);
+ else if(ev.id==="joker")t[who].joker++;
+ else if(ev.id==="dbl")t[who].dbl=true;
+ else if(ev.id==="snow"){let lead=0;t.forEach((x,i)=>{if(x.pts>t[lead].pts)lead=i;});award(lead,-100);S.wheel.note=lead;}
+ else if(ev.id==="swap"){let low=0;t.forEach((x,i)=>{if(x.pts<t[low].pts)low=i;});if(low!==who){const a=t[who].pts;t[who].pts=t[low].pts;t[low].pts=a;}else award(who,50);}
+}
+function finAnswer(oi){
+ const f=S.fin;f.ans[f.i]=oi;f.i++;sfx.bell();
+ if(f.i>=S.n){f.step="reveal";
+  S.teams.forEach((tm,i)=>{award(i,f.ans[i]===0?f.bets[i]:-f.bets[i]);});
+  sfx.win();confetti(80);
+ }else f.step="pass";
+ render();
+}
+
+/* ============================ Events ============================ */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ ac();
+ if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem("wms_lang",lang);}catch(_){}render();return;}
+ if(b.dataset.n){setup.n=+b.dataset.n;render();return;}
+ if(b.dataset.len){setup.len=b.dataset.len;render();return;}
+ if(b.dataset.opt!==undefined){answer(+b.dataset.opt);return;}
+ if(b.dataset.fopt!==undefined){finAnswer(+b.dataset.fopt);return;}
+ if(b.dataset.bet!==undefined){S.fin.bets[S.fin.i]=+b.dataset.bet;S.fin.sub="ans";render();return;}
+ const a=b.dataset.act;
+ if(a==="start"){newGame();S.phase="round";startRound();sfx.bell();render();}
+ else if(a==="next")nextRound();
+ else if(a==="joker")joker();
+ else if(a==="spin")spin();
+ else if(a==="wnext"){startRound();render();}
+ else if(a==="finstart"){S.fin.step="turn";S.fin.sub="bet";render();}
+ else if(a==="finnext"){S.fin.step="turn";S.fin.sub="bet";render();}
+ else if(a==="end"){S.phase="end";sfx.win();confetti(160);render();}
+ else if(a==="again"){S=null;newGame();render();}
+});
+document.addEventListener("input",e=>{const i=e.target;if(i.dataset&&i.dataset.name!==undefined)setup.names[+i.dataset.name]=i.value;});
+$("aPlus").onclick=()=>{scale=Math.min(1.8,scale+.1);applyScale();};
+$("aMinus").onclick=()=>{scale=Math.max(.7,scale-.1);applyScale();};
+function applyScale(){document.documentElement.style.fontSize=(Math.max(14,Math.min(30,innerWidth/68))*scale)+"px";try{localStorage.setItem("wms_scale",scale);}catch(e){}}
+window.addEventListener("resize",applyScale);
+$("snd").onclick=()=>{soundOn=!soundOn;$("snd").textContent=soundOn?"🔔 Ton an":"🔕 Ton aus";if(soundOn){ac();sfx.bell();}};
+$("fs").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen();};
+$("info").onclick=()=>{
+ const rows=Object.keys(R).map(k=>{const d=R[k];return `<tr><td>${d.em}</td><td>${esc(d.sc.de)}</td><td><b>${esc(d.o[0].de)}</b></td></tr>`;}).join("");
+ $("modalbody").innerHTML=`<h2>👩‍🏫 Für die Lehrkraft</h2>
+ <p><b>Ablauf:</b> 2–6 Teams spielen abwechselnd an einem Gerät (Beamer/Tafel). Das Team am Zug wählt eine Antwort. Falsch → das nächste Team darf klauen (+50). Richtig = 100 Punkte. Der <b>Rentier-Joker</b> (einmal je Team) streicht falsche Antworten (50:50). Nach jeder dritten Runde dreht das Team am Zug das <b>Glücksrad</b> (Geschenk +100, Extra-Joker, Schneeball: Führender −100, Wichteln: Punkte mit dem Letzten tauschen, Goldener Stern: nächste Antwort doppelt). Zum Schluss das <b>Finale</b>: gleiche Frage für alle, geheim, mit Punkteeinsatz (0/50/100/200).</p>
+ <p><b>Dauer:</b> Kurz = 6 Runden + Finale (ca. 15 Min.), Normal = 12 Runden + Finale (ca. 30 Min.). Sprachen oben umschaltbar: Deutsch · Tiếng Việt · العربية · Türkçe (Fachbegriffe bleiben Deutsch, damit sie für die Prüfung sitzen).</p>
+ <p><b>Lernziele Modul 14:</b> Kaufsignale erkennen (sprachlich/körpersprachlich), sechs Abschlusstechniken, kein Druck, Kaufkater und Bekräftigung auf drei Wegen (Kaufmotiv unterstützen, Umtausch nennen, Qualität betonen).</p>
+ <table><tr><th></th><th>Situation</th><th>Richtige Antwort</th></tr>${rows}</table>
+ <button class="btn" onclick="document.getElementById('modal').classList.remove('show')">Schließen</button>`;
+ $("modal").classList.add("show");
+};
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")$("modal").classList.remove("show");});
+
+/* ============================ Schnee & Konfetti ============================ */
+const cv=$("snow"),cx=cv.getContext("2d");let W=0,H=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}rs();addEventListener("resize",rs);
+const flakes=Array.from({length:90},()=>({x:Math.random()*2000,y:Math.random()*1200,r:1+Math.random()*3,v:.4+Math.random()*1.1,d:Math.random()*6}));
+let conf=[];
+function confetti(n){const cols=["#f2c14e","#b3202f","#fff","#2d7a45","#6cc3ff"];for(let i=0;i<n;i++)conf.push({x:Math.random()*W,y:-20-Math.random()*H*.3,w:5+Math.random()*7,h:8+Math.random()*10,c:cols[i%5],vy:2+Math.random()*4,vx:-1.5+Math.random()*3,a:Math.random()*6,va:-.2+Math.random()*.4});}
+function loop(){
+ cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.85)";
+ flakes.forEach(f=>{f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}cx.beginPath();cx.arc(f.x%W,f.y,f.r,0,7);cx.fill();});
+ conf=conf.filter(c=>c.y<H+30);
+ conf.forEach(c=>{c.y+=c.vy;c.x+=c.vx;c.a+=c.va;cx.save();cx.translate(c.x,c.y);cx.rotate(c.a);cx.fillStyle=c.c;cx.fillRect(-c.w/2,-c.h/2,c.w,c.h);cx.restore();});
+ requestAnimationFrame(loop);
+}
+loop();
+
+applyScale();newGame();render();
+</script>
+</body>
+</html>
