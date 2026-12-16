@@ -35,6 +35,12 @@ h1{font-size:clamp(2rem,4.4vw,4.2rem);line-height:1.1;margin:.1em 0 .15em;letter
 .auf li::before{content:counter(a);flex:none;width:2.3em;height:2.3em;border-radius:50%;background:var(--pri);color:var(--priink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(1.1rem,1.8vw,1.8rem)}
 .auf .lab{flex:1;min-width:0;font-size:clamp(1.15rem,2.2vw,2.2rem);font-weight:700;line-height:1.25;color:var(--pri);text-decoration:none;overflow-wrap:anywhere}
 .auf a.lab:hover{text-decoration:underline}
+.auf .lab.m{font-size:clamp(1rem,1.75vw,1.75rem)}
+.auf .lab.s{font-size:clamp(.9rem,1.4vw,1.4rem);line-height:1.2}
+.lgs{display:flex;flex-wrap:wrap;gap:.3em .35em;margin-top:.35em;font-size:.5em;font-weight:700;line-height:1}
+.lg{display:inline-flex;align-items:center;color:var(--mut);background:var(--accbg);border:1px solid var(--line);border-radius:.4em;padding:.2em .45em}
+.lg svg{display:block;height:1.4em;width:auto;border-radius:.15em;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.lgs.fl .lg{padding:0;background:none;border:0}
 .auf .lab small{display:block;font-size:.5em;font-weight:400;color:var(--mut)}
 .auf .qr{flex:none;width:clamp(100px,11vw,180px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .chk{flex:none;width:clamp(46px,4.4vw,66px);height:clamp(46px,4.4vw,66px);border-radius:14px;border:3px solid var(--line);background:var(--card);color:transparent;font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
@@ -68,11 +74,11 @@ h1{font-size:clamp(2rem,4.4vw,4.2rem);line-height:1.1;margin:.1em 0 .15em;letter
 [dir=rtl]{text-align:right}
 .kphead{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start;justify-content:space-between}
 .kphead .l{flex:1;min-width:260px}
-.kpqr{display:flex;gap:14px;align-items:center;max-width:min(100%,clamp(380px,40vw,640px));background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px}
-.kpqr canvas{flex:none;width:clamp(150px,13vw,220px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.kpqr{display:flex;gap:18px;align-items:center;max-width:min(100%,clamp(520px,54vw,900px));background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px}
+.kpqr canvas{flex:none;width:clamp(240px,24vw,400px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .kpqr .tx{flex:1;min-width:0;display:grid;gap:6px}
-.kpqr b{font-size:clamp(.95rem,1.35vw,1.3rem);line-height:1.25}
-.kpqr small{color:var(--mut);font-size:clamp(.8rem,1.1vw,1.05rem);line-height:1.3}
+.kpqr b{font-size:clamp(1.05rem,1.6vw,1.6rem);line-height:1.25}
+.kpqr small{color:var(--mut);font-size:clamp(.85rem,1.2vw,1.2rem);line-height:1.3}
 .navbar{display:flex;gap:10px;justify-content:space-between;margin-top:1.2em}
 .navbar button{font:inherit;font-size:1.1rem;border:2px solid var(--pri);background:var(--card);color:var(--pri);border-radius:12px;padding:.6em 1.2em;cursor:pointer;font-weight:700;min-height:48px}
 #ov{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,.9);display:none;align-items:center;justify-content:center;padding:16px}
@@ -95,6 +101,7 @@ h1{font-size:clamp(2rem,4.4vw,4.2rem);line-height:1.1;margin:.1em 0 .15em;letter
  <span class="sp"></span>
  <button id="bMinus" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button>
  <button id="bPlus" title="Schrift größer" aria-label="Schrift größer">A+</button>
+ <button id="bFlag" title="Sprachen als Flaggen oder als Kürzel zeigen"></button>
  <select id="lang" aria-label="Sprache / Language"></select>
  <button id="bQr" class="hide-sm">📱 QR</button>
  <button id="bCopy" class="hide-sm">🔗 Link</button>
@@ -234,6 +241,47 @@ function liveRoom(it,u){ /* → {href, join} oder null */
   p.set('raum',code);return {href:x.href,join:base+'?s='+code+keep('broker')};}
  return null;
 }
+/* ---------- Bezeichnung: Titel + Sprachen (Flaggen oder Kürzel) ---------- */
+const FLK='tp_flags';
+let FLAGS=lsGet(FLK)!=='0';
+const LGN={DE:'Deutsch',VI:'Tiếng Việt',AR:'العربية',UK:'Українська',PT:'Português',ES:'Español',RU:'Русский',TR:'Türkçe',EN:'English'};
+const sv=b=>'<svg viewBox="0 0 30 20" aria-hidden="true">'+b+'</svg>';
+const FLAG={
+ DE:sv('<rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6.7" fill="#d00"/><rect y="13.3" width="30" height="6.7" fill="#fc0"/>'),
+ ES:sv('<rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/>'),
+ PT:sv('<rect width="30" height="20" fill="#d00"/><rect width="12" height="20" fill="#060"/><circle cx="12" cy="10" r="3.4" fill="#fc0"/>'),
+ RU:sv('<rect width="30" height="20" fill="#fff"/><rect y="6.7" width="30" height="6.7" fill="#0039a6"/><rect y="13.3" width="30" height="6.7" fill="#d52b1e"/>'),
+ UK:sv('<rect width="30" height="10" fill="#0057b7"/><rect y="10" width="30" height="10" fill="#ffd700"/>'),
+ TR:sv('<rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5.2" fill="#fff"/><circle cx="12.6" cy="10" r="4.2" fill="#e30a17"/><circle cx="17.5" cy="10" r="1.7" fill="#fff"/>'),
+ VI:sv('<rect width="30" height="20" fill="#da251d"/><polygon points="15,3.5 17.4,9.8 24,9.9 18.8,13.9 20.7,20 15,16.3 9.3,20 11.2,13.9 6,9.9 12.6,9.8" fill="#ff0" transform="translate(0,-1.2)"/>'),
+ AR:sv('<rect width="30" height="20" fill="#0a7a3d"/><text x="15" y="15" font-size="14" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">ع</text>'),
+ EN:sv('<rect width="30" height="20" fill="#012169"/><path d="M0,0L30,20M30,0L0,20" stroke="#fff" stroke-width="4"/><path d="M0,0L30,20M30,0L0,20" stroke="#c8102e" stroke-width="1.6"/><path d="M15,0V20M0,10H30" stroke="#fff" stroke-width="6"/><path d="M15,0V20M0,10H30" stroke="#c8102e" stroke-width="3.4"/>')
+};
+const LCODE=/^(DE|TR|AR|VI|UK|TI|PT|ES|RU|EN)$/i,LNOTE=/^(\d+|Sprachen|mehrsprachig|übersetzt|PDF|online)$/i;
+function splitLabel(t){ /* „Titel (DE · TR · AR)“ oder „Titel DE-AR-VI“ → {title, langs} ; Tigrinya wird nicht mehr gebraucht und nicht angezeigt */
+ t=String(t||'');let langs=[],title=t;
+ const m=t.match(/\s*\(([^)]*)\)\s*$/);
+ if(m){
+  const pt=m[1].split(/[\s·,\/\-–]+/).filter(Boolean),lc=pt.filter(x=>LCODE.test(x));
+  if(lc.length&&pt.every(x=>LCODE.test(x)||LNOTE.test(x))){langs=lc;const o=pt.filter(x=>!LCODE.test(x)&&!LNOTE.test(x)||/^PDF$/i.test(x));title=t.slice(0,m.index)+(o.length?' ('+o.join(' ')+')':'');}
+ }else{
+  const m2=t.match(/\s+((?:DE|TR|AR|VI|UK|TI|PT|ES|RU|EN)(?:-(?:DE|TR|AR|VI|UK|TI|PT|ES|RU|EN))+)$/);
+  if(m2){langs=m2[1].split('-');title=t.slice(0,m2.index);}
+ }
+ const seen=new Set();langs=langs.map(x=>x.toUpperCase()).filter(x=>x!=='TI'&&!seen.has(x)&&seen.add(x));
+ return {title:title.trim()||t,langs};
+}
+function labEl(tag,text){
+ const {title,langs}=splitLabel(text),n=title.length,e=el(tag,'lab'+(n>60?' s':n>34?' m':''));
+ e.appendChild(document.createTextNode(title));
+ if(langs.length){
+  const g=el('span','lgs'+(FLAGS?' fl':''));g.setAttribute('aria-label','Sprachen: '+langs.join(', '));
+  langs.forEach(c=>{const x=el('span','lg');x.title=LGN[c]||c;if(FLAGS&&FLAG[c])x.innerHTML=FLAG[c];else x.textContent=c;g.appendChild(x);});
+  e.appendChild(g);
+ }
+ return e;
+}
+function setFlagBtn(){const b=$('bFlag');b.textContent=FLAGS?'🏳️ Flaggen':'AB Kürzel';b.setAttribute('aria-pressed',FLAGS);}
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
  items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
@@ -243,8 +291,8 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
   const tS=tState();
   items.forEach((it,idx)=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
-   if(u){const lr=liveRoom(it,u),a=el('a','lab',it[0]);a.href=lr?lr.href:u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(lr?drawQr(cv,lr.join):!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
-   else li.appendChild(el('span','lab',it[0]));
+   if(u){const lr=liveRoom(it,u),a=labEl('a',it[0]);a.href=lr?lr.href:u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(lr?drawQr(cv,lr.join):!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
+   else li.appendChild(labEl('span',it[0]));
    const k=(open?'o|':kind==='rep'?'r|':'')+itemKey(it),cb=el('button','chk','✓');cb.type='button';cb.setAttribute('role','checkbox');cb.title=T('done');cb.setAttribute('aria-label',T('done')+': '+it[0]);
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};
    cb.onclick=()=>{if(DONE.has(k))DONE.delete(k);else DONE.add(k);saveDone();sync();fillProg(pg,items.length,ol);};
@@ -304,7 +352,7 @@ function kpBlocks(s,arr,rev,n,key,pre){ /* Key Learning Points mehrerer Module; 
  return n;
 }
 function langsAvail(arr){ /* Sprachen, in denen ALLE Punkte übersetzt sind */
- return LANGS.filter(([c])=>c!=='de'&&arr.length&&arr.every(x=>x.d.p.every(p=>p[c])));
+ return LANGS.filter(([c])=>c!=='de'&&c!=='ti'&&arr.length&&arr.every(x=>x.d.p.every(p=>p[c])));
 }
 function kpQr(){ /* großer QR-Code: öffnet dieselbe Seite direkt bei den Key Learning Points, Sprache am Handy wählbar */
  let u;try{const x=new URL(location.href);x.searchParams.set('seite','2');u=x.href;}catch(e){return null;}
@@ -403,6 +451,7 @@ async function showQr(){
  $('ov').classList.add('on');
 }
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Link kopiert');}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Link kopiert');}catch(_){toast('Kopieren nicht möglich');}a.remove();}}
+$('bFlag').onclick=()=>{FLAGS=!FLAGS;lsSet(FLK,FLAGS?'1':'0');setFlagBtn();render();};setFlagBtn();
 $('bMinus').onclick=()=>setZoom(zoom()-.1);$('bPlus').onclick=()=>setZoom(zoom()+.1);
 $('lang').onchange=e=>setLang(e.target.value);
 $('bQr').onclick=showQr;$('bCopy').onclick=async()=>copy(await shortUrl());
