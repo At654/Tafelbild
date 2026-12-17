@@ -43,6 +43,16 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 .lgs.fl .lg{padding:0;background:none;border:0}
 .auf .lab small{display:block;font-size:.5em;font-weight:400;color:var(--mut)}
 .auf .qr{flex:none;width:clamp(96px,9vw,160px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.auf li.grp{flex-wrap:wrap;grid-column:1/-1}
+.auf li.grp .gmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.auf li.grp .gt{font-size:clamp(1.15rem,2.2vw,2.2rem);font-weight:700;line-height:1.25;color:var(--pri)}
+.auf li.grp .gt small{display:block;font-size:.5em;font-weight:400;color:var(--mut)}
+.auf li.grp .gt2{font-size:.6em;font-weight:400;color:var(--mut);margin-top:.2em}
+.auf li.grp .opts{display:flex;flex-wrap:wrap;gap:10px}
+.auf li.grp .opt{flex:1 1 220px;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--accbg)}
+.auf li.grp .opt .lab{hyphens:none;font-size:clamp(.95rem,1.5vw,1.5rem)}
+.auf li.grp .opt .qr{width:clamp(72px,6.5vw,112px)}
+.auf li.grp .opt:hover{border-color:var(--pri)}
 .chk{flex:none;width:clamp(46px,4.4vw,66px);height:clamp(46px,4.4vw,66px);border-radius:14px;border:3px solid var(--line);background:var(--card);color:transparent;font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .chk:hover{border-color:var(--ok)}
 .chk[aria-checked=true]{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -146,6 +156,17 @@ ru:{tabR:'Повторение',rep:'Повторение: Что мы помн�
 tr:{tabR:'Tekrar',rep:'Tekrar: Neleri hatırlıyoruz?',repEx:'Bununla ilgili alıştırma:',qrkp:'Telefonla tara: Key Learning Points kendi dilinde de var.',qrAlso:'Ayrıca şu dillerde:',nolang:'Bu Key Learning Points için bu dil henüz yok – geçerli olan Almanca metindir.'}
 };
 Object.keys(UIX).forEach(l=>Object.assign(UI[l],UIX[l]));
+const UIW={
+de:{ws:'Arbeitsblatt – wähle deine Fassung',wsOne:'Eine Fassung reicht.'},
+vi:{ws:'Phiếu bài tập – chọn phiên bản của bạn',wsOne:'Một phiên bản là đủ.'},
+ar:{ws:'ورقة العمل – اختر نسختك',wsOne:'نسخة واحدة تكفي.'},
+uk:{ws:'Робочий аркуш – обери свою версію',wsOne:'Достатньо однієї версії.'},
+pt:{ws:'Ficha de trabalho – escolhe a tua versão',wsOne:'Basta uma versão.'},
+es:{ws:'Hoja de trabajo – elige tu versión',wsOne:'Basta con una versión.'},
+ru:{ws:'Рабочий лист – выбери свою версию',wsOne:'Достаточно одной версии.'},
+tr:{ws:'Çalışma kâğıdı – sürümünü seç',wsOne:'Bir sürüm yeterli.'}
+};
+Object.keys(UIW).forEach(l=>Object.assign(UI[l],UIW[l]));
 const LSK='ds_lang',ZK='tp_zoom';
 let PLAN=null,LANG='de',PAGE=0,PGS=[],KP=[],RKP=[],MISS=false,REV=false,SHOWN={kp:0,rep:0},DONE=new Set();
 /* Abhaken: bleibt auf dem Gerät des Schülers (localStorage), je Tag und Klasse */
@@ -294,20 +315,46 @@ function labEl(tag,text){
  return e;
 }
 function setFlagBtn(){const b=$('bFlag');b.textContent=FLAGS?'🏳️ Flaggen':'AB Kürzel';b.setAttribute('aria-pressed',FLAGS);}
+/* Arbeitsblatt-Varianten (normal/PDF, online, digital, interaktiv) zu EINEM Auftrag bündeln: Schüler wählen die Fassung selbst */
+const WS_VAR=it=>{const l=String(it[0]||'').trim();
+ if(/l[öo]e?sung|musterl|vereinfacht|klassensatz|handreichung|selbsttest/i.test(l))return null;
+ if(/^(digitales|interaktives)\s+arbeitsblatt/i.test(l))return {r:2,n:/^digitales/i.test(l)?'Digitales Arbeitsblatt':'Interaktives Arbeitsblatt'};
+ if(/^(online-)?arbeitsblatt\s+online|^online-arbeitsblatt/i.test(l)||/^arbeitsblatt\s+leicht.*online/i.test(l))return {r:1,n:'Arbeitsblatt online'};
+ if(/^arbeitsblatt(\s*\(pdf\))?$/i.test(l)||/^arbeitsblatt\s+leicht.*\(pdf\)/i.test(l))return {r:0,n:'Arbeitsblatt zum Ausdrucken (PDF)'};
+ return null;};
+function groupWs(items){
+ const idx=[];items.forEach((it,i)=>{if(WS_VAR(it)&&safeUrl(it[1]))idx.push(i);});
+ if(idx.length<2)return items.map((it,i)=>({it,i}));
+ const mem=idx.map(i=>({it:items[i],v:WS_VAR(items[i])})).sort((a,b)=>a.v.r-b.v.r);
+ const out=[];items.forEach((it,i)=>{
+  if(i===idx[0])out.push({it:items[i],i,g:mem.map(m=>m.it)});
+  else if(!idx.includes(i))out.push({it,i});
+ });
+ return out;
+}
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
  items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
+ const ents=groupWs(items);
  if(items.length){
   const pg=el('div','prog');const pb=el('div','pb');pb.appendChild(document.createElement('i'));pg.append(el('span','pt'),pb,el('small'));s.appendChild(pg);
-  const ol=el('ol','auf'+(items.length>2?' two':''));
+  const ol=el('ol','auf'+(ents.length>2?' two':''));
   const tS=tState();
-  items.forEach((it,idx)=>{
+  ents.forEach(({it,i:idx,g})=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
-   if(u){const lr=liveRoom(it,u),a=labEl('a',it[0]);a.href=lr?lr.href:u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(lr?drawQr(cv,lr.join):!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
+   if(g){
+    li.className='grp';const m=el('div','gmain'),t=el('div','gt',UI.de.ws);t.appendChild(el('small',null,UI.de.wsOne));
+    if(LANG!=='de'&&UI[LANG]&&UI[LANG].ws){const t2=el('div','gt2',UI[LANG].ws+' · '+UI[LANG].wsOne);t2.dir=RTL[LANG]?'rtl':'ltr';t.appendChild(t2);}
+    m.appendChild(t);const os=el('div','opts');
+    g.forEach(x=>{const xu=safeUrl(x[1]),o=el('div','opt'),a=labEl('a',x[0]);a.href=xu;a.target='_blank';a.rel='noopener';o.appendChild(a);
+     const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+x[0]);if(drawQr(cv,xu))o.appendChild(cv);os.appendChild(o);});
+    m.appendChild(os);li.appendChild(m);
+   }
+   else if(u){const lr=liveRoom(it,u),a=labEl('a',it[0]);a.href=lr?lr.href:u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(lr?drawQr(cv,lr.join):!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
    else li.appendChild(labEl('span',it[0]));
    const k=(open?'o|':kind==='rep'?'r|':'')+itemKey(it),cb=el('button','chk','✓');cb.type='button';cb.setAttribute('role','checkbox');cb.title=T('done');cb.setAttribute('aria-label',T('done')+': '+it[0]);
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};
-   cb.onclick=()=>{if(DONE.has(k))DONE.delete(k);else DONE.add(k);saveDone();sync();fillProg(pg,items.length,ol);};
+   cb.onclick=()=>{if(DONE.has(k))DONE.delete(k);else DONE.add(k);saveDone();sync();fillProg(pg,ents.length,ol);};
    li.appendChild(cb);sync();
    const tg=kind==='rep'?null:tTarget(tS,open,it,idx);
    if(tg){
@@ -319,7 +366,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
    }
    ol.appendChild(li);
   });
-  s.appendChild(ol);fillProg(pg,items.length,ol);
+  s.appendChild(ol);fillProg(pg,ents.length,ol);
   if(ol.querySelector('.offb'))s.appendChild(el('p','hint','↷ = nicht geschafft: kommt im nächsten Plan dieser Klasse automatisch unter „Noch offen vom letzten Termin“ (nur auf deinem Gerät sichtbar).'));
   if(items.some(x=>safeUrl(x[1]))){const hp=el('p','hint',UI.de.hint);s.appendChild(hp);if(LANG!=='de'){const t=el('p','hint',T('hint'));t.dir=RTL[LANG]?'rtl':'ltr';s.appendChild(t);}}
  }
