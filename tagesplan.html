@@ -85,6 +85,18 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 [dir=rtl]{text-align:right}
 .kphead{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start;justify-content:space-between}
 .kphead .l{flex:1;min-width:260px}
+.planhead{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-start;justify-content:space-between}
+.planhead .l{flex:1;min-width:260px}
+.planqr{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;max-width:min(100%,clamp(300px,30vw,520px))}
+.planqr canvas{flex:none;width:clamp(110px,10vw,180px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:5px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.planqr .tx{flex:1;min-width:0;display:grid;gap:4px}
+.planqr b{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.25}
+.planqr small{color:var(--mut);font-size:clamp(.85rem,1.15vw,1.15rem);line-height:1.3}
+.auf li.hasbk{flex-wrap:wrap;grid-column:1/-1}
+.bk{flex:0 0 100%;min-width:0;display:grid;gap:6px}
+.bk .bh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:clamp(.95rem,1.4vw,1.4rem);font-weight:700;color:var(--pri)}
+.bk .bh a{font-size:.75em;font-weight:400;color:var(--mut)}
+.bk iframe{width:100%;height:420px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .kpqr{display:flex;gap:18px;align-items:center;max-width:min(100%,clamp(520px,54vw,900px));background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px}
 .kpqr canvas{flex:none;width:clamp(240px,24vw,400px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .kpqr .tx{flex:1;min-width:0;display:grid;gap:6px}
@@ -101,7 +113,7 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 #ov button{margin-top:10px;padding:10px 26px;font:700 16px system-ui;border:0;border-radius:10px;background:#13275a;color:#fff;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14213d;color:#fff;padding:9px 16px;border-radius:99px;display:none;z-index:60}
 .err{background:#fde4e3;border:2px solid #c9302c;color:#7a1412;border-radius:12px;padding:12px 14px;margin:1em 0}
-@media(max-width:700px){.kpqr{display:none}main{padding:12px 12px 50px}.auf li{flex-wrap:wrap}.auf .qr{width:96px}.top .hide-sm{display:none}}
+@media(max-width:700px){.kpqr,.planqr{display:none}main{padding:12px 12px 50px}.auf li{flex-wrap:wrap}.auf .qr{width:96px}.top .hide-sm{display:none}}
 @media print{.top,.navbar,.hint,#toast,#ov,.offb{display:none!important}.slide{display:block!important;break-after:page}.kp li.hid{visibility:visible}body{background:#fff}}
 @media(prefers-reduced-motion:no-preference){.kp li{transition:opacity .2s}}
 </style>
@@ -145,15 +157,15 @@ const UI={
 };
 const $=id=>document.getElementById(id);
 const UIX={
-de:{tabR:'Wiederholung',rep:'Wiederholung: Das wissen wir noch?',repEx:'Übung dazu:',qrkp:'Mit dem Handy scannen: Die Key Learning Points gibt es auch in deiner Sprache.',qrAlso:'Auch auf:',nolang:'Diese Sprache gibt es für diese Key Learning Points noch nicht – es gilt das Deutsche.'},
-vi:{tabR:'Ôn tập',rep:'Ôn tập: Chúng ta còn nhớ gì?',repEx:'Bài tập cho phần này:',qrkp:'Quét bằng điện thoại: Key Learning Points cũng có bằng ngôn ngữ của bạn.',qrAlso:'Cũng có bằng:',nolang:'Chưa có ngôn ngữ này cho các Key Learning Points này – bản tiếng Đức là bản chuẩn.'},
-ar:{tabR:'مراجعة',rep:'مراجعة: ماذا نتذكّر؟',repEx:'تمرين على ذلك:',qrkp:'امسح الرمز بالهاتف: نقاط التعلم الرئيسية متوفرة أيضًا بلغتك.',qrAlso:'متوفرة أيضًا بـ:',nolang:'هذه اللغة غير متوفرة بعد لنقاط التعلم هذه – النص الألماني هو المعتمد.'},
-uk:{tabR:'Повторення',rep:'Повторення: Що ми ще пам’ятаємо?',repEx:'Вправа до цього:',qrkp:'Скануйте телефоном: ключові пункти є і вашою мовою.',qrAlso:'Також мовами:',nolang:'Цієї мови для цих ключових пунктів ще немає – чинною є німецька версія.'},
-ti:{tabR:'ምድግጋም',rep:'ምድግጋም፡ እንታይ ኢና ንዝክር?',repEx:'ልምምድ ንዚ፡',qrkp:'ብተሌፎን ስካን ግበሩ፡ Key Learning Points ብቋንቋኹም እውን ኣለዋ።',qrAlso:'ብተወሳኺ ብ፡',nolang:'እዚ ቋንቋ ንዞም Key Learning Points ገና የለን – ጀርመንኛ እዩ ዝሰርሕ።'},
-pt:{tabR:'Revisão',rep:'Revisão: O que ainda sabemos?',repEx:'Exercício sobre isto:',qrkp:'Leia com o telemóvel: os Key Learning Points existem também na tua língua.',qrAlso:'Também em:',nolang:'Esta língua ainda não existe para estes Key Learning Points – vale a versão alemã.'},
-es:{tabR:'Repaso',rep:'Repaso: ¿Qué recordamos?',repEx:'Ejercicio sobre esto:',qrkp:'Escanea con el móvil: los Key Learning Points también están en tu idioma.',qrAlso:'También en:',nolang:'Este idioma aún no existe para estos Key Learning Points – vale la versión alemana.'},
-ru:{tabR:'Повторение',rep:'Повторение: Что мы помним?',repEx:'Упражнение к этому:',qrkp:'Отсканируйте телефоном: ключевые пункты есть и на вашем языке.',qrAlso:'Также на языках:',nolang:'Этого языка для этих ключевых пунктов пока нет – действует немецкий текст.'},
-tr:{tabR:'Tekrar',rep:'Tekrar: Neleri hatırlıyoruz?',repEx:'Bununla ilgili alıştırma:',qrkp:'Telefonla tara: Key Learning Points kendi dilinde de var.',qrAlso:'Ayrıca şu dillerde:',nolang:'Bu Key Learning Points için bu dil henüz yok – geçerli olan Almanca metindir.'}
+de:{tabR:'Wiederholung',rep:'Wiederholung: Das wissen wir noch?',repEx:'Übung dazu:',qrkp:'Mit dem Handy scannen: Die Key Learning Points gibt es auch in deiner Sprache.',qrplan:'Übersetzung in deine Sprache',bk:'Begleitkarte',bkOpen:'Einzeln öffnen',qrAlso:'Auch auf:',nolang:'Diese Sprache gibt es für diese Key Learning Points noch nicht – es gilt das Deutsche.'},
+vi:{tabR:'Ôn tập',rep:'Ôn tập: Chúng ta còn nhớ gì?',repEx:'Bài tập cho phần này:',qrkp:'Quét bằng điện thoại: Key Learning Points cũng có bằng ngôn ngữ của bạn.',qrplan:'Bản dịch sang ngôn ngữ của bạn',qrAlso:'Cũng có bằng:',nolang:'Chưa có ngôn ngữ này cho các Key Learning Points này – bản tiếng Đức là bản chuẩn.'},
+ar:{tabR:'مراجعة',rep:'مراجعة: ماذا نتذكّر؟',repEx:'تمرين على ذلك:',qrkp:'امسح الرمز بالهاتف: نقاط التعلم الرئيسية متوفرة أيضًا بلغتك.',qrplan:'الترجمة إلى لغتك',qrAlso:'متوفرة أيضًا بـ:',nolang:'هذه اللغة غير متوفرة بعد لنقاط التعلم هذه – النص الألماني هو المعتمد.'},
+uk:{tabR:'Повторення',rep:'Повторення: Що ми ще пам’ятаємо?',repEx:'Вправа до цього:',qrkp:'Скануйте телефоном: ключові пункти є і вашою мовою.',qrplan:'Переклад твоєю мовою',qrAlso:'Також мовами:',nolang:'Цієї мови для цих ключових пунктів ще немає – чинною є німецька версія.'},
+ti:{tabR:'ምድግጋም',rep:'ምድግጋም፡ እንታይ ኢና ንዝክር?',repEx:'ልምምድ ንዚ፡',qrkp:'ብተሌፎን ስካን ግበሩ፡ Key Learning Points ብቋንቋኹም እውን ኣለዋ።',qrplan:'ትርጉም ናብ ቋንቋኻ',qrAlso:'ብተወሳኺ ብ፡',nolang:'እዚ ቋንቋ ንዞም Key Learning Points ገና የለን – ጀርመንኛ እዩ ዝሰርሕ።'},
+pt:{tabR:'Revisão',rep:'Revisão: O que ainda sabemos?',repEx:'Exercício sobre isto:',qrkp:'Leia com o telemóvel: os Key Learning Points existem também na tua língua.',qrplan:'Tradução para a tua língua',qrAlso:'Também em:',nolang:'Esta língua ainda não existe para estes Key Learning Points – vale a versão alemã.'},
+es:{tabR:'Repaso',rep:'Repaso: ¿Qué recordamos?',repEx:'Ejercicio sobre esto:',qrkp:'Escanea con el móvil: los Key Learning Points también están en tu idioma.',qrplan:'Traducción a tu idioma',qrAlso:'También en:',nolang:'Este idioma aún no existe para estos Key Learning Points – vale la versión alemana.'},
+ru:{tabR:'Повторение',rep:'Повторение: Что мы помним?',repEx:'Упражнение к этому:',qrkp:'Отсканируйте телефоном: ключевые пункты есть и на вашем языке.',qrplan:'Перевод на твой язык',qrAlso:'Также на языках:',nolang:'Этого языка для этих ключевых пунктов пока нет – действует немецкий текст.'},
+tr:{tabR:'Tekrar',rep:'Tekrar: Neleri hatırlıyoruz?',repEx:'Bununla ilgili alıştırma:',qrkp:'Telefonla tara: Key Learning Points kendi dilinde de var.',qrplan:'Kendi dilinde çeviri',qrAlso:'Ayrıca şu dillerde:',nolang:'Bu Key Learning Points için bu dil henüz yok – geçerli olan Almanca metindir.'}
 };
 Object.keys(UIX).forEach(l=>Object.assign(UI[l],UIX[l]));
 const UIW={
@@ -218,7 +230,9 @@ const safeUrl=u=>{u=(u||'').trim();if(!u)return '';try{const x=new URL(u,locatio
 /* ---------- Key Learning Points laden ---------- */
 window.TPD={D:{},add(pid,o){Object.keys(o).forEach(c=>this.D[pid+'.'+c]=o[c]);}};
 function loadPart(pid){return new Promise(res=>{if(TPD['_'+pid])return res();TPD['_'+pid]=1;const s=document.createElement('script');s.src='tagesplan_daten/'+encodeURIComponent(pid)+'.js';s.charset='utf-8';s.onload=s.onerror=()=>res();document.head.appendChild(s);});}
+const loadJs=src=>new Promise(res=>{if(document.querySelector('script[data-lj="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.dataset.lj=src;s.charset='utf-8';s.onload=s.onerror=()=>res();document.head.appendChild(s);});
 async function loadKp(){
+ await Promise.all([loadJs('tagesplan_seiten.js'),loadJs('tagesplan_begleitkarten.js')]);
  const ok=a=>(a||[]).filter(k=>/^[A-Za-z0-9-]+\.[A-Za-z0-9]+$/.test(k)),mods=ok(PLAN.m),rm=ok(PLAN.rm);
  await Promise.all([...new Set(mods.concat(rm).map(k=>k.split('.')[0]))].map(loadPart));
  KP=mods.map(k=>({k,d:TPD.D[k]})).filter(x=>x.d);RKP=rm.map(k=>({k,d:TPD.D[k]})).filter(x=>x.d);
@@ -340,6 +354,39 @@ function groupWs(items){
  });
  return out;
 }
+/* Begleitkarte zum Arbeitsheft: nur das Kapitel (Lernsituation), das zu den Heftseiten des Auftrags gehört – direkt unter dem Auftrag */
+const BKP='Modulübergreifend/';
+function bkFor(label){
+ const nums=(String(label).match(/\d+/g)||[]).map(Number);if(!nums.length||!window.TP_BK)return [];
+ const a0=Math.min(...nums),a1=Math.max(...nums),pgs=v=>{const n=(String(v||'').match(/\d+/g)||[]).map(Number);return n.length?Math.min(...n)+'-'+Math.max(...n):'';};
+ const mods=[...(PLAN.m||[]),...(PLAN.rm||[])],S=window.TP_SEITEN||{};
+ let lfs=mods.filter(k=>S[k]&&S[k].ah&&pgs(S[k].ah)===a0+'-'+a1).map(k=>k.split('.')[0]);
+ if(!lfs.length)lfs=mods.map(k=>k.split('.')[0]);
+ const out=[];
+ [...new Set(lfs)].forEach(lf=>{
+  const ks=window.TP_BK[lf];if(!ks||!ks.length||a0<ks[0][1])return;
+  let c=0;ks.forEach((k,i)=>{if(k[1]<=a0)c=i;});
+  const l=[c];ks.forEach((k,i)=>{if(i>c&&k[1]<=a1)l.push(i);});
+  (l.length>2?[c]:l).forEach(i=>out.push([lf,ks[i][0]]));
+ });
+ return out;
+}
+function bkBlock(label,seen){
+ const l=bkFor(label).filter(([lf,id])=>!seen.has(id));if(!l.length)return null;
+ const box=el('div','bk');
+ l.forEach(([lf,id])=>{
+  seen.add(id);
+  const u=BKP+lf+'_Begleitkarten.html?kap='+id,h=el('div','bh','📇 '+UI.de.bk+' '+lf.replace('LF','LF ')+' · Kap. '+id.split('-')[1]),a=el('a',null,UI.de.bkOpen);
+  a.href=encodeURI(u);a.target='_blank';a.rel='noopener';h.appendChild(a);
+  const f=document.createElement('iframe');f.src=encodeURI(u+'&embed=1'+(LANG!=='de'?'&lang='+LANG:''));f.title=UI.de.bk;f.loading='lazy';
+  box.append(h,f);
+ });
+ return box;
+}
+window.addEventListener('message',e=>{
+ const d=e.data;if(!d||typeof d.bkHoehe!=='number')return;
+ document.querySelectorAll('.bk iframe').forEach(f=>{if(f.contentWindow===e.source)f.style.height=Math.max(200,Math.min(9000,d.bkHoehe))+'px';});
+});
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
  items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
@@ -347,7 +394,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
  if(items.length){
   const pg=el('div','prog');const pb=el('div','pb');pb.appendChild(document.createElement('i'));pg.append(el('span','pt'),pb,el('small'));s.appendChild(pg);
   const ol=el('ol','auf'+(ents.length>2?' two':''));
-  const tS=tState();
+  const tS=tState(),bkSeen=new Set();
   ents.forEach(({it,i:idx,g,t:gt})=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
    if(g){
@@ -364,6 +411,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};
    cb.onclick=()=>{if(DONE.has(k))DONE.delete(k);else DONE.add(k);saveDone();sync();fillProg(pg,ents.length,ol);};
    li.appendChild(cb);sync();
+   if(!g&&!u&&/^\s*Arbeitsheft/i.test(String(it[0]||''))){const bk=bkBlock(it[0],bkSeen);if(bk){li.classList.add('hasbk');li.appendChild(bk);}}
    const tg=kind==='rep'?null:tTarget(tS,open,it,idx);
    if(tg){
     const ob=el('button','offb','↷');ob.type='button';ob.setAttribute('aria-pressed',!!tg.c.off);
@@ -381,8 +429,10 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
 }
 function listPage(kind){ /* kind 'open' = Vorseite „Noch offen“, 'plan' = Agenda */
  const open=kind==='open',s=el('section','slide');s.id='s-'+kind;
- s.appendChild(el('h1',null,open?UI.de.open:UI.de.plan));
- if(LANG!=='de'){const t=el('p','sub',T(open?'open':'plan'));t.dir=RTL[LANG]?'rtl':'ltr';s.appendChild(t);}
+ const hh=el('div',open?null:'planhead'),hl=el('div',open?null:'l');hh.appendChild(hl);s.appendChild(hh);
+ hl.appendChild(el('h1',null,open?UI.de.open:UI.de.plan));
+ if(LANG!=='de'){const t=el('p','sub',T(open?'open':'plan'));t.dir=RTL[LANG]?'rtl':'ltr';hl.appendChild(t);}
+ if(!open){const q=planQr();if(q)hh.appendChild(q);}
  const dl=dateLine();if(dl&&!open)s.appendChild(el('p','meta',dl));
  if(open&&PLAN.od)s.appendChild(el('p','meta',(()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(PLAN.od);return m?m[3]+'.'+m[2]+'.'+m[1]:'';})()));
  if(!open&&PLAN.q){
@@ -420,6 +470,15 @@ function kpBlocks(s,arr,rev,n,key,pre){ /* Key Learning Points mehrerer Module; 
 }
 function langsAvail(arr){ /* Sprachen, in denen ALLE Punkte übersetzt sind */
  return LANGS.filter(([c])=>c!=='de'&&c!=='ti'&&arr.length&&arr.every(x=>x.d.p.every(p=>p[c])));
+}
+function planQr(){ /* kleiner QR-Code hinter „Unser Plan für heute“: derselbe Plan am Handy, Sprache dort wählbar */
+ let u;try{const x=new URL(location.href);x.searchParams.delete('seite');u=x.href;}catch(e){return null;}
+ const cv=el('canvas');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+UI.de.plan);
+ if(!drawQr(cv,u))return null;
+ const box=el('div','planqr'),tx=el('div','tx');box.appendChild(cv);box.appendChild(tx);
+ tx.appendChild(el('b',null,'📱 '+UI.de.qrplan));
+ if(LANG!=='de'){const t=el('small',null,T('qrplan'));t.dir=RTL[LANG]?'rtl':'ltr';tx.appendChild(t);}
+ return box;
 }
 function kpQr(){ /* großer QR-Code: öffnet dieselbe Seite direkt bei den Key Learning Points, Sprache am Handy wählbar */
  let u;try{const x=new URL(location.href);x.searchParams.set('seite','2');u=x.href;}catch(e){return null;}

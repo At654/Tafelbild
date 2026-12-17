@@ -1,0 +1,14 @@
+/* Liest aus Modulübergreifend/LF*_Begleitkarten.html das Inhaltsverzeichnis (Kapitel + Heftseiten)
+   und schreibt tagesplan_begleitkarten.js: window.TP_BK={LF1:[[Kapitel-ID, von, bis],…],…}.
+   Aufruf im Repo-Hauptordner: node tools/tagesplan/begleitkarten.js */
+const fs=require('fs');
+const out={};
+for(let n=1;n<=10;n++){
+ const f='Modulübergreifend/LF'+n+'_Begleitkarten.html';
+ if(!fs.existsSync(f))continue;
+ const s=fs.readFileSync(f,'utf8'),re=/<li><a href="#(k\d+-\d+)">[^<]*<\/a>\s*<span class="s">([^<]*)<\/span>/g;let m;const a=[];
+ while((m=re.exec(s))){const p=(m[2].match(/\d+/g)||[]).map(Number);if(p.length)a.push([m[1],Math.min(...p),Math.max(...p)]);}
+ if(a.length)out['LF'+n]=a;
+}
+fs.writeFileSync('tagesplan_begleitkarten.js','/* Kapitel der Begleitkarten mit Heftseiten (erzeugt mit tools/tagesplan/begleitkarten.js – nicht von Hand ändern). */\nwindow.TP_BK='+JSON.stringify(out)+';\n');
+console.log(Object.keys(out).map(k=>k+': '+out[k].length).join(', '));
