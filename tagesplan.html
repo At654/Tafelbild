@@ -157,14 +157,14 @@ tr:{tabR:'Tekrar',rep:'Tekrar: Neleri hatırlıyoruz?',repEx:'Bununla ilgili al�
 };
 Object.keys(UIX).forEach(l=>Object.assign(UI[l],UIX[l]));
 const UIW={
-de:{ws:'Arbeitsblatt – wähle deine Fassung',wsOne:'Eine Fassung reicht.'},
-vi:{ws:'Phiếu bài tập – chọn phiên bản của bạn',wsOne:'Một phiên bản là đủ.'},
-ar:{ws:'ورقة العمل – اختر نسختك',wsOne:'نسخة واحدة تكفي.'},
-uk:{ws:'Робочий аркуш – обери свою версію',wsOne:'Достатньо однієї версії.'},
-pt:{ws:'Ficha de trabalho – escolhe a tua versão',wsOne:'Basta uma versão.'},
-es:{ws:'Hoja de trabajo – elige tu versión',wsOne:'Basta con una versión.'},
-ru:{ws:'Рабочий лист – выбери свою версию',wsOne:'Достаточно одной версии.'},
-tr:{ws:'Çalışma kâğıdı – sürümünü seç',wsOne:'Bir sürüm yeterli.'}
+de:{ws:'Arbeitsblatt – wähle deine Fassung',wsOne:'Eine Fassung reicht.',sol:'Lösungen – wähle dein Modul',solOne:'Such dir das passende Modul aus.'},
+vi:{ws:'Phiếu bài tập – chọn phiên bản của bạn',wsOne:'Một phiên bản là đủ.',sol:'Đáp án – chọn mô-đun của bạn',solOne:'Chọn mô-đun phù hợp.'},
+ar:{ws:'ورقة العمل – اختر نسختك',wsOne:'نسخة واحدة تكفي.',sol:'الحلول – اختر وحدتك',solOne:'اختر الوحدة المناسبة.'},
+uk:{ws:'Робочий аркуш – обери свою версію',wsOne:'Достатньо однієї версії.',sol:'Відповіді – обери свій модуль',solOne:'Обери відповідний модуль.'},
+pt:{ws:'Ficha de trabalho – escolhe a tua versão',wsOne:'Basta uma versão.',sol:'Soluções – escolhe o teu módulo',solOne:'Escolhe o módulo certo.'},
+es:{ws:'Hoja de trabajo – elige tu versión',wsOne:'Basta con una versión.',sol:'Soluciones – elige tu módulo',solOne:'Elige el módulo que corresponde.'},
+ru:{ws:'Рабочий лист – выбери свою версию',wsOne:'Достаточно одной версии.',sol:'Решения – выбери свой модуль',solOne:'Выбери подходящий модуль.'},
+tr:{ws:'Çalışma kâğıdı – sürümünü seç',wsOne:'Bir sürüm yeterli.',sol:'Çözümler – modülünü seç',solOne:'Uygun modülü seç.'}
 };
 Object.keys(UIW).forEach(l=>Object.assign(UI[l],UIW[l]));
 const LSK='ds_lang',ZK='tp_zoom';
@@ -322,13 +322,21 @@ const WS_VAR=it=>{const l=String(it[0]||'').trim();
  if(/^(online-)?arbeitsblatt\s+online|^online-arbeitsblatt/i.test(l)||/^arbeitsblatt\s+leicht.*online/i.test(l))return {r:1,n:'Arbeitsblatt online'};
  if(/^arbeitsblatt(\s*\(pdf\))?$/i.test(l)||/^arbeitsblatt\s+leicht.*\(pdf\)/i.test(l))return {r:0,n:'Arbeitsblatt zum Ausdrucken (PDF)'};
  return null;};
+const SOL_VAR=it=>/^l[öo]e?sungen?(\s*\(pdf\))?$/i.test(String(it[0]||'').trim())&&safeUrl(it[1]);
+/* Lösungen mehrerer Module im selben Plan: eine Karte, jedes Modul als eigene Wahl */
+function solName(it){const f=decodeURIComponent(String(it[1]||'').split('?')[0].split('/').pop()),m=f.match(/_M_?(\d+)/i);
+ return m?'Lösungen Modul '+m[1]+' (PDF)':'Lösungen: '+f.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').replace(/\s*l[öo]e?sungen?\s*/i,' ').trim();}
 function groupWs(items){
- const idx=[];items.forEach((it,i)=>{if(WS_VAR(it)&&safeUrl(it[1]))idx.push(i);});
- if(idx.length<2)return items.map((it,i)=>({it,i}));
- const mem=idx.map(i=>({it:items[i],v:WS_VAR(items[i])})).sort((a,b)=>a.v.r-b.v.r);
- const out=[];items.forEach((it,i)=>{
-  if(i===idx[0])out.push({it:items[i],i,g:mem.map(m=>m.it)});
-  else if(!idx.includes(i))out.push({it,i});
+ const out=[],used=new Set();
+ const ws=[];items.forEach((it,i)=>{if(WS_VAR(it)&&safeUrl(it[1]))ws.push(i);});
+ const so=[];items.forEach((it,i)=>{if(SOL_VAR(it))so.push(i);});
+ const wsOn=ws.length>=2,soOn=so.length>=2;
+ const wsMem=wsOn?ws.map(i=>({it:items[i],v:WS_VAR(items[i])})).sort((a,b)=>a.v.r-b.v.r).map(m=>m.it):null;
+ const soMem=soOn?so.map(i=>[solName(items[i]),items[i][1]]):null;
+ items.forEach((it,i)=>{
+  if(wsOn&&i===ws[0])out.push({it,i,g:wsMem,t:'ws'});
+  else if(soOn&&i===so[0])out.push({it,i,g:soMem,t:'sol'});
+  else if(!(wsOn&&ws.includes(i))&&!(soOn&&so.includes(i)))out.push({it,i});
  });
  return out;
 }
@@ -340,11 +348,11 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
   const pg=el('div','prog');const pb=el('div','pb');pb.appendChild(document.createElement('i'));pg.append(el('span','pt'),pb,el('small'));s.appendChild(pg);
   const ol=el('ol','auf'+(ents.length>2?' two':''));
   const tS=tState();
-  ents.forEach(({it,i:idx,g})=>{
+  ents.forEach(({it,i:idx,g,t:gt})=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
    if(g){
-    li.className='grp';const m=el('div','gmain'),t=el('div','gt',UI.de.ws);t.appendChild(el('small',null,UI.de.wsOne));
-    if(LANG!=='de'&&UI[LANG]&&UI[LANG].ws){const t2=el('div','gt2',UI[LANG].ws+' · '+UI[LANG].wsOne);t2.dir=RTL[LANG]?'rtl':'ltr';t.appendChild(t2);}
+    li.className='grp';const m=el('div','gmain'),t=el('div','gt',UI.de[gt==='sol'?'sol':'ws']);t.appendChild(el('small',null,UI.de[gt==='sol'?'solOne':'wsOne']));
+    if(LANG!=='de'&&UI[LANG]&&UI[LANG].ws){const k1=gt==='sol'?'sol':'ws',k2=gt==='sol'?'solOne':'wsOne',t2=el('div','gt2',UI[LANG][k1]+' · '+UI[LANG][k2]);t2.dir=RTL[LANG]?'rtl':'ltr';t.appendChild(t2);}
     m.appendChild(t);const os=el('div','opts');
     g.forEach(x=>{const xu=safeUrl(x[1]),o=el('div','opt'),a=labEl('a',x[0]);a.href=xu;a.target='_blank';a.rel='noopener';o.appendChild(a);
      const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+x[0]);if(drawQr(cv,xu))o.appendChild(cv);os.appendChild(o);});
