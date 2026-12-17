@@ -47,6 +47,7 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 .auf li.grp .gmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .auf li.grp .gt{font-size:clamp(1.15rem,2.2vw,2.2rem);font-weight:700;line-height:1.25;color:var(--pri)}
 .auf li.grp .gt small{display:block;font-size:.5em;font-weight:400;color:var(--mut)}
+.auf li.grp .gt2{font-size:.6em;font-weight:400;color:var(--mut);margin-top:.2em}
 .auf li.grp .opts{display:flex;flex-wrap:wrap;gap:10px}
 .auf li.grp .opt{flex:1 1 220px;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--accbg)}
 .auf li.grp .opt .lab{hyphens:none;font-size:clamp(.95rem,1.5vw,1.5rem)}
@@ -155,6 +156,17 @@ ru:{tabR:'Повторение',rep:'Повторение: Что мы помн�
 tr:{tabR:'Tekrar',rep:'Tekrar: Neleri hatırlıyoruz?',repEx:'Bununla ilgili alıştırma:',qrkp:'Telefonla tara: Key Learning Points kendi dilinde de var.',qrAlso:'Ayrıca şu dillerde:',nolang:'Bu Key Learning Points için bu dil henüz yok – geçerli olan Almanca metindir.'}
 };
 Object.keys(UIX).forEach(l=>Object.assign(UI[l],UIX[l]));
+const UIW={
+de:{ws:'Arbeitsblatt – wähle deine Fassung',wsOne:'Eine Fassung reicht.'},
+vi:{ws:'Phiếu bài tập – chọn phiên bản của bạn',wsOne:'Một phiên bản là đủ.'},
+ar:{ws:'ورقة العمل – اختر نسختك',wsOne:'نسخة واحدة تكفي.'},
+uk:{ws:'Робочий аркуш – обери свою версію',wsOne:'Достатньо однієї версії.'},
+pt:{ws:'Ficha de trabalho – escolhe a tua versão',wsOne:'Basta uma versão.'},
+es:{ws:'Hoja de trabajo – elige tu versión',wsOne:'Basta con una versión.'},
+ru:{ws:'Рабочий лист – выбери свою версию',wsOne:'Достаточно одной версии.'},
+tr:{ws:'Çalışma kâğıdı – sürümünü seç',wsOne:'Bir sürüm yeterli.'}
+};
+Object.keys(UIW).forEach(l=>Object.assign(UI[l],UIW[l]));
 const LSK='ds_lang',ZK='tp_zoom';
 let PLAN=null,LANG='de',PAGE=0,PGS=[],KP=[],RKP=[],MISS=false,REV=false,SHOWN={kp:0,rep:0},DONE=new Set();
 /* Abhaken: bleibt auf dem Gerät des Schülers (localStorage), je Tag und Klasse */
@@ -331,7 +343,8 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
   ents.forEach(({it,i:idx,g})=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
    if(g){
-    li.className='grp';const m=el('div','gmain'),t=el('div','gt','Arbeitsblatt – wähle deine Fassung');t.appendChild(el('small',null,'Eine Fassung reicht · Choose one version · اختر نسخة واحدة'));
+    li.className='grp';const m=el('div','gmain'),t=el('div','gt',UI.de.ws);t.appendChild(el('small',null,UI.de.wsOne));
+    if(LANG!=='de'&&UI[LANG]&&UI[LANG].ws){const t2=el('div','gt2',UI[LANG].ws+' · '+UI[LANG].wsOne);t2.dir=RTL[LANG]?'rtl':'ltr';t.appendChild(t2);}
     m.appendChild(t);const os=el('div','opts');
     g.forEach(x=>{const xu=safeUrl(x[1]),o=el('div','opt'),a=labEl('a',x[0]);a.href=xu;a.target='_blank';a.rel='noopener';o.appendChild(a);
      const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+x[0]);if(drawQr(cv,xu))o.appendChild(cv);os.appendChild(o);});
