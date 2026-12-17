@@ -93,10 +93,12 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 .planqr b{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.25}
 .planqr small{color:var(--mut);font-size:clamp(.85rem,1.15vw,1.15rem);line-height:1.3}
 .auf li.hasbk{flex-wrap:wrap;grid-column:1/-1}
-.bk{flex:0 0 100%;min-width:0;display:grid;gap:6px}
-.bk .bh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:clamp(.95rem,1.4vw,1.4rem);font-weight:700;color:var(--pri)}
-.bk .bh a{font-size:.75em;font-weight:400;color:var(--mut)}
-.bk iframe{width:100%;height:420px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.bk{flex:0 0 100%;min-width:0;display:grid;gap:8px}
+.bk .bl{display:flex;align-items:center;gap:14px;border-top:2px solid var(--line);padding-top:8px}
+.bk .bl a{flex:1;min-width:0;font-size:clamp(1rem,1.8vw,1.8rem);font-weight:700;color:var(--pri);text-decoration:none;overflow-wrap:break-word}
+.bk .bl a:hover{text-decoration:underline}
+.bk .bl small{display:block;font-size:.55em;font-weight:400;color:var(--mut)}
+.bk .bl canvas{flex:none;width:clamp(96px,9vw,160px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .kpqr{display:flex;gap:18px;align-items:center;max-width:min(100%,clamp(520px,54vw,900px));background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px}
 .kpqr canvas{flex:none;width:clamp(240px,24vw,400px);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff;border:6px solid #fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 .kpqr .tx{flex:1;min-width:0;display:grid;gap:6px}
@@ -157,7 +159,7 @@ const UI={
 };
 const $=id=>document.getElementById(id);
 const UIX={
-de:{tabR:'Wiederholung',rep:'Wiederholung: Das wissen wir noch?',repEx:'Übung dazu:',qrkp:'Mit dem Handy scannen: Die Key Learning Points gibt es auch in deiner Sprache.',qrplan:'Übersetzung in deine Sprache',bk:'Begleitkarte',bkOpen:'Einzeln öffnen',qrAlso:'Auch auf:',nolang:'Diese Sprache gibt es für diese Key Learning Points noch nicht – es gilt das Deutsche.'},
+de:{tabR:'Wiederholung',rep:'Wiederholung: Das wissen wir noch?',repEx:'Übung dazu:',qrkp:'Mit dem Handy scannen: Die Key Learning Points gibt es auch in deiner Sprache.',qrplan:'Übersetzung in deine Sprache',bk:'Begleitkarte',bkOpen:'Nur dieses Kapitel – Link oder QR-Code',qrAlso:'Auch auf:',nolang:'Diese Sprache gibt es für diese Key Learning Points noch nicht – es gilt das Deutsche.'},
 vi:{tabR:'Ôn tập',rep:'Ôn tập: Chúng ta còn nhớ gì?',repEx:'Bài tập cho phần này:',qrkp:'Quét bằng điện thoại: Key Learning Points cũng có bằng ngôn ngữ của bạn.',qrplan:'Bản dịch sang ngôn ngữ của bạn',qrAlso:'Cũng có bằng:',nolang:'Chưa có ngôn ngữ này cho các Key Learning Points này – bản tiếng Đức là bản chuẩn.'},
 ar:{tabR:'مراجعة',rep:'مراجعة: ماذا نتذكّر؟',repEx:'تمرين على ذلك:',qrkp:'امسح الرمز بالهاتف: نقاط التعلم الرئيسية متوفرة أيضًا بلغتك.',qrplan:'الترجمة إلى لغتك',qrAlso:'متوفرة أيضًا بـ:',nolang:'هذه اللغة غير متوفرة بعد لنقاط التعلم هذه – النص الألماني هو المعتمد.'},
 uk:{tabR:'Повторення',rep:'Повторення: Що ми ще пам’ятаємо?',repEx:'Вправа до цього:',qrkp:'Скануйте телефоном: ключові пункти є і вашою мовою.',qrplan:'Переклад твоєю мовою',qrAlso:'Також мовами:',nolang:'Цієї мови для цих ключових пунктів ще немає – чинною є німецька версія.'},
@@ -373,22 +375,20 @@ function bkFor(label){
  });
  return out;
 }
-function bkBlock(label,seen){
+function bkBlock(label,seen){ /* nur Link + QR-Code zur Begleitkarte (dieses Kapitel), nichts wird eingebettet */
  const l=bkFor(label).filter(([lf,id])=>!seen.has(id));if(!l.length)return null;
  const box=el('div','bk');
  l.forEach(([lf,id])=>{
   seen.add(id);
-  const u=BKP+lf+'_Begleitkarten.html?kap='+id,h=el('div','bh','📇 '+UI.de.bk+' '+lf.replace('LF','LF ')+' · Kap. '+id.split('-')[1]),a=el('a',null,UI.de.bkOpen);
-  a.href=encodeURI(u);a.target='_blank';a.rel='noopener';h.appendChild(a);
-  const f=document.createElement('iframe');f.src=encodeURI(u+'&embed=1'+(LANG!=='de'?'&lang='+LANG:''));f.title=UI.de.bk;f.loading='lazy';
-  box.append(h,f);
+  let u;try{u=new URL(encodeURI(BKP+lf+'_Begleitkarten.html?kap='+id+(LANG!=='de'?'&lang='+LANG:'')),location.href).href;}catch(e){return;}
+  const row=el('div','bl'),a=el('a',null,'📇 '+UI.de.bk+' '+lf.replace('LF','LF ')+' · '+(id.endsWith('-0')?'Lernsituation Inventur':'Kap. '+id.split('-')[1]));
+  a.href=u;a.target='_blank';a.rel='noopener';a.appendChild(el('small',null,UI.de.bkOpen));row.appendChild(a);
+  const cv=el('canvas');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+UI.de.bk);
+  if(drawQr(cv,u))row.appendChild(cv);
+  box.appendChild(row);
  });
- return box;
+ return box.children.length?box:null;
 }
-window.addEventListener('message',e=>{
- const d=e.data;if(!d||typeof d.bkHoehe!=='number')return;
- document.querySelectorAll('.bk iframe').forEach(f=>{if(f.contentWindow===e.source)f.style.height=Math.max(200,Math.min(9000,d.bkHoehe))+'px';});
-});
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
  items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
