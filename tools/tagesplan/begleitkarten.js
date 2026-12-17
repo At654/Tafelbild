@@ -10,5 +10,7 @@ for(let n=1;n<=10;n++){
  while((m=re.exec(s))){const p=(m[2].match(/\d+/g)||[]).map(Number);if(p.length)a.push([m[1],Math.min(...p),Math.max(...p)]);}
  if(a.length)out['LF'+n]=a;
 }
-fs.writeFileSync('tagesplan_begleitkarten.js','/* Kapitel der Begleitkarten mit Heftseiten (erzeugt mit tools/tagesplan/begleitkarten.js – nicht von Hand ändern). */\nwindow.TP_BK='+JSON.stringify(out)+';\n');
+/* feste Zuordnung Modul → Kapitel, wo die Heftseiten allein nicht reichen (LF 8: Inventur-Module M1/M2 haben keine Begleitkarte) */
+const MOD={'LF8.M3':['k8-2'],'LF8.M4':['k8-4']};
+fs.writeFileSync('tagesplan_begleitkarten.js','/* Kapitel der Begleitkarten mit Heftseiten (erzeugt mit tools/tagesplan/begleitkarten.js – nicht von Hand ändern). */\nwindow.TP_BK='+JSON.stringify(out)+';\nwindow.TP_BKMOD='+JSON.stringify(MOD)+';\n');
 console.log(Object.keys(out).map(k=>k+': '+out[k].length).join(', '));
