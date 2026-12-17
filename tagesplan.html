@@ -362,7 +362,9 @@ function bkFor(label){
  const mods=[...(PLAN.m||[]),...(PLAN.rm||[])],S=window.TP_SEITEN||{};
  let lfs=mods.filter(k=>S[k]&&S[k].ah&&pgs(S[k].ah)===a0+'-'+a1).map(k=>k.split('.')[0]);
  if(!lfs.length)lfs=mods.map(k=>k.split('.')[0]);
- const out=[];
+ const out=[],ov=window.TP_BKMOD||{};
+ mods.forEach(k=>{if(ov[k]&&S[k]&&S[k].ah&&pgs(S[k].ah)===a0+'-'+a1)ov[k].forEach(id=>out.push([k.split('.')[0],id]));});
+ if(out.length)return out;
  [...new Set(lfs)].forEach(lf=>{
   const ks=window.TP_BK[lf];if(!ks||!ks.length||a0<ks[0][1])return;
   let c=0;ks.forEach((k,i)=>{if(k[1]<=a0)c=i;});
