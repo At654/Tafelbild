@@ -9,8 +9,8 @@
 @font-face{font-family:"Noto Sans Ethiopic";font-weight:700;src:url(i18n/fonts/noto-sans-ethiopic-ethiopic-700-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Noto Sans Arabic";font-weight:400;src:url(i18n/fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Noto Sans Arabic";font-weight:700;src:url(i18n/fonts/noto-sans-arabic-arabic-700-normal.woff2) format("woff2");font-display:swap}
-:root{--bg:#f3f5fa;--card:#fff;--ink:#14213d;--mut:#4a5873;--line:#d5dcea;--pri:#1f4fbf;--priink:#fff;--acc:#e8710a;--accbg:#fff3e3;--ok:#14894c;--lsgbg:#e3f3e6;--lsgline:#2f8a46;--lsgfg:#12361d;--bkbg:#e4ecfb;--bkline:#7f9bd6;--fs:1}
-@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#192030;--ink:#eef2fb;--mut:#a9b6cf;--line:#2e3a52;--pri:#7ea4f5;--priink:#0b1020;--acc:#ffb05c;--accbg:#2f2415;--ok:#4cd08a;--lsgbg:#132a1a;--lsgline:#58b873;--lsgfg:#d6f2dd;--bkbg:#1b2a4a;--bkline:#4a68a8}}
+:root{--bg:#f3f5fa;--card:#fff;--ink:#14213d;--mut:#4a5873;--line:#d5dcea;--pri:#1f4fbf;--priink:#fff;--acc:#e8710a;--accbg:#fff3e3;--ok:#14894c;--lsgbg:#e3f3e6;--lsgline:#2f8a46;--lsgfg:#12361d;--bkbg:#e4ecfb;--bkline:#7f9bd6;--gelbbg:#fff2a8;--gelbline:#e0b800;--fs:1}
+@media(prefers-color-scheme:dark){:root{--bg:#0f131b;--card:#192030;--ink:#eef2fb;--mut:#a9b6cf;--line:#2e3a52;--pri:#7ea4f5;--priink:#0b1020;--acc:#ffb05c;--accbg:#2f2415;--ok:#4cd08a;--lsgbg:#132a1a;--lsgline:#58b873;--lsgfg:#d6f2dd;--bkbg:#1b2a4a;--bkline:#4a68a8;--gelbbg:#4a4210;--gelbline:#c9a800}}
 *{box-sizing:border-box}
 html{font-size:calc(16px*var(--fs))}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans Ethiopic",sans-serif}
@@ -96,6 +96,7 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 .planqr b{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.25}
 .planqr small{color:var(--mut);font-size:clamp(.85rem,1.15vw,1.15rem);line-height:1.3}
 .auf li.hasbk{flex-wrap:wrap;grid-column:1/-1}
+.auf li.lesen{background:var(--gelbbg);border-color:var(--gelbline)}
 .auf li.hasbk{background:var(--bkbg);border-color:var(--bkline)}
 .bk{flex:0 0 100%;min-width:0;display:grid;gap:6px}
 .bk .bl{display:flex;align-items:center;gap:14px;border-top:2px solid var(--bkline);padding-top:6px}
@@ -413,6 +414,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
    }
    else if(u){const lr=liveRoom(it,u),a=labEl('a',it[0]);a.href=lr?lr.href:u;a.target='_blank';a.rel='noopener';li.appendChild(a);const cv=el('canvas','qr');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+it[0]);if(lr?drawQr(cv,lr.join):!TAFEL_ONLY(it)&&drawQr(cv,u))li.appendChild(cv);}
    else li.appendChild(labEl('span',it[0]));
+   if(/lesen[\s\S]*lehrbuch|^\s*lehrbuch/i.test(String(it[0]||'')))li.classList.add('lesen'); /* Lesen: Lehrbuch S. … immer gelb */
    const k=(open?'o|':kind==='rep'?'r|':'')+itemKey(it),cb=el('button','chk','✓');cb.type='button';cb.setAttribute('role','checkbox');cb.title=T('done');cb.setAttribute('aria-label',T('done')+': '+it[0]);
    const sync=()=>{const on=DONE.has(k);cb.setAttribute('aria-checked',on);li.classList.toggle('done',on);};
    cb.onclick=()=>{if(DONE.has(k))DONE.delete(k);else DONE.add(k);saveDone();sync();fillProg(pg,ents.length,ol);};
