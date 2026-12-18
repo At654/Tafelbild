@@ -385,7 +385,7 @@ function bkBlock(label,seen){ /* nur Link + QR-Code zur Begleitkarte (dieses Kap
  l.forEach(([lf,id])=>{
   seen.add(id);
   let u;try{u=new URL(encodeURI(BKP+lf+'_Begleitkarten.html?kap='+id+(LANG!=='de'?'&lang='+LANG:'')),location.href).href;}catch(e){return;}
-  const row=el('div','bl'),a=el('a',null,'📇 '+UI.de.bk+' '+lf.replace('LF','LF ')+' · '+(id.endsWith('-0')?'Lernsituation Inventur':'Kap. '+id.split('-')[1]));
+  const row=el('div','bl'),a=el('a',null,'📇 '+UI.de.bk+' '+lf.replace('LF','LF ')+' · '+(id.endsWith('-0')?'Lernsituation Inventur':'Lernsituation '+id.split('-')[1]));
   a.href=u;a.target='_blank';a.rel='noopener';a.appendChild(el('small',null,UI.de.bkOpen));row.appendChild(a);
   const cv=el('canvas');cv.width=cv.height=300;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+UI.de.bk);
   if(drawQr(cv,u))row.appendChild(cv);
@@ -424,7 +424,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
     ob.title='Nicht geschafft – erscheint im nächsten Plan unter „Noch offen vom letzten Termin“';ob.setAttribute('aria-label',ob.title+': '+it[0]);
     const so=()=>{li.classList.toggle('nok',ob.getAttribute('aria-pressed')==='true');};so();
     ob.onclick=()=>{const v=ob.getAttribute('aria-pressed')!=='true';if(tToggle(open,it,idx,v)){ob.setAttribute('aria-pressed',v);so();toast(v?'↷ Wird beim nächsten Termin unter „Noch offen“ angezeigt':'Nicht mehr vorgemerkt');}else toast('Konnte nicht gespeichert werden');};
-    li.appendChild(ob);
+    const bl=li.querySelector('.bk .bl:last-child');if(bl)bl.appendChild(ob);else li.appendChild(ob); /* beim Arbeitsheft: Pfeil neben den QR-Code der Begleitkarte */
    }
    ol.appendChild(li);
   });
