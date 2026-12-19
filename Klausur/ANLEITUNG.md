@@ -14,6 +14,14 @@
 4. Während der Klausur zeigt `lehrer.html` live: wer schreibt, wer abgegeben hat, wie oft jemand die Seite verlassen oder Text kopiert hat.
 5. Nach der Klausur: Freigabe wieder ausschalten, Abgaben öffnen, Auswertung kontrollieren, Punkte überschreiben, „Für Profis“ bewerten, „Speichern & als geprüft markieren“. CSV-Export für die Notenliste.
 
+## Neu: Zwischenstand, Zeitzuschlag, Beenden, Sprachhilfe, Aufgabentypen
+- **Zwischenstand:** Jedes iPad schickt alle ~25 s seine Antworten an den Server. In `lehrer.html` siehst du live „schreibt … 12/20 · Stand vor 25 s“ (rot, wenn länger als 2 Minuten kein Stand kam). Stürzt ein iPad ab oder wird getauscht, macht die Person mit Namen + Klasse + Code genau dort weiter, wo der letzte Stand war.
+- **Zeitzuschlag (Nachteilsausgleich):** In `lehrer.html` pro Zeile `Vorname Nachname = 15` eintragen und „Zuschläge speichern“ (gilt beim Start dieser Person). Live änderbar im Detail der Abgabe („Zeitzuschlag“). Der Timer des iPads gleicht sich mit dem Server ab.
+- **Klausur für alle beenden:** Knopf in `lehrer.html`. Sperrt den Start; alle noch schreibenden iPads geben innerhalb ~25 s automatisch ab. „Offene Abgaben jetzt auswerten“ wertet den letzten Zwischenstand von iPads aus, die gar nicht mehr senden (ausgeschaltet/abgestürzt). Zum Weiterschreiben „freigegeben“ wieder anhaken.
+- **Sprachhilfe:** Häkchen „Sprachhilfe“ **vor** dem Freigeben setzen. Schüler können dann Übersetzungen (es, pt, ru, vi, ar, tr) unter Frage und Antworten einblenden. Maschinenübersetzung, der deutsche Text zählt. Übersetzungen stehen im Seed unter `fragen[].uebersetzung`; ohne Häkchen verlassen sie die Datenbank nicht.
+- **Aufgabentypen:** `mc` (Auswahl), `num` (Zahl, Toleranz, Komma/€/% erlaubt), `zuordnung` (Teilpunkte), `text` (Für Profis). Ausprobieren: `Klausur/beispiel_seed_aufgabentypen.sql` (Klausur `DEMO-Typen`, Schüler-Link `…/Klausur/index.html?k=DEMO-Typen`). Dort steht auch, wie die Schlüssel aussehen.
+- **Vollbild:** Beim Start versucht die Seite den Vollbildmodus; Verlassen wird gemeldet. Auf der Startseite steht ein Tipp zu „Zum Home-Bildschirm“.
+
 ## Was die Seite kann – und was nicht
 - Fragen und Lösungsschlüssel liegen nur in der Datenbank. Im öffentlichen HTML steht keine Aufgabe und keine Lösung; die Auswertung rechnet der Server.
 - **Andere Apps/Google sperren kann eine Webseite nicht.** Das macht nur der Geführte Zugriff bzw. das MDM. Die Seite erkennt App-Wechsel, Split View und Kopieren, sperrt mit rotem Hinweis und meldet es dir.
