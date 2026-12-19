@@ -162,6 +162,7 @@ a.chip:hover{background:var(--pri);color:var(--priink)}
 </head>
 <body>
 <div id="app"></div>
+<script src="spielmodus.js"></script>
 <script src="uebersicht_daten.js" charset="utf-8"></script>
 <script src="uebersicht_mehrsprachig.js" charset="utf-8"></script>
 <script src="uebersicht_tr.js" charset="utf-8"></script>
@@ -428,19 +429,6 @@ var LNX={en:['🇬🇧','English','EN'],pl:['🇵🇱','Polski','PL'],ro:['🇷�
 function langChips(m){
   return (m.lang||[]).map(function(c){var l=LN[c]||LNX[c]||['🌐',c,String(c).toUpperCase()];return '<span class="pill'+(c===lang?' me':'')+'">'+l[0]+' '+l[2]+'</span>';}).join('');
 }
-/* Lernspiel-Modus: 'solo' = allein am Handy/iPad spielbar (Tagesplan: Alleinlernen möglich),
-   'team' = nur als Team-/Wettkampfspiel (Smartboard, Live mit QR, Brett-/Kartenspiel in der Gruppe),
-   'both' = beides möglich (digital allein + gedruckt/Beamer im Team) */
-function spielModus(m){
-  if(m.c!=='lernspiel')return '';
-  var k=(m.u||'')+' '+(m.label||'');
-  if(/Lernkartei|Werkstatt|Generator/.test(k)&&!/Preisschild/.test(k))return 'solo';
-  if(/Fragen-Showdown|Foto-Memory|Palette_packen/.test(k))return 'both';
-  if(/Live|Klassenspiel|Teamspiel|Zweierteams|Brettspiel|Haendler-Spiel|Händler-Spiel|Loop|Bingo|Tabu|Begriffs-Domino|Reklamations-Karten|Wer-bin-ich|Würfel|Himmel-und-Hoelle|Quartett|Domino|Fragen-Sortierer|Englisch_Activity|Karten drucken|Offline-Spiel|Ladenmacher/i.test(k))return 'team';
-  if(/bastelboegen\//.test(m.u||'')||/drucken \+ digital/.test(m.label||''))return 'both';
-  return 'solo';
-}
-var SM_BADGE={solo:['👤','Allein spielbar'],team:['👥','Team-/Wettkampfspiel am Smartboard'],both:['👤👥','Allein oder im Team']};
 function matRow(m,icon,title,sub){
   var mu=isMulti(m),sm=spielModus(m);
   var badges=(sm?'<span class="pill" title="'+SM_BADGE[sm][1]+'">'+SM_BADGE[sm][0]+'</span>':'')+(newish(m.mt)?'<span class="pill new">'+esc(t('isNew'))+'</span>':'')+langChips(m)+'<span class="pill">'+(m.t==='pdf'?'PDF':m.t==='ppt'?'PPT':m.t==='doc'?'Word':esc(t('web')))+'</span>';
