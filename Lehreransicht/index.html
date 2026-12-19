@@ -69,6 +69,7 @@
   function farbe(p){return p<50?'var(--rot)':p<75?'var(--gelb)':'var(--gruen)';}
   function datum(s){var d=new Date(s);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
   function testName(e){var t=(e.fragen&&e.fragen.titel)||e.test;return t.replace(/^.*Selbsttest:\s*/,'')||e.test;}
+  function istSpiel(e){return !!(e&&e.fragen&&e.fragen.art==='spiel');}
   function kurz(test){var m=test.match(/^([A-Za-zÄÖÜäöü0-9-]+?)_M_(\d+)/);return m?m[1]+' · M '+m[2]:test;}
 
   /* ---------- Anmeldung ---------- */
@@ -157,7 +158,7 @@
     var zeilen=Object.keys(tests).map(function(t){
       var l=tests[t],sum=0;l.forEach(function(e){sum+=proz(e);});
       var fs=fragenStat(l).sort(function(a,b){return a.p-b.p;});
-      return {test:t,name:testName(l[0]),n:l.length,avg:Math.round(sum/l.length),schwach:fs[0],letzte:l[0].erstellt};
+      return {test:t,name:testName(l[0]),n:l.length,avg:Math.round(sum/l.length),schwach:fs[0],letzte:l[0].erstellt,spiel:istSpiel(l[0])};
     }).sort(function(a,b){return new Date(b.letzte)-new Date(a.letzte);});
     var gesamt=0;liste.forEach(function(e){gesamt+=proz(e);});
     var h=filterLeiste();
@@ -171,7 +172,7 @@
     else{
       h+='<table><thead><tr><th>Test</th><th class="num">Abgaben</th><th class="num">Ø richtig</th><th>Größtes Problem</th><th class="num">zuletzt</th></tr></thead><tbody>';
       zeilen.forEach(function(z){
-        h+='<tr class="klick" data-test="'+esc(z.test)+'"><td><b>'+esc(kurz(z.test))+'</b><br><span style="color:var(--grau)">'+esc(z.name)+'</span></td>'+
+        h+='<tr class="klick" data-test="'+esc(z.test)+'"><td><b>'+(z.spiel?'🎮 ':'')+esc(kurz(z.test))+'</b><br><span style="color:var(--grau)">'+esc(z.name)+'</span></td>'+
           '<td class="num">'+z.n+'</td><td class="num"><span class="ampel a-'+ampel(z.avg)+'"></span>'+z.avg+' %</td>'+
           '<td>'+(z.schwach?esc(z.schwach.f||z.schwach.t)+' <span style="color:'+farbe(z.schwach.p)+';font-weight:700">('+z.schwach.p+' %)</span>':'')+'</td>'+
           '<td class="num">'+datum(z.letzte)+'</td></tr>';
@@ -192,12 +193,12 @@
     var fs=fragenStat(liste);
     var sortiert=ansicht.sort==='schwach'?fs.slice().sort(function(a,b){return a.p-b.p;}):fs;
     var h='<button class="btn zweit zurueck" id="zur">← zurück zur Übersicht</button>'+filterLeiste();
-    h+='<div class="karte"><h2>'+esc(kurz(test))+' – '+esc(name)+'</h2><div class="kpis">'+
+    h+='<div class="karte"><h2>'+(alle.length&&istSpiel(alle[0])?'🎮 ':'')+esc(kurz(test))+' – '+esc(name)+'</h2><div class="kpis">'+
       '<div class="kpi"><div class="w">'+liste.length+'</div><div class="l">Abgaben</div></div>'+
       '<div class="kpi"><div class="w">'+(liste.length?Math.round(sum/liste.length)+' %':'–')+'</div><div class="l">Ø richtig</div></div>'+
       '<div class="kpi"><div class="w">'+fs.filter(function(s){return s.p<50;}).length+'</div><div class="l">Fragen unter 50 %</div></div>'+
       '<div class="kpi"><div class="w">'+fs.filter(function(s){return s.p>=75;}).length+'</div><div class="l">Fragen ab 75 %</div></div></div></div>';
-    h+='<div class="karte"><h2>Was läuft gut, wo gibt es Probleme?</h2>'+
+    if(fs.length)h+='<div class="karte"><h2>Was läuft gut, wo gibt es Probleme?</h2>'+
       '<p class="leg">Anteil der Schüler, die die Aufgabe richtig hatten. Sortierung: '+
       '<a href="#" id="sReihe">'+(ansicht.sort!=='schwach'?'<b>Reihenfolge im Test</b>':'Reihenfolge im Test')+'</a> · '+
       '<a href="#" id="sSchwach">'+(ansicht.sort==='schwach'?'<b>schwächste zuerst</b>':'schwächste zuerst')+'</a></p>';
@@ -207,7 +208,7 @@
         '<div class="balken" title="'+s.ok+' von '+s.n+' richtig"><i style="width:'+Math.max(s.p,2)+'%;background:'+farbe(s.p)+'"></i></div>'+
         '<div class="num" style="color:'+farbe(s.p)+';font-weight:700">'+s.p+' %</div></div>';
     });
-    h+='</div>';
+    if(fs.length)h+='</div>';
     h+='<div class="karte"><h2>Einzelne Abgaben</h2>';
     if(liste.length){
       h+='<table><thead><tr><th>Zeit</th><th>Klasse</th><th>Name</th><th class="num">Punkte</th><th class="num">%</th><th>Falsch</th><th class="del"></th></tr></thead><tbody>';
