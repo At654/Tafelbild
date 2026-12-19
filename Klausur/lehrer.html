@@ -120,10 +120,11 @@ function nKopiert(a){return (ereignisse[a.id]||[]).filter(function(e){return e.a
 /* ---------- Ansicht ---------- */
 function zeichne(){
   var k=K();
-  var h='<div class="karte nodruck"><div class="zeile"><label style="margin:0">Klausur<select id="selK">'+klausuren.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===aktuell?' selected':'')+'>'+esc(x.titel+' · '+x.untertitel)+'</option>';}).join('')+'</select></label></div>';
+  var h='<div class="karte nodruck"><div class="zeile"><label style="margin:0">Klausur<select id="selK">'+klausuren.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===aktuell?' selected':'')+'>'+esc(x.titel+' · '+x.untertitel+' ['+x.id+']')+'</option>';}).join('')+'</select></label></div>';
   if(!k){app.innerHTML=h+'<p>Noch keine Klausur in der Datenbank. Zuerst setup.sql, dann die Seed-Datei der Klausur im Supabase SQL Editor ausführen.</p></div>';bind();return;}
   h+='<div class="zeile" style="margin-top:14px"><div><div class="grau" style="font-size:13px;font-weight:600">Freigabe-Code (an die Tafel)</div><div class="codebox" id="codeAnz">'+esc(k.code||'– keiner –')+'</div></div>'+
      '<button class="btn sec" id="neuerCode" type="button">Neuen Code würfeln</button>'+
+     '<a class="btn" id="qrLink" href="qr.html?k='+encodeURIComponent(k.id)+'" target="_blank" rel="noopener" style="text-decoration:none">📱 QR-Code für Schüler</a>'+
      '<label class="schalter"><input type="checkbox" id="swAktiv"'+(k.aktiv?' checked':'')+'> Klausur freigegeben (Schüler können starten)</label>'+
      '<label style="margin:0">Geschafft-Motiv<select id="selMotiv" style="min-width:150px">'+MOTIVE.map(function(m){return '<option value="'+m[0]+'"'+(k.motiv===m[0]?' selected':'')+'>'+m[1]+'</option>';}).join('')+(k.motiv?'':'<option value="" selected>wird beim Freigeben gewählt</option>')+'</select></label>'+
      '<label class="schalter"><input type="checkbox" id="swSpr"'+(k.sprachhilfe?' checked':'')+'> Sprachhilfe (Übersetzungen) anbieten</label>'+
