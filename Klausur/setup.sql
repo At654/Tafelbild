@@ -2,7 +2,7 @@
 -- SQL Editor > New query > alles einfügen > Run (darf mehrfach ausgeführt werden)
 --
 -- Prinzip: Fragen UND Lösungsschlüssel liegen nur hier in der Datenbank, nie im öffentlichen HTML.
---   * Schüler (anon) haben KEINEN direkten Tabellenzugriff, nur die vier Funktionen unten.
+--   * Schüler (anon) haben KEINEN direkten Tabellenzugriff, nur die Funktionen unten.
 --   * Die Fragen bekommt man nur mit dem Freigabe-Code, den du an der Tafel nennst (und nur solange die Klausur "aktiv" ist).
 --   * Die Auswertung rechnet der Server; die Lösungen verlassen die Datenbank nie Richtung Schüler.
 --   * Du (angemeldet) siehst alles in Klausur/lehrer.html und kontrollierst, korrigierst und gibst Punkte für Freitext.
@@ -18,8 +18,11 @@ create table if not exists klausuren (
   zeige_ergebnis boolean not null default false,-- true = Schüler sehen nach dem Abgeben ihre Punkte (Probeklausur)
   motiv text not null default '',               -- Geschafft-Motiv (Protokoll: motiv_seit)
   motiv_seit timestamptz,
-  fragen jsonb not null default '[]',           -- [{id,nr,typ:'mc'|'text',text,optionen:[...],pt,quelle,modul}]
-  schluessel jsonb not null default '{}',       -- {frageId:[richtige Optionsnummern]}
+  sprachhilfe boolean not null default false,   -- true = Schüler können Übersetzungen der Aufgaben einblenden (fragen[].uebersetzung)
+  beendet boolean not null default false,      -- true = Lehrkraft hat die Klausur für alle beendet
+  zuschlaege jsonb not null default '{}',       -- Zeitzuschlag (Nachteilsausgleich): {"vorname nachname": Minuten} (Kleinbuchstaben)
+  fragen jsonb not null default '[]',           -- [{id,nr,typ:'mc'|'num'|'zuordnung'|'text',text,optionen:[...],items:[...],pt,quelle,modul,uebersetzung}]
+  schluessel jsonb not null default '{}',       
   erstellt timestamptz default now()
 );
 
@@ -32,18 +35,29 @@ create table if not exists klausur_abgaben (
   beginn timestamptz not null default now(),
   abgegeben timestamptz,
   verspaetet boolean not null default false,
-  antworten jsonb not null default '{}',        -- {frageId:[Optionsnummern] | 'Freitext'}
+  antworten jsonb not null default '{}',        -- mc [Nr] | num 'Text' | zuordnung {Punkt:Nr} (bei Zwischenstand laufend aktualisiert)
   koeder jsonb not null default '{}',           -- {frageId:Optionsnummer} = die falsche "Köder"-Option dieser Version (aus fragen[].koeder)
   ergebnis jsonb not null default '{}',         -- {frageId:true|false} (automatisch)
   punkte numeric,                               -- automatisch (ohne Bonus)
   max_punkte numeric,
   bonus_text text not null default '',
   bonus_punkte numeric,                         -- von dir vergeben
+  punkte_je jsonb not null default '{}',        -- {frageId:Punkte} automatisch (auch Teilpunkte bei Zuordnung)
   korrektur jsonb not null default '{}',        -- {frageId:Punkte} wenn du die Auswertung überschreibst
+  zuschlag_min int not null default 0,          -- Zeitzuschlag in Minuten für diese Person
+  letzter_stand timestamptz,                    -- letzter Zwischenstand vom iPad
+  beantwortet int not null default 0,           -- Zahl beantworteter Aufgaben beim letzten Zwischenstand
   geprueft boolean not null default false,
   notiz text not null default ''
 );
--- Aktualisierung einer früheren Fassung (mit Platznummer): Spalten ergänzen bzw. entfernen
+-- Aktualisierung einer früheren Fassung: Spalten ergänzen bzw. entfernen
+alter table klausuren add column if not exists sprachhilfe boolean not null default false;
+alter table klausuren add column if not exists beendet boolean not null default false;
+alter table klausuren add column if not exists zuschlaege jsonb not null default '{}';
+alter table klausur_abgaben add column if not exists punkte_je jsonb not null default '{}';
+alter table klausur_abgaben add column if not exists zuschlag_min int not null default 0;
+alter table klausur_abgaben add column if not exists letzter_stand timestamptz;
+alter table klausur_abgaben add column if not exists beantwortet int not null default 0;
 alter table klausuren add column if not exists motiv text not null default '';
 alter table klausuren add column if not exists motiv_seit timestamptz;
 alter table klausur_abgaben drop column if exists platz cascade;
@@ -75,10 +89,11 @@ create policy "lehrkraft klausur_abgaben" on klausur_abgaben for all to authenti
 drop policy if exists "lehrkraft klausur_ereignisse" on klausur_ereignisse;
 create policy "lehrkraft klausur_ereignisse" on klausur_ereignisse for all to authenticated using (true) with check (true);
 
--- 1) Klausur starten (oder nach Neuladen/Absturz wieder aufnehmen). Liefert die Fragen OHNE Lösungen.
+-- 1) Klausur starten (oder nach Neuladen/Absturz/Gerätewechsel wieder aufnehmen). Liefert die Fragen OHNE Lösungen
+--    (Übersetzungen nur, wenn "sprachhilfe" an ist) und den zuletzt gespeicherten Zwischenstand.
 create or replace function klausur_start(p_klausur text, p_code text, p_klasse text, p_name text) returns json
 language plpgsql security definer set search_path = public as $$
-declare k klausuren%rowtype; a klausur_abgaben%rowtype; v text; kl text;
+declare k klausuren%rowtype; a klausur_abgaben%rowtype; v text; kl text; zm int; fr jsonb;
 begin
   select * into k from klausuren where id = p_klausur;
   if not found or not k.aktiv or k.code = '' or upper(trim(p_code)) <> upper(k.code) then
@@ -88,20 +103,27 @@ begin
     return json_build_object('fehler','angaben');
   end if;
   kl := left(trim(p_klasse),12);
+  zm := case when (k.zuschlaege->>lower(trim(p_name))) ~ '^[0-9]{1,3}$' then (k.zuschlaege->>lower(trim(p_name)))::int else 0 end;
   select * into a from klausur_abgaben where klausur = k.id and klasse = kl and lower(trim(name)) = lower(trim(p_name));
   if found then
     if a.abgegeben is not null then return json_build_object('fehler','schon_abgegeben'); end if;
+    if a.zuschlag_min = 0 and zm > 0 then update klausur_abgaben set zuschlag_min = zm where id = a.id returning * into a; end if;
   else
     -- Version A, B, C, D der Reihe nach je Klasse (in der Reihenfolge, wie die Schüler starten)
     v := chr(65 + (select count(*)::int % 4 from klausur_abgaben where klausur = k.id and klasse = kl));
-    insert into klausur_abgaben(klausur, klasse, name, version)
-    values (k.id, kl, left(trim(p_name),60), v) returning * into a;
+    insert into klausur_abgaben(klausur, klasse, name, version, zuschlag_min)
+    values (k.id, kl, left(trim(p_name),60), v, zm) returning * into a;
+  end if;
+  if k.sprachhilfe then fr := k.fragen;
+  else select coalesce(jsonb_agg(f - 'uebersetzung' order by o), '[]'::jsonb) into fr from jsonb_array_elements(k.fragen) with ordinality t(f,o);
   end if;
   return json_build_object(
-    'sitzung', a.id, 'version', a.version, 'titel', k.titel, 'untertitel', k.untertitel, 'minuten', k.minuten, 'motiv', k.motiv,
+    'sitzung', a.id, 'version', a.version, 'titel', k.titel, 'untertitel', k.untertitel,
+    'minuten', k.minuten + a.zuschlag_min, 'zuschlag', a.zuschlag_min, 'motiv', k.motiv, 'sprachhilfe', k.sprachhilfe,
     'beginn', (extract(epoch from a.beginn) * 1000)::bigint,
     'jetzt', (extract(epoch from clock_timestamp()) * 1000)::bigint,
-    'fragen', k.fragen);
+    'antworten', a.antworten, 'bonus', a.bonus_text,
+    'fragen', fr);
 end $$;
 
 -- 2) Ereignis melden (App verlassen, Kopieren, Split View ...), damit du es live siehst.
@@ -114,41 +136,118 @@ begin
   return true;
 end $$;
 
--- 3) Abgeben: der Server wertet aus und notiert, welche Köder-Option (siehe Klausur-Skill) zur Version gehört. Liefert nur dann Punkte zurück, wenn die Klausur "zeige_ergebnis" hat.
-create or replace function klausur_abgeben(p_sitzung uuid, p_antworten jsonb, p_bonus text) returns json
+-- 3) Zwischenstand (alle ~25 s vom iPad): speichert die Antworten (Absicherung bei Absturz), zeigt dir live den Fortschritt
+--    und liefert Zeit (inkl. Zuschlag) und "beendet" zurück.
+create or replace function klausur_zwischenstand(p_sitzung uuid, p_antworten jsonb, p_bonus text) returns json
 language plpgsql security definer set search_path = public as $$
-declare a klausur_abgaben%rowtype; k klausuren%rowtype; f jsonb; fid text; richtig int[]; got int[]; ok boolean;
-        erg jsonb := '{}'; kd jsonb := '{}'; pk numeric := 0; mx numeric := 0; pt numeric;
+declare a klausur_abgaben%rowtype; k klausuren%rowtype; n int := 0;
+begin
+  select * into a from klausur_abgaben where id = p_sitzung for update;
+  if not found then return json_build_object('fehler','sitzung'); end if;
+  if a.abgegeben is not null then return json_build_object('abgegeben', true); end if;
+  select * into k from klausuren where id = a.klausur;
+  if jsonb_typeof(p_antworten) = 'object' and length(p_antworten::text) <= 30000 then
+    select count(*)::int into n from jsonb_each(p_antworten) e
+      where e.value not in ('[]'::jsonb, '""'::jsonb, '{}'::jsonb, 'null'::jsonb);
+    update klausur_abgaben set antworten = p_antworten, bonus_text = left(coalesce(p_bonus,''), 2000),
+      letzter_stand = now(), beantwortet = n where id = a.id;
+  end if;
+  return json_build_object('ok', true, 'beendet', k.beendet,
+    'minuten', k.minuten + a.zuschlag_min,
+    'beginn', (extract(epoch from a.beginn) * 1000)::bigint,
+    'jetzt', (extract(epoch from clock_timestamp()) * 1000)::bigint);
+end $$;
+
+-- 4) Intern: Auswertung (nur von klausur_abgeben / klausur_erzwingen aufgerufen, nicht frei zugänglich).
+--    mc: Menge der angekreuzten Optionen = Schlüssel; num: Zahl innerhalb der Toleranz (Komma/€/% werden verstanden);
+--    zuordnung: anteilige Punkte je richtiger Zuordnung; notiert die Köder-Option dieser Version.
+create or replace function klausur_abschliessen(p_sitzung uuid, p_antworten jsonb, p_bonus text, p_spaet boolean) returns json
+language plpgsql security definer set search_path = public as $$
+declare a klausur_abgaben%rowtype; k klausuren%rowtype; f jsonb; fid text; typ text; richtig int[]; got int[]; ok boolean;
+        erg jsonb := '{}'; kd jsonb := '{}'; pje jsonb := '{}'; pk numeric := 0; mx numeric := 0; pt numeric; p numeric;
+        s text; v numeric; c int; nn int; it text; sk jsonb; ant jsonb := coalesce(p_antworten,'{}'::jsonb);
 begin
   select * into a from klausur_abgaben where id = p_sitzung for update;
   if not found then return json_build_object('fehler','sitzung'); end if;
   if a.abgegeben is not null then return json_build_object('fehler','schon_abgegeben'); end if;
-  if length(coalesce(p_antworten::text,'')) > 30000 then
-    return json_build_object('fehler','zu_gross');
-  end if;
+  if jsonb_typeof(ant) <> 'object' or length(ant::text) > 30000 then return json_build_object('fehler','zu_gross'); end if;
   select * into k from klausuren where id = a.klausur;
   for f in select * from jsonb_array_elements(k.fragen) loop
-    if f->>'typ' = 'mc' then
-      fid := f->>'id'; pt := coalesce((f->>'pt')::numeric, 1); mx := mx + pt;
-      select coalesce(array_agg(x::int order by x::int), '{}') into richtig from jsonb_array_elements_text(coalesce(k.schluessel->fid,'[]'::jsonb)) x;
+    fid := f->>'id'; typ := f->>'typ'; pt := coalesce((f->>'pt')::numeric, 1); sk := k.schluessel->fid;
+    if typ = 'mc' then
+      mx := mx + pt;
+      select coalesce(array_agg(x::int order by x::int), '{}') into richtig from jsonb_array_elements_text(coalesce(sk,'[]'::jsonb)) x;
       got := '{}';
-      if jsonb_typeof(p_antworten->fid) = 'array' then
-        select coalesce(array_agg(distinct x::int order by x::int), '{}') into got from jsonb_array_elements_text(p_antworten->fid) x where x ~ '^[0-9]+$';
+      if jsonb_typeof(ant->fid) = 'array' then
+        select coalesce(array_agg(distinct x::int order by x::int), '{}') into got from jsonb_array_elements_text(ant->fid) x where x ~ '^[0-9]+$';
       end if;
-      ok := (cardinality(got) > 0 and got = richtig);
-      erg := erg || jsonb_build_object(fid, ok);
+      ok := (cardinality(got) > 0 and got = richtig); p := case when ok then pt else 0 end;
       if f->'koeder'->>a.version is not null then kd := kd || jsonb_build_object(fid, (f->'koeder'->>a.version)::int); end if;
-      if ok then pk := pk + pt; end if;
+    elsif typ = 'num' then
+      mx := mx + pt; ok := false;
+      s := case when jsonb_typeof(ant->fid) in ('string','number') then ant->>fid else '' end;
+      s := regexp_replace(s, '[^0-9,.\-]', '', 'g');
+      if s ~ '^-?[0-9]{1,3}(\.[0-9]{3})+(,[0-9]+)?$' then s := replace(replace(s,'.',''),',','.');
+      else s := replace(s, ',', '.'); end if;
+      if s ~ '^-?[0-9]+(\.[0-9]+)?$' and sk ? 'wert' then
+        v := s::numeric;
+        ok := abs(v - (sk->>'wert')::numeric) <= coalesce((sk->>'tol')::numeric, 0) + 0.0000001;
+      end if;
+      p := case when ok then pt else 0 end;
+    elsif typ = 'zuordnung' then
+      mx := mx + pt; c := 0; nn := 0;
+      for it in select jsonb_object_keys(coalesce(sk,'{}'::jsonb)) loop
+        nn := nn + 1;
+        if jsonb_typeof(ant->fid) = 'object' and (ant->fid->>it) = (sk->>it) then c := c + 1; end if;
+      end loop;
+      ok := (nn > 0 and c = nn); p := case when nn > 0 then round(pt * c / nn, 2) else 0 end;
+    else
+      continue;
     end if;
+    erg := erg || jsonb_build_object(fid, ok); pje := pje || jsonb_build_object(fid, p); pk := pk + p;
   end loop;
   update klausur_abgaben set
-    abgegeben = now(), verspaetet = (now() > beginn + make_interval(mins => k.minuten + 2)),
-    antworten = coalesce(p_antworten,'{}'), koeder = kd, ergebnis = erg,
-    punkte = pk, max_punkte = mx, bonus_text = left(coalesce(p_bonus,''), 2000)
+    abgegeben = now(), verspaetet = p_spaet or (now() > beginn + make_interval(mins => k.minuten + zuschlag_min + 2)),
+    antworten = ant, koeder = kd, ergebnis = erg, punkte_je = pje, punkte = pk, max_punkte = mx,
+    bonus_text = left(coalesce(p_bonus,''), 2000)
   where id = a.id;
   if k.zeige_ergebnis then return json_build_object('ok', true, 'punkte', pk, 'max', mx); end if;
   return json_build_object('ok', true);
 end $$;
 
-revoke all on function klausur_start(text,text,text,text), klausur_ereignis(uuid,text,text), klausur_abgeben(uuid,jsonb,text) from public;
-grant execute on function klausur_start(text,text,text,text), klausur_ereignis(uuid,text,text), klausur_abgeben(uuid,jsonb,text) to anon, authenticated;
+-- 5) Abgeben (Schüler).
+create or replace function klausur_abgeben(p_sitzung uuid, p_antworten jsonb, p_bonus text) returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  return klausur_abschliessen(p_sitzung, p_antworten, p_bonus, false);
+end $$;
+
+-- 6) Nur Lehrkraft: gespeicherten Zwischenstand auswerten (iPad abgestürzt/ausgeschaltet) – einzeln oder für alle offenen Abgaben.
+create or replace function klausur_erzwingen(p_id uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare a klausur_abgaben%rowtype; r json;
+begin
+  if auth.role() is distinct from 'authenticated' then return json_build_object('fehler','nur_lehrkraft'); end if;
+  select * into a from klausur_abgaben where id = p_id;
+  if not found then return json_build_object('fehler','sitzung'); end if;
+  r := klausur_abschliessen(a.id, a.antworten, a.bonus_text, false);
+  insert into klausur_ereignisse(abgabe, art, info) values (a.id, 'erzwungen', 'Zwischenstand von dir ausgewertet (letzter Stand '||coalesce(to_char(a.letzter_stand at time zone 'Europe/Berlin','HH24:MI:SS'),'keiner')||')');
+  return r;
+end $$;
+
+create or replace function klausur_erzwingen_alle(p_klausur text) returns int
+language plpgsql security definer set search_path = public as $$
+declare a klausur_abgaben%rowtype; n int := 0;
+begin
+  if auth.role() is distinct from 'authenticated' then return 0; end if;
+  for a in select * from klausur_abgaben where klausur = p_klausur and abgegeben is null loop
+    perform klausur_erzwingen(a.id); n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+revoke all on function klausur_start(text,text,text,text), klausur_ereignis(uuid,text,text), klausur_zwischenstand(uuid,jsonb,text),
+  klausur_abschliessen(uuid,jsonb,text,boolean), klausur_abgeben(uuid,jsonb,text), klausur_erzwingen(uuid), klausur_erzwingen_alle(text) from public;
+revoke all on function klausur_abschliessen(uuid,jsonb,text,boolean), klausur_erzwingen(uuid), klausur_erzwingen_alle(text) from anon, authenticated;
+grant execute on function klausur_start(text,text,text,text), klausur_ereignis(uuid,text,text), klausur_zwischenstand(uuid,jsonb,text), klausur_abgeben(uuid,jsonb,text) to anon, authenticated;
+grant execute on function klausur_erzwingen(uuid), klausur_erzwingen_alle(text) to authenticated;
