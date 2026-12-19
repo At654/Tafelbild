@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plakat-Führerschein – Wie macht man ein gutes Plakat?</title>
+<style>
+@font-face{font-family:"NotoAr";src:url("i18n/fonts/noto-sans-arabic-arabic-400-normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"NotoAr";src:url("i18n/fonts/noto-sans-arabic-arabic-700-normal.woff2") format("woff2");font-weight:700}
+:root{--bg:#f3efe4;--ink:#1d1d1f;--navy:#13275a;--gold:#b8901c;--paper:#fbf9f3;--line:#d8d1bf;--ok:#2d6b3a;--bad:#a32626;--grn:#1f5c3a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{max-width:760px;margin:0 auto;min-height:100vh;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.top{background:var(--navy);color:#fff;padding:12px 16px 10px}
+.top h1{font-family:Georgia,serif;font-size:28px;margin:0;line-height:1.1}
+.top .sub{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.9;margin-top:2px}
+.langs{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.langs button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:5px 11px;font:inherit;font-size:14px;cursor:pointer}
+.langs button.on{background:#fff;color:var(--navy);font-weight:700}
+.tabs{display:flex;border-bottom:2px solid var(--line);background:#fff}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 4px;font:inherit;font-size:15px;font-weight:700;color:#6a6657;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--gold)}
+.tabs .tl{font-weight:400}
+.main{padding:16px}
+.tl{display:block;font-size:.88em;color:#4b5a86;font-weight:400;margin-top:2px}
+[dir=rtl]{font-family:"NotoAr","Segoe UI",Arial,sans-serif;text-align:right}
+h2{font-family:Georgia,serif;font-size:24px;margin:0 0 4px}
+.hint{font-size:16px;margin:0 0 12px}
+.btn{border:0;border-radius:10px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:17px;padding:11px 18px;cursor:pointer;box-shadow:0 3px 0 #0b1838}
+.btn.gold{background:var(--gold);box-shadow:0 3px 0 #8a6a10}
+.btn .tl{color:#fff;opacity:.9}
+.row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.pwrap{position:relative;width:100%;max-width:420px;margin:0 auto}
+.pz{position:absolute;left:0;top:0;width:300px;height:400px;transform-origin:0 0;background:#fff;border:2px solid #888;overflow:hidden;font-family:Arial,sans-serif;user-select:none;-webkit-user-select:none}
+.pz div{position:absolute}
+.hot{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hot.found{outline:3px solid var(--ok);outline-offset:2px;background-clip:padding-box}
+.hot.found::after{content:"✔";position:absolute;right:-6px;top:-10px;background:var(--ok);color:#fff;border-radius:50%;width:22px;height:22px;font-size:14px;line-height:22px;text-align:center}
+.hot.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.side{flex:1;min-width:230px}
+.counter{font-weight:700;font-size:19px;color:var(--navy);margin-bottom:8px}
+.fcard{border:2px solid var(--ok);background:#e6f3e8;border-radius:12px;padding:10px 12px;margin:0 0 8px;animation:pop .25s}
+@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}
+.fcard b{display:block}
+.fcard.rtl{direction:rtl}
+.gcard{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+.gcard .ic{font-size:36px;line-height:1;flex:none;width:56px;height:56px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;position:relative}
+.gcard .ic small{position:absolute;left:-7px;top:-7px;background:var(--gold);color:#fff;border-radius:50%;width:22px;height:22px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.gcard h3{margin:0 0 2px;font-size:19px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.opt{border:3px solid transparent;border-radius:10px;padding:0;background:transparent;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt:disabled{cursor:default;opacity:1;color:inherit}
+.opt.right{border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad)}
+.opt .pwrap{pointer-events:none}
+.fb{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px}
+.fb.ok{background:#e6f3e8;border:2px solid var(--ok)}
+.fb.no{background:#f8e4e4;border:2px solid var(--bad)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 10px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.cert{border:6px double var(--gold);border-radius:14px;background:#fffdf5;padding:22px 16px;text-align:center;margin:12px 0}
+.cert h3{font-family:Georgia,serif;font-size:30px;margin:0 0 6px;color:var(--navy)}
+.cert .big{font-size:64px;line-height:1}
+input.nm{width:100%;font:inherit;font-size:19px;padding:10px 12px;border:2px solid #bdb5a2;border-radius:10px;margin:6px 0 10px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:560px){.pair{gap:6px}}
+@media print{
+  body{background:#fff}
+  .app>*:not(.main),.main>*:not(#sec3){display:none!important}
+  #sec3>*:not(#certbox){display:none!important}
+  #certbox .btns,#certbox input,#certbox label{display:none!important}
+  .app{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 id="t_title"></h1>
+    <div class="sub" id="t_sub"></div>
+    <div class="langs" id="langs"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="main">
+    <section id="sec1"></section>
+    <section id="sec2" hidden></section>
+    <section id="sec3" hidden></section>
+  </main>
+</div>
+<script>
+var D={"L":["es","pt","ru","uk","vi","ar","tr"],"NAMES":{"de":"Deutsch","es":"Español","pt":"Português","ru":"Русский","uk":"Українська","vi":"Tiếng Việt","ar":"العربية","tr":"Türkçe"},"FLAG":{"de":"🇩🇪","es":"🇪🇸","pt":"🇵🇹","ru":"🇷🇺","uk":"🇺🇦","vi":"🇻🇳","ar":"🇸🇦","tr":"🇹🇷"},"G":[{"ic":"🔠","n":{"de":"Großer Titel","es":"Título grande","pt":"Título grande","ru":"Крупный заголовок","uk":"Великий заголовок","vi":"Tiêu đề lớn","ar":"عنوان كبير","tr":"Büyük başlık"},"r":{"de":"Der Titel ist groß und kurz. Man kann ihn aus 3 Metern lesen.","es":"El título es grande y corto. Se puede leer desde 3 metros.","pt":"O título é grande e curto. Dá para ler a 3 metros de distância.","ru":"Заголовок крупный и короткий. Его можно прочитать с расстояния 3 метра.","uk":"Заголовок великий і короткий. Його можна прочитати з відстані 3 метри.","vi":"Tiêu đề to và ngắn. Đứng cách 3 mét vẫn đọc được.","ar":"العنوان كبير وقصير. يمكن قراءته من مسافة 3 أمتار.","tr":"Başlık büyük ve kısadır. 3 metreden okunabilir."}},{"ic":"✂️","n":{"de":"Wenig Text","es":"Poco texto","pt":"Pouco texto","ru":"Мало текста","uk":"Мало тексту","vi":"Ít chữ","ar":"نص قليل","tr":"Az metin"},"r":{"de":"Nur Stichworte, keine langen Sätze.","es":"Solo palabras clave, sin frases largas.","pt":"Só palavras-chave, sem frases longas.","ru":"Только ключевые слова, без длинных предложений.","uk":"Лише ключові слова, без довгих речень.","vi":"Chỉ dùng từ khóa, không viết câu dài.","ar":"كلمات مفتاحية فقط، بدون جمل طويلة.","tr":"Sadece anahtar kelimeler, uzun cümleler yok."}},{"ic":"🖼️","n":{"de":"Bild statt Text","es":"Imagen en vez de texto","pt":"Imagem em vez de texto","ru":"Картинка вместо текста","uk":"Малюнок замість тексту","vi":"Hình ảnh thay cho chữ","ar":"صورة بدل النص","tr":"Yazı yerine resim"},"r":{"de":"Ein Bild oder Symbol sagt mehr als drei Sätze.","es":"Una imagen o un símbolo dice más que tres frases.","pt":"Uma imagem ou um símbolo diz mais do que três frases.","ru":"Картинка или символ говорят больше, чем три предложения.","uk":"Малюнок або символ скаже більше, ніж три речення.","vi":"Một hình ảnh hay biểu tượng nói được nhiều hơn ba câu.","ar":"الصورة أو الرمز تقول أكثر من ثلاث جمل.","tr":"Bir resim ya da simge üç cümleden fazlasını anlatır."}},{"ic":"🎨","n":{"de":"Wenige Farben","es":"Pocos colores","pt":"Poucas cores","ru":"Мало цветов","uk":"Мало кольорів","vi":"Ít màu","ar":"ألوان قليلة","tr":"Az renk"},"r":{"de":"Höchstens 3 Farben. Die Schrift hebt sich klar vom Hintergrund ab.","es":"Como máximo 3 colores. La letra se distingue bien del fondo.","pt":"No máximo 3 cores. A letra destaca-se bem do fundo.","ru":"Не больше 3 цветов. Шрифт чётко виден на фоне.","uk":"Не більше 3 кольорів. Шрифт чітко видно на тлі.","vi":"Tối đa 3 màu. Chữ nổi rõ trên nền.","ar":"3 ألوان على الأكثر. الخط واضح على الخلفية.","tr":"En fazla 3 renk. Yazı arka plandan net ayrılır."}},{"ic":"📐","n":{"de":"Klarer Aufbau","es":"Estructura clara","pt":"Estrutura clara","ru":"Чёткая структура","uk":"Чітка структура","vi":"Bố cục rõ ràng","ar":"ترتيب واضح","tr":"Düzenli yerleşim"},"r":{"de":"Das Wichtigste ist groß. Zwischen den Teilen ist Platz. Man liest von oben nach unten.","es":"Lo más importante es grande. Hay espacio entre las partes. Se lee de arriba abajo.","pt":"O mais importante é grande. Há espaço entre as partes. Lê-se de cima para baixo.","ru":"Самое важное – крупно. Между частями есть пространство. Читают сверху вниз.","uk":"Найважливіше – великим шрифтом. Між частинами є місце. Читають згори вниз.","vi":"Điều quan trọng nhất viết to. Giữa các phần có khoảng trống. Đọc từ trên xuống dưới.","ar":"الأهم يُكتب بحجم كبير. توجد مسافة بين الأجزاء. نقرأ من الأعلى إلى الأسفل.","tr":"En önemli şey büyük yazılır. Bölümler arasında boşluk vardır. Yukarıdan aşağıya okunur."}},{"ic":"📣","n":{"de":"Absender und Aufforderung","es":"Remitente y llamada a la acción","pt":"Remetente e apelo à ação","ru":"Автор и призыв","uk":"Автор і заклик","vi":"Người làm và lời kêu gọi","ar":"الجهة المعلِنة والدعوة للتصرف","tr":"Hazırlayan ve çağrı"},"r":{"de":"Wer macht das Plakat? Und was sollen die Leser tun?","es":"¿Quién hace el cartel? ¿Y qué deben hacer los lectores?","pt":"Quem faz o cartaz? E o que devem fazer os leitores?","ru":"Кто сделал плакат? И что должны сделать читатели?","uk":"Хто зробив плакат? І що мають зробити читачі?","vi":"Ai làm áp phích này? Và người đọc nên làm gì?","ar":"من صنع الملصق؟ وماذا يجب أن يفعل القرّاء؟","tr":"Afişi kim hazırladı? Okuyanlar ne yapmalı?"}}],"U":{"title":{"de":"Plakat-Führerschein","es":"Carné de carteles","pt":"Carta de cartazes","ru":"Права на плакаты","uk":"Права на плакати","vi":"Bằng lái áp phích","ar":"رخصة الملصقات","tr":"Afiş ehliyeti"},"sub":{"de":"Wie macht man ein gutes Plakat?","es":"¿Cómo se hace un buen cartel?","pt":"Como se faz um bom cartaz?","ru":"Как сделать хороший плакат?","uk":"Як зробити гарний плакат?","vi":"Làm thế nào để có một áp phích đẹp?","ar":"كيف نصنع ملصقًا جيدًا؟","tr":"İyi bir afiş nasıl yapılır?"},"s1":{"de":"1 · Das schlechteste Plakat der Welt","es":"1 · El peor cartel del mundo","pt":"1 · O pior cartaz do mundo","ru":"1 · Самый плохой плакат в мире","uk":"1 · Найгірший плакат у світі","vi":"1 · Áp phích tệ nhất thế giới","ar":"1 · أسوأ ملصق في العالم","tr":"1 · Dünyanın en kötü afişi"},"s1t":{"de":"Tippe auf die Fehler. Es sind 6!","es":"Toca los errores. ¡Son 6!","pt":"Toque nos erros. São 6!","ru":"Нажми на ошибки. Их 6!","uk":"Натисни на помилки. Їх 6!","vi":"Chạm vào các lỗi. Có 6 lỗi!","ar":"المس الأخطاء. عددها 6!","tr":"Hatalara dokun. 6 tane var!"},"found":{"de":"Gefunden: {n} von 6","es":"Encontrados: {n} de 6","pt":"Encontrados: {n} de 6","ru":"Найдено: {n} из 6","uk":"Знайдено: {n} з 6","vi":"Đã tìm: {n}/6","ar":"تم العثور على {n} من 6","tr":"Bulunan: {n} / 6"},"all":{"de":"Alle 6 Fehler gefunden!","es":"¡Has encontrado los 6 errores!","pt":"Encontraste os 6 erros!","ru":"Все 6 ошибок найдены!","uk":"Усі 6 помилок знайдено!","vi":"Đã tìm đủ 6 lỗi!","ar":"وجدتَ كل الأخطاء الستة!","tr":"6 hatanın hepsini buldun!"},"better":{"de":"Besseres Plakat zeigen","es":"Mostrar el cartel mejor","pt":"Mostrar o cartaz melhor","ru":"Показать лучший плакат","uk":"Показати кращий плакат","vi":"Xem áp phích tốt hơn","ar":"عرض الملصق الأفضل","tr":"Daha iyi afişi göster"},"worse":{"de":"Schlechtes Plakat zeigen","es":"Mostrar el cartel malo","pt":"Mostrar o cartaz ruim","ru":"Показать плохой плакат","uk":"Показати поганий плакат","vi":"Xem áp phích tệ","ar":"عرض الملصق السيئ","tr":"Kötü afişi göster"},"s2":{"de":"2 · Die 6 Grundsätze","es":"2 · Los 6 principios","pt":"2 · Os 6 princípios","ru":"2 · 6 правил","uk":"2 · 6 правил","vi":"2 · 6 nguyên tắc","ar":"2 · المبادئ الستة","tr":"2 · 6 ilke"},"s3":{"de":"3 · Welches Plakat ist besser?","es":"3 · ¿Qué cartel es mejor?","pt":"3 · Qual cartaz é melhor?","ru":"3 · Какой плакат лучше?","uk":"3 · Який плакат кращий?","vi":"3 · Áp phích nào tốt hơn?","ar":"3 · أي ملصق أفضل؟","tr":"3 · Hangi afiş daha iyi?"},"s3t":{"de":"Tippe auf das bessere Plakat.","es":"Toca el cartel mejor.","pt":"Toque no cartaz melhor.","ru":"Нажми на лучший плакат.","uk":"Натисни на кращий плакат.","vi":"Chạm vào áp phích tốt hơn.","ar":"المس الملصق الأفضل.","tr":"Daha iyi afişe dokun."},"right":{"de":"Richtig!","es":"¡Correcto!","pt":"Certo!","ru":"Верно!","uk":"Правильно!","vi":"Đúng rồi!","ar":"صحيح!","tr":"Doğru!"},"wrong":{"de":"Nicht ganz.","es":"No exactamente.","pt":"Não exatamente.","ru":"Не совсем.","uk":"Не зовсім.","vi":"Chưa đúng.","ar":"ليس تمامًا.","tr":"Pek değil."},"next":{"de":"Weiter","es":"Siguiente","pt":"Seguinte","ru":"Дальше","uk":"Далі","vi":"Tiếp","ar":"التالي","tr":"Devam"},"rule":{"de":"Grundsatz","es":"Principio","pt":"Princípio","ru":"Правило","uk":"Правило","vi":"Nguyên tắc","ar":"المبدأ","tr":"İlke"},"score":{"de":"Punkte: {n} von 6","es":"Puntos: {n} de 6","pt":"Pontos: {n} de 6","ru":"Баллы: {n} из 6","uk":"Бали: {n} з 6","vi":"Điểm: {n}/6","ar":"النقاط: {n} من 6","tr":"Puan: {n} / 6"},"name":{"de":"Dein Name","es":"Tu nombre","pt":"O teu nome","ru":"Твоё имя","uk":"Твоє ім’я","vi":"Tên của bạn","ar":"اسمك","tr":"Adın"},"certP":{"de":"{name} kennt die 6 Grundsätze für gute Plakate.","es":"{name} conoce los 6 principios de un buen cartel.","pt":"{name} conhece os 6 princípios de um bom cartaz.","ru":"{name} знает 6 правил хорошего плаката.","uk":"{name} знає 6 правил гарного плаката.","vi":"{name} biết 6 nguyên tắc của một áp phích đẹp.","ar":"{name} يعرف المبادئ الستة للملصق الجيد.","tr":"{name} iyi bir afişin 6 ilkesini biliyor."},"fail":{"de":"Noch nicht bestanden. Ab 5 Punkten gibt es den Führerschein. Versuch es nochmal!","es":"Aún no aprobado. Desde 5 puntos recibes el carné. ¡Inténtalo otra vez!","pt":"Ainda não passou. A partir de 5 pontos recebes a carta. Tenta outra vez!","ru":"Пока не сдано. Права выдаются от 5 баллов. Попробуй ещё раз!","uk":"Ще не складено. Права видають від 5 балів. Спробуй ще раз!","vi":"Chưa đạt. Từ 5 điểm trở lên mới có bằng. Hãy thử lại!","ar":"لم تنجح بعد. الرخصة من 5 نقاط فأكثر. حاول مرة أخرى!","tr":"Henüz geçemedin. Ehliyet için en az 5 puan gerekir. Tekrar dene!"},"print":{"de":"Drucken","es":"Imprimir","pt":"Imprimir","ru":"Печать","uk":"Друк","vi":"In","ar":"طباعة","tr":"Yazdır"},"again":{"de":"Nochmal","es":"Otra vez","pt":"Outra vez","ru":"Ещё раз","uk":"Ще раз","vi":"Làm lại","ar":"مرة أخرى","tr":"Tekrar"},"chk":{"de":"Checkliste: Mein Plakat","es":"Lista de control: mi cartel","pt":"Lista de verificação: o meu cartaz","ru":"Чек-лист: мой плакат","uk":"Чек-лист: мій плакат","vi":"Danh sách kiểm tra: áp phích của tôi","ar":"قائمة التحقق: ملصقي","tr":"Kontrol listesi: Afişim"},"gw":{"de":"Gallery Walk: Bewertungsbogen","es":"Gallery Walk: hoja de evaluación","pt":"Gallery Walk: ficha de avaliação","ru":"Gallery Walk: лист оценки","uk":"Gallery Walk: аркуш оцінювання","vi":"Gallery Walk: phiếu đánh giá","ar":"جولة المعرض: ورقة التقييم","tr":"Galeri gezisi: değerlendirme formu"},"gwHow":{"de":"Gehe von Plakat zu Plakat. Schreibe 2, 1 oder 0 in das Feld.","es":"Ve de cartel en cartel. Escribe 2, 1 o 0 en la casilla.","pt":"Vai de cartaz em cartaz. Escreve 2, 1 ou 0 no campo.","ru":"Переходи от плаката к плакату. Запиши 2, 1 или 0 в клетку.","uk":"Переходь від плаката до плаката. Запиши 2, 1 або 0 у клітинку.","vi":"Đi từng áp phích một. Ghi 2, 1 hoặc 0 vào ô.","ar":"انتقل من ملصق إلى آخر. اكتب 2 أو 1 أو 0 في الخانة.","tr":"Afişten afişe git. Kutuya 2, 1 ya da 0 yaz."},"gwKey":{"de":"2 = ganz erfüllt · 1 = teilweise · 0 = fehlt","es":"2 = cumplido · 1 = en parte · 0 = falta","pt":"2 = cumprido · 1 = em parte · 0 = falta","ru":"2 = выполнено · 1 = частично · 0 = нет","uk":"2 = виконано · 1 = частково · 0 = немає","vi":"2 = đạt · 1 = một phần · 0 = thiếu","ar":"2 = محقق · 1 = جزئيًا · 0 = ناقص","tr":"2 = tamam · 1 = kısmen · 0 = eksik"},"poster":{"de":"Plakat","es":"Cartel","pt":"Cartaz","ru":"Плакат","uk":"Плакат","vi":"Áp phích","ar":"ملصق","tr":"Afiş"},"sum":{"de":"Summe","es":"Suma","pt":"Soma","ru":"Сумма","uk":"Сума","vi":"Tổng","ar":"المجموع","tr":"Toplam"},"good":{"de":"Das gefällt mir:","es":"Esto me gusta:","pt":"Isto agrada-me:","ru":"Мне нравится:","uk":"Мені подобається:","vi":"Tôi thích:","ar":"يعجبني:","tr":"Beğendiğim:"},"tip":{"de":"Mein Tipp:","es":"Mi consejo:","pt":"A minha dica:","ru":"Мой совет:","uk":"Моя порада:","vi":"Lời khuyên của tôi:","ar":"نصيحتي:","tr":"Önerim:"},"frame":{"de":"Ich sehe … · Das finde ich gut, weil … · Noch besser wäre …","es":"Veo … · Me gusta porque … · Sería aún mejor …","pt":"Vejo … · Gosto porque … · Ficaria ainda melhor …","ru":"Я вижу … · Мне нравится, потому что … · Было бы ещё лучше …","uk":"Я бачу … · Мені подобається, бо … · Було б ще краще …","vi":"Tôi thấy … · Tôi thích vì … · Sẽ còn tốt hơn nếu …","ar":"أرى … · يعجبني لأن … · سيكون أفضل لو …","tr":"Şunu görüyorum … · Beğendim çünkü … · Daha da iyisi …"},"grp":{"de":"Gruppe:","es":"Grupo:","pt":"Grupo:","ru":"Группа:","uk":"Група:","vi":"Nhóm:","ar":"المجموعة:","tr":"Grup:"},"topic":{"de":"Thema:","es":"Tema:","pt":"Tema:","ru":"Тема:","uk":"Тема:","vi":"Chủ đề:","ar":"الموضوع:","tr":"Konu:"},"sketch":{"de":"Skizze (A4): erst planen, dann gestalten","es":"Boceto (A4): primero planificar, luego diseñar","pt":"Esboço (A4): primeiro planear, depois criar","ru":"Эскиз (A4): сначала план, потом оформление","uk":"Ескіз (A4): спочатку план, потім оформлення","vi":"Phác thảo (A4): lên kế hoạch trước, làm sau","ar":"رسم أولي (A4): خطّط أولًا ثم صمّم","tr":"Taslak (A4): önce planla, sonra tasarla"},"ask":{"de":"Frage an mein Plakat:","es":"Pregunta para mi cartel:","pt":"Pergunta para o meu cartaz:","ru":"Вопрос к моему плакату:","uk":"Питання до мого плаката:","vi":"Câu hỏi cho áp phích của tôi:","ar":"سؤال لملصقي:","tr":"Afişime soru:"}}};
+var LANGS=['de'].concat(D.L);
+var lang=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q&&D.NAMES[q])return q;return localStorage.getItem('plakat_lang')||'de';}catch(e){return 'de';}})();
+var found={},score=0,qi=0,qs=[],answered=false,view=1,better=false,playerName='';
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fill(s,v){return String(s).replace(/\{(\w+)\}/g,function(m,k){return v&&v[k]!=null?v[k]:m;});}
+/* Deutsch + Übersetzung darunter */
+function tx(o,v,tag){var de=fill(o.de,v),h='<span>'+esc(de)+'</span>';
+  if(lang!=='de'&&o[lang])h+='<span class="tl"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(fill(o[lang],v))+'</span>';return h;}
+function tr(o,v){return lang!=='de'&&o[lang]?fill(o[lang],v):'';}
+
+/* ---------- Plakate (300 × 400, werden skaliert) ---------- */
+var TXT='Bei uns gibt es in dieser Woche ganz besonders viele leckere Äpfel Birnen und Bananen aus der Region die wir frisch geliefert bekommen haben und weil wir sie so gerne verkaufen möchten gibt es auf alle Sorten einen Preisnachlass den Sie unbedingt nutzen sollten weil das Obst nur begrenzt vorrätig ist und weil wir eine so große Auswahl haben dass wir sie hier gar nicht alle aufzählen können deshalb kommen Sie einfach vorbei und schauen Sie sich alles in Ruhe an wir beraten Sie auch gerne';
+function d(st,inner,extra){return '<div style="'+st+'"'+(extra||'')+'>'+inner+'</div>';}
+function poster(o){
+  o=Object.assign({tb:1,words:'few',img:1,col:'good',lay:'ok',cta:1},o||{});
+  var g=o.col==='good',bg=g?'#1f5c3a':'#ffe600',ac=g?'#ffd23f':'#ff2d95',wc=g?'#fff':'#00c8ff',tc='#fff',m=o.lay==='messy',h='';
+  var tsz=o.tb?34:11;
+  h+=d('left:0;top:'+(m?150:20)+'px;width:300px;text-align:center;font-weight:900;font-size:'+tsz+'px;color:'+(g?tc:'#fff')+';'+(m?'transform:rotate(-12deg);width:240px;left:40px;':''),'OBSTWOCHE');
+  if(o.img)h+=d('left:'+(m?190:0)+'px;top:'+(m?18:78)+'px;width:'+(m?100:300)+'px;text-align:center;font-size:'+(m?44:96)+'px;line-height:1;'+(m?'transform:rotate(22deg);':''),'🍎');
+  if(o.words==='few')h+=d('left:'+(m?4:0)+'px;top:'+(m?80:206)+'px;width:300px;text-align:center;font-size:21px;font-weight:700;line-height:1.35;color:'+wc+';'+(m?'transform:rotate(7deg);':''),'Frisch · Regional<br><span style="color:'+ac+'">Günstig</span>');
+  else h+=d('left:14px;top:'+(m?70:120)+'px;width:272px;font-size:8.5px;line-height:1.25;color:'+wc+';text-align:justify',TXT+' '+TXT.slice(0,160));
+  if(o.cta)h+=d('left:0;top:'+(m?318:300)+'px;width:300px;text-align:center;'+(m?'transform:rotate(-6deg);':''),'<span style="display:inline-block;background:'+ac+';color:'+(g?'#1f3a2a':'#fff')+';font-weight:800;font-size:19px;padding:6px 16px;border-radius:8px">Jetzt probieren!</span><div style="position:static;margin-top:8px;font-size:13px;color:'+(g?'#fff':'#444')+'">Frisch &amp; Fair · Mo–Sa 8–20 Uhr</div>');
+  return '<div class="pz" style="background:'+bg+'">'+h+'</div>';
+}
+function badPoster(){
+  var h='';
+  h+=d('left:14px;top:12px;font-size:12px;color:#c4c4c4;padding:4px','aktion diese woche bei uns',' class="hot" data-g="0"');
+  h+=d('right:10px;top:10px;width:40px;height:32px;border:1px dashed #bbb;font-size:8px;color:#bbb;text-align:center;line-height:32px','Bild?',' class="hot" data-g="2"');
+  h+=d('left:12px;top:52px;width:276px;height:134px;font-size:7px;line-height:1.2;color:#333;text-align:justify;overflow:hidden',TXT+' '+TXT,' class="hot" data-g="1"');
+  h+=d('left:12px;top:192px;width:276px;background:#00e5ff;font-weight:800;font-size:19px;line-height:1.25;padding:4px 6px','<span style="color:#ffeb3b">Äpfel</span> <span style="color:#ff4081">Birnen</span><br><span style="color:#76ff03">Bananen</span> <span style="color:#fff">Orangen</span> <span style="color:#7c4dff">Trauben</span>',' class="hot" data-g="3"');
+  h+=d('left:28px;top:262px;width:260px;height:70px','',' class="hot" data-g="4"');
+  h+=d('left:22px;top:268px;font:900 20px \'Comic Sans MS\',cursive;color:#e53935;transform:rotate(-14deg);pointer-events:none;white-space:nowrap','NUR DIESE WOCHE!!!');
+  h+=d('left:150px;top:288px;font:italic 800 26px Georgia,serif;color:#2e7d32;transform:rotate(9deg);pointer-events:none;white-space:nowrap','-20 %');
+  h+=d('left:12px;top:348px;width:276px;height:40px;border:1px dashed #ddd;font-size:14px;color:#ddd;text-align:center;line-height:38px','…',' class="hot" data-g="5"');
+  return '<div class="pz">'+h+'</div>';
+}
+function fit(){document.querySelectorAll('.pwrap').forEach(function(w){var p=w.firstElementChild;if(!p)return;var s=w.clientWidth/300;p.style.transform='scale('+s+')';w.style.height=(400*s)+'px';});}
+window.addEventListener('resize',fit);
+
+/* ---------- Kopf, Tabs ---------- */
+function head(){
+  document.documentElement.lang=lang;
+  document.getElementById('t_title').innerHTML='🪪 '+esc(D.U.title.de)+(lang!=='de'?'<span class="tl" style="color:#c9d4f0;font-size:.55em"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(D.U.title[lang])+'</span>':'');
+  document.getElementById('t_sub').textContent=D.U.sub.de+(lang!=='de'?' · '+D.U.sub[lang]:'');
+  document.getElementById('langs').innerHTML=LANGS.map(function(c){return '<button data-l="'+c+'" class="'+(c===lang?'on':'')+'">'+D.FLAG[c]+' '+esc(D.NAMES[c])+'</button>';}).join('');
+  var T=[['s1',1],['s2',2],['s3',3]];
+  document.getElementById('tabs').innerHTML=T.map(function(t){var o=D.U[t[0]];return '<button data-v="'+t[1]+'" class="'+(view===t[1]?'on':'')+'">'+esc(o.de.replace(/^\d · /,''))+(lang!=='de'?'<span class="tl"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(o[lang].replace(/^\d · /,''))+'</span>':'')+'</button>';}).join('');
+  [1,2,3].forEach(function(i){document.getElementById('sec'+i).hidden=(i!==view);});
+}
+
+/* ---------- 1 · Fehlersuche ---------- */
+function sec1(){
+  var n=Object.keys(found).length,all=n===6,s=document.getElementById('sec1');
+  var cards=Object.keys(found).map(Number).sort(function(a,b){return found[a]-found[b];}).reverse().map(function(i){var g=D.G[i];
+    return '<div class="fcard"><b>✔ '+esc(D.U.rule.de)+' '+(i+1)+': '+esc(g.n.de)+'</b>'+esc(g.r.de)+(lang!=='de'?'<span class="tl"'+(lang==='ar'?' dir="rtl"':'')+'><b>'+esc(D.U.rule[lang])+' '+(i+1)+': '+esc(g.n[lang])+'</b> – '+esc(g.r[lang])+'</span>':'')+'</div>';}).join('');
+  s.innerHTML='<h2>'+tx(D.U.s1)+'</h2><p class="hint">'+tx(D.U.s1t)+'</p>'+
+   '<div class="row"><div style="flex:1 1 300px"><div class="pwrap" id="pw1">'+(better?poster():badPoster())+'</div>'+
+   (all?'<div class="btns" style="justify-content:center"><button class="btn gold" id="tog">'+tx(better?D.U.worse:D.U.better)+'</button></div>':'')+'</div>'+
+   '<div class="side"><div class="counter">'+(all?'🎉 '+tx(D.U.all):tx(D.U.found,{n:n}))+'</div>'+cards+
+   (all?'<div class="btns"><button class="btn" data-v="2">'+tx(D.U.next)+'</button></div>':'')+'</div></div>';
+  if(!better)Object.keys(found).forEach(function(i){var e=s.querySelector('.hot[data-g="'+i+'"]');if(e)e.classList.add('found');});
+  fit();
+}
+document.getElementById('sec1').addEventListener('click',function(e){
+  var h=e.target.closest('.hot');
+  if(h){var i=+h.dataset.g;if(found[i]==null){found[i]=Object.keys(found).length+1;sec1();}return;}
+  if(e.target.closest('#tog')){better=!better;sec1();return;}
+  var v=e.target.closest('[data-v]');if(v){go(+v.dataset.v);return;}
+  if(e.target.closest('.pz')&&!better){var p=e.target.closest('.pz');}
+});
+
+/* ---------- 2 · Die 6 Grundsätze ---------- */
+function sec2(){
+  var s=document.getElementById('sec2');
+  s.innerHTML='<h2>'+tx(D.U.s2)+'</h2>'+D.G.map(function(g,i){
+    return '<div class="gcard"><div class="ic" aria-hidden="true">'+g.ic+'<small>'+(i+1)+'</small></div><div><h3>'+tx(g.n)+'</h3>'+tx(g.r)+'</div></div>';}).join('')+
+   '<div class="btns"><button class="btn" data-v="3">'+tx(D.U.next)+'</button></div>';
+}
+document.getElementById('sec2').addEventListener('click',function(e){var v=e.target.closest('[data-v]');if(v)go(+v.dataset.v);});
+
+/* ---------- 3 · Quiz + Führerschein ---------- */
+var PAIRS=[{g:0,bad:{tb:0}},{g:1,bad:{words:'many'}},{g:2,bad:{img:0}},{g:3,bad:{col:'bad'}},{g:4,bad:{lay:'messy'}},{g:5,bad:{cta:0}}];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function newQuiz(){qs=shuffle(PAIRS.slice()).map(function(p){return {g:p.g,bad:p.bad,flip:Math.random()<.5};});qi=0;score=0;answered=false;}
+function sec3(){
+  var s=document.getElementById('sec3');
+  if(!qs.length)newQuiz();
+  if(qi>=qs.length){return end(s);}
+  var q=qs[qi],A=q.flip?poster(q.bad):poster(),B=q.flip?poster():poster(q.bad);
+  s.innerHTML='<h2>'+tx(D.U.s3)+'</h2><p class="hint">'+tx(D.U.s3t)+'</p>'+
+   '<div class="prog"><i style="width:'+Math.round(100*qi/6)+'%"></i></div>'+
+   '<div class="pair"><button class="opt" data-s="0" '+(answered?'disabled':'')+'><div class="pwrap">'+A+'</div></button><button class="opt" data-s="1" '+(answered?'disabled':'')+'><div class="pwrap">'+B+'</div></button></div>'+
+   '<div id="fb"></div>';
+  fit();
+  if(answered){
+    var goodSide=q.flip?1:0;
+    s.querySelectorAll('.opt').forEach(function(b){var side=+b.dataset.s;b.classList.add(side===goodSide?'right':'wrong');});
+    var ok=answered==='ok',g=D.G[q.g];
+    document.getElementById('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'✔ ':'✘ ')+tx(ok?D.U.right:D.U.wrong)+'</b><br><b>'+esc(D.U.rule.de)+' '+(q.g+1)+': '+esc(g.n.de)+'</b> – '+esc(g.r.de)+(lang!=='de'?'<span class="tl"'+(lang==='ar'?' dir="rtl"':'')+'>'+esc(D.U.rule[lang])+' '+(q.g+1)+': '+esc(g.n[lang])+' – '+esc(g.r[lang])+'</span>':'')+'</div><div class="btns"><button class="btn" id="nx">'+tx(D.U.next)+'</button></div>';
+  }
+}
+function end(s){
+  var ok=score>=5;
+  s.innerHTML='<h2>'+tx(D.U.s3)+'</h2><div class="prog"><i style="width:100%"></i></div><p class="counter">'+tx(D.U.score,{n:score})+'</p>'+
+   '<div id="certbox">'+(ok?
+    '<label for="nm">'+tx(D.U.name)+'</label><input class="nm" id="nm" maxlength="40" autocomplete="off" value="'+esc(playerName)+'">'+
+    '<div class="cert"><div class="big">🪪</div><h3>'+esc(D.U.title.de)+'</h3>'+(lang!=='de'?'<div class="tl"'+(lang==='ar'?' dir="rtl"':'')+' style="font-size:1.1em">'+esc(D.U.title[lang])+'</div>':'')+
+    '<p style="margin:10px 0 0;font-size:20px"><b id="cn">'+esc(playerName||'…')+'</b></p><p style="margin:4px 0 0">'+esc(fill(D.U.certP.de,{name:playerName||'…'}))+'</p>'+(lang!=='de'?'<p class="tl" '+(lang==='ar'?'dir="rtl"':'')+'>'+esc(fill(D.U.certP[lang],{name:playerName||'…'}))+'</p>':'')+
+    '<p style="margin:10px 0 0;font-size:34px">⭐'+(score===6?'⭐':'')+'</p></div>':
+    '<div class="fb no">'+tx(D.U.fail)+'</div>')+
+   '<div class="btns">'+(ok?'<button class="btn gold" id="pr">🖨️ '+tx(D.U.print)+'</button>':'')+'<button class="btn" id="again">↻ '+tx(D.U.again)+'</button></div></div>';
+}
+document.getElementById('sec3').addEventListener('click',function(e){
+  var o=e.target.closest('.opt');
+  if(o&&!answered){var q=qs[qi],goodSide=q.flip?1:0;var ok=(+o.dataset.s===goodSide);if(ok)score++;answered=ok?'ok':'no';sec3();return;}
+  if(e.target.closest('#nx')){qi++;answered=false;sec3();return;}
+  if(e.target.closest('#again')){newQuiz();sec3();return;}
+  if(e.target.closest('#pr')){window.print();return;}
+});
+document.getElementById('sec3').addEventListener('input',function(e){
+  if(e.target.id==='nm'){playerName=e.target.value;var c=document.getElementById('cn');if(c)c.textContent=playerName||'…';
+    var ps=document.querySelectorAll('.cert p');if(ps[1])ps[1].textContent=fill(D.U.certP.de,{name:playerName||'…'});if(ps[2])ps[2].textContent=fill(D.U.certP[lang]||'',{name:playerName||'…'});}
+});
+
+/* ---------- Steuerung ---------- */
+function go(v){view=v;render();window.scrollTo(0,0);}
+function render(){head();sec1();sec2();sec3();fit();}
+document.getElementById('langs').addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('plakat_lang',lang);}catch(x){}render();});
+document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)go(+b.dataset.v);});
+render();
+</script>
+</body>
+</html>
