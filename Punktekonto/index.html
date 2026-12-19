@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mein Punktekonto</title>
+<style>
+:root{--navy:#13275a;--blau:#2a5bd7;--gruen:#1b7a3a;--gelb:#b26a00;--rot:#b3261e;--grau:#5b6478;--hell:#f2f5fc;--linie:#d6dcea}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#f7f8fb}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{margin:0;font-size:22px;flex:1;min-width:180px}
+.sprachen{display:flex;flex-wrap:wrap;gap:6px}
+.sprachen button{border:1px solid #fff6;background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:15px;font-weight:700;cursor:pointer;min-height:36px}
+.sprachen button[aria-pressed=true]{background:#fff;color:var(--navy)}
+main{max-width:720px;margin:0 auto;padding:16px}
+.karte{background:#fff;border:1px solid var(--linie);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 8px;color:var(--navy)}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #9aa6c4;border-radius:10px;background:#fff}
+input.code{font-size:28px;letter-spacing:.15em;text-transform:uppercase;text-align:center;font-weight:800}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:700 17px system-ui,Arial,sans-serif;cursor:pointer;min-height:46px}
+.btn.zweit{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn.klein{padding:6px 12px;font-size:14px;min-height:34px}
+.hinweis{color:var(--grau);font-size:15px;margin:6px 0 0}
+.fehler{color:var(--rot);font-weight:700;margin-top:10px}
+.cb{display:flex;align-items:center;gap:8px;font-weight:400;margin:14px 0}.cb input{width:22px;height:22px}
+.gesamt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gesamt .zahl{font-size:42px;font-weight:800;color:var(--navy);line-height:1}
+.gesamt .von{font-size:20px;color:var(--grau)}
+.balken{height:16px;background:#e8ebf3;border-radius:8px;overflow:hidden;margin:8px 0}
+.balken i{display:block;height:100%;border-radius:8px;background:var(--gruen)}
+.kat{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.kat b{font-size:17px}.kat .p{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.kat .balken{grid-column:1/-1;margin:2px 0 4px;height:12px}
+details{border-top:1px solid var(--linie);padding:8px 0}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+.zeile{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--linie);font-size:16px}
+.zeile:last-child{border-bottom:0}.zeile .d{color:var(--grau);font-size:13px;display:block}
+.zeile .p{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eigen{background:var(--hell);border-radius:12px;padding:10px 12px;margin:8px 0}
+.eigen .k{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.leer{color:var(--grau);padding:6px 0}
+.stand{color:var(--grau);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+[dir=rtl] .zeile,[dir=rtl] .kat,[dir=rtl] .gesamt{direction:rtl}
+@media print{header,.btn,.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<header><h1 id="t_title">Mein Punktekonto</h1><div class="sprachen" id="sp" role="group" aria-label="Sprache / Language"></div></header>
+<main>
+  <div class="karte" id="login">
+    <h2 id="t_code">Dein Code</h2>
+    <p class="hinweis" id="t_codeHint"></p>
+    <form id="lf" autocomplete="off">
+      <input class="code" id="code" maxlength="12" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-labelledby="t_code" placeholder="K7M2QX">
+      <label class="cb"><input type="checkbox" id="merken"><span id="t_remember"></span></label>
+      <button class="btn" type="submit" id="t_open"></button>
+      <div class="fehler" id="lerr" role="alert"></div>
+    </form>
+  </div>
+  <div id="konto" hidden></div>
+</main>
+<script>
+(function(){
+"use strict";
+var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
+var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+var KATS=['arbeitsblatt','spiel','situation','praesentation','fachgespraech'];
+var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand'];
+var NAMEN={de:'DE',en:'EN',ar:'AR',vi:'VI',pt:'PT',es:'ES',uk:'UK',ru:'RU',tr:'TR'};
+var TX={
+de:['Mein Punktekonto','Dein Code','Den Code hast du von deiner Lehrerin bekommen.','Öffnen','Auf diesem Gerät merken','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','Hallo','Gesamt','Punkte','Arbeitsblätter','Digitale Lernspiele','Lernsituationen','Präsentationen','Fachgespräche','Noch keine Punkte.','Meine eigenen Einträge','Hier kannst du selbst etwas eintragen, zum Beispiel was du geschafft hast oder was du noch nachholen willst. Diese Einträge zählen nicht für die Punkte.','Was möchtest du eintragen?','Notiz (freiwillig)','Meine Schätzung in Punkten (freiwillig)','Eintragen','Löschen','Abmelden','Aktualisieren','Nur du siehst dein Konto – mit deinem Code. Gib ihn nicht weiter.','Bitte schreibe zuerst, was du eintragen willst.','Noch keine eigenen Einträge.','von','Stand'],
+en:['My points account','Your code','You got the code from your teacher.','Open','Remember on this device','Code not found. Check the letters and numbers.','No connection. Please try again.','Hello','Total','Points','Worksheets','Digital learning games','Learning situations','Presentations','Expert talks','No points yet.','My own entries','You can add something yourself here, for example what you have finished or what you still want to catch up on. These entries do not count towards your points.','What do you want to enter?','Note (optional)','My own estimate in points (optional)','Add','Delete','Log out','Refresh','Only you can see your account – with your code. Do not share it.','Please write what you want to enter first.','No own entries yet.','of','Updated'],
+ar:['رصيد نقاطي','رمزك','حصلت على الرمز من معلّمتك.','فتح','تذكّر هذا الجهاز','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','مرحبًا','المجموع','نقاط','أوراق العمل','ألعاب التعلّم الرقمية','مواقف التعلّم','العروض التقديمية','المحادثات المهنية','لا توجد نقاط بعد.','إدخالاتي الخاصة','يمكنك هنا أن تكتب شيئًا بنفسك، مثلًا ما أنجزته أو ما تريد تعويضه. هذه الإدخالات لا تُحسب ضمن النقاط.','ماذا تريد أن تسجّل؟','ملاحظة (اختياري)','تقديري بالنقاط (اختياري)','إضافة','حذف','تسجيل الخروج','تحديث','أنت وحدك ترى حسابك – برمزك. لا تعطِه لأحد.','اكتب أولًا ما تريد تسجيله.','لا توجد إدخالات خاصة بعد.','من','آخر تحديث'],
+vi:['Tài khoản điểm của tôi','Mã của bạn','Bạn nhận mã này từ cô giáo.','Mở','Nhớ trên thiết bị này','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','Xin chào','Tổng','Điểm','Phiếu bài tập','Trò chơi học tập kỹ thuật số','Tình huống học tập','Bài thuyết trình','Trao đổi chuyên môn','Chưa có điểm.','Mục tự ghi của tôi','Ở đây bạn có thể tự ghi, ví dụ bạn đã hoàn thành gì hoặc còn muốn học bù gì. Các mục này không được tính vào điểm.','Bạn muốn ghi gì?','Ghi chú (không bắt buộc)','Điểm tự ước lượng (không bắt buộc)','Ghi','Xóa','Đăng xuất','Làm mới','Chỉ mình bạn xem được tài khoản của bạn – bằng mã. Đừng cho người khác.','Hãy viết trước điều bạn muốn ghi.','Chưa có mục tự ghi.','trên','Cập nhật'],
+pt:['A minha conta de pontos','O teu código','Recebeste o código da tua professora.','Abrir','Lembrar neste dispositivo','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','Olá','Total','Pontos','Fichas de trabalho','Jogos de aprendizagem digitais','Situações de aprendizagem','Apresentações','Conversas técnicas','Ainda sem pontos.','As minhas entradas','Aqui podes escrever algo tu mesmo, por exemplo o que já fizeste ou o que ainda queres recuperar. Estas entradas não contam para os pontos.','O que queres registar?','Nota (opcional)','A minha estimativa em pontos (opcional)','Registar','Apagar','Terminar sessão','Atualizar','Só tu vês a tua conta – com o teu código. Não o partilhes.','Escreve primeiro o que queres registar.','Ainda sem entradas próprias.','de','Atualizado'],
+es:['Mi cuenta de puntos','Tu código','Recibiste el código de tu profesora.','Abrir','Recordar en este dispositivo','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','Hola','Total','Puntos','Fichas de trabajo','Juegos de aprendizaje digitales','Situaciones de aprendizaje','Presentaciones','Conversaciones profesionales','Todavía no hay puntos.','Mis propias anotaciones','Aquí puedes anotar algo tú mismo, por ejemplo lo que has terminado o lo que todavía quieres recuperar. Estas anotaciones no cuentan para los puntos.','¿Qué quieres anotar?','Nota (opcional)','Mi estimación en puntos (opcional)','Anotar','Borrar','Cerrar sesión','Actualizar','Solo tú ves tu cuenta, con tu código. No lo compartas.','Escribe primero lo que quieres anotar.','Todavía no hay anotaciones propias.','de','Actualizado'],
+uk:['Мій рахунок балів','Твій код','Код ти отримав(ла) від вчительки.','Відкрити','Запам’ятати на цьому пристрої','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','Привіт','Разом','Бали','Робочі аркуші','Цифрові навчальні ігри','Навчальні ситуації','Презентації','Фахові розмови','Балів ще немає.','Мої власні записи','Тут ти можеш сам(а) щось записати, наприклад що ти вже зробив(ла) або що ще хочеш надолужити. Ці записи не враховуються в балах.','Що ти хочеш записати?','Нотатка (необов’язково)','Моя оцінка в балах (необов’язково)','Записати','Видалити','Вийти','Оновити','Лише ти бачиш свій рахунок – за своїм кодом. Нікому його не давай.','Спочатку напиши, що хочеш записати.','Власних записів ще немає.','з','Оновлено'],
+ru:['Мой счёт баллов','Твой код','Код ты получил(а) от учительницы.','Открыть','Запомнить на этом устройстве','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','Привет','Всего','Баллы','Рабочие листы','Цифровые учебные игры','Учебные ситуации','Презентации','Профессиональные беседы','Баллов пока нет.','Мои собственные записи','Здесь ты можешь сам(а) что-то записать, например что ты уже сделал(а) или что ещё хочешь наверстать. Эти записи не учитываются в баллах.','Что ты хочешь записать?','Заметка (по желанию)','Моя оценка в баллах (по желанию)','Записать','Удалить','Выйти','Обновить','Только ты видишь свой счёт – по своему коду. Не передавай его другим.','Сначала напиши, что хочешь записать.','Собственных записей пока нет.','из','Обновлено'],
+tr:['Puan hesabım','Kodun','Kodu öğretmeninden aldın.','Aç','Bu cihazda hatırla','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','Merhaba','Toplam','Puan','Çalışma kâğıtları','Dijital öğrenme oyunları','Öğrenme durumları','Sunumlar','Meslek sohbetleri','Henüz puan yok.','Kendi kayıtlarım','Burada kendin bir şey yazabilirsin, örneğin neyi bitirdiğini ya da neyi telafi etmek istediğini. Bu kayıtlar puana sayılmaz.','Ne kaydetmek istiyorsun?','Not (isteğe bağlı)','Puan tahminim (isteğe bağlı)','Kaydet','Sil','Çıkış yap','Yenile','Hesabını yalnızca sen görürsün – koduyla. Kimseye verme.','Önce ne kaydetmek istediğini yaz.','Henüz kendi kaydın yok.','/','Güncel']
+};
+var $=function(i){return document.getElementById(i);};
+var lang='de',code='',konto=null;
+try{var sl=localStorage.getItem('pkLang');if(sl&&TX[sl])lang=sl;}catch(e){}
+function t(k){return TX[lang][K.indexOf(k)];}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function zahl(n){n=Math.round(Number(n)*100)/100;return String(n).replace('.',',');}
+function datum(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString(lang==='de'?'de-DE':lang,{day:'2-digit',month:'2-digit',year:'2-digit'});}
+
+function rpc(name,body){
+  return fetch(SB_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+}
+function statisch(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title=t('title');
+  $('t_title').textContent=t('title');$('t_code').textContent=t('code');$('t_codeHint').textContent=t('codeHint');
+  $('t_remember').textContent=t('remember');$('t_open').textContent=t('open');
+  $('sp').innerHTML=Object.keys(NAMEN).map(function(l){return '<button type="button" data-l="'+l+'" aria-pressed="'+(l===lang)+'">'+NAMEN[l]+'</button>';}).join('');
+}
+$('sp').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-l]');if(!b)return;
+  lang=b.dataset.l;try{localStorage.setItem('pkLang',lang);}catch(x){}
+  statisch();$('lerr').textContent='';if(konto)zeichne();
+});
+
+function summe(liste){var p=0,m=0,hatMax=true;liste.forEach(function(e){p+=Number(e.punkte)||0;if(e.max!=null)m+=Number(e.max);else hatMax=false;});return {p:p,m:hatMax&&liste.length?m:null};}
+function balken(s){var pr=s.m?Math.min(100,Math.round(s.p/s.m*100)):0;return '<div class="balken" aria-hidden="true"><i style="width:'+pr+'%"></i></div>';}
+function pktText(s){return '<span class="p">'+zahl(s.p)+(s.m!=null?' '+t('of')+' '+zahl(s.m):'')+'</span>';}
+
+function zeichne(){
+  var k=konto,alle=k.eintraege||[],g=summe(alle);
+  var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
+  h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
+  h+='<div class="karte">';
+  KATS.forEach(function(c){
+    var li=alle.filter(function(e){return e.kategorie===c;}),s=summe(li);
+    h+='<details'+(li.length?'':' class="leerkat"')+'><summary><span class="kat"><b>'+esc(t('c_'+c))+'</b>'+pktText(s)+balken(s).replace('<div class="balken"','<div class="balken"')+'</span></summary>';
+    if(!li.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
+    li.forEach(function(e){h+='<div class="zeile"><span>'+esc(e.titel)+'<span class="d">'+datum(e.datum)+'</span></span><span class="p">'+zahl(e.punkte)+(e.max!=null?' / '+zahl(e.max):'')+'</span></div>';});
+    h+='</details>';
+  });
+  h+='</div>';
+  h+='<div class="karte"><h2>'+esc(t('own'))+'</h2><p class="hinweis">'+esc(t('ownHint'))+'</p><div id="eigenliste">';
+  var eg=k.eigene||[];
+  if(!eg.length)h+='<div class="leer">'+esc(t('noOwn'))+'</div>';
+  eg.forEach(function(e){h+='<div class="eigen"><div class="k"><div><b>'+esc(e.titel)+'</b>'+(e.punkte!=null?' · '+zahl(e.punkte)+' '+esc(t('pts')):'')+'<span class="d" style="display:block;font-size:13px;color:var(--grau)">'+datum(e.erstellt)+'</span>'+(e.notiz?'<div>'+esc(e.notiz)+'</div>':'')+'</div><button class="btn klein zweit" data-del="'+esc(e.id)+'">'+esc(t('del'))+'</button></div></div>';});
+  h+='</div><form id="ef"><label for="e_t">'+esc(t('what'))+'</label><input id="e_t" maxlength="120">'+
+     '<label for="e_n">'+esc(t('note'))+'</label><textarea id="e_n" rows="2" maxlength="500"></textarea>'+
+     '<label for="e_p">'+esc(t('est'))+'</label><input id="e_p" type="number" min="0" max="1000" step="0.5" inputmode="decimal">'+
+     '<div style="margin-top:12px"><button class="btn" type="submit">'+esc(t('add'))+'</button></div><div class="fehler" id="eerr" role="alert"></div></form></div>';
+  h+='<p class="hinweis no-print">🔒 '+esc(t('secret'))+'</p>';
+  var offen={};document.querySelectorAll('#konto details[open]').forEach(function(d){offen[d.querySelector('b').textContent]=1;});
+  $('konto').innerHTML=h;$('konto').hidden=false;$('login').hidden=true;
+  document.querySelectorAll('#konto details').forEach(function(d){if(offen[d.querySelector('b').textContent])d.open=true;});
+  $('neu').onclick=function(){laden();};
+  $('aus').onclick=abmelden;
+  $('ef').onsubmit=function(ev){
+    ev.preventDefault();
+    var ti=$('e_t').value.trim();
+    if(!ti){$('eerr').textContent=t('empty');return;}
+    var p=$('e_p').value===''?null:Number($('e_p').value);
+    rpc('pk_eigen_neu',{p_code:code,p_titel:ti,p_notiz:$('e_n').value.trim(),p_punkte:p}).then(function(){laden(true);}).catch(function(){$('eerr').textContent=t('net');});
+  };
+  $('eigenliste').onclick=function(ev){
+    var b=ev.target.closest('button[data-del]');if(!b)return;
+    rpc('pk_eigen_loeschen',{p_code:code,p_id:b.dataset.del}).then(function(){laden(true);}).catch(function(){});
+  };
+}
+function laden(still){
+  return rpc('pk_konto',{p_code:code}).then(function(j){
+    if(!j){if(!still)$('lerr').textContent=t('wrong');abmelden(true);if(!still)$('lerr').textContent=t('wrong');return;}
+    konto=j;zeichne();
+  }).catch(function(){if($('login').hidden){alert(t('net'));}else{$('lerr').textContent=t('net');}});
+}
+function abmelden(leise){
+  konto=null;code='';try{localStorage.removeItem('pkCode');}catch(e){}
+  $('konto').hidden=true;$('konto').innerHTML='';$('login').hidden=false;if(leise!==true)$('lerr').textContent='';
+}
+$('lf').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!c){$('lerr').textContent=t('wrong');return;}
+  code=c;$('lerr').textContent='';
+  laden().then(function(){
+    if(konto){try{if($('merken').checked)localStorage.setItem('pkCode',code);else localStorage.removeItem('pkCode');}catch(e){}}
+  });
+});
+statisch();
+try{var gc=localStorage.getItem('pkCode');if(gc){code=gc;$('merken').checked=true;laden(true);}}catch(e){}
+})();
+</script>
+</body>
+</html>

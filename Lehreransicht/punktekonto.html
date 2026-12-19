@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lehreransicht – Punktekonto</title>
+<style>
+:root{--navy:#13275a;--rot:#b3261e;--gelb:#b26a00;--gruen:#1b7a3a;--grau:#5b6478;--hell:#f2f5fc;--linie:#d6dcea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#f7f8fb}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;flex:1}
+header a{color:#fff;font-size:14px}
+header button{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+main{max-width:1150px;margin:0 auto;padding:18px}
+.karte{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.login{max-width:380px;margin:60px auto}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #9aa6c4;border-radius:8px;background:#fff}
+.login input{width:100%}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.btn.zweit{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn.rot{background:var(--rot)}
+.btn.klein{padding:5px 10px;font-size:13px}
+.leiste{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.leiste label{margin:0;display:flex;flex-direction:column;gap:4px;color:var(--grau);font-size:13px}
+.fehler{color:var(--rot);font-weight:600;margin-top:10px}.ok{color:var(--gruen);font-weight:600}
+h2{font-size:18px;margin:0 0 10px;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--grau)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.1em}
+.leer{color:var(--grau);padding:18px 0;text-align:center}
+.sam input[type=number]{width:90px}
+.hinweis{color:var(--grau);font-size:13px;margin:6px 0}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.kk{border:2px dashed #888;border-radius:10px;padding:12px;text-align:center;page-break-inside:avoid}
+.kk .c{font:800 30px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em;margin:6px 0;color:var(--navy)}
+.kk small{color:var(--grau)}
+.zeile{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--linie);align-items:center}
+.eigen{background:var(--hell);border-radius:10px;padding:8px 10px;margin:6px 0}
+[hidden]{display:none!important}
+@media print{header,.leiste,.nodruck,.btn{display:none!important}body{background:#fff}main{padding:0}.karte{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><h1>🎯 Lehreransicht – Punktekonto</h1><a href="index.html">Selbsttests</a><span id="wer"></span><button id="neu" hidden>Neu laden</button><button id="abmelden" hidden>Abmelden</button></header>
+<main id="app"></main>
+<script>
+(function(){
+"use strict";
+var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
+var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+var KLASSEN=['V26/1','V26/2','V26/4'];
+var KATS=[['arbeitsblatt','Arbeitsblätter'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche']];
+var SITE='https://at654.github.io/Tafelbild/Punktekonto/';
+var app=document.getElementById('app');
+var sitzung=null,S=[],E=[],G=[],klasse=KLASSEN[0],ansicht={typ:'liste'};
+try{sitzung=JSON.parse(sessionStorage.getItem('lvSitzung')||'null');}catch(e){}
+try{var kk=localStorage.getItem('pkKlasse');if(kk&&KLASSEN.indexOf(kk)>=0)klasse=kk;}catch(e){}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function zahl(n){n=Math.round(Number(n)*100)/100;return String(n).replace('.',',');}
+function num(s){var n=Number(String(s).replace(',','.'));return String(s).trim()===''||isNaN(n)?null:n;}
+function datum(s){return new Date(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});}
+function heute(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function katName(c){for(var i=0;i<KATS.length;i++)if(KATS[i][0]===c)return KATS[i][1];return c;}
+function neuCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6),c='';crypto.getRandomValues(b);for(var i=0;i<6;i++)c+=a[b[i]%a.length];return c;}
+
+/* ---------- Anmeldung (gleiche Sitzung wie Lehreransicht Selbsttests) ---------- */
+function zeigeLogin(meldung){
+  document.getElementById('abmelden').hidden=true;document.getElementById('neu').hidden=true;document.getElementById('wer').textContent='';
+  app.innerHTML='<div class="karte login"><h2>Anmelden</h2><form id="lf"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" required><label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required><div style="margin-top:16px"><button class="btn" type="submit">Anmelden</button></div><div class="fehler" id="lerr">'+esc(meldung||'')+'</div></form></div>';
+  document.getElementById('lf').addEventListener('submit',function(ev){
+    ev.preventDefault();var b=this.querySelector('button');b.disabled=true;
+    fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+    .then(function(j){sitzung={token:j.access_token,refresh:j.refresh_token,email:j.user&&j.user.email};speichere();laden();})
+    .catch(function(){b.disabled=false;document.getElementById('lerr').textContent='Anmeldung fehlgeschlagen.';});
+  });
+}
+function speichere(){try{sessionStorage.setItem('lvSitzung',JSON.stringify(sitzung));}catch(e){}}
+function erneuern(){return fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sitzung.refresh})}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){sitzung.token=j.access_token;sitzung.refresh=j.refresh_token;speichere();});}
+function api(pfad,opt,nochmal){
+  opt=opt||{};opt.headers=Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token},opt.headers||{});
+  return fetch(SB_URL+'/rest/v1/'+pfad,opt).then(function(r){
+    if(r.status===401&&!nochmal)return erneuern().then(function(){return api(pfad,opt,true);});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text().then(function(t){return t?JSON.parse(t):null;});
+  });
+}
+function post(tab,rows){return api(tab,{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(rows)});}
+function holeAlles(tab,order){
+  var alle=[],seite=0;
+  return new Promise(function(ok,fehl){(function hol(){
+    api(tab+'?select=*&order='+order,{headers:{'Range':(seite*1000)+'-'+(seite*1000+999)}}).then(function(r){alle=alle.concat(r);if(r.length===1000){seite++;hol();}else ok(alle);}).catch(fehl);
+  })();});
+}
+document.getElementById('abmelden').onclick=function(){
+  if(sitzung)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token}}).catch(function(){});
+  sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}zeigeLogin();
+};
+document.getElementById('neu').onclick=function(){laden();};
+
+function laden(){
+  document.getElementById('abmelden').hidden=false;document.getElementById('neu').hidden=false;
+  document.getElementById('wer').textContent=sitzung.email||'';
+  app.innerHTML='<p class="leer">Lade …</p>';
+  Promise.all([holeAlles('pk_schueler','kuerzel.asc'),holeAlles('pk_eintraege','datum.desc'),holeAlles('pk_eigene','erstellt.desc')]).then(function(r){
+    S=r[0];E=r[1];G=r[2];zeichne();
+  }).catch(function(err){
+    var einr=/42P01|404|HTTP 404/.test(String(err&&err.message));
+    sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}
+    zeigeLogin('Laden nicht möglich. Bitte neu anmelden – und prüfen, ob Punktekonto/setup.sql in Supabase ausgeführt wurde.');
+  });
+}
+
+/* ---------- Auswertung ---------- */
+function eintraegeVon(id){return E.filter(function(e){return e.schueler_id===id;});}
+function summenVon(id){
+  var s={gesamt:0,max:0,hatMax:true};KATS.forEach(function(k){s[k[0]]=0;});
+  eintraegeVon(id).forEach(function(e){s[e.kategorie]+=Number(e.punkte);s.gesamt+=Number(e.punkte);if(e.max_punkte!=null)s.max+=Number(e.max_punkte);});
+  return s;
+}
+function klassenSchueler(){return S.filter(function(s){return s.klasse===klasse;}).sort(function(a,b){return a.kuerzel.localeCompare(b.kuerzel,'de');});}
+function klassenWahl(){
+  return '<label>Klasse<select id="kl">'+KLASSEN.map(function(k){return '<option'+(k===klasse?' selected':'')+'>'+k+'</option>';}).join('')+'</select></label>';
+}
+function bindeKlasse(){var s=document.getElementById('kl');if(s)s.onchange=function(){klasse=this.value;try{localStorage.setItem('pkKlasse',klasse);}catch(e){}ansicht={typ:'liste'};zeichne();};}
+
+function zeichne(){
+  if(ansicht.typ==='schueler')return zeichneSchueler();
+  if(ansicht.typ==='sammel')return zeichneSammel();
+  if(ansicht.typ==='neu')return zeichneNeu();
+  if(ansicht.typ==='karten')return zeichneKarten();
+  var li=klassenSchueler();
+  var h='<div class="karte"><div class="leiste">'+klassenWahl()+
+    '<button class="btn" id="bsam"'+(li.length?'':' disabled')+'>＋ Punkte eintragen (ganze Klasse)</button>'+
+    '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
+    '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
+    '<button class="btn zweit" id="bcsv"'+(li.length?'':' disabled')+'>⬇ CSV</button></div>';
+  h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th>Code</th>'+KATS.map(function(k){return '<th class="num">'+esc(k[1])+'</th>';}).join('')+'<th class="num">Gesamt</th><th class="num">von</th></tr></thead><tbody>';
+  if(!li.length)h+='<tr><td colspan="9" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
+  li.forEach(function(s){var m=summenVon(s.id);
+    h+='<tr class="klick" data-id="'+esc(s.id)+'"><td><b>'+esc(s.kuerzel)+'</b></td><td class="code">'+esc(s.code)+'</td>'+KATS.map(function(k){return '<td class="num">'+zahl(m[k[0]])+'</td>';}).join('')+'<td class="num"><b>'+zahl(m.gesamt)+'</b></td><td class="num">'+(m.max?zahl(m.max):'–')+'</td></tr>';});
+  h+='</tbody></table></div><p class="hinweis">Schüler rufen ihr Konto unter <b>'+esc(SITE)+'</b> mit ihrem Code auf. Zeile anklicken = Einzelansicht.</p></div>';
+  app.innerHTML=h;bindeKlasse();
+  document.getElementById('bsam').onclick=function(){ansicht={typ:'sammel',kat:'arbeitsblatt',titel:'',max:'',datum:heute()};zeichne();};
+  document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
+  document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
+  document.getElementById('bcsv').onclick=csv;
+  Array.prototype.forEach.call(app.querySelectorAll('tr.klick'),function(tr){tr.onclick=function(){ansicht={typ:'schueler',id:tr.dataset.id};zeichne();};});
+}
+
+/* ---------- Sammel-Eintrag ---------- */
+function zeichneSammel(){
+  var li=klassenSchueler(),a=ansicht;
+  var h='<div class="karte sam"><h2>Punkte eintragen – '+esc(klasse)+'</h2><div class="leiste">'+
+    '<label>Bereich<select id="sk">'+KATS.map(function(k){return '<option value="'+k[0]+'"'+(a.kat===k[0]?' selected':'')+'>'+esc(k[1])+'</option>';}).join('')+'</select></label>'+
+    '<label>Titel (z. B. „Arbeitsblatt LF1 M3“)<input id="st" value="'+esc(a.titel)+'" maxlength="120" style="min-width:260px"></label>'+
+    '<label>Höchstpunkte<input id="sm" type="text" inputmode="decimal" value="'+esc(a.max)+'" style="width:90px"></label>'+
+    '<label>Datum<input id="sd" type="date" value="'+esc(a.datum)+'"></label></div>'+
+    '<table><thead><tr><th>Kürzel</th><th>Punkte</th></tr></thead><tbody>'+li.map(function(s,i){return '<tr><td><b>'+esc(s.kuerzel)+'</b></td><td><input type="text" inputmode="decimal" data-id="'+esc(s.id)+'" data-i="'+i+'" value="'+esc((a.werte||{})[s.id]||'')+'"></td></tr>';}).join('')+'</tbody></table>'+
+    '<p class="hinweis">Leere Felder werden übersprungen. Mit Enter springst du zur nächsten Zeile.</p>'+
+    '<div class="leiste" style="margin-top:12px"><button class="btn" id="ssp">Speichern</button><button class="btn zweit" id="sab">Abbrechen</button><span id="smsg" class="fehler"></span></div></div>';
+  app.innerHTML=h;
+  var inp=app.querySelectorAll('td input');
+  Array.prototype.forEach.call(inp,function(el){el.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();var n=inp[Number(el.dataset.i)+1];if(n)n.focus();}});});
+  document.getElementById('sab').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  document.getElementById('ssp').onclick=function(){
+    var titel=document.getElementById('st').value.trim(),msg=document.getElementById('smsg');
+    if(!titel){msg.textContent='Bitte einen Titel eintragen.';return;}
+    var mx=num(document.getElementById('sm').value),rows=[];
+    Array.prototype.forEach.call(inp,function(el){var p=num(el.value);if(p!==null)rows.push({schueler_id:el.dataset.id,kategorie:document.getElementById('sk').value,titel:titel,punkte:p,max_punkte:mx,datum:document.getElementById('sd').value||heute()});});
+    if(!rows.length){msg.textContent='Noch keine Punkte eingetragen.';return;}
+    this.disabled=true;
+    post('pk_eintraege',rows).then(function(){ansicht={typ:'liste'};laden();}).catch(function(){msg.textContent='Speichern hat nicht geklappt.';document.getElementById('ssp').disabled=false;});
+  };
+}
+
+/* ---------- Schüler anlegen ---------- */
+function zeichneNeu(){
+  app.innerHTML='<div class="karte"><h2>Schüler anlegen – '+esc(klasse)+'</h2><p class="hinweis">Ein Kürzel pro Zeile: Vorname oder Spitzname (bei gleichem Vornamen mit Buchstabe, z. B. „Lena K.“). <b>Keine Nachnamen.</b> Die Codes werden automatisch erzeugt.</p><textarea id="nn" rows="10" style="width:100%" placeholder="Lena K.&#10;Mehmet&#10;Anh"></textarea><div class="leiste" style="margin-top:12px"><button class="btn" id="nsp">Anlegen</button><button class="btn zweit" id="nab">Abbrechen</button><span class="fehler" id="nmsg"></span></div></div>';
+  document.getElementById('nab').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  document.getElementById('nsp').onclick=function(){
+    var namen=document.getElementById('nn').value.split('\n').map(function(x){return x.trim().slice(0,40);}).filter(Boolean);
+    if(!namen.length){document.getElementById('nmsg').textContent='Bitte mindestens ein Kürzel eintragen.';return;}
+    var benutzt={};S.forEach(function(s){benutzt[s.code]=1;});
+    var rows=namen.map(function(n){var c;do{c=neuCode();}while(benutzt[c]);benutzt[c]=1;return {klasse:klasse,kuerzel:n,code:c};});
+    this.disabled=true;
+    post('pk_schueler',rows).then(function(){ansicht={typ:'liste'};laden();}).catch(function(){document.getElementById('nmsg').textContent='Speichern hat nicht geklappt (Code doppelt? Bitte nochmal versuchen).';document.getElementById('nsp').disabled=false;});
+  };
+}
+
+/* ---------- Einzelansicht ---------- */
+function zeichneSchueler(){
+  var s=S.filter(function(x){return x.id===ansicht.id;})[0];if(!s){ansicht={typ:'liste'};return zeichne();}
+  var m=summenVon(s.id),ei=eintraegeVon(s.id),eg=G.filter(function(g){return g.schueler_id===s.id;});
+  var h='<div class="karte"><div class="leiste"><button class="btn zweit" id="zur">← zurück</button><button class="btn zweit" id="umb">Kürzel ändern</button><button class="btn rot" id="loe">Schüler löschen</button></div>'+
+    '<h2>'+esc(s.kuerzel)+' · '+esc(s.klasse)+' · Code <span class="code">'+esc(s.code)+'</span></h2><p><b>'+zahl(m.gesamt)+'</b> Punkte'+(m.max?' von '+zahl(m.max):'')+'</p>'+
+    '<h2 style="margin-top:16px">Einträge</h2>';
+  if(!ei.length)h+='<p class="leer">Noch keine Punkte.</p>';
+  ei.forEach(function(e){h+='<div class="zeile"><span><b>'+esc(e.titel)+'</b> <small style="color:var(--grau)">· '+esc(katName(e.kategorie))+' · '+datum(e.datum)+'</small></span><span><button class="btn klein zweit" data-ed="'+esc(e.id)+'">'+zahl(e.punkte)+(e.max_punkte!=null?' / '+zahl(e.max_punkte):'')+' ✎</button> <button class="btn klein rot" data-ld="'+esc(e.id)+'">✕</button></span></div>';});
+  h+='<h2 style="margin-top:16px">Eigene Einträge der Schülerin / des Schülers</h2>';
+  if(!eg.length)h+='<p class="leer">Keine.</p>';
+  eg.forEach(function(g){h+='<div class="eigen"><div class="zeile" style="border:0;padding:0"><span><b>'+esc(g.titel)+'</b>'+(g.punkte!=null?' · Schätzung '+zahl(g.punkte):'')+' <small style="color:var(--grau)">'+datum(g.erstellt)+'</small>'+(g.notiz?'<div>'+esc(g.notiz)+'</div>':'')+'</span><button class="btn klein rot" data-lg="'+esc(g.id)+'">✕</button></div></div>';});
+  h+='</div>';
+  app.innerHTML=h;
+  document.getElementById('zur').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  document.getElementById('umb').onclick=function(){var n=prompt('Neues Kürzel:',s.kuerzel);if(n&&n.trim())api('pk_schueler?id=eq.'+s.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({kuerzel:n.trim().slice(0,40)})}).then(laden);};
+  document.getElementById('loe').onclick=function(){if(confirm('„'+s.kuerzel+'“ mit allen Punkten endgültig löschen?'))api('pk_schueler?id=eq.'+s.id,{method:'DELETE'}).then(function(){ansicht={typ:'liste'};laden();});};
+  Array.prototype.forEach.call(app.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){
+    var e=E.filter(function(x){return x.id===b.dataset.ed;})[0],n=prompt('Punkte für „'+e.titel+'“:',String(e.punkte).replace('.',','));
+    var p=n===null?null:num(n);if(p!==null)api('pk_eintraege?id=eq.'+e.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({punkte:p})}).then(laden);};});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-ld]'),function(b){b.onclick=function(){if(confirm('Eintrag löschen?'))api('pk_eintraege?id=eq.'+b.dataset.ld,{method:'DELETE'}).then(laden);};});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-lg]'),function(b){b.onclick=function(){if(confirm('Eigenen Eintrag löschen?'))api('pk_eigene?id=eq.'+b.dataset.lg,{method:'DELETE'}).then(laden);};});
+}
+
+/* ---------- Codekarten ---------- */
+function zeichneKarten(){
+  var li=klassenSchueler();
+  app.innerHTML='<div class="karte"><div class="leiste nodruck"><button class="btn" onclick="window.print()">Drucken</button><button class="btn zweit" id="kz">← zurück</button></div><div class="karten">'+
+    li.map(function(s){return '<div class="kk"><b>'+esc(s.kuerzel)+'</b> · '+esc(s.klasse)+'<div class="c">'+esc(s.code)+'</div><small>Mein Punktekonto:<br>'+esc(SITE.replace('https://',''))+'</small></div>';}).join('')+'</div></div>';
+  document.getElementById('kz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+}
+
+/* ---------- CSV ---------- */
+function csv(){
+  var z=[['Klasse','Kürzel','Code'].concat(KATS.map(function(k){return k[1];})).concat(['Gesamt','Höchstpunkte'])];
+  klassenSchueler().forEach(function(s){var m=summenVon(s.id);z.push([s.klasse,s.kuerzel,s.code].concat(KATS.map(function(k){return zahl(m[k[0]]);})).concat([zahl(m.gesamt),zahl(m.max)]));});
+  var t='\ufeff'+z.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='Punktekonto_'+klasse.replace('/','-')+'.csv';a.click();
+}
+
+if(sitzung)laden();else zeigeLogin();
+})();
+</script>
+</body>
+</html>
