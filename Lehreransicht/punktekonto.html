@@ -28,6 +28,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px so
 .fehler{color:var(--rot);font-weight:600;margin-top:10px}.ok{color:var(--gruen);font-weight:600}
 h2{font-size:18px;margin:0 0 10px;color:var(--navy)}
 table{width:100%;border-collapse:collapse;font-size:14px}
+.karte table th{font-size:11px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie);vertical-align:middle}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--grau)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -63,7 +64,7 @@ tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 var KLASSEN=['V26/1','V26/2','V26/4'];
-var KATS=[['arbeitsblatt','Arbeitsblätter'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche']];
+var KATS=[['arbeitsblatt','Arbeitsblätter'],['selbsttest','Selbsttests'],['aufgabe','Aufgaben'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche'],['arbeitshaltung','Arbeitshaltung']];
 var SITE='https://at654.github.io/Tafelbild/Punktekonto/';
 
 /* Lernfeld 3 laut Papier-Punktekonto (Art: EP = Erledigung, LP = Leistung). Bereich: ab=Arbeitsblatt, st=Selbsttest, au=Aufgabe */
@@ -88,11 +89,14 @@ var LF3={kurz:'LF3',name:'Kunden im Servicebereich Kasse betreuen',bloecke:[
   [15,'Rabatt, Skonto, Umsatzsteuer',[['ab','Arbeitsblatt',3],['au','Welcher Bon ist richtig?',3],['st','Selbsttest',2]]],
   [16,'Durchschnitt',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]],
   [17,'Verteilungsrechnung',[['ab','Arbeitsblatt',1],['st','Selbsttest',1]]],
-  [18,'Rechnen an der Kasse – Prüfungsmix',[['ab','Arbeitsblatt',1],['st','Selbsttest',1]]]]]
+  [18,'Rechnen an der Kasse – Prüfungsmix',[['ab','Arbeitsblatt',1],['st','Selbsttest',1]]]]],
+ ['Arbeitshaltung (70 P)',[
+  ['AH1','Anwesenheit und Pünktlichkeit',[['ah','Anwesenheit',20]]],
+  ['AH2','Verhalten und Mitarbeit (auch Rollenspiel, Gruppenarbeit)',[['ah','Mitarbeit',50]]]]]
 ]};
 /* Zuordnung zu den fünf Bereichen im Schülerkonto */
-var BEREICH={ab:'arbeitsblatt',st:'spiel',au:'situation'};
-function lfTitel(m,l){return LF3.kurz+' M'+m[0]+' · '+l[1];}
+var BEREICH={ab:'arbeitsblatt',st:'selbsttest',au:'aufgabe',ah:'arbeitshaltung'};
+function lfTitel(m,l){return typeof m[0]==='string'?LF3.kurz+' · '+l[1]:LF3.kurz+' M'+m[0]+' · '+l[1];}
 var app=document.getElementById('app');
 var sitzung=null,S=[],E=[],G=[],klasse=KLASSEN[0],ansicht={typ:'liste'};
 try{sitzung=JSON.parse(sessionStorage.getItem('lvSitzung')||'null');}catch(e){}
@@ -181,7 +185,7 @@ function zeichne(){
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
     '<button class="btn zweit" id="bcsv"'+(li.length?'':' disabled')+'>⬇ CSV</button></div>';
   h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th>Code</th>'+KATS.map(function(k){return '<th class="num">'+esc(k[1])+'</th>';}).join('')+'<th class="num">Gesamt</th><th class="num">von</th></tr></thead><tbody>';
-  if(!li.length)h+='<tr><td colspan="9" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
+  if(!li.length)h+='<tr><td colspan="12" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
   li.forEach(function(s){var m=summenVon(s.id);
     h+='<tr class="klick" data-id="'+esc(s.id)+'"><td><b>'+esc(s.kuerzel)+'</b></td><td class="code">'+esc(s.code)+'</td>'+KATS.map(function(k){return '<td class="num">'+zahl(m[k[0]])+'</td>';}).join('')+'<td class="num"><b>'+zahl(m.gesamt)+'</b></td><td class="num">'+(m.max?zahl(m.max):'–')+'</td></tr>';});
   h+='</tbody></table></div><p class="hinweis">Schüler rufen ihr Konto unter <b>'+esc(SITE)+'</b> mit ihrem Code auf. Zeile anklicken = Einzelansicht.</p></div>';
@@ -201,12 +205,12 @@ function zeichneLF3(){
   var cnt={};E.forEach(function(e){if(ids[e.schueler_id])cnt[e.titel]=(cnt[e.titel]||0)+1;});
   var h='<div class="karte"><div class="leiste">'+klassenWahl()+'<button class="btn zweit" id="lz">← zur Klassenübersicht</button></div>'+
     '<h2>Lernfeld 3 – '+esc(LF3.name)+' · '+esc(klasse)+' ('+n+' Schüler)</h2>'+
-    '<p class="hinweis">Auf eine Leistung klicken, dann die Punkte der Klasse eintragen. Die Zahl zeigt, für wie viele Schüler schon Punkte stehen. <span style="color:var(--gruen)">Grün</span> = alle, <span style="color:var(--gelb)">gelb</span> = einige. Arbeitsblatt → „Arbeitsblätter“, Aufgabe → „Lernsituationen“, Selbsttest → „Lernspiele“.</p></div>';
+    '<p class="hinweis">Auf eine Leistung klicken, dann die Punkte der Klasse eintragen. Die Zahl zeigt, für wie viele Schüler schon Punkte stehen. <span style="color:var(--gruen)">Grün</span> = alle, <span style="color:var(--gelb)">gelb</span> = einige. Selbsttests, die Schüler mit ihrem Code abschicken, tragen sich automatisch ein (🤖).</p></div>';
   LF3.bloecke.forEach(function(b){
     h+='<h2 style="margin:6px 2px">'+esc(b[0])+'</h2><div class="modgrid">';
     b[1].forEach(function(m){
       var sum=m[2].reduce(function(a,l){return a+l[2];},0);
-      h+='<div class="mod"><div class="mk"><b>M '+m[0]+'</b> '+esc(m[1])+' <span class="mp">'+sum+' P</span></div><div class="chips">';
+      h+='<div class="mod"><div class="mk">'+(typeof m[0]==='string'?'':'<b>M '+m[0]+'</b> ')+esc(m[1])+' <span class="mp">'+sum+' P</span></div><div class="chips">';
       m[2].forEach(function(l){var c=cnt[lfTitel(m,l)]||0,k=c===0?'':(c>=n?' voll':' teil');
         h+='<button class="chip'+k+'" data-m="'+m[0]+'" data-l="'+l[0]+'">'+esc(l[1])+' · '+l[2]+' P<span class="z">'+c+'/'+n+'</span></button>';});
       h+='</div></div>';
@@ -216,7 +220,7 @@ function zeichneLF3(){
   app.innerHTML=h;bindeKlasse();
   document.getElementById('lz').onclick=function(){ansicht={typ:'liste'};zeichne();};
   Array.prototype.forEach.call(app.querySelectorAll('.chip'),function(c){c.onclick=function(){
-    var mod=null;LF3.bloecke.forEach(function(b){b[1].forEach(function(m){if(m[0]==Number(c.dataset.m))mod=m;});});
+    var mod=null;LF3.bloecke.forEach(function(b){b[1].forEach(function(m){if(String(m[0])===c.dataset.m)mod=m;});});
     var l=mod[2].filter(function(x){return x[0]===c.dataset.l;})[0],titel=lfTitel(mod,l),werte={};
     li.forEach(function(x){E.forEach(function(e){if(e.schueler_id===x.id&&e.titel===titel)werte[x.id]=String(e.punkte).replace('.',',');});});
     ansicht={typ:'sammel',kat:BEREICH[l[0]],titel:titel,max:String(l[2]),datum:heute(),werte:werte,zurueck:'lf3'};zeichne();};});
@@ -246,7 +250,7 @@ function zeichneSammel(){
     this.disabled=true;
     var neu=[],aend=[];
     rows.forEach(function(r){var alt=E.filter(function(e){return e.schueler_id===r.schueler_id&&e.titel===r.titel;})[0];if(alt)aend.push([alt.id,r]);else neu.push(r);});
-    var jobs=aend.map(function(x){return api('pk_eintraege?id=eq.'+x[0],{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({punkte:x[1].punkte,max_punkte:x[1].max_punkte,datum:x[1].datum,kategorie:x[1].kategorie})});});
+    var jobs=aend.map(function(x){return api('pk_eintraege?id=eq.'+x[0],{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({punkte:x[1].punkte,max_punkte:x[1].max_punkte,datum:x[1].datum,kategorie:x[1].kategorie,quelle:'lehrkraft'})});});
     if(neu.length)jobs.push(post('pk_eintraege',neu));
     Promise.all(jobs).then(function(){ansicht={typ:a.zurueck==='lf3'?'lf3':'liste'};laden();}).catch(function(){msg.textContent='Speichern hat nicht geklappt.';document.getElementById('ssp').disabled=false;});
   };
@@ -274,7 +278,7 @@ function zeichneSchueler(){
     '<h2>'+esc(s.kuerzel)+' · '+esc(s.klasse)+' · Code <span class="code">'+esc(s.code)+'</span></h2><p><b>'+zahl(m.gesamt)+'</b> Punkte'+(m.max?' von '+zahl(m.max):'')+'</p>'+
     '<h2 style="margin-top:16px">Einträge</h2>';
   if(!ei.length)h+='<p class="leer">Noch keine Punkte.</p>';
-  ei.forEach(function(e){h+='<div class="zeile"><span><b>'+esc(e.titel)+'</b> <small style="color:var(--grau)">· '+esc(katName(e.kategorie))+' · '+datum(e.datum)+'</small></span><span><button class="btn klein zweit" data-ed="'+esc(e.id)+'">'+zahl(e.punkte)+(e.max_punkte!=null?' / '+zahl(e.max_punkte):'')+' ✎</button> <button class="btn klein rot" data-ld="'+esc(e.id)+'">✕</button></span></div>';});
+  ei.forEach(function(e){h+='<div class="zeile"><span><b>'+esc(e.titel)+'</b> <small style="color:var(--grau)">· '+esc(katName(e.kategorie))+' · '+datum(e.datum)+(e.quelle==='auto'?' · 🤖 automatisch':'')+'</small></span><span><button class="btn klein zweit" data-ed="'+esc(e.id)+'">'+zahl(e.punkte)+(e.max_punkte!=null?' / '+zahl(e.max_punkte):'')+' ✎</button> <button class="btn klein rot" data-ld="'+esc(e.id)+'">✕</button></span></div>';});
   h+='<h2 style="margin-top:16px">Eigene Einträge der Schülerin / des Schülers</h2>';
   if(!eg.length)h+='<p class="leer">Keine.</p>';
   eg.forEach(function(g){h+='<div class="eigen"><div class="zeile" style="border:0;padding:0"><span><b>'+esc(g.titel)+'</b>'+(g.punkte!=null?' · Schätzung '+zahl(g.punkte):'')+' <small style="color:var(--grau)">'+datum(g.erstellt)+'</small>'+(g.notiz?'<div>'+esc(g.notiz)+'</div>':'')+'</span><button class="btn klein rot" data-lg="'+esc(g.id)+'">✕</button></div></div>';});
