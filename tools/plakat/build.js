@@ -71,16 +71,16 @@ const SETS = [
 ];
 
 /* ---------- Plakat-Aufträge ---------- */
-const { X, A, B } = require('./auftrag.js');
+const { X, A, B, C, D } = require('./auftrag.js');
 function auftragPage(kind, langs) {
-  const P = kind === 'A' ? A : B, lg = langs;
+  const P = { A, B, C, D }[kind], lg = langs;
   const T1 = (o) => esc(o.de) + lg.map(l => `<div class="tl"${rt(l)}><i>${l.toUpperCase()}</i>${esc(o[l])}</div>`).join('');
   const head = `<h1>${esc(P.title.de)}</h1>` + lg.map(l => `<div class="sub"${rt(l)}>${esc(P.title[l])}</div>`).join('');
-  const body = kind === 'A'
+  const body = kind !== 'B'
     ? `<h2>${esc(X.muss.de)}</h2><table>${P.items.map((o, i) => `<tr><td class="nr">${i + 1}</td><td>${T1(o)}</td><td class="box">☐</td></tr>`).join('')}</table>`
     : `<h2>AIDA</h2><table>${P.aida.map(r => `<tr><td class="nr">${r[0]}</td><td><b>${esc(r[1].de)}</b>${lg.map(l => `<span class="tl" style="display:inline"${rt(l)}> · ${esc(r[1][l])}</span>`).join('')}</td><td>${T1(r[2])}</td><td class="box">☐</td></tr>`).join('')}</table><div class="frame">${T1(P.check)}</div>`;
-  const steps = (kind === 'A' ? [P.s1] : [P.s1]).concat([X.s2, X.s3, X.s4]);
-  return `<div class="page"${lg.length ? ' style="zoom:' + (lg.length > 3 ? '.76' : '.84') + '"' : ''}>${head}
+  const steps = [P.s1, X.s2, X.s3, P.s4 || X.s4];
+  return `<div class="page"${lg.length ? ' style="zoom:' + ((lg.length > 3 ? .76 : .84) - (kind === 'C' || kind === 'D' ? .1 : 0)) + '"' : ''}>${head}
   <div class="fields"><span>${esc(U.grp.de)}</span><span>${esc(U.topic.de)}</span></div>
   <p style="margin:4pt 0">${T1(P.task)}</p>
   ${body}
@@ -90,7 +90,7 @@ function auftragPage(kind, langs) {
   <div class="sketch" style="height:40mm"><span>${esc(U.sketch.de)}</span></div></div>`;
 }
 const AUF = [];
-['A', 'B'].forEach(k => SETS.forEach(s => AUF.push({ file: `Plakat_Auftrag_${k === 'A' ? 'Betrieb' : 'Werbung'}_${s.file.replace('Plakat_Checkliste_', '').replace('Klassensatz_', '')}`, html: doc(auftragPage(k, s.langs), 'Plakat-Auftrag') })));
+['A', 'B', 'C', 'D'].forEach(k => SETS.forEach(s => AUF.push({ file: `Plakat_Auftrag_${{ A: 'Betrieb', B: 'Werbung', C: 'Wahl', D: 'Sozialversicherung' }[k]}_${s.file.replace('Plakat_Checkliste_', '').replace('Klassensatz_', '')}`, html: doc(auftragPage(k, s.langs), 'Plakat-Auftrag') })));
 const { handout } = require('./handreichung.js');
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('Playwright fehlt – keine PDFs'); return; }
