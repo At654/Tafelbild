@@ -68,8 +68,8 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 "use strict";
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
-var KATS=['arbeitsblatt','spiel','situation','praesentation','fachgespraech'];
-var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand'];
+var KATS=['arbeitsblatt','selbsttest','aufgabe','spiel','situation','praesentation','fachgespraech','arbeitshaltung'];
+var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand','c_selbsttest','c_aufgabe','c_arbeitshaltung'];
 var NAMEN={de:'DE',en:'EN',ar:'AR',vi:'VI',pt:'PT',es:'ES',uk:'UK',ru:'RU',tr:'TR'};
 var TX={
 de:['Mein Punktekonto','Dein Code','Den Code hast du von deiner Lehrerin bekommen.','Öffnen','Auf diesem Gerät merken','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','Hallo','Gesamt','Punkte','Arbeitsblätter','Digitale Lernspiele','Lernsituationen','Präsentationen','Fachgespräche','Noch keine Punkte.','Meine eigenen Einträge','Hier kannst du selbst etwas eintragen, zum Beispiel was du geschafft hast oder was du noch nachholen willst. Diese Einträge zählen nicht für die Punkte.','Was möchtest du eintragen?','Notiz (freiwillig)','Meine Schätzung in Punkten (freiwillig)','Eintragen','Löschen','Abmelden','Aktualisieren','Nur du siehst dein Konto – mit deinem Code. Gib ihn nicht weiter.','Bitte schreibe zuerst, was du eintragen willst.','Noch keine eigenen Einträge.','von','Stand'],
@@ -82,6 +82,19 @@ uk:['Мій рахунок балів','Твій код','Код ти отрим
 ru:['Мой счёт баллов','Твой код','Код ты получил(а) от учительницы.','Открыть','Запомнить на этом устройстве','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','Привет','Всего','Баллы','Рабочие листы','Цифровые учебные игры','Учебные ситуации','Презентации','Профессиональные беседы','Баллов пока нет.','Мои собственные записи','Здесь ты можешь сам(а) что-то записать, например что ты уже сделал(а) или что ещё хочешь наверстать. Эти записи не учитываются в баллах.','Что ты хочешь записать?','Заметка (по желанию)','Моя оценка в баллах (по желанию)','Записать','Удалить','Выйти','Обновить','Только ты видишь свой счёт – по своему коду. Не передавай его другим.','Сначала напиши, что хочешь записать.','Собственных записей пока нет.','из','Обновлено'],
 tr:['Puan hesabım','Kodun','Kodu öğretmeninden aldın.','Aç','Bu cihazda hatırla','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','Merhaba','Toplam','Puan','Çalışma kâğıtları','Dijital öğrenme oyunları','Öğrenme durumları','Sunumlar','Meslek sohbetleri','Henüz puan yok.','Kendi kayıtlarım','Burada kendin bir şey yazabilirsin, örneğin neyi bitirdiğini ya da neyi telafi etmek istediğini. Bu kayıtlar puana sayılmaz.','Ne kaydetmek istiyorsun?','Not (isteğe bağlı)','Puan tahminim (isteğe bağlı)','Kaydet','Sil','Çıkış yap','Yenile','Hesabını yalnızca sen görürsün – koduyla. Kimseye verme.','Önce ne kaydetmek istediğini yaz.','Henüz kendi kaydın yok.','/','Güncel']
 };
+
+var NEU={
+de:['Selbsttests','Aufgaben','Arbeitshaltung (Anwesenheit und Mitarbeit)'],
+en:['Self-tests','Tasks','Work attitude (attendance and participation)'],
+ar:['الاختبارات الذاتية','المهام','السلوك المهني (الحضور والمشاركة)'],
+vi:['Bài tự kiểm tra','Bài tập','Thái độ làm việc (chuyên cần và tham gia)'],
+pt:['Autotestes','Tarefas','Atitude no trabalho (presença e participação)'],
+es:['Autotests','Tareas','Actitud de trabajo (asistencia y participación)'],
+uk:['Тести для самоперевірки','Завдання','Ставлення до роботи (відвідуваність і участь)'],
+ru:['Тесты для самопроверки','Задания','Отношение к работе (посещаемость и участие)'],
+tr:['Kendini sınama testleri','Görevler','Çalışma tutumu (devam ve katılım)']
+};
+for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl]);
 var $=function(i){return document.getElementById(i);};
 var lang='de',code='',konto=null;
 try{var sl=localStorage.getItem('pkLang');if(sl&&TX[sl])lang=sl;}catch(e){}
@@ -116,8 +129,10 @@ function zeichne(){
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
   h+='<div class="karte">';
+  if(!alle.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
   KATS.forEach(function(c){
     var li=alle.filter(function(e){return e.kategorie===c;}),s=summe(li);
+    if(!li.length)return;
     h+='<details'+(li.length?'':' class="leerkat"')+'><summary><span class="kat"><b>'+esc(t('c_'+c))+'</b>'+pktText(s)+balken(s).replace('<div class="balken"','<div class="balken"')+'</span></summary>';
     if(!li.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
     li.forEach(function(e){h+='<div class="zeile"><span>'+esc(e.titel)+'<span class="d">'+datum(e.datum)+'</span></span><span class="p">'+zahl(e.punkte)+(e.max!=null?' / '+zahl(e.max):'')+'</span></div>';});

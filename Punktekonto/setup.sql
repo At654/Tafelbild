@@ -12,11 +12,12 @@ create table if not exists pk_schueler (
 create table if not exists pk_eintraege (
   id uuid primary key default gen_random_uuid(),
   schueler_id uuid not null references pk_schueler(id) on delete cascade,
-  kategorie text not null check (kategorie in ('arbeitsblatt','spiel','situation','praesentation','fachgespraech')),
+  kategorie text not null check (kategorie in ('arbeitsblatt','spiel','situation','praesentation','fachgespraech','selbsttest','aufgabe','arbeitshaltung')),
   titel text not null,
   punkte numeric not null,
   max_punkte numeric,
   datum date not null default current_date,
+  quelle text not null default 'lehrkraft',   -- 'lehrkraft' oder 'auto' (automatisch gebucht)
   erstellt timestamptz default now()
 );
 create index if not exists pk_eintraege_schueler on pk_eintraege(schueler_id);
@@ -80,3 +81,49 @@ end $$;
 
 revoke all on function pk_konto(text), pk_eigen_neu(text,text,text,numeric), pk_eigen_loeschen(text,uuid) from public;
 grant execute on function pk_konto(text), pk_eigen_neu(text,text,text,numeric), pk_eigen_loeschen(text,uuid) to anon, authenticated;
+
+-- ===== Update 2 (für Installationen von vorher; harmlos bei Neuinstallation) =====
+alter table pk_eintraege drop constraint if exists pk_eintraege_kategorie_check;
+alter table pk_eintraege add constraint pk_eintraege_kategorie_check check (kategorie in ('arbeitsblatt','spiel','situation','praesentation','fachgespraech','selbsttest','aufgabe','arbeitshaltung'));
+alter table pk_eintraege add column if not exists quelle text not null default 'lehrkraft';
+-- bisherige LF3-Testeinträge in die neuen Bereiche verschieben
+update pk_eintraege set kategorie='selbsttest' where kategorie='spiel' and titel like 'LF3 M% · Selbsttest';
+update pk_eintraege set kategorie='aufgabe' where kategorie='situation' and titel like 'LF3 M%';
+
+-- Schüler-Funktion liefert jetzt auch die Quelle (automatisch/Lehrkraft)
+create or replace function pk_konto(p_code text) returns json
+language sql security definer set search_path = public as $$
+  select json_build_object(
+    'kuerzel', s.kuerzel,
+    'klasse', s.klasse,
+    'eintraege', coalesce((select json_agg(json_build_object('kategorie',e.kategorie,'titel',e.titel,'punkte',e.punkte,'max',e.max_punkte,'datum',e.datum,'quelle',e.quelle) order by e.datum desc, e.erstellt desc)
+                           from pk_eintraege e where e.schueler_id = s.id), '[]'::json),
+    'eigene', coalesce((select json_agg(json_build_object('id',g.id,'titel',g.titel,'notiz',g.notiz,'punkte',g.punkte,'erstellt',g.erstellt) order by g.erstellt desc)
+                        from pk_eigene g where g.schueler_id = s.id), '[]'::json)
+  )
+  from pk_schueler s where s.code = upper(trim(p_code));
+$$;
+
+-- Automatische Buchung aus Selbsttests: gibt 'ok', 'code' (Code unbekannt), 'vorhanden' (Lehrkraft hat schon eingetragen) oder 'ungueltig' zurück.
+-- Pro Test bleibt das beste Ergebnis stehen.
+create or replace function pk_auto_buchen(p_code text, p_titel text, p_kategorie text, p_punkte numeric, p_max numeric) returns text
+language plpgsql security definer set search_path = public as $$
+declare sid uuid; alt record;
+begin
+  if p_kategorie not in ('selbsttest','spiel','arbeitsblatt') then return 'ungueltig'; end if;
+  if p_max is null or p_max <= 0 or p_max > 100 or p_punkte is null or p_punkte < 0 or p_punkte > p_max then return 'ungueltig'; end if;
+  if length(trim(coalesce(p_titel,''))) = 0 then return 'ungueltig'; end if;
+  select id into sid from pk_schueler where code = upper(trim(p_code));
+  if sid is null then return 'code'; end if;
+  select * into alt from pk_eintraege where schueler_id = sid and titel = left(trim(p_titel),120) limit 1;
+  if found then
+    if alt.quelle <> 'auto' then return 'vorhanden'; end if;
+    if p_punkte > alt.punkte then update pk_eintraege set punkte = p_punkte, max_punkte = p_max, datum = current_date where id = alt.id; end if;
+    return 'ok';
+  end if;
+  insert into pk_eintraege(schueler_id, kategorie, titel, punkte, max_punkte, quelle)
+  values (sid, p_kategorie, left(trim(p_titel),120), p_punkte, p_max, 'auto');
+  return 'ok';
+end $$;
+revoke all on function pk_auto_buchen(text,text,text,numeric,numeric) from public;
+grant execute on function pk_auto_buchen(text,text,text,numeric,numeric) to anon, authenticated;

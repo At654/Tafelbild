@@ -10,6 +10,17 @@
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
   var KLASSEN=['V26/1','V26/2','V26/4'];
 
+
+  /* Punktekonto: Höchstpunkte der Selbsttests laut Papier-Punktekonto (Schlüssel: Fach|Modul) */
+  var PK_R={"LF1|1":2,"LF1|2":2,"LF1|3":2,"LF1|4":2,"LF1|5":2,"LF1|6":3,"LF1|7":2,"LF1|8":3,"LF1|9":2,"LF1|10":2,"LF1|11":2,"LF1|12":2,"LF2|1":4,"LF2|2":4,"LF2|3":2,"LF2|4":4,"LF2|5":4,"LF2|6":4,"LF2|7":2,"LF2|8":4,"LF2|9":4,"LF2|10":4,"LF2|11":4,"LF2|12":2,"LF2|13":4,"LF2|14":4,"LF2|15":2,"LF3|1":2,"LF3|2":2,"LF3|3":2,"LF3|4":2,"LF3|5":2,"LF3|6":2,"LF3|7":2,"LF3|8":2,"LF3|9":2,"LF3|10":2,"LF3|11":2,"LF3|12":2,"LF3|13":2,"LF3|14":2,"LF3|15":2,"LF3|16":2,"LF3|17":1,"LF3|18":1,"LF4|1":3,"LF4|2":4,"LF4|3":2,"LF4|4":2,"LF4|5":3,"LF4|6":4,"LF4|7":3,"LF4|8":4,"LF4|9":3,"LF4|10":3,"LF4|11":2,"LF5|1":5,"LF5|2":4,"LF5|3":4,"LF5|4":4,"LF5|5":3,"LF5|6":3,"LF5|7":3,"LF5|8":4,"LF5|9":4,"LF5|10":2,"LF5|11":4,"LF6|1":2,"LF6|2":3,"LF6|3":3,"LF6|4":2,"LF6|5":3,"LF6|6":2,"LF6|7":3,"LF6|8":3,"LF6|9":3,"LF6|10":2,"LF6|11":3,"LF6|12":2,"LF6|13":3,"LF7|1":3,"LF7|2":3,"LF7|3":3,"LF7|4":2,"LF7|5":3,"LF7|6":2,"LF7|7":3,"LF7|8":3,"LF7|9":3,"LF7|10":3,"LF7|11":3,"LF7|12":2,"LF7|13":3,"LF8|1":7,"LF8|2":10,"LF8|3":7,"LF8|4":7,"LF9|1":4,"LF9|2":6,"LF9|3":3,"LF9|4":6,"LF9|5":4,"LF9|6":4,"LF9|7":2,"LF9|8":2,"WiSo1|1":4,"WiSo1|2":3,"WiSo1|3":4,"WiSo1|4":4,"WiSo1|5":3,"WiSo1|6":4,"WiSo1|7":3,"WiSo1|8":4,"WiSo1|9":3,"WiSo1|10":5,"WiSo1|11":3,"WiSo1|12":3,"WiSo2|1":3,"WiSo2|2":4,"WiSo2|3":4,"WiSo2|4":4,"WiSo2|5":4,"WiSo2|6":5,"WiSo2|7":4,"WiSo2|8":4,"WiSo2|9":4,"WiSo2|10":7,"WiSo2|11":3,"WPF-Grafiken|1":6,"WPF-Grafiken|2":6,"WPF-Grafiken|3":6,"WPF-Grafiken|4":6,"WPF-Grafiken|5":6,"WPF-Grafiken|6":6,"WPF-Methoden|1":4,"WPF-Methoden|2":4,"WPF-Methoden|3":4,"WPF-Methoden|4":4,"WPF-Methoden|5":3,"WPF-Methoden|6":3,"WPF-Methoden|7":3};
+  var PK_URL=SB_URL+'/rest/v1/rpc/pk_auto_buchen';
+  function pkRegel(){
+    var f=decodeURIComponent(location.pathname.split('/').pop()||''),m=f.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_M_(\d+)_Selbsttest/);
+    if(!m)return null;var mx=PK_R[m[1]+'|'+m[2]];
+    return mx?{titel:m[1]+' M'+m[2]+' · Selbsttest',max:mx}:null;
+  }
+  var PKR=pkRegel();
+
   var erg=document.getElementById('ergebnis');
   if(!erg)return;
 
@@ -25,6 +36,19 @@
     vi:['Gửi kết quả cho cô giáo','Lớp của bạn','gửi ẩn danh (không có tên)','gửi kèm tên của tôi','Tên','Gửi kết quả','Đã gửi','Cảm ơn! Kết quả của bạn đã được gửi đến.','Hãy chọn lớp của bạn trước.','Hãy nhập tên của bạn – hoặc chọn «gửi ẩn danh».','Gửi không thành công. Hãy kiểm tra internet và thử lại.','Chỉ gửi: bài kiểm tra, lớp, điểm và câu nào đúng hay sai – nếu chọn «ẩn danh» thì không có tên.','Đang gửi …','Điều em còn muốn nói … (không bắt buộc)','Em có thể nhắn cho cô ở đây – nhưng không bắt buộc.'],
     tr:['Sonucunu öğretmenine gönder','Sınıfın','isimsiz gönder (adsız)','adımla gönder','Adın','Sonucu gönder','Gönderildi','Teşekkürler! Sonucun ulaştı.','Önce sınıfını seç.','Adını yaz – ya da «isimsiz gönder» seçeneğini seç.','Gönderme başarısız oldu. İnternetini kontrol et ve tekrar dene.','Yalnızca şunlar gönderilir: test, sınıf, puan ve hangi görevlerin doğru ya da yanlış olduğu – «isimsiz» seçilirse adsız.','Gönderiliyor …','Söylemek istediğim başka bir şey … (isteğe bağlı)','Buraya bana bir mesaj yazabilirsin – zorunlu değil.']
   };
+
+  K=K.concat(['pkcode','pkok','pkvorh','pkfalsch','pkinfo']);
+  var PKX={
+    de:['Code fürs Punktekonto (freiwillig)','Auch ins Punktekonto eingetragen:','Im Punktekonto stehen für diesen Test schon Punkte von deiner Lehrerin.','Der Code wurde nicht gefunden. Das Ergebnis ist trotzdem gesendet – prüfe deinen Code im Punktekonto.','Mit deinem Code werden die Punkte automatisch in dein Punktekonto eingetragen (das beste Ergebnis zählt).'],
+    uk:['Код рахунку балів (необов’язково)','Також записано в рахунок балів:','У рахунку балів за цей тест уже є бали від вчительки.','Код не знайдено. Результат усе одно надіслано – перевір код у рахунку балів.','З твоїм кодом бали автоматично записуються в твій рахунок балів (враховується найкращий результат).'],
+    ru:['Код счёта баллов (по желанию)','Также записано в счёт баллов:','В счёте баллов за этот тест уже есть баллы от учительницы.','Код не найден. Результат всё равно отправлен – проверь код в счёте баллов.','С твоим кодом баллы автоматически записываются в твой счёт баллов (засчитывается лучший результат).'],
+    pt:['Código da conta de pontos (opcional)','Também registado na conta de pontos:','Na conta de pontos já há pontos da tua professora para este teste.','Código não encontrado. O resultado foi enviado na mesma – verifica o código na conta de pontos.','Com o teu código, os pontos são registados automaticamente na tua conta de pontos (conta o melhor resultado).'],
+    es:['Código de la cuenta de puntos (opcional)','También anotado en la cuenta de puntos:','En la cuenta de puntos ya hay puntos de tu profesora para este test.','Código no encontrado. El resultado se envió igualmente – revisa el código en la cuenta de puntos.','Con tu código, los puntos se anotan automáticamente en tu cuenta de puntos (cuenta el mejor resultado).'],
+    ar:['رمز رصيد النقاط (اختياري)','تم تسجيله أيضًا في رصيد النقاط:','يوجد في رصيد النقاط نقاط لهذا الاختبار من معلّمتك بالفعل.','لم يتم العثور على الرمز. تم إرسال النتيجة مع ذلك – تحقّق من الرمز في رصيد النقاط.','برمزك تُسجَّل النقاط تلقائيًا في رصيد نقاطك (تُحتسب أفضل نتيجة).'],
+    vi:['Mã tài khoản điểm (không bắt buộc)','Cũng đã ghi vào tài khoản điểm:','Trong tài khoản điểm đã có điểm của cô giáo cho bài kiểm tra này.','Không tìm thấy mã. Kết quả vẫn đã được gửi – hãy kiểm tra mã trong tài khoản điểm.','Với mã của bạn, điểm được tự động ghi vào tài khoản điểm (tính kết quả tốt nhất).'],
+    tr:['Puan hesabı kodu (isteğe bağlı)','Puan hesabına da kaydedildi:','Puan hesabında bu test için öğretmeninden gelen puan zaten var.','Kod bulunamadı. Sonuç yine de gönderildi – puan hesabındaki kodu kontrol et.','Kodunla puanlar otomatik olarak puan hesabına yazılır (en iyi sonuç sayılır).']
+  };
+  for(var pl in PKX)if(TX[pl])TX[pl]=TX[pl].concat(PKX[pl]);
   function roh(k,l){var a=TX[l];return a?a[K.indexOf(k)]:'';}
   function sprache(){
     var b=document.querySelector('button.lb[aria-pressed="true"][data-l],button.sp[aria-pressed="true"][data-l]');
@@ -56,9 +80,10 @@
     '<label class="r"><input type="radio" name="stArt" value="anonym" checked> <span data-k="anonym"></span></label>'+
     '<label class="r"><input type="radio" name="stArt" value="name"> <span data-k="mitname"></span></label>'+
     '<div class="z" id="stNameZeile" style="display:none"><b data-k="vorname"></b> <input type="text" id="stName" maxlength="40" autocomplete="given-name" placeholder="z. B. Lena"></div>'+
+    (PKR?'<div class="z" style="display:block"><b data-k="pkcode"></b> <input type="text" id="stPk" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" style="text-transform:uppercase;letter-spacing:.1em;min-width:140px"><div class="klein" data-k="pkinfo"></div></div>':'')+
     '<div class="z" style="display:block"><b data-k="nachricht"></b><textarea id="stNachricht" maxlength="500" rows="3" aria-label="Was ich noch sagen wollte"></textarea></div>'+
     '<button type="button" id="stBtn" data-k="senden"></button>'+
-    '<div class="msg" id="stMsg" role="status"></div>'+
+    '<div class="msg" id="stMsg" role="status"></div><div class="msg" id="stPkMsg" role="status"></div>'+
     '<div class="klein" data-k="info"></div>';
   var det=document.getElementById('details');
   if(det&&det.parentNode===erg)erg.insertBefore(box,det);else erg.appendChild(box);
@@ -82,6 +107,7 @@
     var alt=document.getElementById('name');
     if(mitName&&alt&&alt.value&&!document.getElementById('stName').value)document.getElementById('stName').value=alt.value.trim().split(/\s+/)[0].slice(0,40);
   });
+  try{var gpk=localStorage.getItem('pkCode');if(PKR&&gpk&&document.getElementById('stPk'))document.getElementById('stPk').value=gpk;}catch(e){}
   var gespKlasse='';try{gespKlasse=localStorage.getItem('stKlasse')||'';}catch(e){}
   if(KLASSEN.indexOf(gespKlasse)>=0)document.getElementById('stKlasse').value=gespKlasse;
 
@@ -137,6 +163,17 @@
       if(!r.ok)throw new Error('HTTP '+r.status);
       gesendet=true;btn.setAttribute('data-k','gesendet');
       meld('danke','ok');
+      var pkEl=document.getElementById('stPk'),pkc=pkEl?pkEl.value.toUpperCase().replace(/[^A-Z0-9]/g,''):'';
+      if(PKR&&pkc&&d.max){
+        var pp=Math.min(PKR.max,Math.max(0,Math.round(d.punkte/d.max*PKR.max*2)/2));
+        fetch(PK_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:pkc,p_titel:PKR.titel,p_kategorie:'selbsttest',p_punkte:pp,p_max:PKR.max})})
+        .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
+          var pm=document.getElementById('stPkMsg');
+          if(res==='ok'){pm.className='msg ok';pm.innerHTML=T('pkok')+' '+String(pp).replace('.',',')+' / '+PKR.max;}
+          else if(res==='vorhanden'){pm.className='msg';pm.innerHTML=T('pkvorh');}
+          else{pm.className='msg err';pm.innerHTML=T('pkfalsch');}
+        }).catch(function(){var pm=document.getElementById('stPkMsg');pm.className='msg err';pm.innerHTML=T('pkfalsch');});
+      }
     }).catch(function(){
       btn.disabled=false;
       meld('fNetz','err');
