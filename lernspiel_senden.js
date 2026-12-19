@@ -1,6 +1,7 @@
 /* Senden-Knopf für Lernspiele: Am Ende eines Spiels schicken Schüler ihr Ergebnis (auf Wunsch anonym) an die Lehrkraft.
    Einbinden mit <script src="lernspiel_senden.js"></script> nach lernspiel_titelbild.js, vor </body>.
-   Gilt für alle Spiele mit der gemeinsamen Spiel-Maschine (Zustand S, Sprache lang, Endbildschirm .end in #main).
+   Gilt für Spiele mit der gemeinsamen Spiel-Maschine (Zustand S, Sprache lang, Endbildschirm .end in #main)
+   sowie LFX-Spiele (#m, „x / y ⭐“) und Fachlager-Spiele (#app, „x von y Punkten“).
    Speichert in derselben Supabase-Tabelle wie die Selbsttests (selbsttest_ergebnisse), Kennzeichnung fragen.art="spiel".
    Auswertung: Lehreransicht/index.html */
 (function(){
@@ -8,7 +9,8 @@
   var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
   var KLASSEN=['V26/1','V26/2','V26/4'];
-  var main=document.getElementById('main');
+  /* Spiel-Maschine: #main · LFX-Spiele: #m · Fachlager-Spiele (DS): #app */
+  var main=document.getElementById('main')||document.getElementById('m')||document.getElementById('app');
   if(!main)return;
 
   var K=['titel','klasse','anonym','mitname','vorname','senden','gesendet','danke','fKlasse','fName','fNetz','info','wird','nachricht','nachrichtph'];
@@ -49,8 +51,21 @@
   function sammle(){
     var p=NaN,m=NaN,profi=false,name='';
     try{p=S.pts;m=S.max;profi=!!S.profi;name=S.name||'';}catch(e){}
-    if(isNaN(p)||!m){var mm=((main.querySelector('.end')||{}).textContent||'').match(/(\d+)\s*\/\s*(\d+)/);if(mm){p=+mm[1];m=+mm[2];}}
+    if(isNaN(p)||!m){var e=ende();if(e){p=e.p;m=e.m;}}
     return {test:datei().slice(0,99),titel:document.title.slice(0,150),punkte:p,max:m,profi:profi,name:name};
+  }
+
+  /* Endbildschirm finden: liefert {el,p,m} oder null */
+  var RE=/^(?:[^:]{0,40}:\s*)?(\d+)\s*(?:\/|von)\s*(\d+)\s*(?:⭐|Punkt|richtig)/;
+  function ende(){
+    var el=main.querySelector('.end');
+    if(el){var mm=(el.textContent||'').match(/(\d+)\s*\/\s*(\d+)/);return mm?{el:el,p:+mm[1],m:+mm[2]}:{el:el,p:NaN,m:0};}
+    var gr=main.querySelectorAll('.card .big,.card.big,.big');
+    for(var i=0;i<gr.length;i++){
+      var t=(gr[i].textContent||'').replace(/\s+/g,' ').trim(),m2=t.match(RE);
+      if(m2&&(!gr[i].closest||gr[i].closest('.card')||gr[i].classList.contains('card')))return {el:gr[i].closest('.card')||gr[i].parentNode,p:+m2[1],m:+m2[2]};
+    }
+    return null;
   }
 
   function baue(end){
@@ -117,9 +132,9 @@
 
   /* Endbildschirm erkennen: die Spiel-Maschine baut #main bei jedem Wechsel neu auf */
   function pruefe(){
-    var end=main.querySelector('.end');
-    if(end&&!end.querySelector('#stsend'))baue(end);
+    var e=ende();
+    if(e&&!e.el.querySelector('#stsend'))baue(e.el);
   }
-  new MutationObserver(pruefe).observe(main,{childList:true});
+  new MutationObserver(pruefe).observe(main,{childList:true,subtree:main.id!=='main'});
   pruefe();
 })();
