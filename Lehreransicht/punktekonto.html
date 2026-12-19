@@ -42,6 +42,14 @@ tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
 .kk small{color:var(--grau)}
 .zeile{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--linie);align-items:center}
 .eigen{background:var(--hell);border-radius:10px;padding:8px 10px;margin:6px 0}
+.modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-bottom:14px}
+.mod{background:#fff;border:1px solid var(--linie);border-radius:12px;padding:10px 12px}
+.mk{font-size:15px;margin-bottom:6px}.mk .mp{float:right;color:var(--grau);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.chip .z{margin-left:6px;opacity:.75;font-variant-numeric:tabular-nums}
+.chip.voll{background:#e3f4e8;border-color:var(--gruen);color:var(--gruen)}
+.chip.teil{background:#fff1d6;border-color:var(--gelb);color:var(--gelb)}
 [hidden]{display:none!important}
 @media print{header,.leiste,.nodruck,.btn{display:none!important}body{background:#fff}main{padding:0}.karte{border:0;padding:0}}
 </style>
@@ -57,6 +65,34 @@ var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 var KLASSEN=['V26/1','V26/2','V26/4'];
 var KATS=[['arbeitsblatt','Arbeitsblätter'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche']];
 var SITE='https://at654.github.io/Tafelbild/Punktekonto/';
+
+/* Lernfeld 3 laut Papier-Punktekonto (Art: EP = Erledigung, LP = Leistung). Bereich: ab=Arbeitsblatt, st=Selbsttest, au=Aufgabe */
+var LF3={kurz:'LF3',name:'Kunden im Servicebereich Kasse betreuen',bloecke:[
+ ['Block A · An der Kasse',[
+  [1,'Die Kasse und der Kassenbon',[['ab','Arbeitsblatt',2],['au','Bon-Detektive',2],['st','Selbsttest',2]]],
+  [2,'Kassieren Schritt für Schritt',[['ab','Arbeitsblatt',3],['au','Beobachtungsbogen Kasse',3],['st','Selbsttest',2]]],
+  [3,'Bargeld und Falschgeld',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]],
+  [4,'Karte, Handy, Gutschein',[['ab','Arbeitsblatt',3],['au','Steckbrief Zahlungsart',3],['st','Selbsttest',2]]],
+  [5,'Besondere Situationen an der Kasse',[['ab','Arbeitsblatt',2],['au','Situationskarten',2],['st','Selbsttest',2]]],
+  [6,'Kassenabrechnung',[['ab','Arbeitsblatt',3],['au','Kassenbericht korrigieren',3],['st','Selbsttest',2]]]]],
+ ['Block B · Recht beim Warenverkauf',[
+  [7,'Wer darf kaufen? Geschäftsfähigkeit',[['ab','Arbeitsblatt',2],['au','Fallkarten „Darf der das?“',2],['st','Selbsttest',2]]],
+  [8,'Rechtsgeschäfte, Nichtigkeit, Anfechtung',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]],
+  [9,'Der Kaufvertrag',[['ab','Arbeitsblatt',2],['au','Zeitstrahl Bestellung',2],['st','Selbsttest',2]]],
+  [10,'Besitz und Eigentum',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]]]],
+ ['Block C · Kaufmännisches Rechnen',[
+  [11,'Rechen-Start',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]],
+  [12,'Dreisatz (gerades Verhältnis)',[['ab','Arbeitsblatt',3],['au','Prüfungs-Check Dreisatz',3],['st','Selbsttest',2]]],
+  [13,'Prozent I: Prozentwert',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]],
+  [14,'Prozent II: Prozentsatz und Grundwert',[['ab','Arbeitsblatt',3],['au','Prozent-Detektive',3],['st','Selbsttest',2]]],
+  [15,'Rabatt, Skonto, Umsatzsteuer',[['ab','Arbeitsblatt',3],['au','Welcher Bon ist richtig?',3],['st','Selbsttest',2]]],
+  [16,'Durchschnitt',[['ab','Arbeitsblatt',2],['st','Selbsttest',2]]],
+  [17,'Verteilungsrechnung',[['ab','Arbeitsblatt',1],['st','Selbsttest',1]]],
+  [18,'Rechnen an der Kasse – Prüfungsmix',[['ab','Arbeitsblatt',1],['st','Selbsttest',1]]]]]
+]};
+/* Zuordnung zu den fünf Bereichen im Schülerkonto */
+var BEREICH={ab:'arbeitsblatt',st:'spiel',au:'situation'};
+function lfTitel(m,l){return LF3.kurz+' M'+m[0]+' · '+l[1];}
 var app=document.getElementById('app');
 var sitzung=null,S=[],E=[],G=[],klasse=KLASSEN[0],ansicht={typ:'liste'};
 try{sitzung=JSON.parse(sessionStorage.getItem('lvSitzung')||'null');}catch(e){}
@@ -136,9 +172,11 @@ function zeichne(){
   if(ansicht.typ==='sammel')return zeichneSammel();
   if(ansicht.typ==='neu')return zeichneNeu();
   if(ansicht.typ==='karten')return zeichneKarten();
+  if(ansicht.typ==='lf3')return zeichneLF3();
   var li=klassenSchueler();
   var h='<div class="karte"><div class="leiste">'+klassenWahl()+
     '<button class="btn" id="bsam"'+(li.length?'':' disabled')+'>＋ Punkte eintragen (ganze Klasse)</button>'+
+    '<button class="btn" id="blf3"'+(li.length?'':' disabled')+' style="background:#1b7a3a">📚 LF 3 – Module</button>'+
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
     '<button class="btn zweit" id="bcsv"'+(li.length?'':' disabled')+'>⬇ CSV</button></div>';
@@ -149,10 +187,39 @@ function zeichne(){
   h+='</tbody></table></div><p class="hinweis">Schüler rufen ihr Konto unter <b>'+esc(SITE)+'</b> mit ihrem Code auf. Zeile anklicken = Einzelansicht.</p></div>';
   app.innerHTML=h;bindeKlasse();
   document.getElementById('bsam').onclick=function(){ansicht={typ:'sammel',kat:'arbeitsblatt',titel:'',max:'',datum:heute()};zeichne();};
+  document.getElementById('blf3').onclick=function(){ansicht={typ:'lf3'};zeichne();};
   document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
   document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
   document.getElementById('bcsv').onclick=csv;
   Array.prototype.forEach.call(app.querySelectorAll('tr.klick'),function(tr){tr.onclick=function(){ansicht={typ:'schueler',id:tr.dataset.id};zeichne();};});
+}
+
+
+/* ---------- Lernfeld-3-Modulübersicht ---------- */
+function zeichneLF3(){
+  var li=klassenSchueler(),n=li.length,ids={};li.forEach(function(x){ids[x.id]=1;});
+  var cnt={};E.forEach(function(e){if(ids[e.schueler_id])cnt[e.titel]=(cnt[e.titel]||0)+1;});
+  var h='<div class="karte"><div class="leiste">'+klassenWahl()+'<button class="btn zweit" id="lz">← zur Klassenübersicht</button></div>'+
+    '<h2>Lernfeld 3 – '+esc(LF3.name)+' · '+esc(klasse)+' ('+n+' Schüler)</h2>'+
+    '<p class="hinweis">Auf eine Leistung klicken, dann die Punkte der Klasse eintragen. Die Zahl zeigt, für wie viele Schüler schon Punkte stehen. <span style="color:var(--gruen)">Grün</span> = alle, <span style="color:var(--gelb)">gelb</span> = einige. Arbeitsblatt → „Arbeitsblätter“, Aufgabe → „Lernsituationen“, Selbsttest → „Lernspiele“.</p></div>';
+  LF3.bloecke.forEach(function(b){
+    h+='<h2 style="margin:6px 2px">'+esc(b[0])+'</h2><div class="modgrid">';
+    b[1].forEach(function(m){
+      var sum=m[2].reduce(function(a,l){return a+l[2];},0);
+      h+='<div class="mod"><div class="mk"><b>M '+m[0]+'</b> '+esc(m[1])+' <span class="mp">'+sum+' P</span></div><div class="chips">';
+      m[2].forEach(function(l){var c=cnt[lfTitel(m,l)]||0,k=c===0?'':(c>=n?' voll':' teil');
+        h+='<button class="chip'+k+'" data-m="'+m[0]+'" data-l="'+l[0]+'">'+esc(l[1])+' · '+l[2]+' P<span class="z">'+c+'/'+n+'</span></button>';});
+      h+='</div></div>';
+    });
+    h+='</div>';
+  });
+  app.innerHTML=h;bindeKlasse();
+  document.getElementById('lz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  Array.prototype.forEach.call(app.querySelectorAll('.chip'),function(c){c.onclick=function(){
+    var mod=null;LF3.bloecke.forEach(function(b){b[1].forEach(function(m){if(m[0]==Number(c.dataset.m))mod=m;});});
+    var l=mod[2].filter(function(x){return x[0]===c.dataset.l;})[0],titel=lfTitel(mod,l),werte={};
+    li.forEach(function(x){E.forEach(function(e){if(e.schueler_id===x.id&&e.titel===titel)werte[x.id]=String(e.punkte).replace('.',',');});});
+    ansicht={typ:'sammel',kat:BEREICH[l[0]],titel:titel,max:String(l[2]),datum:heute(),werte:werte,zurueck:'lf3'};zeichne();};});
 }
 
 /* ---------- Sammel-Eintrag ---------- */
@@ -169,7 +236,7 @@ function zeichneSammel(){
   app.innerHTML=h;
   var inp=app.querySelectorAll('td input');
   Array.prototype.forEach.call(inp,function(el){el.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();var n=inp[Number(el.dataset.i)+1];if(n)n.focus();}});});
-  document.getElementById('sab').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  document.getElementById('sab').onclick=function(){ansicht={typ:a.zurueck==='lf3'?'lf3':'liste'};zeichne();};
   document.getElementById('ssp').onclick=function(){
     var titel=document.getElementById('st').value.trim(),msg=document.getElementById('smsg');
     if(!titel){msg.textContent='Bitte einen Titel eintragen.';return;}
@@ -177,7 +244,11 @@ function zeichneSammel(){
     Array.prototype.forEach.call(inp,function(el){var p=num(el.value);if(p!==null)rows.push({schueler_id:el.dataset.id,kategorie:document.getElementById('sk').value,titel:titel,punkte:p,max_punkte:mx,datum:document.getElementById('sd').value||heute()});});
     if(!rows.length){msg.textContent='Noch keine Punkte eingetragen.';return;}
     this.disabled=true;
-    post('pk_eintraege',rows).then(function(){ansicht={typ:'liste'};laden();}).catch(function(){msg.textContent='Speichern hat nicht geklappt.';document.getElementById('ssp').disabled=false;});
+    var neu=[],aend=[];
+    rows.forEach(function(r){var alt=E.filter(function(e){return e.schueler_id===r.schueler_id&&e.titel===r.titel;})[0];if(alt)aend.push([alt.id,r]);else neu.push(r);});
+    var jobs=aend.map(function(x){return api('pk_eintraege?id=eq.'+x[0],{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({punkte:x[1].punkte,max_punkte:x[1].max_punkte,datum:x[1].datum,kategorie:x[1].kategorie})});});
+    if(neu.length)jobs.push(post('pk_eintraege',neu));
+    Promise.all(jobs).then(function(){ansicht={typ:a.zurueck==='lf3'?'lf3':'liste'};laden();}).catch(function(){msg.textContent='Speichern hat nicht geklappt.';document.getElementById('ssp').disabled=false;});
   };
 }
 
