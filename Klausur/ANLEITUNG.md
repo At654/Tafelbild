@@ -7,8 +7,9 @@
 
 ## Am Klausurtag
 1. `Klausur/lehrer.html` öffnen, anmelden, Klausur wählen, **„Neuen Code würfeln“**, **„Klausur freigegeben“** anhaken. Code an die Tafel schreiben.
-2. Schüler öffnen `…/Klausur/index.html?k=LF2-Probe-1` in Safari (besser: „Zum Home-Bildschirm“, dann ohne Adressleiste), tragen Name, Klasse, Platznummer und Code ein.
-   Die Platznummer bestimmt die Version: 1→A, 2→B, 3→C, 4→D, 5→A … (Nachbarn haben immer verschiedene Versionen).
+   Beim ersten Freigeben wählt die Seite das Geschafft-Motiv, das am längsten nicht dran war (Leuchtturm, Berg, Rakete, Stern, Pokal, Kompass). Das Motiv-Protokoll steht in der Lehreransicht; du kannst das Motiv dort ändern.
+2. Schüler öffnen `…/Klausur/index.html?k=LF2-Probe-1` in Safari (besser: „Zum Home-Bildschirm“, dann ohne Adressleiste), tragen Name, Klasse und Code ein.
+   Die Version (A, B, C, D) vergibt der Server der Reihe nach je Klasse, in der Reihenfolge, wie die Schüler starten. Wer die Seite neu lädt, bleibt bei seiner Version.
 3. iPad sperren: **Geführter Zugriff** (Einstellungen → Bedienungshilfen → Geführter Zugriff, Code setzen; in Safari dreimal die Seitentaste drücken → Start). Besser, wenn die Schule ein MDM/Apple Classroom hat: „Einzel-App-Modus“.
 4. Während der Klausur zeigt `lehrer.html` live: wer schreibt, wer abgegeben hat, wie oft jemand die Seite verlassen oder Text kopiert hat.
 5. Nach der Klausur: Freigabe wieder ausschalten, Abgaben öffnen, Auswertung kontrollieren, Punkte überschreiben, „Für Profis“ bewerten, „Speichern & als geprüft markieren“. CSV-Export für die Notenliste.

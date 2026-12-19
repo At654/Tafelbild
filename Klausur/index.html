@@ -126,8 +126,7 @@ textarea.frei{width:100%;min-height:200px;font-size:21px;padding:14px;border:2px
     <div class="felder">
       <label class="f voll">Vor- und Nachname<input id="fName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
       <label class="f">Klasse<select id="fKlasse"><option value="">– bitte wählen –</option><option>V26/1</option><option>V26/2</option><option>V26/4</option></select></label>
-      <label class="f">Platznummer (Klassenliste)<input id="fPlatz" type="number" inputmode="numeric" min="1" max="99" autocomplete="off"></label>
-      <label class="f voll">Freigabe-Code (steht an der Tafel)<input id="fCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em"></label>
+      <label class="f">Freigabe-Code (steht an der Tafel)<input id="fCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em"></label>
     </div>
   </div>
 
@@ -227,27 +226,26 @@ function startVorbereiten(){
   var k=KOPF[KID]||{titel:'Klausur',lf:'',themen:'',zeit:'',punkte:''};
   $('kTitel').textContent=k.titel;$('kLF').textContent=k.lf;$('kThemen').textContent=k.themen;$('kZeit').textContent=k.zeit||'–';$('kPunkte').textContent=k.punkte||'–';
   schluesselZeigen();
-  try{var z=JSON.parse(localStorage.getItem(LS+'_form')||'null');if(z){$('fName').value=z.name||'';$('fKlasse').value=z.klasse||'';$('fPlatz').value=z.platz||'';}}catch(e){}
+  try{var z=JSON.parse(localStorage.getItem(LS+'_form')||'null');if(z){$('fName').value=z.name||'';$('fKlasse').value=z.klasse||'';}}catch(e){}
   var alt=laden();
   if(alt&&alt.sitzung&&!alt.fertig){$('weiterKarte').classList.remove('hide');}
 }
 $('bStart').onclick=function(){
-  var name=$('fName').value.trim(),klasse=$('fKlasse').value,platz=parseInt($('fPlatz').value,10),code=$('fCode').value.trim();
+  var name=$('fName').value.trim(),klasse=$('fKlasse').value,code=$('fCode').value.trim();
   var f=$('startFehler');f.textContent='';
   if(name.length<2){f.textContent='Bitte gib deinen Vor- und Nachnamen ein.';return;}
   if(!klasse){f.textContent='Bitte wähle deine Klasse.';return;}
-  if(!(platz>=1&&platz<=99)){f.textContent='Bitte gib deine Platznummer aus der Klassenliste ein.';return;}
   if(!code){f.textContent='Bitte gib den Freigabe-Code von der Tafel ein.';return;}
   if(!$('fOk').checked){f.textContent='Bitte bestätige das Kästchen.';return;}
-  try{localStorage.setItem(LS+'_form',JSON.stringify({name:name,klasse:klasse,platz:platz}));}catch(e){}
+  try{localStorage.setItem(LS+'_form',JSON.stringify({name:name,klasse:klasse}));}catch(e){}
   var b=this;b.disabled=true;b.textContent='Einen Moment …';
-  rpc('klausur_start',{p_klausur:KID,p_code:code,p_klasse:klasse,p_name:name,p_platz:platz}).then(function(r){
+  rpc('klausur_start',{p_klausur:KID,p_code:code,p_klasse:klasse,p_name:name}).then(function(r){
     b.disabled=false;b.textContent='Klausur starten';
-    if(r.fehler){f.textContent=r.fehler==='code'?'Der Code stimmt nicht – oder die Klausur ist noch nicht freigegeben.':r.fehler==='schon_abgegeben'?'Für diese Platznummer wurde schon abgegeben. Sag deiner Lehrerin Bescheid.':r.fehler==='platz_belegt'?'Diese Platznummer wird schon von jemand anderem benutzt. Prüfe deine Nummer.':'Bitte prüfe deine Angaben.';return;}
+    if(r.fehler){f.textContent=r.fehler==='code'?'Der Code stimmt nicht – oder die Klausur ist noch nicht freigegeben.':r.fehler==='schon_abgegeben'?'Für diesen Namen wurde schon abgegeben. Sag deiner Lehrerin Bescheid.':'Bitte prüfe deine Angaben.';return;}
     var vorher=laden();
     var offset=r.jetzt-Date.now();
     S={sitzung:r.sitzung,version:r.version,titel:r.titel,untertitel:r.untertitel,minuten:r.minuten,
-       endeMs:r.beginn+r.minuten*60000-offset,fragen:aufbauen(r.fragen,r.version),
+       motiv:r.motiv||'leuchtturm',endeMs:r.beginn+r.minuten*60000-offset,fragen:aufbauen(r.fragen,r.version),
        antworten:(vorher&&vorher.sitzung===r.sitzung&&vorher.antworten)||{},markiert:(vorher&&vorher.sitzung===r.sitzung&&vorher.markiert)||{},
        pos:0,ereignisse:(vorher&&vorher.sitzung===r.sitzung&&vorher.ereignisse)||[],verlassen:(vorher&&vorher.sitzung===r.sitzung&&vorher.verlassen)||0};
     sichern();einsteigen();
@@ -435,20 +433,35 @@ function wachhalten(){
 }
 
 /* ---------- Geschafft ---------- */
-var SPRUECHE=[['Deutsch','Auch im Sturm zeigt der Leuchtturm den Weg. Geschafft!'],['English','Even in a storm, the lighthouse shows the way. You did it!'],['Español','Incluso en la tormenta, el faro muestra el camino. ¡Lo lograste!'],['Português','Mesmo na tempestade, o farol mostra o caminho. Conseguiste!'],['Українська','Навіть у шторм маяк показує шлях. Ти молодець!'],['العربية','حتى في العاصفة، تُظهر المنارة الطريق. عمل رائع!'],['Türkçe','Fırtınada bile deniz feneri yolu gösterir. Başardın!']];
-var LEUCHTTURM='<svg viewBox="0 0 200 260" role="img" aria-label="Leuchtturm"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M100 52 L190 20 L190 84 Z" fill="url(#gl)"/><path d="M100 52 L10 20 L10 84 Z" fill="url(#gl)"/><rect x="82" y="52" width="36" height="28" rx="4" fill="#ffd84d" stroke="#13275a" stroke-width="3"/><path d="M76 52 L100 30 L124 52 Z" fill="#c62828" stroke="#13275a" stroke-width="3"/><path d="M82 80 L118 80 L130 220 L70 220 Z" fill="#fff" stroke="#13275a" stroke-width="3"/><path d="M79 118 L121 118 L124 152 L76 152 Z" fill="#c62828"/><path d="M73 186 L127 186 L129 205 L71 205 Z" fill="#c62828"/><rect x="92" y="96" width="16" height="14" rx="3" fill="#13275a"/><rect x="40" y="220" width="120" height="14" rx="4" fill="#5b6475"/><path d="M0 250 Q25 238 50 250 T100 250 T150 250 T200 250 L200 260 L0 260 Z" fill="#2f5fc4"/></svg>';
+/* Geschafft-Motive: je Klausur ein anderes (wird in lehrer.html beim Freigeben der Klausur gewählt, siehe Motiv-Protokoll) */
+var LANGN=['Deutsch','English','Español','Português','Українська','العربية','Türkçe'];
+var MOTIVE={
+leuchtturm:{svg:'<svg viewBox="0 0 200 260" role="img" aria-label="Leuchtturm"><defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M100 52 L190 20 L190 84 Z" fill="url(#gl)"/><path d="M100 52 L10 20 L10 84 Z" fill="url(#gl)"/><rect x="82" y="52" width="36" height="28" rx="4" fill="#ffd84d" stroke="#13275a" stroke-width="3"/><path d="M76 52 L100 30 L124 52 Z" fill="#c62828" stroke="#13275a" stroke-width="3"/><path d="M82 80 L118 80 L130 220 L70 220 Z" fill="#fff" stroke="#13275a" stroke-width="3"/><path d="M79 118 L121 118 L124 152 L76 152 Z" fill="#c62828"/><path d="M73 186 L127 186 L129 205 L71 205 Z" fill="#c62828"/><rect x="92" y="96" width="16" height="14" rx="3" fill="#13275a"/><rect x="40" y="220" width="120" height="14" rx="4" fill="#5b6475"/><path d="M0 250 Q25 238 50 250 T100 250 T150 250 T200 250 L200 260 L0 260 Z" fill="#2f5fc4"/></svg>',
+ t:['Auch im Sturm zeigt der Leuchtturm den Weg. Geschafft!','Even in a storm, the lighthouse shows the way. You did it!','Incluso en la tormenta, el faro muestra el camino. ¡Lo lograste!','Mesmo na tempestade, o farol mostra o caminho. Conseguiste!','Навіть у шторм маяк показує шлях. Ти молодець!','حتى في العاصفة، تُظهر المنارة الطريق. عمل رائع!','Fırtınada bile deniz feneri yolu gösterir. Başardın!']},
+berg:{svg:'<svg viewBox="0 0 220 200" role="img" aria-label="Berg"><rect width="220" height="200" fill="#dff0ff"/><circle cx="175" cy="38" r="16" fill="#ffd84d"/><path d="M0 200 L70 70 L110 130 L150 60 L220 200 Z" fill="#6c7a99"/><path d="M150 60 L128 100 L142 94 L150 106 L160 92 L172 100 Z" fill="#fff"/><path d="M70 70 L52 102 L64 96 L72 108 L82 94 L90 102 Z" fill="#fff"/><path d="M150 60 L150 36" stroke="#13275a" stroke-width="3"/><path d="M150 36 L172 44 L150 52 Z" fill="#c62828"/><path d="M0 200 L0 180 Q60 160 120 182 T220 176 L220 200 Z" fill="#3f9a5b"/></svg>',
+ t:['Schritt für Schritt kommst du auf den Gipfel. Geschafft!','Step by step you reach the summit. You did it!','Paso a paso se llega a la cima. ¡Lo lograste!','Passo a passo chega-se ao cume. Conseguiste!','Крок за кроком ти досягаєш вершини. Ти молодець!','خطوة بعد خطوة تصل إلى القمة. عمل رائع!','Adım adım zirveye ulaşırsın. Başardın!']},
+rakete:{svg:'<svg viewBox="0 0 200 260" role="img" aria-label="Rakete"><rect width="200" height="260" fill="#13275a"/><g fill="#fff"><circle cx="30" cy="40" r="2"/><circle cx="165" cy="60" r="2.5"/><circle cx="150" cy="190" r="2"/><circle cx="45" cy="170" r="2.5"/><circle cx="110" cy="25" r="2"/></g><path d="M100 30 Q130 70 128 150 L72 150 Q70 70 100 30 Z" fill="#fff" stroke="#c9d2ea" stroke-width="3"/><circle cx="100" cy="90" r="15" fill="#2f5fc4" stroke="#13275a" stroke-width="4"/><path d="M72 120 L48 168 L72 156 Z" fill="#c62828"/><path d="M128 120 L152 168 L128 156 Z" fill="#c62828"/><path d="M100 30 Q112 46 118 62 L82 62 Q88 46 100 30 Z" fill="#c62828"/><path d="M82 152 L100 224 L118 152 Z" fill="#ffb300"/><path d="M90 152 L100 198 L110 152 Z" fill="#fff3b0"/></svg>',
+ t:['Du hast abgehoben – was für ein starker Start! Geschafft!','You lifted off – what a strong start! You did it!','¡Has despegado, qué gran comienzo! ¡Lo lograste!','Descolaste – que grande começo! Conseguiste!','Чудовий старт – ти молодець!','انطلاقة قوية! عمل رائع!','Harika bir başlangıç yaptın. Başardın!']},
+stern:{svg:'<svg viewBox="0 0 200 200" role="img" aria-label="Stern"><rect width="200" height="200" fill="#13275a" rx="18"/><polygon points="100,22 119,76 176,78 131,113 147,168 100,136 53,168 69,113 24,78 81,76" fill="#ffd84d" stroke="#fff3b0" stroke-width="4" stroke-linejoin="round"/><g fill="#fff"><circle cx="30" cy="30" r="2.5"/><circle cx="170" cy="40" r="2"/><circle cx="165" cy="170" r="2.5"/><circle cx="35" cy="165" r="2"/></g></svg>',
+ t:['Du bist ein Star – du hast bis zum Schluss durchgehalten! Geschafft!','You are a star – you kept going to the end! You did it!','¡Eres una estrella: aguantaste hasta el final! ¡Lo lograste!','És uma estrela – aguentaste até ao fim! Conseguiste!','Ти зірка! Ти молодець!','لقد تألّقت حتى النهاية! عمل رائع!','Sonuna kadar yıldız gibi parladın. Başardın!']},
+pokal:{svg:'<svg viewBox="0 0 200 220" role="img" aria-label="Pokal"><path d="M60 30 H140 V90 Q140 130 100 138 Q60 130 60 90 Z" fill="#ffd84d" stroke="#b58900" stroke-width="4"/><path d="M60 44 H36 Q30 44 30 52 Q32 84 62 94" fill="none" stroke="#b58900" stroke-width="6"/><path d="M140 44 H164 Q170 44 170 52 Q168 84 138 94" fill="none" stroke="#b58900" stroke-width="6"/><rect x="92" y="138" width="16" height="30" fill="#e6b800" stroke="#b58900" stroke-width="3"/><rect x="66" y="168" width="68" height="16" rx="4" fill="#13275a"/><polygon points="100,52 106,68 123,69 110,80 114,96 100,87 86,96 90,80 77,69 94,68" fill="#fff3b0"/></svg>',
+ t:['Der Pokal gehört dir – gut gemacht! Geschafft!','The trophy is yours – well done! You did it!','¡El trofeo es tuyo, bien hecho! ¡Lo lograste!','A taça é tua – muito bem! Conseguiste!','Кубок твій – молодець!','الكأس لك! عمل رائع!','Kupa senin, aferin! Başardın!']},
+kompass:{svg:'<svg viewBox="0 0 200 200" role="img" aria-label="Kompass"><circle cx="100" cy="100" r="86" fill="#fff" stroke="#13275a" stroke-width="8"/><circle cx="100" cy="100" r="70" fill="#eef1f8" stroke="#9aa6c4" stroke-width="2"/><g stroke="#13275a" stroke-width="4"><path d="M100 22 V38"/><path d="M100 162 V178"/><path d="M22 100 H38"/><path d="M162 100 H178"/></g><polygon points="100,38 114,100 86,100" fill="#c62828"/><polygon points="100,162 114,100 86,100" fill="#5b6475"/><circle cx="100" cy="100" r="8" fill="#ffd84d" stroke="#13275a" stroke-width="3"/></svg>',
+ t:['Du hast deinen Weg gefunden – weiter so! Geschafft!','You found your way – keep going! You did it!','Encontraste tu camino, ¡sigue así! ¡Lo lograste!','Encontraste o teu caminho – continua! Conseguiste!','Так тримати – ти молодець!','واصل طريقك! عمل رائع!','Yolunu buldun, böyle devam! Başardın!']}
+};
 function fertig(r){
   window.onbeforeunload=null;clearInterval(timerId);overlayZu();
   $('examWrap').classList.add('hide');$('start').classList.add('hide');
   var e=$('ende');e.classList.remove('hide');
-  var h='<div class="karte geschafft"><h2>Geschafft! 🎉</h2>'+LEUCHTTURM;
+  var mo=MOTIVE[S&&S.motiv]||MOTIVE.leuchtturm;
+  var h='<div class="karte geschafft"><h2>Geschafft! 🎉</h2>'+mo.svg;
   if(r&&typeof r.punkte==='number'){
     var p=Math.min(100,Math.round(r.punkte/r.max*100));
     h+='<div class="ergebnis">'+String(r.punkte).replace('.',',')+' von '+r.max+' Punkten · '+p+' %</div><div>Vorläufige Note: <b>'+note(p)+'</b></div>'+
        '<p style="color:var(--soft);font-size:17px">Deine Lehrerin kontrolliert noch die Auswertung und bewertet „Für Profis“ (Bonuspunkte).</p>';
   }else h+='<p>Deine Klausur ist abgegeben. Deine Lehrerin wertet sie aus und kontrolliert sie.</p>';
-  h+='<div class="sprueche">'+SPRUECHE.map(function(s){return '<div'+(s[0]==='العربية'?' dir="rtl" style="text-align:right"':'')+'><b>'+s[0]+'</b>'+esc(s[1])+'</div>';}).join('')+'</div>'+
-     '<p style="margin-top:20px;color:var(--soft);font-size:17px">Du kannst das iPad jetzt abgeben. Bitte nichts mehr antippen.</p></div>';
+  h+='<div class="sprueche">'+mo.t.map(function(t,i){return '<div'+(i===5?' dir="rtl" style="text-align:right"':'')+'><b>'+LANGN[i]+'</b>'+esc(t)+'</div>';}).join('')+'</div>'+
+     '<p style="margin-top:20px;color:var(--soft);font-size:17px">Du kannst das iPad jetzt zuklappen. Bitte nichts mehr antippen.</p></div>';
   e.innerHTML=h;
   try{S.fragen=[];S.antworten={};sichern();}catch(x){}
   window.scrollTo(0,0);
