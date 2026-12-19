@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Betriebs-Poster – Klassenwerkstatt (Lehrkraft)</title>
+<style>
+:root{--ink:#16263A;--paper:#EEF2F6;--line:#C6D0DB;--blue:#2B5C91;--mark:#FFE066;--ok:#1B7A53;--bad:#B3362E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif}
+button{font:inherit;cursor:pointer}
+header{background:var(--ink);color:#fff;padding:12px 16px}
+header h1{margin:0;font:700 22px Georgia,serif}
+header small{opacity:.8}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #7E93AB;background:transparent;color:#fff}
+.tabs button[aria-pressed=true]{background:var(--mark);color:var(--ink);border-color:var(--mark);font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:#1F4770;font-weight:600}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.sm{min-height:40px;font-size:15px;padding:0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.th{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.th .pw,.pwx{position:relative;width:100%;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.pw .stage,.pwx .stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.th h3{margin:8px 0 6px;font-size:17px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+th{background:#EAF1F8}
+td.eq{background:#d9f2e4;font-weight:700}
+td.star{cursor:pointer;text-align:center;font-size:24px;color:#d19a00;user-select:none;min-width:96px}
+select{font:inherit;padding:8px;min-height:44px;border:1.5px solid var(--line);border-radius:8px}
+.quiz{background:#16263A;color:#fff;border-radius:16px;padding:24px;min-height:420px}
+.quiz h2{margin:0 0 14px;font:700 34px Georgia,serif}
+.clue{background:rgba(255,255,255,.1);border-radius:12px;padding:14px 18px;margin:0 0 12px;font-size:30px;line-height:1.3}
+.clue b{display:block;font-size:16px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.clue img{max-height:300px;border-radius:10px;margin-top:6px}
+.sol{background:#FFE066;color:#16263A}
+#pres{position:fixed;inset:0;background:#0f1a28;z-index:50;display:none;align-items:center;justify-content:center}
+#pres.on{display:flex}
+#pres .pw{position:relative}
+#pres .pw .stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#pres .ctl{position:fixed;inset:auto 0 16px 0;display:flex;justify-content:center;gap:10px}
+#pres .ctl button{min-width:64px;min-height:54px;border-radius:30px;border:0;background:rgba(255,255,255,.92);font-size:24px;font-weight:700;padding:0 18px}
+.vote{font-size:18px}
+/* ===== POSTER (feste Bühne 1600 x 900) ===== */
+.stage{width:1600px;height:900px;background:var(--c2);color:#16263A;font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stage .hd{height:176px;flex:none;background:var(--c);color:#fff;display:flex;align-items:center;gap:34px;padding:0 44px}
+.stage .logo{width:128px;height:128px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.stage .logo img{max-width:112px;max-height:112px}
+.stage .hm{flex:1;min-width:0}
+.stage .ttl{height:90px;overflow:hidden;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.stage .ttl.ph0{opacity:.5}
+.stage .sub{font-size:32px;margin-top:4px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .who{flex:none;max-width:400px;text-align:end;font-size:26px;line-height:1.3}
+.stage .who b{display:block;font-size:34px}
+.stage .pb{flex:1;min-height:0;display:flex;gap:22px;padding:22px 26px 24px}
+.stage .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px}
+.stage .pc{flex:1 1 0;min-height:0;background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;flex-direction:column;overflow:hidden;transition:opacity .35s,transform .35s,box-shadow .35s}
+.stage .pc.g2{flex-grow:2}
+.stage .pc h3{flex:none;margin:0;background:var(--c);color:#fff;font-size:28px;line-height:1;padding:11px 22px;font-weight:700}
+.stage .pc .fit{flex:1;min-height:0;overflow:hidden;padding:14px 22px 12px;line-height:1.3}
+.stage .pc .fit p{margin:0}
+.stage .pc .fit ul{margin:0;padding-inline-start:1.1em}
+.stage .pc .fit li{margin:0 0 .25em}
+.stage .pc.q{background:var(--c);color:#fff}
+.stage .pc.q h3{background:rgba(0,0,0,.18)}
+.stage .pc.q .fit{font-weight:700;display:flex;align-items:center}
+.stage .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-content:start;font-size:inherit}
+.stage .kv .k{opacity:.7;white-space:nowrap}
+.stage .kv .v{font-weight:700}
+.stage .tags{display:flex;flex-wrap:wrap;gap:10px}
+.stage .tags span{padding:5px 16px;border-radius:30px;background:var(--c2);border:2px solid var(--c);font-weight:600}
+.stage .tags span.me{background:var(--c);color:#fff}
+.stage .pic{flex:1;min-height:0;display:grid;gap:10px;padding:12px;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.stage .pic.n1{grid-template-columns:1fr}
+.stage .pic .im{position:relative;border-radius:14px;overflow:hidden;min-height:0;background:#e5e9ee}
+.stage .pic.n3 .im:first-child{grid-column:1/3}
+.stage .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .pic figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 12px;background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1.2}
+.stage .pc.photo{background:#fff}
+.stage .empty{margin:auto;font-size:36px;opacity:.5;text-align:center}
+.stage.spot .pc,.stage.spot .hd{opacity:.14}
+.stage.spot .pc.on,.stage.spot .hd.on{opacity:1}
+.stage.spot .pc.on{transform:scale(1.035);box-shadow:0 14px 40px rgba(0,0,0,.35);z-index:2}
+.fit.over{outline:4px solid #FFE066}
+
+
+</style>
+</head>
+<body>
+<header>
+  <h1>🖼 Betriebs-Poster – Klassenwerkstatt <small>(nur Lehrkraft)</small></h1>
+  <div class="tabs" id="tabs" role="group" aria-label="Bereiche"></div>
+</header>
+<main>
+  <section class="card">
+    <div class="row">
+      <label class="btn pri" style="display:inline-flex;align-items:center">📂 Poster-Dateien laden (mehrere .json)<input type="file" id="files" accept=".json,application/json" multiple hidden></label>
+      <span id="cnt" class="note"></span>
+      <button class="btn sm" id="clear" type="button">Alle entfernen</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">Die Schüler sichern ihr Poster in der App mit „Sichern“ als Datei und geben sie ab (z. B. in itslearning). Die Dateien bleiben nur in diesem Browser-Tab und werden nicht hochgeladen. Nur Poster der Klasse laden, deren Schüler zugestimmt haben.</p>
+  </section>
+  <div id="view"></div>
+</main>
+<div id="pres"><div class="pw" id="presW"></div><div class="ctl"><button id="pPrev" type="button" aria-label="Zurück">‹</button><button id="pClose" type="button" aria-label="Schließen">✕</button><button id="pNext" type="button" aria-label="Weiter">›</button></div></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMPTY=()=>({vorname:'',klasse:'',beruf:'',jahr:'',farbe:'#2B5C91',betrieb:'',branche:'',ort:'',logo:'',gegr:'',ma:'',filialen:'',rechtsform:'',zeiten:'',sortiment:'',kunden:'',besonders:'',abt:[],meineAbt:'',ausbilder:'',aufgaben:'',gefaellt:'',fotos:[],fakt:'',frage:''});
+let S=EMPTY();
+
+/* Dateien von Schülern sind Fremdinhalt: nur erwartete Felder, nur echte Bild-Daten, nur gültige Farben */
+function cleanPoster(o){
+  const E=EMPTY(),r=EMPTY();if(!o||typeof o!=='object')return r;
+  for(const k in E){ if(typeof E[k]==='string'&&typeof o[k]==='string')r[k]=o[k].slice(0,600); }
+  if(!/^#[0-9a-fA-F]{6}$/.test(r.farbe))r.farbe='#2B5C91';
+  const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<3e6;
+  r.logo=okImg(o.logo)?o.logo:'';
+  r.abt=Array.isArray(o.abt)?o.abt.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,10):[];
+  r.fotos=Array.isArray(o.fotos)?o.fotos.filter(p=>p&&okImg(p.src)).slice(0,4).map(p=>({src:p.src,cap:typeof p.cap==='string'?p.cap.slice(0,60):''})):[];
+  return r;
+}
+
+/* ---------- Poster ---------- */
+function mix(hex,t){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=x=>Math.round(x+(255-x)*t);return '#'+[m(r),m(g),m(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function textBlock(t){const L=String(t||'').split(/\n+/).map(x=>x.replace(/^[•\-–]\s*/,'').trim()).filter(Boolean);
+  if(!L.length)return '';return L.length>1?`<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(L[0])}</p>`;}
+function posterHTML(){
+  const c=S.farbe||'#2B5C91', c2=mix(c,.9);
+  const who=[S.beruf,S.jahr].filter(Boolean).map(esc).join('<br>');
+  const sub=[S.branche,S.ort].filter(Boolean).join(' · ');
+  const kv=[['📅','Gegründet',S.gegr],['👥','Mitarbeiter',S.ma],['🏬','Filialen',S.filialen],['⚖️','Rechtsform',S.rechtsform&&!/^Weiß/.test(S.rechtsform)?S.rechtsform:''],['🕒','Öffnungszeiten',S.zeiten]].filter(r=>r[2]);
+  const wt=t=>{t=String(t||'');return Math.min(2.6,1.5+t.length/160+(t.split(/\n+/).filter(Boolean).length-1)*.2).toFixed(2);};
+  const card=(id,cls,title,inner,w)=>`<section class="pc ${cls||''}" data-sp="${id}" style="flex-grow:${w||1}"><h3>${title}</h3>${inner}</section>`;
+  const fit=(fs,inner,extra)=>`<div class="fit ${extra||''}" data-fs="${fs}">${inner}</div>`;
+  const A=[],B=[],C=[];
+  if(kv.length)A.push(card('steck','','📋 Steckbrief',fit(30,`<div class="kv">${kv.map(r=>`<span class="k">${r[0]} ${r[1]}</span><span class="v">${esc(r[2])}</span>`).join('')}</div>`),1.6+kv.length*.5));
+  if(S.abt.length)A.push(card('abt','','🏢 Abteilungen',fit(30,`<div class="tags">${S.abt.map(a=>`<span class="${a===S.meineAbt?'me':''}">${a===S.meineAbt?'★ ':''}${esc(a)}</span>`).join('')}</div>`),1.1+S.abt.length*.15));
+  if(S.fotos.length){const n=S.fotos.length;B.push(`<section class="pc photo" data-sp="fotos" style="flex-grow:2.4"><div class="pic n${n}">${S.fotos.map(p=>`<figure class="im" style="margin:0"><img src="${p.src}" alt="">${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:''}</figure>`).join('')}</div></section>`);}
+  if(S.sortiment.trim())B.push(card('sort','','🛒 Das verkaufen wir',fit(30,textBlock(S.sortiment)),wt(S.sortiment)));
+  if(S.kunden.trim())B.push(card('kund','','👥 Unsere Kunden',fit(30,textBlock(S.kunden)),wt(S.kunden)));
+  if(S.aufgaben.trim()||S.ausbilder.trim())C.push(card('aufg','','🧑‍🎓 Das mache ich',fit(30,textBlock(S.aufgaben)+(S.ausbilder.trim()?`<p style="margin-top:.5em;opacity:.75">Ausbilder/-in: <b>${esc(S.ausbilder)}</b></p>`:'')),wt(S.aufgaben)*1.1+.2));
+  if(S.gefaellt.trim())C.push(card('gef','','👍 Das gefällt mir',fit(30,textBlock(S.gefaellt)),wt(S.gefaellt)));
+  if(S.besonders.trim()||S.fakt.trim())A.push(card('bes','','⭐ Das ist besonders',fit(30,textBlock(S.besonders)+(S.fakt.trim()?`<p style="margin-top:.5em">${esc(S.fakt)}</p>`:'')),wt(S.besonders+'\n'+S.fakt)));
+  if(S.frage.trim())C.push(card('frage','q','❓ Meine Frage an euch',fit(38,`<p>${esc(S.frage)}</p>`),wt(S.frage)));
+  const cols=[A,B,C].filter(x=>x.length);
+  const body=cols.length?cols.map(x=>`<div class="col">${x.join('')}</div>`).join(''):`<div class="empty">Noch leer – fülle die Schritte 1–8 aus.</div>`;
+  return `<div class="stage" style="--c:${c};--c2:${c2}">
+    <div class="hd" data-sp="kopf">
+      ${S.logo?`<div class="logo"><img src="${S.logo}" alt=""></div>`:''}
+      <div class="hm"><div class="ttl fit ${S.betrieb?'':'ph0'}" data-fs="76">${esc(S.betrieb||'Mein Ausbildungsbetrieb')}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>
+      <div class="who">${S.vorname?`<b>${esc(S.vorname)}</b>`:''}${who}${S.klasse?`<br>Klasse ${esc(S.klasse)}`:''}</div>
+    </div>
+    <div class="pb">${body}</div></div>`;
+}
+function balance(root){
+  root.querySelectorAll('.pc').forEach(c=>{
+    const f=c.querySelector('.fit');
+    if(!f){c.style.flexGrow=360;return;}
+    const o=[f.style.flex,f.style.height,f.style.fontSize];
+    f.style.flex='none';f.style.height='auto';f.style.fontSize=(c.classList.contains('q')?32:27)+'px';
+    const need=f.offsetHeight+c.querySelector('h3').offsetHeight;
+    f.style.flex=o[0];f.style.height=o[1];f.style.fontSize=o[2];
+    c.style.flexGrow=Math.max(60,need);
+  });
+}
+function fitAll(root){
+  balance(root);
+  root.querySelectorAll('.fit').forEach(el=>{
+    let fs=parseFloat(el.dataset.fs)||28;el.style.fontSize=fs+'px';let n=0;
+    while(el.scrollHeight>el.clientHeight+1&&fs>20&&n++<60){fs-=1;el.style.fontSize=fs+'px';}
+    el.classList.toggle('over',el.scrollHeight>el.clientHeight+1);
+  });
+  /* Titel zusätzlich nach Breite prüfen */
+}
+
+function scaleInto(wrap,maxW,maxH){const sc=Math.min(maxW/1600,maxH/900);wrap.style.width=1600*sc+'px';wrap.style.height=900*sc+'px';const st=wrap.firstElementChild;if(st)st.style.transform=`scale(${sc})`;}
+/* ---------- Sprechzettel ---------- */
+function speech(){
+  const o=[],j=(a)=>a.filter(Boolean).join(' ');
+  const who=j([`Hallo, ich bin ${S.vorname||'…'}`,S.beruf?`und mache eine Ausbildung als ${S.beruf}${S.jahr?' im '+S.jahr:''}.`:'.']).replace(' .','.');
+  o.push(['1 · Begrüßung',who]);
+  o.push(['2 · Mein Betrieb',j([`Mein Ausbildungsbetrieb heißt ${S.betrieb||'…'}.`,S.branche?`Es ist ein Betrieb aus der Branche ${S.branche}.`:'',S.ort?`Er befindet sich in ${S.ort}.`:''])]);
+  const f=[];if(S.gegr)f.push(`Der Betrieb wurde ${S.gegr} gegründet.`);if(S.ma)f.push(`Dort arbeiten ${S.ma} Mitarbeiter.`);if(S.filialen)f.push(`Es gibt ${S.filialen}.`);if(S.rechtsform&&!/^Weiß/.test(S.rechtsform))f.push(`Die Rechtsform ist ${S.rechtsform}.`);if(S.zeiten)f.push(`Geöffnet ist ${S.zeiten}.`);
+  if(f.length)o.push(['3 · Steckbrief',f.join(' ')]);
+  const sk=[S.sortiment,S.kunden,S.besonders].map(x=>x.trim().replace(/\n+/g,' ')).filter(Boolean);
+  if(sk.length)o.push(['4 · Sortiment & Kunden',sk.join(' ')]);
+  if(S.abt.length)o.push(['5 · Aufbau',`In meinem Betrieb gibt es diese Abteilungen: ${S.abt.join(', ')}.${S.meineAbt?` Ich arbeite gerade in der Abteilung ${S.meineAbt}.`:''}`]);
+  const au=[S.aufgaben,S.gefaellt].map(x=>x.trim().replace(/\n+/g,' ')).filter(Boolean);
+  if(au.length||S.ausbilder)o.push(['6 · Meine Ausbildung',j([S.ausbilder?`Mein/e Ausbilder/-in ist ${S.ausbilder}.`:'',au.join(' ')])]);
+  const sc=j([S.fakt.trim(),S.frage.trim()?'Meine Frage an euch: '+S.frage.trim():'']);
+  o.push(['7 · Schluss',j([sc,'Vielen Dank für eure Aufmerksamkeit!'])]);
+  return o;
+}
+
+
+
+/* ---------- Zustand ---------- */
+let P=[];            // {id, p (bereinigtes Poster), votes}
+let tab='galerie', qi=0, qn=0, pi=0, cmpA=0, cmpB=1;
+const CRIT=['Vollständig','Gut lesbar','Bilder / Logo','Frei gesprochen','Fachbegriffe','Frage ans Publikum'];
+const TABS=[['galerie','🖼 Galerie'],['vergleich','⚖️ Betriebsvergleich'],['quiz','❓ Welcher Betrieb ist das?'],['feedback','⭐ Feedback']];
+const label=x=>(x.p.betrieb||'(ohne Name)')+(x.p.vorname?' – '+x.p.vorname:'');
+const withP=(x,fn)=>{const old=S;S=x.p;try{return fn();}finally{S=old;}};
+
+document.getElementById('files').addEventListener('change',async e=>{
+  for(const f of e.target.files){
+    try{const o=JSON.parse(await f.text());if(!o||typeof o.S!=='object')throw 0;P.push({id:Math.random().toString(36).slice(2),p:cleanPoster(o.S),votes:0,fb:CRIT.map(()=>0)});}
+    catch(x){alert('„'+f.name+'“ ist keine Poster-Datei und wurde übersprungen.');}
+  }
+  e.target.value='';render();
+});
+$('#clear').onclick=()=>{if(confirm('Alle geladenen Poster entfernen?')){P=[];render();}};
+
+/* ---------- Ansichten ---------- */
+function thumb(x,w){return `<div class="pw" data-id="${x.id}" style="height:${900*w/1600}px">${withP(x,posterHTML)}</div>`;}
+function fitThumbs(root,w){root.querySelectorAll('.pw').forEach(pw=>{const x=P.find(q=>q.id===pw.dataset.id);withP(x,()=>fitAll(pw));pw.firstElementChild.style.transform=`scale(${pw.clientWidth/1600})`;});}
+function vGalerie(){
+  if(!P.length)return '<div class="card">Noch keine Poster geladen.</div>';
+  const top=Math.max(0,...P.map(x=>x.votes));
+  return `<div class="card row"><button class="btn pri" data-a="show" data-i="0">▶ Galerie zeigen (Pfeiltasten / Wischen)</button>
+    <button class="btn" data-a="win">🏆 Gewinner anzeigen</button><span id="winner" class="note"></span></div>
+    <div class="grid">${P.map((x,i)=>`<div class="th">${thumb(x,340)}<h3>${esc(label(x))}</h3>
+      <div class="row"><button class="btn sm" data-a="show" data-i="${i}">▶ Zeigen</button>
+      <button class="btn sm vote" data-a="vote" data-i="${i}" aria-label="Stimme geben">👍 ${x.votes}</button>
+      <button class="btn sm" data-a="copy" data-i="${i}">📋 Text</button>
+      <button class="btn sm" data-a="del" data-i="${i}" aria-label="Entfernen">✕</button></div></div>`).join('')}</div>
+    <p class="note">👍 = Stimmen für „Schönstes / bestes Poster“. 📋 kopiert die Sätze des Posters als Text (für Berichtsheft oder Klassenbuch).</p>`;
+}
+function vVergleich(){
+  if(P.length<2)return '<div class="card">Für den Vergleich werden mindestens zwei Poster gebraucht.</div>';
+  cmpA=Math.min(cmpA,P.length-1);cmpB=Math.min(cmpB,P.length-1);
+  const A=P[cmpA].p,B=P[cmpB].p,opts=i=>P.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(label(x))}</option>`).join('');
+  const rows=[['Branche','branche'],['Ort','ort'],['Gegründet','gegr'],['Mitarbeiter','ma'],['Filialen','filialen'],['Rechtsform','rechtsform'],['Öffnungszeiten','zeiten']];
+  const norm=s=>String(s||'').trim().toLowerCase();
+  const common=A.abt.filter(a=>B.abt.map(norm).includes(norm(a)));
+  return `<div class="card row"><label>Betrieb 1 <select id="ca">${opts(cmpA)}</select></label><label>Betrieb 2 <select id="cb">${opts(cmpB)}</select></label></div>
+   <div class="grid" style="grid-template-columns:1fr 1fr"><div class="th">${thumb(P[cmpA],520)}</div><div class="th">${thumb(P[cmpB],520)}</div></div>
+   <div class="card"><table><tr><th></th><th>${esc(A.betrieb)}</th><th>${esc(B.betrieb)}</th></tr>
+   ${rows.map(([n,k])=>{const eq=norm(A[k])&&norm(A[k])===norm(B[k]);return `<tr><th>${n}</th><td class="${eq?'eq':''}">${esc(A[k])}</td><td class="${eq?'eq':''}">${esc(B[k])}</td></tr>`;}).join('')}
+   <tr><th>Abteilungen</th><td>${A.abt.map(a=>`<span class="${common.map(norm).includes(norm(a))?'eq':''}" style="padding:0 4px">${esc(a)}</span>`).join(', ')}</td><td>${B.abt.map(a=>`<span class="${common.map(norm).includes(norm(a))?'eq':''}" style="padding:0 4px">${esc(a)}</span>`).join(', ')}</td></tr></table>
+   <p class="note">Grün = gleich. Impuls an die Klasse: <b>Was ist gleich? Was ist anders? Woran liegt das (Branche, Größe, Rechtsform)?</b></p></div>`;
+}
+function clues(x){
+  const p=x.p,mask=t=>{String(p.betrieb||'').split(/\s+/).filter(w=>w.length>3).forEach(w=>{t=t.split(w).join('▇▇▇');});return t;};
+  const c=[];
+  if(p.branche)c.push(['Branche',esc(mask(p.branche))]);
+  if(p.sortiment.trim())c.push(['Das verkaufen wir',esc(mask(p.sortiment))]);
+  if(p.kunden.trim())c.push(['Unsere Kunden',esc(mask(p.kunden))]);
+  if(p.abt.length)c.push(['Abteilungen',esc(mask(p.abt.join(', ')))]);
+  if(p.fakt.trim())c.push(['Besonderer Fakt',esc(mask(p.fakt))]);
+  if(p.ort)c.push(['Ort',esc(mask(p.ort))]);
+  if(p.fotos.length)c.push(['Foto',`<img src="${p.fotos[0].src}" alt="">`]);
+  return c;
+}
+function vQuiz(){
+  if(!P.length)return '<div class="card">Noch keine Poster geladen.</div>';
+  qi=Math.min(qi,P.length-1);const x=P[qi],c=clues(x),sol=qn>c.length;
+  return `<div class="card row"><button class="btn sm" data-a="qprev">‹ Betrieb</button><b>Betrieb ${qi+1} / ${P.length}</b><button class="btn sm" data-a="qnext">Betrieb ›</button><button class="btn sm" data-a="qshuf">🔀 mischen</button></div>
+   <div class="quiz"><h2>Welcher Betrieb ist das?</h2>
+   ${c.slice(0,Math.min(qn,c.length)).map(([h,t])=>`<div class="clue"><b>${h}</b>${t}</div>`).join('')}
+   ${sol?`<div class="clue sol"><b>Lösung</b>${esc(x.p.betrieb||'–')}${x.p.vorname?' · vorgestellt von '+esc(x.p.vorname):''}${x.p.logo?`<br><img src="${x.p.logo}" alt="">`:''}</div>`:''}
+   <div class="row" style="margin-top:14px"><button class="btn pri" data-a="qclue">${sol?'Nochmal von vorn':(qn===c.length?'Lösung zeigen':'Nächster Hinweis')}</button></div></div>
+   <p class="note">Die Klasse rät, welche Mitschülerin oder welcher Mitschüler den Betrieb vorstellt. Der Betriebsname wird in den Hinweisen ausgeblendet.</p>`;
+}
+function vFeedback(){
+  if(!P.length)return '<div class="card">Noch keine Poster geladen.</div>';
+  return `<div class="card" style="overflow-x:auto"><table><tr><th>Poster</th>${CRIT.map(c=>`<th>${c}</th>`).join('')}<th>Summe</th></tr>
+   ${P.map((x,i)=>`<tr><th>${esc(label(x))}</th>${x.fb.map((v,j)=>`<td class="star" data-a="star" data-i="${i}" data-j="${j}" role="button" tabindex="0" aria-label="${CRIT[j]}: ${v} von 3">${v?'★'.repeat(v):'☆'}</td>`).join('')}<td style="text-align:center"><b>${x.fb.reduce((a,b)=>a+b,0)}</b> / ${CRIT.length*3}</td></tr>`).join('')}</table>
+   <p class="note">Tippen: ☆ → ★ → ★★ → ★★★. Die Klasse einigt sich pro Kriterium. Die Präsentation wird nicht benotet; die Sterne sind nur Rückmeldung.</p>
+   <button class="btn sm" data-a="fbreset">Sterne zurücksetzen</button></div>`;
+}
+function render(){
+  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join('');
+  $('#cnt').textContent=P.length?P.length+' Poster geladen':'Noch nichts geladen';
+  const v=$('#view');v.innerHTML={galerie:vGalerie,vergleich:vVergleich,quiz:vQuiz,feedback:vFeedback}[tab]();
+  fitThumbs(v);
+  const ca=$('#ca'),cb=$('#cb');if(ca){ca.onchange=()=>{cmpA=+ca.value;render();};cb.onchange=()=>{cmpB=+cb.value;render();};}
+}
+addEventListener('resize',()=>{fitThumbs($('#view'));if($('#pres').classList.contains('on'))scaleInto($('#presW'),innerWidth,innerHeight);});
+
+/* ---------- Vollbild-Galerie ---------- */
+function pShow(){const x=P[pi];const pw=$('#presW');pw.innerHTML=withP(x,posterHTML);$('#pres').classList.add('on');withP(x,()=>fitAll(pw));scaleInto(pw,innerWidth,innerHeight);}
+function pMove(d){pi=(pi+d+P.length)%P.length;pShow();}
+$('#pPrev').onclick=()=>pMove(-1);$('#pNext').onclick=()=>pMove(1);$('#pClose').onclick=()=>$('#pres').classList.remove('on');
+document.addEventListener('keydown',e=>{if(!$('#pres').classList.contains('on'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();pMove(1);}else if(e.key==='ArrowLeft'){e.preventDefault();pMove(-1);}else if(e.key==='Escape')$('#pres').classList.remove('on');});
+let tx=null;$('#pres').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+$('#pres').addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>60)pMove(d<0?1:-1);});
+
+/* ---------- Klicks ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-a]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();return;}
+  const i=+t.dataset.i,a=t.dataset.a;
+  if(a==='show'){pi=i;pShow();}
+  else if(a==='vote'){P[i].votes++;render();}
+  else if(a==='del'){P.splice(i,1);render();}
+  else if(a==='win'){const m=Math.max(0,...P.map(x=>x.votes));$('#winner').textContent=m?'🏆 '+P.filter(x=>x.votes===m).map(label).join(' · ')+' ('+m+' Stimmen)':'Noch keine Stimmen.';}
+  else if(a==='copy'){const x=P[i];const txt=withP(x,()=>speech()).map(([h,s])=>s).join('\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{t.textContent='✓ kopiert';}).catch(()=>prompt('Text zum Kopieren:',txt));}
+  else if(a==='qnext'){qi=(qi+1)%P.length;qn=0;render();}
+  else if(a==='qprev'){qi=(qi-1+P.length)%P.length;qn=0;render();}
+  else if(a==='qshuf'){for(let k=P.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[P[k],P[j]]=[P[j],P[k]];}qi=0;qn=0;render();}
+  else if(a==='qclue'){const n=clues(P[qi]).length;qn=qn>n?0:qn+1;render();}
+  else if(a==='star'){const j=+t.dataset.j;P[i].fb[j]=(P[i].fb[j]+1)%4;render();}
+  else if(a==='fbreset'){P.forEach(x=>x.fb=CRIT.map(()=>0));render();}
+});
+render();
+</script>
+</body>
+</html>
