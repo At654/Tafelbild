@@ -165,7 +165,7 @@
       meld('danke','ok');
       var pkEl=document.getElementById('stPk'),pkc=pkEl?pkEl.value.toUpperCase().replace(/[^A-Z0-9]/g,''):'';
       if(PKR&&pkc&&d.max){
-        var pp=Math.min(PKR.max,Math.max(0,Math.round(d.punkte/d.max*PKR.max*2)/2));
+        var pp=d.punkte/d.max>=0.85?PKR.max:Math.min(PKR.max,Math.max(0,Math.round(d.punkte/d.max*PKR.max*2)/2));
         fetch(PK_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:pkc,p_titel:PKR.titel,p_kategorie:'selbsttest',p_punkte:pp,p_max:PKR.max})})
         .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
           var pm=document.getElementById('stPkMsg');

@@ -2,7 +2,7 @@
    Einbinden mit <script src="punktekonto_buchen.js"></script> vor </body>.
    Erkennt selbst, ob die Seite ein digitales Arbeitsblatt (#resP/#result) oder ein Lernspiel (globales S mit screen/pts/max) ist,
    zeigt am Ende eine Leiste „Code eingeben – Buchen“ und ruft die Datenbankfunktion pk_auto_buchen auf.
-   Arbeitsblatt: Ergebnis wird auf die Erledigungspunkte (EP) im Papier-Punktekonto umgerechnet; ab 85 % gibt es die volle Punktzahl. Lernspiel: bis zu SPIEL_MAX Punkte.
+   Arbeitsblatt: Ergebnis wird auf die Erledigungspunkte (EP) im Papier-Punktekonto umgerechnet; ab 85 % gibt es die volle Punktzahl (auch beim Lernspiel). Lernspiel: bis zu SPIEL_MAX Punkte.
    Bestes Ergebnis zählt; Punkte, die die Lehrkraft selbst eingetragen hat, werden nicht überschrieben. Auswertung: Lehreransicht/punktekonto.html */
 (function(){
   if(window.__pkBuchen)return;window.__pkBuchen=1;
@@ -82,7 +82,7 @@
     var anteil=ergebnis();if(anteil===null)return;
     var c=document.getElementById('pkC').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(!c){meld('falsch','err');return;}
-    var pp=(ART==='arbeitsblatt'&&anteil>=0.85)?MAX:Math.round(anteil*MAX*2)/2,btn=document.getElementById('pkB');btn.disabled=true;
+    var pp=(anteil>=0.85)?MAX:Math.round(anteil*MAX*2)/2,btn=document.getElementById('pkB');btn.disabled=true;
     fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_titel:TITEL,p_kategorie:ART,p_punkte:pp,p_max:MAX})})
     .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
       if(res==='ok'){
