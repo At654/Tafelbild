@@ -2,14 +2,14 @@
    Einbinden mit <script src="punktekonto_buchen.js"></script> vor </body>.
    Erkennt selbst, ob die Seite ein digitales Arbeitsblatt (#resP/#result) oder ein Lernspiel (globales S mit screen/pts/max) ist,
    zeigt am Ende eine Leiste „Code eingeben – Buchen“ und ruft die Datenbankfunktion pk_auto_buchen auf.
-   Arbeitsblatt: Ergebnis wird auf die Erledigungspunkte (EP) im Papier-Punktekonto umgerechnet. Lernspiel: bis zu SPIEL_MAX Punkte.
+   Arbeitsblatt: Ergebnis wird auf die Erledigungspunkte (EP) im Papier-Punktekonto umgerechnet; ab 85 % gibt es die volle Punktzahl. Lernspiel: bis zu SPIEL_MAX Punkte.
    Bestes Ergebnis zählt; Punkte, die die Lehrkraft selbst eingetragen hat, werden nicht überschrieben. Auswertung: Lehreransicht/punktekonto.html */
 (function(){
   if(window.__pkBuchen)return;window.__pkBuchen=1;
   var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
   var SPIEL_MAX=2;           /* höchste Punktzahl, die ein Lernspiel im Punktekonto bringt */
-  var AB={"LF1|1":3,"LF1|2":3,"LF1|3":2,"LF1|4":2,"LF1|5":3,"LF1|6":3,"LF1|7":3,"LF1|8":4,"LF1|9":3,"LF1|10":2,"LF1|11":2,"LF1|12":2,"LF1|13":2,"LF2|1":4,"LF2|2":4,"LF2|3":2,"LF2|4":4,"LF2|5":4,"LF2|6":4,"LF2|7":2,"LF2|8":4,"LF2|9":4,"LF2|10":4,"LF2|11":4,"LF2|12":2,"LF2|13":4,"LF2|14":4,"LF2|15":2,"LF3|1":2,"LF3|2":3,"LF3|3":2,"LF3|4":3,"LF3|5":2,"LF3|6":3,"LF3|7":2,"LF3|8":2,"LF3|9":2,"LF3|10":2,"LF3|11":2,"LF3|12":3,"LF3|13":2,"LF3|14":3,"LF3|15":3,"LF3|16":2,"LF3|17":1,"LF3|18":1,"LF4|1":2,"LF4|2":3,"LF4|3":2,"LF4|4":2,"LF4|5":3,"LF4|6":4,"LF4|7":3,"LF4|8":3,"LF4|9":3,"LF4|10":3,"LF4|11":2,"LF5|1":5,"LF5|2":4,"LF5|3":3,"LF5|4":4,"LF5|5":3,"LF5|6":3,"LF5|7":3,"LF5|8":4,"LF5|9":5,"LF5|10":2,"LF5|11":3,"LF9|1":3,"LF9|2":4,"LF9|3":3,"LF9|4":4,"LF9|5":4,"LF9|6":4,"LF9|7":3,"LF9|8":3,"WiSo1|1":3,"WiSo1|2":3,"WiSo1|3":3,"WiSo1|4":3,"WiSo1|5":3,"WiSo1|6":3,"WiSo1|7":3,"WiSo1|8":4,"WiSo1|9":3,"WiSo1|10":3,"WiSo1|11":3,"WiSo1|12":3,"WiSo2|1":3,"WiSo2|2":3,"WiSo2|3":3,"WiSo2|4":3,"WiSo2|5":3,"WiSo2|6":3,"WiSo2|7":3,"WiSo2|8":3,"WiSo2|9":3,"WiSo2|10":4,"WiSo2|11":3,"WPF-Grafiken|1":4,"WPF-Grafiken|2":4,"WPF-Grafiken|3":4,"WPF-Grafiken|4":4,"WPF-Grafiken|5":4,"WPF-Grafiken|6":4,"WPF-Methoden|1":4,"WPF-Methoden|2":4,"WPF-Methoden|3":3,"WPF-Methoden|4":3,"WPF-Methoden|5":3,"WPF-Methoden|6":3};   /* Erledigungspunkte je Arbeitsblatt laut Papier-Punktekonto: Fach|Modul */
+  var AB={"LF1|1":3,"LF1|2":3,"LF1|3":2,"LF1|4":2,"LF1|5":3,"LF1|6":3,"LF1|7":3,"LF1|8":4,"LF1|9":3,"LF1|10":2,"LF1|11":2,"LF1|12":2,"LF1|13":2,"LF2|1":4,"LF2|2":4,"LF2|3":2,"LF2|4":4,"LF2|5":4,"LF2|6":4,"LF2|7":2,"LF2|8":4,"LF2|9":4,"LF2|10":4,"LF2|11":4,"LF2|12":2,"LF2|13":4,"LF2|14":4,"LF2|15":2,"LF3|1":2,"LF3|2":3,"LF3|3":2,"LF3|4":3,"LF3|5":2,"LF3|6":3,"LF3|7":2,"LF3|8":2,"LF3|9":2,"LF3|10":2,"LF3|11":2,"LF3|12":3,"LF3|13":2,"LF3|14":3,"LF3|15":3,"LF3|16":2,"LF3|17":1,"LF3|18":1,"LF4|1":2,"LF4|2":3,"LF4|3":2,"LF4|4":2,"LF4|5":3,"LF4|6":4,"LF4|7":3,"LF4|8":3,"LF4|9":3,"LF4|10":3,"LF4|11":2,"LF5|1":5,"LF5|2":4,"LF5|3":3,"LF5|4":4,"LF5|5":3,"LF5|6":3,"LF5|7":3,"LF5|8":4,"LF5|9":5,"LF5|10":2,"LF5|11":3,"LF9|1":3,"LF9|2":4,"LF9|3":3,"LF9|4":4,"LF9|5":4,"LF9|6":4,"LF9|7":3,"LF9|8":3,"LF9|9":4,"WiSo1|1":3,"WiSo1|2":3,"WiSo1|3":3,"WiSo1|4":3,"WiSo1|5":3,"WiSo1|6":3,"WiSo1|7":3,"WiSo1|8":4,"WiSo1|9":3,"WiSo1|10":3,"WiSo1|11":3,"WiSo1|12":3,"WiSo2|1":3,"WiSo2|2":3,"WiSo2|3":3,"WiSo2|4":3,"WiSo2|5":3,"WiSo2|6":3,"WiSo2|7":3,"WiSo2|8":3,"WiSo2|9":3,"WiSo2|10":4,"WiSo2|11":3,"WPF-Grafiken|1":4,"WPF-Grafiken|2":4,"WPF-Grafiken|3":4,"WPF-Grafiken|4":4,"WPF-Grafiken|5":4,"WPF-Grafiken|6":4,"WPF-Methoden|1":4,"WPF-Methoden|2":4,"WPF-Methoden|3":3,"WPF-Methoden|4":3,"WPF-Methoden|5":3,"WPF-Methoden|6":3};   /* Erledigungspunkte je Arbeitsblatt laut Papier-Punktekonto: Fach|Modul */
 
   var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'');
   var mAB=datei.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_M_(\d+)_Digitales_Arbeitsblatt/);
@@ -82,7 +82,7 @@
     var anteil=ergebnis();if(anteil===null)return;
     var c=document.getElementById('pkC').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(!c){meld('falsch','err');return;}
-    var pp=Math.round(anteil*MAX*2)/2,btn=document.getElementById('pkB');btn.disabled=true;
+    var pp=(ART==='arbeitsblatt'&&anteil>=0.85)?MAX:Math.round(anteil*MAX*2)/2,btn=document.getElementById('pkB');btn.disabled=true;
     fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_titel:TITEL,p_kategorie:ART,p_punkte:pp,p_max:MAX})})
     .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
       if(res==='ok'){
