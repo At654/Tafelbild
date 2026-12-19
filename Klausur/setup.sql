@@ -16,6 +16,8 @@ create table if not exists klausuren (
   code text not null default '',                -- Freigabe-Code (an der Tafel nennen)
   aktiv boolean not null default false,         -- nur wenn true, können Schüler starten
   zeige_ergebnis boolean not null default false,-- true = Schüler sehen nach dem Abgeben ihre Punkte (Probeklausur)
+  motiv text not null default '',               -- Geschafft-Motiv (Protokoll: motiv_seit)
+  motiv_seit timestamptz,
   fragen jsonb not null default '[]',           -- [{id,nr,typ:'mc'|'text',text,optionen:[...],pt,quelle,modul}]
   schluessel jsonb not null default '{}',       -- {frageId:[richtige Optionsnummern]}
   erstellt timestamptz default now()
@@ -26,7 +28,6 @@ create table if not exists klausur_abgaben (
   klausur text not null references klausuren(id) on delete cascade,
   klasse text not null,
   name text not null,
-  platz int not null,
   version text not null default 'A',
   beginn timestamptz not null default now(),
   abgegeben timestamptz,
@@ -40,10 +41,15 @@ create table if not exists klausur_abgaben (
   bonus_punkte numeric,                         -- von dir vergeben
   korrektur jsonb not null default '{}',        -- {frageId:Punkte} wenn du die Auswertung überschreibst
   geprueft boolean not null default false,
-  notiz text not null default '',
-  unique (klausur, klasse, platz)
+  notiz text not null default ''
 );
+-- Aktualisierung einer früheren Fassung (mit Platznummer): Spalten ergänzen bzw. entfernen
+alter table klausuren add column if not exists motiv text not null default '';
+alter table klausuren add column if not exists motiv_seit timestamptz;
+alter table klausur_abgaben drop column if exists platz cascade;
+drop function if exists klausur_start(text,text,text,text,int);
 create index if not exists klausur_abgaben_klausur on klausur_abgaben(klausur);
+create unique index if not exists klausur_abgaben_name on klausur_abgaben(klausur, klasse, lower(trim(name)));
 
 create table if not exists klausur_ereignisse (
   id bigserial primary key,
@@ -70,28 +76,29 @@ drop policy if exists "lehrkraft klausur_ereignisse" on klausur_ereignisse;
 create policy "lehrkraft klausur_ereignisse" on klausur_ereignisse for all to authenticated using (true) with check (true);
 
 -- 1) Klausur starten (oder nach Neuladen/Absturz wieder aufnehmen). Liefert die Fragen OHNE Lösungen.
-create or replace function klausur_start(p_klausur text, p_code text, p_klasse text, p_name text, p_platz int) returns json
+create or replace function klausur_start(p_klausur text, p_code text, p_klasse text, p_name text) returns json
 language plpgsql security definer set search_path = public as $$
-declare k klausuren%rowtype; a klausur_abgaben%rowtype; v text;
+declare k klausuren%rowtype; a klausur_abgaben%rowtype; v text; kl text;
 begin
   select * into k from klausuren where id = p_klausur;
   if not found or not k.aktiv or k.code = '' or upper(trim(p_code)) <> upper(k.code) then
     return json_build_object('fehler','code');
   end if;
-  if length(trim(coalesce(p_name,''))) < 2 or length(trim(coalesce(p_klasse,''))) < 1 or p_platz is null or p_platz < 1 or p_platz > 99 then
+  if length(trim(coalesce(p_name,''))) < 2 or length(trim(coalesce(p_klasse,''))) < 1 then
     return json_build_object('fehler','angaben');
   end if;
-  select * into a from klausur_abgaben where klausur = k.id and klasse = left(trim(p_klasse),12) and platz = p_platz;
+  kl := left(trim(p_klasse),12);
+  select * into a from klausur_abgaben where klausur = k.id and klasse = kl and lower(trim(name)) = lower(trim(p_name));
   if found then
     if a.abgegeben is not null then return json_build_object('fehler','schon_abgegeben'); end if;
-    if lower(trim(a.name)) <> lower(trim(p_name)) then return json_build_object('fehler','platz_belegt'); end if;
   else
-    v := chr(65 + ((p_platz - 1) % 4));
-    insert into klausur_abgaben(klausur, klasse, name, platz, version)
-    values (k.id, left(trim(p_klasse),12), left(trim(p_name),60), p_platz, v) returning * into a;
+    -- Version A, B, C, D der Reihe nach je Klasse (in der Reihenfolge, wie die Schüler starten)
+    v := chr(65 + (select count(*)::int % 4 from klausur_abgaben where klausur = k.id and klasse = kl));
+    insert into klausur_abgaben(klausur, klasse, name, version)
+    values (k.id, kl, left(trim(p_name),60), v) returning * into a;
   end if;
   return json_build_object(
-    'sitzung', a.id, 'version', a.version, 'titel', k.titel, 'untertitel', k.untertitel, 'minuten', k.minuten,
+    'sitzung', a.id, 'version', a.version, 'titel', k.titel, 'untertitel', k.untertitel, 'minuten', k.minuten, 'motiv', k.motiv,
     'beginn', (extract(epoch from a.beginn) * 1000)::bigint,
     'jetzt', (extract(epoch from clock_timestamp()) * 1000)::bigint,
     'fragen', k.fragen);
@@ -143,5 +150,5 @@ begin
   return json_build_object('ok', true);
 end $$;
 
-revoke all on function klausur_start(text,text,text,text,int), klausur_ereignis(uuid,text,text), klausur_abgeben(uuid,jsonb,text) from public;
-grant execute on function klausur_start(text,text,text,text,int), klausur_ereignis(uuid,text,text), klausur_abgeben(uuid,jsonb,text) to anon, authenticated;
+revoke all on function klausur_start(text,text,text,text), klausur_ereignis(uuid,text,text), klausur_abgeben(uuid,jsonb,text) from public;
+grant execute on function klausur_start(text,text,text,text), klausur_ereignis(uuid,text,text), klausur_abgeben(uuid,jsonb,text) to anon, authenticated;
