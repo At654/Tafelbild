@@ -295,6 +295,7 @@ function fieldHTML(f){
      return `<div class="tools">
          <button type="button" class="btn pri" data-act="pres">▶ ${esc(T('pres'))}</button>
          <button type="button" class="btn" data-act="print">🖨 ${esc(T('print'))}</button>
+         <button type="button" class="btn" data-act="copy">📋 Text</button>
          <button type="button" class="btn" data-act="save">💾 ${esc(T('save'))}</button>
          <button type="button" class="btn" data-act="load">📂 ${esc(T('load'))}</button>
          <button type="button" class="btn del" data-act="reset">${esc(T('reset'))}</button></div>
@@ -442,6 +443,19 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('resize',()=>{if($('#pres').classList.contains('on'))scaleInto($('#presW'),innerWidth,innerHeight);if($('#pv')&&$('#pv').firstElementChild){const pv=$('#pv'),w=pv.clientWidth;pv.style.height=900*(w/1600)+'px';pv.firstElementChild.style.transform=`scale(${w/1600})`;}});
 
 /* ---------- Drucken, Sichern, Laden ---------- */
+/* Dateien von Schülern sind Fremdinhalt: nur erwartete Felder, nur echte Bild-Daten, nur gültige Farben */
+function cleanPoster(o){
+  const E=EMPTY(),r=EMPTY();if(!o||typeof o!=='object')return r;
+  for(const k in E){ if(typeof E[k]==='string'&&typeof o[k]==='string')r[k]=o[k].slice(0,600); }
+  if(!/^#[0-9a-fA-F]{6}$/.test(r.farbe))r.farbe='#2B5C91';
+  const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s)&&s.length<3e6;
+  r.logo=okImg(o.logo)?o.logo:'';
+  r.abt=Array.isArray(o.abt)?o.abt.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,10):[];
+  r.fotos=Array.isArray(o.fotos)?o.fotos.filter(p=>p&&okImg(p.src)).slice(0,4).map(p=>({src:p.src,cap:typeof p.cap==='string'?p.cap.slice(0,60):''})):[];
+  return r;
+}
+
+
 function doPrint(){
   const pa=$('#printArea');pa.innerHTML=`<div class="pw">${posterHTML()}</div>`;
   pa.style.setProperty('--c2',mix(S.farbe||'#2B5C91',.9));
@@ -453,7 +467,7 @@ function doSave(){
 }
 $('#fileLoad').addEventListener('change',e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o.S!=='object')throw 0;S=Object.assign(EMPTY(),o.S);save();renderMain();}catch(x){alert('Diese Datei passt nicht zu dieser App.');}};r.readAsText(f);
+  const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o.S!=='object')throw 0;S=cleanPoster(o.S);save();renderMain();}catch(x){alert('Diese Datei passt nicht zu dieser App.');}};r.readAsText(f);
 });
 
 /* ---------- Bilder verkleinern ---------- */
@@ -489,6 +503,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.act==='pres'){presStart();return;}
   if(t.dataset.act==='print'){doPrint();return;}
   if(t.dataset.act==='save'){doSave();return;}
+  if(t.dataset.act==='copy'){const txt=speech().map(x=>x[1]).join('\n');try{await navigator.clipboard.writeText(txt);t.textContent='✓';setTimeout(()=>{t.textContent='📋 Text';},1500);}catch(x){prompt('Text zum Kopieren:',txt);}return;}
   if(t.dataset.act==='load'){$('#fileLoad').click();return;}
   if(t.dataset.act==='reset'){if(confirm('Alles löschen und neu beginnen? / Delete everything and start again?')){S=EMPTY();step=0;save();renderMain();}return;}
 });
