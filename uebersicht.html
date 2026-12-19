@@ -96,6 +96,14 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .mat.de{background:var(--de-bg);border-color:var(--de-line);color:var(--de-ink)}
 .mat.mu{background:var(--mu-bg);border-color:var(--mu-line);color:var(--mu-ink)}
 .mat.st{background:var(--st-bg);border-color:var(--st-line);color:var(--st-ink)}
+/* Lernspiele: allein (hellblau/wie bisher) · Smartboard-Team-/Wettkampfspiel (dunkelblau) · beides (halb-halb) */
+.mat.tm{background:#1e3a8a;border-color:#172554;color:#fff}
+.mat.both{background:linear-gradient(90deg,var(--mu-bg) 0 50%,#1e3a8a 50% 100%);border-color:#172554;color:#12408f}
+.mat.both .mt{text-shadow:0 0 3px #fff,0 0 3px #fff}
+.mat.both .mb{color:#fff}
+.mat.tm .pill,.mat.both .mb .pill{background:rgba(255,255,255,.22);color:#fff}
+.mat.both .mb .pill.me,.mat.tm .pill.me{background:#fff;color:#1e3a8a}
+.mat.tm .pill.new,.mat.both .mb .pill.new{background:var(--new);color:#fff}
 .mat:hover{filter:brightness(.97);transform:translateY(-1px)}
 .mat .mi{font-size:26px;flex:none}
 .mat{flex-wrap:wrap}
@@ -420,10 +428,23 @@ var LNX={en:['🇬🇧','English','EN'],pl:['🇵🇱','Polski','PL'],ro:['🇷�
 function langChips(m){
   return (m.lang||[]).map(function(c){var l=LN[c]||LNX[c]||['🌐',c,String(c).toUpperCase()];return '<span class="pill'+(c===lang?' me':'')+'">'+l[0]+' '+l[2]+'</span>';}).join('');
 }
+/* Lernspiel-Modus: 'solo' = allein am Handy/iPad spielbar (Tagesplan: Alleinlernen möglich),
+   'team' = nur als Team-/Wettkampfspiel (Smartboard, Live mit QR, Brett-/Kartenspiel in der Gruppe),
+   'both' = beides möglich (digital allein + gedruckt/Beamer im Team) */
+function spielModus(m){
+  if(m.c!=='lernspiel')return '';
+  var k=(m.u||'')+' '+(m.label||'');
+  if(/Lernkartei|Werkstatt|Generator/.test(k)&&!/Preisschild/.test(k))return 'solo';
+  if(/Fragen-Showdown|Foto-Memory|Palette_packen/.test(k))return 'both';
+  if(/Live|Klassenspiel|Teamspiel|Zweierteams|Brettspiel|Haendler-Spiel|Händler-Spiel|Loop|Bingo|Tabu|Begriffs-Domino|Reklamations-Karten|Wer-bin-ich|Würfel|Himmel-und-Hoelle|Quartett|Domino|Fragen-Sortierer|Englisch_Activity|Karten drucken|Offline-Spiel|Ladenmacher/i.test(k))return 'team';
+  if(/bastelboegen\//.test(m.u||'')||/drucken \+ digital/.test(m.label||''))return 'both';
+  return 'solo';
+}
+var SM_BADGE={solo:['👤','Allein spielbar'],team:['👥','Team-/Wettkampfspiel am Smartboard'],both:['👤👥','Allein oder im Team']};
 function matRow(m,icon,title,sub){
-  var mu=isMulti(m);
-  var badges=(newish(m.mt)?'<span class="pill new">'+esc(t('isNew'))+'</span>':'')+langChips(m)+'<span class="pill">'+(m.t==='pdf'?'PDF':m.t==='ppt'?'PPT':m.t==='doc'?'Word':esc(t('web')))+'</span>';
-  return '<a class="mat '+(mu?'mu':'de')+((m.c==='selbsttest'||/selbsttest/i.test(m.u||''))?' st':'')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
+  var mu=isMulti(m),sm=spielModus(m);
+  var badges=(sm?'<span class="pill" title="'+SM_BADGE[sm][1]+'">'+SM_BADGE[sm][0]+'</span>':'')+(newish(m.mt)?'<span class="pill new">'+esc(t('isNew'))+'</span>':'')+langChips(m)+'<span class="pill">'+(m.t==='pdf'?'PDF':m.t==='ppt'?'PPT':m.t==='doc'?'Word':esc(t('web')))+'</span>';
+  return '<a class="mat '+(mu?'mu':'de')+(sm==='team'?' tm':sm==='both'?' both':'')+((m.c==='selbsttest'||/selbsttest/i.test(m.u||''))?' st':'')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
 }
 var ML_NAMES={tr:'Türkçe',vi:'Tiếng Việt',ar:'العربية',ti:'ትግርኛ',ru:'Русский',es:'Español',pt:'Português'};
 function mlLinks(m){ /* Sprach-Buttons TR · VI · AR zu den mehrsprachigen Fassungen (Daten: uebersicht_mehrsprachig.js) */
@@ -439,7 +460,7 @@ function sortMats(list){
   });
 }
 function legend(withFilter){
-  return '<div class="legend"><span><span class="sw de"></span>'+esc(t('legDe'))+'</span><span><span class="sw mu"></span>'+esc(t('legMulti'))+'</span>'+
+  return '<div class="legend"><span><span class="sw de"></span>'+esc(t('legDe'))+'</span><span><span class="sw mu"></span>'+esc(t('legMulti'))+'</span>'+(STU?'':'<span><span class="sw" style="background:#1e3a8a;border-color:#172554"></span>Lernspiel nur im Team am Smartboard</span><span><span class="sw" style="background:linear-gradient(90deg,var(--mu-bg) 50%,#1e3a8a 50%);border-color:#172554"></span>Lernspiel allein oder im Team</span>')+
     (withFilter&&lang!=='de'?'<label><input type="checkbox" data-act="onlyLang" '+(onlyLang?'checked':'')+'> '+esc(t('onlyLang'))+'</label>':'')+'</div>';
 }
 function crumbs(items){
