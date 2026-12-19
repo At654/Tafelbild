@@ -194,7 +194,7 @@ function renderRep(){
  ${ED.rm.length?`<div class="small" style="margin-top:6px">Übung darunter – anhaken, was auf der Vorseite stehen soll:</div>
  <div class="row"><input type="text" id="tpRFilter" style="flex:1;min-width:140px" placeholder="Suchen …" value="${e2(ED.rfilter)}"></div>
  <div class="list">${L.slice(0,80).map(x=>`<label><input type="checkbox" data-tp="rcand" data-u="${e2(x.u)}" data-l="${e2(x.l)}" ${have.has(norm(x.u))?'checked':''}><span style="flex:1">${e2(x.l)}<br><span class="small">${e2(x.u)}</span></span></label>`).join('')||'<p class="small" style="padding:8px">Keine Dateien gefunden.</p>'}</div>`:''}
- ${ED.ri.length?`<div id="tpRItems">${ED.ri.map((it,i)=>`<div class="it"><span class="nr">${i+1}</span><input type="text" data-tp="rlab" data-i="${i}" value="${e2(it.l)}" aria-label="Bezeichnung"><button class="btn sm danger" data-tp="rdel" data-i="${i}" aria-label="Entfernen">✕</button><span class="u">${e2(it.u||'(kein Link)')}</span></div>`).join('')}</div>`:''}`;
+ ${ED.ri.length?`<div id="tpRItems">${ED.ri.map((it,i)=>`<div class="it"><span class="nr">${i+1}</span><input type="text" data-tp="rlab" data-i="${i}" value="${e2(it.l)}" aria-label="Bezeichnung"><button class="btn sm danger" data-tp="rdel" data-i="${i}" aria-label="Entfernen">✕</button><span class="u">${sTag(it.u)}${e2(it.u||'(kein Link)')}</span></div>`).join('')}</div>`:''}`;
 }
 
 /* ---------- Ausgabe ---------- */
@@ -251,10 +251,25 @@ function renderChips(){
 function renderQsug(){
  $('tpQsug').innerHTML=ED.mods.map(k=>`<button class="btn sm ghost" data-tp="sugQ" data-k="${e2(k)}" title="${e2(suggestQ(k))}">↻ Vorschlag: ${e2(modShort(k).slice(0,40))}</button>`).join('');
 }
+/* Lernspiele, die nicht sinnvoll allein gespielt werden können (Team-/Wettkampfspiel am Smartboard, Live, Gruppe): Daten aus uebersicht_daten.js */
+let SMODE=null,SMLOAD=false;
+function sBase(u){return decodeURIComponent((u||'').split('?')[0].split('#')[0].split('/').pop()).toLowerCase();}
+function loadSMode(){
+ if(SMODE||SMLOAD)return;SMLOAD=true;
+ const ld=src=>new Promise(r=>{const sc=document.createElement('script');sc.src=src;sc.charset='utf-8';sc.onload=()=>r(true);sc.onerror=()=>r(false);document.head.appendChild(sc);});
+ Promise.all([window.spielModus?1:ld('spielmodus.js'),window.UEB?1:ld('uebersicht_daten.js')]).then(()=>{
+  if(!window.UEB||!window.spielModus)return;
+  const m={};
+  UEB.groups.forEach(g=>g.sections.forEach(sc=>sc.modules.forEach(mo=>(mo.mats||[]).forEach(x=>{if(x.c==='lernspiel'){const r=spielModus(x);const k=sBase(x.u);if(r==='team'||!m[k])m[k]=r;}}))));
+  SMODE=m;if($('tpCands'))renderCands();if($('tpItems'))renderItems();
+ }).catch(()=>{});
+}
+function sTag(u){return SMODE&&SMODE[sBase(u)]==='team'?'<span class="tag" style="background:#1e3a8a;color:#fff" title="Nicht sinnvoll allein spielbar – Team-/Wettkampfspiel am Smartboard, Live oder in der Gruppe. Nicht zum Alleinlernen einplanen.">👥 nicht allein</span>':'';}
 function renderCands(){
+ loadSMode();
  const L=cands(),have=new Set(ED.items.map(i=>norm(i.u)));
  $('tpCount').textContent=L.length+' Dateien'+(L.length>120?' (zeige die ersten 120 – bitte suchen)':'');
- $('tpCands').innerHTML=L.slice(0,120).map((x,i)=>`<label><input type="checkbox" data-tp="cand" data-u="${e2(x.u)}" data-l="${e2(x.l)}" ${have.has(norm(x.u))?'checked':''}><span style="flex:1">${e2(x.l)}<br><span class="small">${e2(x.u)}</span></span>${TEACHER.test(x.l+' '+x.u)?'<span class="tag">nur Lehrkraft</span>':''}</label>`).join('')||'<p class="small" style="padding:8px">Keine Dateien gefunden.</p>';
+ $('tpCands').innerHTML=L.slice(0,120).map((x,i)=>`<label><input type="checkbox" data-tp="cand" data-u="${e2(x.u)}" data-l="${e2(x.l)}" ${have.has(norm(x.u))?'checked':''}><span style="flex:1">${e2(x.l)}<br><span class="small">${e2(x.u)}</span></span>${sTag(x.u)}${TEACHER.test(x.l+' '+x.u)?'<span class="tag">nur Lehrkraft</span>':''}</label>`).join('')||'<p class="small" style="padding:8px">Keine Dateien gefunden.</p>';
 }
 function renderNote(){
  const hid=(()=>{try{return localStorage.getItem('tp_note_hidden')==='1';}catch(e){return false;}})();
@@ -265,6 +280,7 @@ function renderCarry(){
  $('tpCarry').innerHTML=ED.carry.length?ED.carry.map((it,i)=>`<div class="it"><span class="nr">↷</span><input type="text" data-tp="clab" data-i="${i}" value="${e2(it.l)}" aria-label="Bezeichnung"><button class="btn sm danger" data-tp="cdel" data-i="${i}" aria-label="Entfernen" title="Entfernen (zum Beispiel weil doch erledigt)">✕</button><span class="u">${e2(it.u||'(kein Link)')}</span><label class="off"><input type="checkbox" data-tp="coff" data-i="${i}" ${it.off?'checked':''}> ↷ immer noch nicht geschafft – weiter zum nächsten Termin</label></div>`).join(''):'<p class="small">Nichts offen.</p>';
 }
 function renderItems(){
+ loadSMode();
  $('tpItems').innerHTML=ED.items.length?ED.items.map((it,i)=>`<div class="it"><span class="nr">${i+1}</span><input type="text" data-tp="lab" data-i="${i}" value="${e2(it.l)}" aria-label="Bezeichnung"><span style="display:flex;gap:2px"><button class="btn sm" data-tp="up" data-i="${i}" ${i?'':'disabled'} aria-label="nach oben">↑</button><button class="btn sm" data-tp="down" data-i="${i}" ${i<ED.items.length-1?'':'disabled'} aria-label="nach unten">↓</button><button class="btn sm danger" data-tp="del" data-i="${i}" aria-label="Entfernen">✕</button></span><span class="u">${e2(it.u||'(kein Link)')}</span><label class="off"><input type="checkbox" data-tp="off" data-i="${i}" ${it.off?'checked':''}> ↷ nicht geschafft – beim nächsten Termin unter „Noch offen“</label></div>`).join(''):'<p class="small">Noch nichts ausgewählt – oben Dateien anhaken.</p>';
 }
 
