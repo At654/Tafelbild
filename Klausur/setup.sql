@@ -63,6 +63,10 @@ alter table klausuren add column if not exists motiv_seit timestamptz;
 alter table klausur_abgaben drop column if exists platz cascade;
 drop function if exists klausur_start(text,text,text,text,int);
 create index if not exists klausur_abgaben_klausur on klausur_abgaben(klausur);
+-- Doppelte Namen (aus der Fassung mit Platznummer, z. B. Testeinträge) bereinigen: je Name bleibt die abgegebene bzw. neueste Zeile
+delete from klausur_abgaben a using klausur_abgaben b
+where a.klausur = b.klausur and a.klasse = b.klasse and lower(trim(a.name)) = lower(trim(b.name)) and a.id <> b.id
+  and (coalesce(a.abgegeben, '-infinity'::timestamptz), a.beginn, a.id::text) < (coalesce(b.abgegeben, '-infinity'::timestamptz), b.beginn, b.id::text);
 create unique index if not exists klausur_abgaben_name on klausur_abgaben(klausur, klasse, lower(trim(name)));
 
 create table if not exists klausur_ereignisse (
