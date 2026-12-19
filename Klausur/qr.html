@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Klausur: QR-Code fürs Smartboard</title>
+<style>
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#fff;color:#13275a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box}
+h1{margin:0 0 6px;font-size:clamp(22px,3.6vw,44px)}
+canvas{width:min(68vh,86vw);height:auto;image-rendering:pixelated;border:6px solid #13275a;border-radius:12px}
+.kurz{font:800 clamp(24px,4.6vw,58px)/1.1 ui-monospace,Menlo,monospace;margin:10px 0 2px}
+.sub{font-size:clamp(16px,2.4vw,28px);color:#333;margin:4px 0}
+.steuer{margin-top:10px;font-size:14px;color:#555}.steuer input{font:inherit;padding:4px 8px;width:170px}
+@media print{.steuer{display:none}}
+</style></head><body>
+<h1>📱 Klausur öffnen: Kamera auf den Code halten</h1>
+<canvas id="cv" width="640" height="640"></canvas>
+<div class="kurz" id="kurz"></div>
+<div class="sub">Oder in Safari diese Adresse eintippen. Dann: Name, Klasse und <b>Code von der Tafel</b>.</div>
+<div class="steuer">Klausur-ID: <input id="kid" value="LF2-Probe-1" autocomplete="off"> (nur ändern, wenn eine andere Klausur gemeint ist)</div>
+<script src="../uebersicht_qr.js"></script>
+<script>
+(function(){
+var DEF='LF2-Probe-1';
+var kid=document.getElementById('kid'),q0=new URLSearchParams(location.search).get('k');if(q0)kid.value=q0;
+function adresse(){
+  var basis=location.href.split('#')[0].replace(/[?].*$/,'').replace(/Klausur\/qr\.html$/,'k/');
+  return basis+(kid.value&&kid.value!==DEF?'?k='+encodeURIComponent(kid.value):'');
+}
+function zeichne(){
+  var url=adresse(),c=document.getElementById('cv'),x=c.getContext('2d');
+  var q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(url);q.make();
+  var n=q.getModuleCount(),quiet=3,cell=Math.floor(c.width/(n+quiet*2)),off=Math.floor((c.width-cell*n)/2);
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell);
+  document.getElementById('kurz').textContent=url.replace(/^https?:\/\//,'');
+}
+kid.oninput=zeichne;zeichne();
+})();
+</script></body></html>

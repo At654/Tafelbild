@@ -8,7 +8,7 @@
 ## Am Klausurtag
 1. `Klausur/lehrer.html` öffnen, anmelden, Klausur wählen, **„Neuen Code würfeln“**, **„Klausur freigegeben“** anhaken. Code an die Tafel schreiben.
    Beim ersten Freigeben wählt die Seite das Geschafft-Motiv, das am längsten nicht dran war (Leuchtturm, Berg, Rakete, Stern, Pokal, Kompass). Das Motiv-Protokoll steht in der Lehreransicht; du kannst das Motiv dort ändern.
-2. Schüler öffnen `…/Klausur/index.html?k=LF2-Probe-1` in Safari (besser: „Zum Home-Bildschirm“, dann ohne Adressleiste), tragen Name, Klasse und Code ein.
+2. Schüler öffnen die Klausur so: Du zeigst am Smartboard `…/Klausur/qr.html` (großer QR-Code plus Kurzlink `at654.github.io/Tafelbild/k`). Sie scannen mit der iPad-Kamera oder tippen den Kurzlink in Safari, dann Name, Klasse und Code von der Tafel. Für eine andere Klausur: `qr.html?k=KLAUSUR-ID`, der Kurzlink wird dann `…/k/?k=KLAUSUR-ID`.
    Die Version (A, B, C, D) vergibt der Server der Reihe nach je Klasse, in der Reihenfolge, wie die Schüler starten. Wer die Seite neu lädt, bleibt bei seiner Version.
 3. iPad sperren: **Geführter Zugriff** (Einstellungen → Bedienungshilfen → Geführter Zugriff, Code setzen; in Safari dreimal die Seitentaste drücken → Start). Besser, wenn die Schule ein MDM/Apple Classroom hat: „Einzel-App-Modus“.
 4. Während der Klausur zeigt `lehrer.html` live: wer schreibt, wer abgegeben hat, wie oft jemand die Seite verlassen oder Text kopiert hat.
