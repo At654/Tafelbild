@@ -57,7 +57,7 @@ function walk(dir, rel, out) {
     });
   })));
   /* Zusatz-Zuordnungen für Schlüssel ohne eigenes Modul in der Übersicht */
-  const EXTRA = { 'WISO2.X1': [['Kärtchen Modul 1 „Wer zahlt?“ (TR · VI · AR)', 'WiSo2_M_1_Kaertchen_VI-AR-TR.pdf']] };
+  const EXTRA = { 'WISO2.X1': [['Kärtchen Modul 1 „Wer zahlt?“ (TR · VI · AR)', 'WiSo2_M_1_Kaertchen_VI-AR-TR.pdf'], ['Plakat-Auftrag: Expertenplakat Sozialversicherung – Klassensatz V26-1: ES · PT · RU · UK', 'Plakat_Auftrag_Sozialversicherung_V26-1_DE-ES-PT-RU-UK.pdf'], ['Plakat-Auftrag: Expertenplakat Sozialversicherung – Klassensatz V26-2: VI · AR · TR', 'Plakat_Auftrag_Sozialversicherung_V26-2_DE-VI-AR-TR.pdf'], ['Plakat-Auftrag: Expertenplakat Sozialversicherung (nur Deutsch)', 'Plakat_Auftrag_Sozialversicherung_DE.pdf']] };
   Object.keys(EXTRA).forEach(k => { const e = mat[k] || (mat[k] = { pdf: '', links: [] }); EXTRA[k].forEach(([l, u]) => { if (has.has(u) && !e.links.some(x => x.u === u)) e.links.push({ l, u }); }); });
   AUTO(files, has, keys, mat);
   /* Lösungen und Lehrerhandreichungen ans Ende */
