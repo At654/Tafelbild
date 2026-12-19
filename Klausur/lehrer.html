@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lehreransicht – Klausuren</title>
+<style>
+:root{--navy:#13275a;--gold:#d9a400;--grau:#5b6475;--line:#d3d9e6;--bg:#eef1f8;--rot:#b3261e;--gelb:#a86a00;--gruen:#1b7a3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#1a2238;font-size:16px}
+header{background:var(--navy);color:#fff;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;flex:1}header a{color:#fff;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.karte{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.btn{border:0;border-radius:10px;padding:9px 16px;background:var(--navy);color:#fff;font-weight:600}
+.btn.sec{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.rot{background:var(--rot)}
+.fehler{color:var(--rot);font-weight:600;margin-top:8px}
+label{display:block;font-weight:600;font-size:14px;margin-top:10px}
+input[type=text],input[type=password],input[type=email],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid #9aa6c4;border-radius:8px;margin-top:4px;background:#fff}
+.login{max-width:420px;margin:50px auto}
+.zeile{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.zeile>*{flex:0 0 auto}
+.schalter{display:flex;gap:8px;align-items:center;font-weight:600;margin:0;padding-bottom:9px}
+.schalter input{width:24px;height:24px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--grau);text-transform:uppercase;letter-spacing:.03em}
+tr.klick{cursor:pointer}tr.klick:hover{background:#f3f6ff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:#eef1f8}
+.pill.rot{background:#fbe3e1;color:var(--rot)}.pill.gelb{background:#fff0c9;color:var(--gelb)}.pill.gruen{background:#e2f4e8;color:var(--gruen)}
+.grau{color:var(--grau)}
+.codebox{font:700 28px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;background:#fff3b0;border:2px solid var(--gold);border-radius:10px;padding:10px 16px}
+.fr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.fr.ok{border-left:6px solid var(--gruen)}.fr.bad{border-left:6px solid var(--rot)}.fr.leer{border-left:6px solid #aaa}
+.fr .kopf{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.opt{padding:2px 0}.opt.richtig{color:var(--gruen);font-weight:700}.opt.gewaehlt{text-decoration:underline}
+.koeder{background:#fbe3e1;color:var(--rot);border-radius:6px;padding:1px 6px;font-size:13px;font-weight:700}
+.modal{position:fixed;inset:0;background:#0007;z-index:30;overflow:auto;padding:20px}
+.modal .inner{max-width:900px;margin:0 auto;background:#fff;border-radius:16px;padding:20px 24px}
+.ev li{margin:2px 0}
+@media print{header button,.nodruck{display:none!important}}
+</style>
+</head>
+<body>
+<header><h1>📝 Lehreransicht – Klausuren</h1><a href="../Lehreransicht/index.html">Selbsttests</a><span id="wer"></span><button class="btn sec" id="abmelden" hidden>Abmelden</button></header>
+<main id="app"></main>
+<script>
+(function(){
+'use strict';
+var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
+var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+var app=document.getElementById('app');
+var sitzung=null,klausuren=[],aktuell=null,abgaben=[],ereignisse={},timer=null;
+try{sitzung=JSON.parse(sessionStorage.getItem('klSitzung')||'null');}catch(e){}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function $(id){return document.getElementById(id);}
+function zeit(s){return s?new Date(s).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'–';}
+function note(p){return p>=92?'1':p>=81?'2':p>=67?'3':p>=50?'4':p>=30?'5':'6';}
+function dez(x){return String(Math.round(x*10)/10).replace('.',',');}
+
+/* ---------- Anmeldung ---------- */
+function login(msg){
+  $('abmelden').hidden=true;$('wer').textContent='';clearInterval(timer);
+  app.innerHTML='<div class="karte login"><h2 style="margin-top:0">Anmelden</h2><p class="grau">Mit E-Mail und Passwort aus Supabase („Users“) – wie in der Lehreransicht für Selbsttests.</p><form id="lf"><label>E-Mail<input id="em" type="email" autocomplete="username" required></label><label>Passwort<input id="pw" type="password" autocomplete="current-password" required></label><p><button class="btn" type="submit">Anmelden</button></p><div class="fehler" id="lerr">'+esc(msg||'')+'</div></form></div>';
+  $('lf').onsubmit=function(ev){ev.preventDefault();
+    fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+    .then(function(j){sitzung={token:j.access_token,refresh:j.refresh_token,email:j.user&&j.user.email};sichern();start();})
+    .catch(function(){$('lerr').textContent='Anmeldung fehlgeschlagen.';});};
+}
+function sichern(){try{sessionStorage.setItem('klSitzung',JSON.stringify(sitzung));}catch(e){}}
+function erneuern(){return fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sitzung.refresh})}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){sitzung.token=j.access_token;sitzung.refresh=j.refresh_token;sichern();});}
+function api(pfad,opt,nochmal){
+  opt=opt||{};opt.headers=Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token,'Content-Type':'application/json'},opt.headers||{});
+  return fetch(SB_URL+'/rest/v1/'+pfad,opt).then(function(r){
+    if(r.status===401&&!nochmal)return erneuern().then(function(){return api(pfad,opt,true);});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.status===204?null:r.json();});
+}
+$('abmelden').onclick=function(){sitzung=null;try{sessionStorage.removeItem('klSitzung');}catch(e){}login();};
+
+/* ---------- Daten ---------- */
+function start(){
+  $('abmelden').hidden=false;$('wer').textContent=sitzung.email||'';
+  api('klausuren?select=*&order=erstellt.desc').then(function(k){klausuren=k;if(!aktuell&&k.length)aktuell=k[0].id;zeichne();laden();clearInterval(timer);timer=setInterval(laden,10000);})
+  .catch(function(){sitzung=null;try{sessionStorage.removeItem('klSitzung');}catch(e){}login('Bitte neu anmelden (oder setup.sql ausführen).');});
+}
+function K(){return klausuren.filter(function(k){return k.id===aktuell;})[0];}
+function laden(){
+  if(!aktuell)return;
+  Promise.all([api('klausur_abgaben?select=*&klausur=eq.'+encodeURIComponent(aktuell)+'&order=klasse.asc,platz.asc'),
+    api('klausur_ereignisse?select=abgabe,art,info,zeit,klausur_abgaben!inner(klausur)&klausur_abgaben.klausur=eq.'+encodeURIComponent(aktuell)+'&order=zeit.asc')])
+  .then(function(r){abgaben=r[0];ereignisse={};r[1].forEach(function(e){(ereignisse[e.abgabe]=ereignisse[e.abgabe]||[]).push(e);});tabelle();})
+  .catch(function(){});
+}
+
+/* ---------- Auswertung ---------- */
+function ptFrage(k,q,a){var ko=a.korrektur&&a.korrektur[q.id];if(ko!=null)return Number(ko);return a.ergebnis&&a.ergebnis[q.id]?Number(q.pt||1):0;}
+function summe(k,a){
+  var s=0,mx=0;(k.fragen||[]).forEach(function(q){if(q.typ==='mc'){mx+=Number(q.pt||1);s+=ptFrage(k,q,a);}});
+  var bonus=a.bonus_punkte!=null?Number(a.bonus_punkte):0;
+  return {mc:s,max:mx,bonus:bonus,gesamt:s+bonus,proz:mx?Math.min(100,Math.round((s+bonus)/mx*100)):0};
+}
+function koederTreffer(a){var n=0;for(var id in (a.koeder||{})){var g=a.antworten&&a.antworten[id];if(g&&g.length===1&&g[0]===a.koeder[id])n++;}return n;}
+function nVerlassen(a){return (ereignisse[a.id]||[]).filter(function(e){return e.art==='verlassen'||e.art==='fenster'||e.art==='seite';}).length;}
+function nKopiert(a){return (ereignisse[a.id]||[]).filter(function(e){return e.art==='kopiert'||e.art==='einfuegen';}).length;}
+
+/* ---------- Ansicht ---------- */
+function zeichne(){
+  var k=K();
+  var h='<div class="karte nodruck"><div class="zeile"><label style="margin:0">Klausur<select id="selK">'+klausuren.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===aktuell?' selected':'')+'>'+esc(x.titel+' · '+x.untertitel)+'</option>';}).join('')+'</select></label></div>';
+  if(!k){app.innerHTML=h+'<p>Noch keine Klausur in der Datenbank. Zuerst setup.sql, dann die Seed-Datei der Klausur im Supabase SQL Editor ausführen.</p></div>';bind();return;}
+  h+='<div class="zeile" style="margin-top:14px"><div><div class="grau" style="font-size:13px;font-weight:600">Freigabe-Code (an die Tafel)</div><div class="codebox" id="codeAnz">'+esc(k.code||'– keiner –')+'</div></div>'+
+     '<button class="btn sec" id="neuerCode" type="button">Neuen Code würfeln</button>'+
+     '<label class="schalter"><input type="checkbox" id="swAktiv"'+(k.aktiv?' checked':'')+'> Klausur freigegeben (Schüler können starten)</label>'+
+     '<label class="schalter"><input type="checkbox" id="swErg"'+(k.zeige_ergebnis?' checked':'')+'> Schüler sehen nach Abgabe ihre Punkte</label></div>'+
+     '<p class="grau" style="margin:10px 0 0;font-size:14px">'+esc(k.minuten)+' Minuten · '+(k.fragen||[]).length+' Aufgaben · Link für die Schüler: <code>…/Klausur/index.html?k='+esc(k.id)+'</code></p></div>'+
+     '<div class="karte"><div class="zeile nodruck" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Abgaben</h3><span class="grau" id="stand"></span><button class="btn sec" id="csv" type="button">CSV</button><button class="btn sec" onclick="window.print()" type="button">Drucken</button></div><div id="tab"></div></div>';
+  app.innerHTML=h;bind();tabelle();
+}
+function bind(){
+  var s=$('selK');if(s)s.onchange=function(){aktuell=this.value;abgaben=[];ereignisse={};zeichne();laden();};
+  var k=K();if(!k)return;
+  $('swAktiv').onchange=function(){patchK({aktiv:this.checked});};
+  $('swErg').onchange=function(){patchK({zeige_ergebnis:this.checked});};
+  $('neuerCode').onclick=function(){var z='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<5;i++)c+=z[Math.floor(Math.random()*z.length)];patchK({code:c});};
+  $('csv').onclick=csv;
+}
+function patchK(p){api('klausuren?id=eq.'+encodeURIComponent(aktuell),{method:'PATCH',body:JSON.stringify(p),headers:{'Prefer':'return=minimal'}}).then(function(){Object.assign(K(),p);zeichne();}).catch(function(){alert('Speichern fehlgeschlagen.');});}
+function tabelle(){
+  var k=K(),t=$('tab');if(!k||!t)return;
+  $('stand').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · aktualisiert alle 10 s';
+  if(!abgaben.length){t.innerHTML='<p class="grau">Noch niemand gestartet.</p>';return;}
+  var h='<table><tr><th>Klasse</th><th>Pl.</th><th>Name</th><th>V</th><th>Status</th><th>Punkte</th><th>Note</th><th>Verlassen</th><th>Kopiert</th><th>Köder</th></tr>';
+  abgaben.forEach(function(a){
+    var s=summe(k,a),fertig=!!a.abgegeben,kt=koederTreffer(a),vl=nVerlassen(a),kp=nKopiert(a);
+    var status=fertig?'<span class="pill '+(a.geprueft?'gruen':'gelb')+'">'+(a.geprueft?'geprüft':'zu prüfen')+'</span>'+(a.verspaetet?' <span class="pill rot">spät</span>':''):'<span class="pill">schreibt …</span>';
+    h+='<tr class="klick" data-id="'+a.id+'"><td>'+esc(a.klasse)+'</td><td>'+a.platz+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.version)+'</td><td>'+status+'<div class="grau" style="font-size:12px">ab '+zeit(a.beginn)+(fertig?' bis '+zeit(a.abgegeben):'')+'</div></td>'+
+      '<td>'+(fertig?dez(s.gesamt)+' / '+s.max+(s.bonus?' <span class="grau">(+'+dez(s.bonus)+')</span>':''):'–')+'</td><td>'+(fertig?note(s.proz):'–')+'</td>'+
+      '<td>'+(vl?'<span class="pill '+(vl>=3?'rot':'gelb')+'">'+vl+'×</span>':'–')+'</td><td>'+(kp?'<span class="pill gelb">'+kp+'×</span>':'–')+'</td>'+
+      '<td>'+(fertig&&kt?'<span class="pill '+(kt>=3?'rot':'gelb')+'">'+kt+' / '+Object.keys(a.koeder||{}).length+'</span>':'–')+'</td></tr>';
+  });
+  t.innerHTML=h+'</table><p class="grau" style="font-size:13px">„Köder“ = so oft wurde genau die falsche Köder-Option dieser Version angekreuzt. Das ist ein Hinweis auf KI-Hilfe, kein Beweis – erst das Gespräch führen.</p>';
+  Array.prototype.forEach.call(t.querySelectorAll('tr.klick'),function(r){r.onclick=function(){detail(r.dataset.id);};});
+}
+
+/* ---------- Detail ---------- */
+function detail(id){
+  var k=K(),a=abgaben.filter(function(x){return x.id===id;})[0];if(!a)return;
+  var s=summe(k,a),fertig=!!a.abgegeben;
+  var h='<div class="modal" id="modal"><div class="inner"><div class="zeile" style="justify-content:space-between"><h2 style="margin:0">'+esc(a.name)+' <span class="grau" style="font-size:16px">'+esc(a.klasse)+' · Platz '+a.platz+' · Version '+esc(a.version)+'</span></h2><button class="btn sec" id="zu" type="button">Schließen</button></div>';
+  h+='<p><b>'+(fertig?dez(s.gesamt)+' von '+s.max+' Punkten · '+s.proz+' % · Note '+note(s.proz):'schreibt noch …')+'</b>'+(a.verspaetet?' · <span class="pill rot">zu spät abgegeben</span>':'')+'</p>';
+  (k.fragen||[]).forEach(function(q){
+    if(q.typ!=='mc')return;
+    var got=(a.antworten&&a.antworten[q.id])||[],key=(k.schluessel&&k.schluessel[q.id])||[];
+    var ok=a.ergebnis&&a.ergebnis[q.id],ko=a.korrektur&&a.korrektur[q.id],p=ptFrage(k,q,a);
+    var cls=!got.length?'leer':(p>0?'ok':'bad');
+    h+='<div class="fr '+cls+'"><div class="kopf"><span>'+q.nr+'. '+esc(q.text)+'</span><span style="white-space:nowrap">'+dez(p)+' / '+(q.pt||1)+(ko!=null?' ✎':'')+'</span></div>';
+    (q.optionen||[]).forEach(function(o,i){var n=i+1;
+      h+='<div class="opt'+(key.indexOf(n)>=0?' richtig':'')+(got.indexOf(n)>=0?' gewaehlt':'')+'">'+(got.indexOf(n)>=0?'☑':'☐')+' '+n+') '+esc(o)+(key.indexOf(n)>=0?' ✔':'')+(a.koeder&&a.koeder[q.id]===n?' <span class="koeder">Köder dieser Version</span>':'')+'</div>';});
+    if(fertig)h+='<div class="nodruck" style="margin-top:6px;font-size:14px">Punkte überschreiben: <select data-korr="'+q.id+'"><option value="">automatisch</option><option value="0"'+(ko!=null&&Number(ko)===0?' selected':'')+'>0</option><option value="'+(q.pt||1)+'"'+(ko!=null&&Number(ko)===Number(q.pt||1)?' selected':'')+'>'+(q.pt||1)+'</option></select></div>';
+    h+='</div>';
+  });
+  var bq=(k.fragen||[]).filter(function(q){return q.typ==='text';})[0];
+  if(bq){h+='<div class="fr"><div class="kopf"><span>⭐ '+esc(bq.text)+'</span></div><p style="background:#f7f9fd;padding:10px;border-radius:8px;white-space:pre-wrap">'+(a.bonus_text?esc(a.bonus_text):'<span class="grau">– keine Antwort –</span>')+'</p>'+
+     (fertig?'<label>Bonuspunkte (max. '+bq.pt+')<input type="number" id="bPkt" min="0" max="'+bq.pt+'" step="0.5" value="'+(a.bonus_punkte!=null?a.bonus_punkte:'')+'"></label>':'')+'</div>';}
+  var ev=ereignisse[a.id]||[];
+  h+='<h3>Ereignisse ('+ev.length+')</h3>'+(ev.length?'<ul class="ev">'+ev.map(function(e){return '<li><b>'+esc(e.art)+'</b> · '+esc(e.info)+' <span class="grau">('+zeit(e.zeit)+')</span></li>';}).join('')+'</ul>':'<p class="grau">Keine Auffälligkeiten.</p>');
+  h+='<label>Notiz<textarea id="nz" rows="2">'+esc(a.notiz||'')+'</textarea></label>'+
+     '<div class="zeile nodruck" style="margin-top:14px"><button class="btn" id="spei" type="button">Speichern'+(fertig?' &amp; als geprüft markieren':'')+'</button><button class="btn rot" id="loesch" type="button">Abgabe löschen (z. B. Neustart erlauben)</button><span class="fehler" id="mfehler"></span></div></div></div>';
+  var m=document.createElement('div');m.innerHTML=h;document.body.appendChild(m.firstChild);
+  $('zu').onclick=function(){$('modal').remove();};
+  $('spei').onclick=function(){
+    var korr=Object.assign({},a.korrektur||{});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-korr]'),function(sel){if(sel.value==='')delete korr[sel.dataset.korr];else korr[sel.dataset.korr]=Number(sel.value);});
+    var p={korrektur:korr,notiz:$('nz').value};
+    if(fertig){p.geprueft=true;var b=$('bPkt');if(b)p.bonus_punkte=b.value===''?null:Math.max(0,Math.min(Number(b.max),Number(b.value)));}
+    api('klausur_abgaben?id=eq.'+a.id,{method:'PATCH',body:JSON.stringify(p),headers:{'Prefer':'return=minimal'}}).then(function(){Object.assign(a,p);$('modal').remove();tabelle();}).catch(function(){$('mfehler').textContent='Speichern fehlgeschlagen.';});
+  };
+  $('loesch').onclick=function(){if(!confirm('Diese Abgabe wirklich löschen? Die Schülerin/der Schüler kann dann neu starten.'))return;
+    api('klausur_abgaben?id=eq.'+a.id,{method:'DELETE',headers:{'Prefer':'return=minimal'}}).then(function(){$('modal').remove();laden();}).catch(function(){$('mfehler').textContent='Löschen fehlgeschlagen.';});};
+}
+
+/* ---------- CSV ---------- */
+function csv(){
+  var k=K(),rows=[['Klasse','Platz','Name','Version','Abgegeben','Punkte MC','Bonus','Gesamt','Max','Prozent','Note','geprueft','spaet','Verlassen','Kopiert','Koeder-Treffer','Notiz']];
+  abgaben.forEach(function(a){var s=summe(k,a);rows.push([a.klasse,a.platz,a.name,a.version,a.abgegeben?'ja':'nein',s.mc,s.bonus,s.gesamt,s.max,s.proz,note(s.proz),a.geprueft?'ja':'nein',a.verspaetet?'ja':'nein',nVerlassen(a),nKopiert(a),koederTreffer(a),a.notiz||'']);});
+  var t=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(';');}).join('\n');
+  var l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));l.download='klausur_'+k.id+'.csv';l.click();
+}
+
+if(sitzung)start();else login();
+})();
+</script>
+</body>
+</html>
