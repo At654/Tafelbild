@@ -12,7 +12,7 @@ create table if not exists pk_schueler (
 create table if not exists pk_eintraege (
   id uuid primary key default gen_random_uuid(),
   schueler_id uuid not null references pk_schueler(id) on delete cascade,
-  kategorie text not null check (kategorie in ('arbeitsblatt','spiel','situation','praesentation','fachgespraech','selbsttest','aufgabe','arbeitshaltung')),
+  kategorie text not null check (kategorie in ('arbeitsblatt','spiel','situation','praesentation','fachgespraech','selbsttest','aufgabe','arbeitshaltung','klausur')),
   titel text not null,
   punkte numeric not null,
   max_punkte numeric,
@@ -127,3 +127,19 @@ begin
 end $$;
 revoke all on function pk_auto_buchen(text,text,text,numeric,numeric) from public;
 grant execute on function pk_auto_buchen(text,text,text,numeric,numeric) to anon, authenticated;
+
+-- ===== Update 3: Klausuren und Zeugnisnote =====
+alter table pk_eintraege drop constraint if exists pk_eintraege_kategorie_check;
+alter table pk_eintraege add constraint pk_eintraege_kategorie_check check (kategorie in ('arbeitsblatt','spiel','situation','praesentation','fachgespraech','selbsttest','aufgabe','arbeitshaltung','klausur'));
+
+create table if not exists pk_einstellungen (   -- Anzahl der Klausuren je Klasse und Lernfeld (1 oder 2)
+  klasse text not null,
+  lf text not null,
+  klausuren int not null check (klausuren in (1,2)),
+  primary key (klasse, lf)
+);
+alter table pk_einstellungen enable row level security;
+revoke all on pk_einstellungen from anon;
+grant select, insert, update, delete on pk_einstellungen to authenticated;
+drop policy if exists "lehrkraft pk_einstellungen" on pk_einstellungen;
+create policy "lehrkraft pk_einstellungen" on pk_einstellungen for all to authenticated using (true) with check (true);
