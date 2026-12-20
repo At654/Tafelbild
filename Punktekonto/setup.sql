@@ -158,3 +158,47 @@ language sql security definer set search_path = public as $$
   )
   from pk_schueler s where s.code = upper(trim(p_code));
 $$;
+
+-- ===== Update 5: Klausuren automatisch zuordnen (Code oder Name) und ins Punktekonto buchen =====
+alter table klausur_abgaben add column if not exists pk_schueler uuid;   -- zugeordnete Person im Punktekonto
+alter table klausuren add column if not exists pk_lf text;               -- Lernfeld, in das gebucht wird (z. B. LF3)
+alter table klausuren add column if not exists pk_nr int;                -- zählt als Klausur 1 oder 2
+
+-- Wird beim Klausurstart aufgerufen: mit Schülercode (exakt) oder ohne Code über den Namen (nur wenn eindeutig, z. B. "Jasmin Krause" -> "Jasmin K.")
+create or replace function klausur_pk_zuordnen(p_sitzung uuid, p_code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a record; sid uuid; n text; v text; z text; ids uuid[]; ids2 uuid[];
+begin
+  select * into a from klausur_abgaben where id = p_sitzung;
+  if not found then return 'keine'; end if;
+  if length(trim(coalesce(p_code,''))) > 0 then
+    select id into sid from pk_schueler where code = upper(trim(p_code)) and klasse = a.klasse;
+    if sid is null then return 'falsch'; end if;
+    update klausur_abgaben set pk_schueler = sid where id = a.id;
+    return 'code';
+  end if;
+  n := lower(trim(regexp_replace(a.name, '[\.\s]+', ' ', 'g')));
+  v := split_part(n, ' ', 1);
+  z := nullif(split_part(n, ' ', 2), '');
+  select array_agg(id) into ids from pk_schueler
+   where klasse = a.klasse and lower(split_part(trim(regexp_replace(kuerzel, '[\.\s]+', ' ', 'g')), ' ', 1)) = v;
+  if ids is null then return 'keine'; end if;
+  if array_length(ids, 1) = 1 then
+    select array_agg(id) into ids2 from pk_schueler
+     where id = ids[1] and (z is null
+       or nullif(split_part(trim(regexp_replace(kuerzel, '[\.\s]+', ' ', 'g')), ' ', 2), '') is null
+       or left(lower(split_part(trim(regexp_replace(kuerzel, '[\.\s]+', ' ', 'g')), ' ', 2)), 1) = left(z, 1));
+  else
+    select array_agg(id) into ids2 from pk_schueler
+     where id = any(ids) and z is not null
+       and nullif(split_part(trim(regexp_replace(kuerzel, '[\.\s]+', ' ', 'g')), ' ', 2), '') is not null
+       and left(lower(split_part(trim(regexp_replace(kuerzel, '[\.\s]+', ' ', 'g')), ' ', 2)), 1) = left(z, 1);
+  end if;
+  if ids2 is not null and array_length(ids2, 1) = 1 then
+    update klausur_abgaben set pk_schueler = ids2[1] where id = a.id;
+    return 'name';
+  end if;
+  return 'keine';
+end $$;
+revoke all on function klausur_pk_zuordnen(uuid, text) from public;
+grant execute on function klausur_pk_zuordnen(uuid, text) to anon, authenticated;

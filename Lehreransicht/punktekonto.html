@@ -182,6 +182,7 @@ function zeichne(){
   if(ansicht.typ==='karten')return zeichneKarten();
   if(ansicht.typ==='lf3')return zeichneLF3();
   if(ansicht.typ==='noten')return zeichneNoten();
+  if(ansicht.typ==='schnell')return zeichneSchnell();
   if(ansicht.typ==='klausur')return zeichneKlausur();
   var li=klassenSchueler();
   var h='<div class="karte"><div class="leiste">'+klassenWahl()+
@@ -189,6 +190,7 @@ function zeichne(){
     '<button class="btn" id="blf3"'+(li.length?'':' disabled')+' style="background:#1b7a3a">📚 LF 3 – Module</button>'+
     '<button class="btn" id="bnot"'+(li.length?'':' disabled')+' style="background:#7a3d00">🎓 Zeugnisnoten</button>'+
     '<button class="btn zweit" id="bklk"'+(li.length?'':' disabled')+'>📝 Klausuren übernehmen</button>'+
+    '<button class="btn zweit" id="bsch">⚡ Einzeln eintragen (Name/Code)</button>'+
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
     '<button class="btn zweit" id="bcsv"'+(li.length?'':' disabled')+'>⬇ CSV</button></div>';
@@ -202,6 +204,7 @@ function zeichne(){
   document.getElementById('blf3').onclick=function(){ansicht={typ:'lf3'};zeichne();};
   document.getElementById('bnot').onclick=function(){ansicht={typ:'noten',lf:(ansicht&&ansicht.lf)||'LF3'};zeichne();};
   document.getElementById('bklk').onclick=function(){ansicht={typ:'klausur'};zeichne();};
+  document.getElementById('bsch').onclick=function(){ansicht={typ:'schnell',q:'',lf:'LF3',kat:'fachgespraech',titel:'Fachgespräch',max:'10',datum:heute()};zeichne();};
   document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
   document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
   document.getElementById('bcsv').onclick=csv;
@@ -272,6 +275,16 @@ function zeichneNoten(){
     .catch(function(){alert('Speichern hat nicht geklappt. Wurde „Update 3“ aus Punktekonto/setup.sql in Supabase ausgeführt?');zeichne();});};
 }
 
+
+/* Name -> Kürzel: "Jasmin Krause" passt zu "Jasmin K."; bei zwei Jasmin nur mit passendem Buchstaben, sonst keine Zuordnung */
+function teile(k){var t=String(k||'').toLowerCase().replace(/[.\s]+/g,' ').trim().split(' ');return {v:t[0]||'',z:t[1]||''};}
+function passendeSchueler(name,liste){
+  var n=teile(name),c=liste.filter(function(x){return teile(x.kuerzel).v===n.v;});
+  if(c.length===1){var k=teile(c[0].kuerzel);return (!n.z||!k.z||n.z[0]===k.z[0])?c[0].id:'';}
+  var d=c.filter(function(x){var k=teile(x.kuerzel);return n.z&&k.z&&n.z[0]===k.z[0];});
+  return d.length===1?d[0].id:'';
+}
+
 /* ---------- Klausuren aus dem Klausursystem übernehmen ---------- */
 function klSumme(k,a){
   var s=0,mx=0;(k.fragen||[]).forEach(function(q){if(q.typ==='text')return;mx+=Number(q.pt||1);
@@ -302,8 +315,9 @@ function zeichneKlausur(){
     h+='<div style="overflow-x:auto"><table><thead><tr><th>Name (Klausur)</th><th>Klasse</th><th class="num">Punkte</th><th>Status</th><th>Kürzel im Punktekonto</th></tr></thead><tbody>';
     abg.forEach(function(x){
       var sm=kl?klSumme(kl,x):{gesamt:0,max:0},vor=karte[x.klasse+'|'+x.name.toLowerCase()];
-      if(!vor){var w=erstesWort(x.name),tr=li.filter(function(s){return erstesWort(s.kuerzel)===w;});if(tr.length===1)vor=tr[0].id;}
-      h+='<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.klasse)+'</td><td class="num">'+zahl(sm.gesamt)+' / '+zahl(sm.max)+'</td><td>'+(x.geprueft?'<span class="ok">geprüft</span>':'<span class="fehler" style="margin:0">noch nicht geprüft</span>')+'</td>'+
+      var autoZ=x.pk_schueler?' <span class="pill" style="background:#e3f4e8;color:#1b7a3a;padding:1px 8px;border-radius:8px;font-size:12px">per Code/Name zugeordnet</span>':'';
+      vor=x.pk_schueler&&li.some(function(s){return s.id===x.pk_schueler;})?x.pk_schueler:(vor||passendeSchueler(x.name,li));
+      h+='<tr><td><b>'+esc(x.name)+'</b>'+autoZ+'</td><td>'+esc(x.klasse)+'</td><td class="num">'+zahl(sm.gesamt)+' / '+zahl(sm.max)+'</td><td>'+(x.geprueft?'<span class="ok">geprüft</span>':'<span class="fehler" style="margin:0">noch nicht geprüft</span>')+'</td>'+
         '<td><select data-abg="'+esc(x.id)+'" data-key="'+esc(x.klasse+'|'+x.name.toLowerCase())+'" data-p="'+sm.gesamt+'" data-m="'+sm.max+'"'+(x.geprueft?'':' disabled')+'><option value="">– nicht übernehmen –</option>'+
         li.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===vor?' selected':'')+'>'+esc(s.kuerzel)+'</option>';}).join('')+'</select></td></tr>';});
     h+='</tbody></table></div><div class="leiste" style="margin-top:12px"><button class="btn" id="kuebern">In Punktekonto übernehmen</button><span id="kmsg" class="fehler"></span></div>';
@@ -336,6 +350,51 @@ function zeichneKlausur(){
 function holeAbg(){
   var a=ansicht;
   return api('klausur_abgaben?select=*&klausur=eq.'+encodeURIComponent(a.kid||'')+'&order=klasse.asc,name.asc').then(function(r){a.abg=r;zeichneKlausur();}).catch(function(){a.abg=[];zeichneKlausur();});
+}
+
+
+/* ---------- Einzeln eintragen: Person per Name oder Code suchen (z. B. Fachgespräch) ---------- */
+function zeichneSchnell(){
+  var a=ansicht,q=String(a.q||'').toLowerCase().replace(/[.\s]+/g,' ').trim(),sel=S.filter(function(x){return x.id===a.sel;})[0];
+  var treffer=!q?[]:S.filter(function(x){return x.kuerzel.toLowerCase().replace(/[.\s]+/g,' ').indexOf(q)>=0||x.code.toLowerCase().indexOf(q.replace(/ /g,''))===0;}).slice(0,12);
+  var h='<div class="karte"><div class="leiste"><button class="btn zweit" id="sz">← zurück</button></div><h2>Einzeln eintragen</h2>'+
+    '<label>Name oder Schülercode suchen<input id="sq" value="'+esc(a.q||'')+'" autocomplete="off" style="width:100%;max-width:360px" placeholder="z. B. Jasmin oder K7M2QX"></label><div id="st2" style="margin:8px 0">';
+  if(q&&!treffer.length)h+='<p class="hinweis">Niemand gefunden.</p>';
+  treffer.forEach(function(x){h+='<button class="btn zweit'+(x.id===a.sel?'" style="background:#e3f4e8':'')+'" data-s="'+esc(x.id)+'" style="margin:3px">'+esc(x.kuerzel)+' · '+esc(x.klasse)+'</button> ';});
+  h+='</div>';
+  if(sel){
+    h+='<h2 style="margin-top:14px">'+esc(sel.kuerzel)+' · '+esc(sel.klasse)+'</h2><div class="leiste">'+
+      '<label>Lernfeld<select id="gl">'+LFS.map(function(x){return '<option'+(a.lf===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
+      '<label>Bereich<select id="gk">'+KATS.map(function(k){return '<option value="'+k[0]+'"'+(a.kat===k[0]?' selected':'')+'>'+esc(k[1])+'</option>';}).join('')+'</select></label>'+
+      '<label>Titel<input id="gt" value="'+esc(a.titel)+'" maxlength="100" style="min-width:200px"></label>'+
+      '<label>Punkte<input id="gp" type="text" inputmode="decimal" style="width:90px"></label>'+
+      '<label>Höchstpunkte<input id="gm" type="text" inputmode="decimal" value="'+esc(a.max)+'" style="width:90px"></label>'+
+      '<label>Datum<input id="gd" type="date" value="'+esc(a.datum)+'"></label>'+
+      '<button class="btn" id="gs">Speichern</button></div>';
+  }
+  h+='<div class="fehler" id="gmsg" style="'+(a.ok?'color:var(--gruen)':'')+'">'+esc(a.msg||'')+'</div></div>';
+  app.innerHTML=h;
+  document.getElementById('sz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  var sq=document.getElementById('sq');
+  sq.oninput=function(){a.q=this.value;a.sel='';a.msg='';var pos=this.selectionStart;zeichne();var n=document.getElementById('sq');n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
+  Array.prototype.forEach.call(app.querySelectorAll('[data-s]'),function(b){b.onclick=function(){a.sel=b.dataset.s;a.msg='';zeichne();var p=document.getElementById('gp');if(p)p.focus();};});
+  if(!sel){sq.focus();return;}
+  document.getElementById('gp').onkeydown=function(e){if(e.key==='Enter')document.getElementById('gs').click();};
+  document.getElementById('gs').onclick=function(){
+    var lf=document.getElementById('gl').value,kat=document.getElementById('gk').value,ti=document.getElementById('gt').value.trim(),p=num(document.getElementById('gp').value),m=num(document.getElementById('gm').value);
+    var msg=document.getElementById('gmsg');
+    if(!ti){msg.textContent='Bitte einen Titel eintragen.';return;}
+    if(p===null){msg.textContent='Bitte die Punkte eintragen.';return;}
+    var titel=lfVon(ti)===lf?ti:(lf+' · '+ti).slice(0,120),row={kategorie:kat,punkte:p,max_punkte:m,datum:document.getElementById('gd').value||heute(),quelle:'lehrkraft'};
+    var alt=E.filter(function(e){return e.schueler_id===sel.id&&e.titel===titel;})[0];
+    this.disabled=true;
+    (alt?api('pk_eintraege?id=eq.'+alt.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(row)})
+        :post('pk_eintraege',[Object.assign({schueler_id:sel.id,titel:titel},row)])).then(function(){
+      a.lf=lf;a.kat=kat;a.titel=ti;a.max=m===null?'':String(m).replace('.',',');a.datum=row.datum;
+      var kurz=sel.kuerzel+' · '+titel+': '+zahl(p)+(m!==null?' / '+zahl(m):'');a.q='';a.sel='';a.msg='✓ Gespeichert – '+kurz;a.ok=true;
+      Promise.all([holeAlles('pk_eintraege','datum.desc')]).then(function(r){E=r[0];zeichne();});
+    }).catch(function(){a.ok=false;msg.textContent='Speichern hat nicht geklappt.';document.getElementById('gs').disabled=false;});
+  };
 }
 
 /* ---------- Sammel-Eintrag ---------- */
@@ -377,6 +436,11 @@ function zeichneNeu(){
   document.getElementById('nsp').onclick=function(){
     var namen=document.getElementById('nn').value.split('\n').map(function(x){return x.trim().slice(0,40);}).filter(Boolean);
     if(!namen.length){document.getElementById('nmsg').textContent='Bitte mindestens ein Kürzel eintragen.';return;}
+    var alleK=klassenSchueler().map(function(x){return x.kuerzel;}).concat(namen),gr={};
+    alleK.forEach(function(k){var t=teile(k);(gr[t.v]=gr[t.v]||[]).push(k);});
+    for(var gv in gr){if(gr[gv].length<2)continue;
+      var ohne=gr[gv].some(function(k){return !teile(k).z;}),ini={},dopp=false;gr[gv].forEach(function(k){var z=teile(k).z[0]||'';if(z&&ini[z])dopp=true;ini[z]=1;});
+      if(ohne||dopp){document.getElementById('nmsg').textContent='In '+klasse+' gibt es mehrere „'+gr[gv][0].split(/[\s.]+/)[0]+'“ ('+gr[gv].join(', ')+'). Bitte mit unterschiedlichem Buchstaben des Nachnamens anlegen, z. B. „Jasmin K.“ und „Jasmin M.“ – bereits vorhandene unter „Kürzel ändern“ in der Einzelansicht anpassen.';return;}}
     var benutzt={};S.forEach(function(s){benutzt[s.code]=1;});
     var rows=namen.map(function(n){var c;do{c=neuCode();}while(benutzt[c]);benutzt[c]=1;return {klasse:klasse,kuerzel:n,code:c};});
     this.disabled=true;

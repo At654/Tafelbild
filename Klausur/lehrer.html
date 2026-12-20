@@ -58,7 +58,7 @@ var MOTIVE=[['leuchtturm','Leuchtturm'],['berg','Berg'],['rakete','Rakete'],['st
 function motivName(id){var m=MOTIVE.filter(function(x){return x[0]===id;})[0];return m?m[1]:'–';}
 /* nimmt das Motiv, das am längsten nicht (oder noch nie) bei einer Klausur dran war */
 function naechstesMotiv(){var z={};klausuren.forEach(function(k){if(k.motiv&&k.id!==aktuell)z[k.motiv]=Math.max(z[k.motiv]||0,k.motiv_seit?new Date(k.motiv_seit).getTime():1);});var best=null,bz=Infinity;MOTIVE.forEach(function(m){var t=z[m[0]]||0;if(t<bz){bz=t;best=m[0];}});return best;}
-var sitzung=null,klausuren=[],aktuell=null,abgaben=[],ereignisse={},timer=null;
+var sitzung=null,klausuren=[],aktuell=null,abgaben=[],ereignisse={},timer=null,PKS=[];
 try{sitzung=JSON.parse(sessionStorage.getItem('klSitzung')||'null');}catch(e){}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function $(id){return document.getElementById(id);}
@@ -90,6 +90,7 @@ $('abmelden').onclick=function(){sitzung=null;try{sessionStorage.removeItem('klS
 /* ---------- Daten ---------- */
 function start(){
   $('abmelden').hidden=false;$('wer').textContent=sitzung.email||'';
+  api('pk_schueler?select=id,kuerzel,klasse&order=kuerzel.asc').then(function(r){PKS=r;if(aktuell)tabelle();}).catch(function(){PKS=[];});
   api('klausuren?select=*&order=erstellt.desc').then(function(k){klausuren=k;if(!aktuell&&k.length)aktuell=k[0].id;zeichne();laden();clearInterval(timer);timer=setInterval(laden,10000);})
   .catch(function(){sitzung=null;try{sessionStorage.removeItem('klSitzung');}catch(e){}login('Bitte neu anmelden (oder setup.sql ausführen).');});
 }
@@ -128,7 +129,10 @@ function zeichne(){
      '<label class="schalter"><input type="checkbox" id="swAktiv"'+(k.aktiv?' checked':'')+'> Klausur freigegeben (Schüler können starten)</label>'+
      '<label style="margin:0">Geschafft-Motiv<select id="selMotiv" style="min-width:150px">'+MOTIVE.map(function(m){return '<option value="'+m[0]+'"'+(k.motiv===m[0]?' selected':'')+'>'+m[1]+'</option>';}).join('')+(k.motiv?'':'<option value="" selected>wird beim Freigeben gewählt</option>')+'</select></label>'+
      '<label class="schalter"><input type="checkbox" id="swSpr"'+(k.sprachhilfe?' checked':'')+'> Sprachhilfe (Übersetzungen) anbieten</label>'+
-     '<label class="schalter"><input type="checkbox" id="swErg"'+(k.zeige_ergebnis?' checked':'')+'> Schüler sehen nach Abgabe ihre Punkte</label></div>'+
+     '<label class="schalter"><input type="checkbox" id="swErg"'+(k.zeige_ergebnis?' checked':'')+'> Schüler sehen nach Abgabe ihre Punkte</label>'+
+     '<label style="margin:0">Punktekonto: Lernfeld<select id="pkLf"><option value="">– nicht ins Punktekonto –</option>'+['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10'].map(function(x){return '<option'+(k.pk_lf===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
+     '<label style="margin:0">zählt als<select id="pkNr"><option value="1"'+(k.pk_nr!==2?' selected':'')+'>Klausur 1</option><option value="2"'+(k.pk_nr===2?' selected':'')+'>Klausur 2</option></select></label>'+
+     '<button class="btn sec" id="pkAlle" type="button">Alle geprüften ins Punktekonto buchen</button></div>'+
      '<p class="grau" style="margin:10px 0 0;font-size:14px">'+esc(k.minuten)+' Minuten · '+(k.fragen||[]).length+' Aufgaben · Motiv-Protokoll: '+(klausuren.filter(function(x){return x.motiv;}).sort(function(a,b){return new Date(b.motiv_seit||0)-new Date(a.motiv_seit||0);}).map(function(x){return esc(x.titel)+' ('+esc(x.id)+') = '+motivName(x.motiv);}).join(', ')||'noch keins')+' · Link für die Schüler: <code>…/Klausur/index.html?k='+esc(k.id)+'</code></p></div>'+
      '<div class="karte nodruck"><div class="zeile"><button class="btn rot" id="beenden" type="button">⏹ Klausur für alle beenden</button><button class="btn sec" id="auswerten" type="button">Offene Abgaben jetzt auswerten (Zwischenstand)</button><span class="grau" style="font-size:14px;flex:1;min-width:260px">'+(k.beendet?'<b>Klausur ist beendet.</b> Eingeloggte iPads geben innerhalb ~25 s automatisch ab. Zum Weiterschreiben wieder „freigegeben“ anhaken.':'„Beenden“ sperrt den Start und lässt alle noch schreibenden iPads (innerhalb ~25 s) automatisch abgeben. Die Sprachhilfe wirkt nur bei neu startenden iPads, bitte vor dem Freigeben einstellen.')+'</span></div>'+
      '<label>Zeitzuschlag (Nachteilsausgleich): pro Zeile „Vorname Nachname = Minuten“, z. B. <i>Maria Beispiel = 15</i>. Gilt beim Start dieser Person; unten in der Abgabe kannst du ihn live ändern.<textarea id="zuschl" rows="2" placeholder="Maria Beispiel = 15">'+esc(zuschlagText(k.zuschlaege))+'</textarea></label><button class="btn sec" id="zuschlSpei" type="button" style="margin-top:6px">Zuschläge speichern</button></div>'+
@@ -142,6 +146,12 @@ function bind(){
   $('selMotiv').onchange=function(){if(this.value)patchK({motiv:this.value,motiv_seit:new Date().toISOString()});};
   $('swErg').onchange=function(){patchK({zeige_ergebnis:this.checked});};
   $('swSpr').onchange=function(){patchK({sprachhilfe:this.checked});};
+  $('pkLf').onchange=function(){patchK({pk_lf:this.value||null,pk_nr:Number($('pkNr').value)||1});};
+  $('pkNr').onchange=function(){patchK({pk_nr:Number(this.value)||1});};
+  $('pkAlle').onclick=function(){
+    if(!k.pk_lf){alert('Bitte zuerst das Lernfeld für das Punktekonto wählen.');return;}
+    var li=abgaben.filter(function(a){return a.abgegeben&&a.geprueft;});
+    Promise.all(li.map(function(a){return pkBuchen(a,K());})).then(function(m){var fehl=m.filter(Boolean);alert((li.length-fehl.length)+' von '+li.length+' geprüften Abgaben ins Punktekonto gebucht.'+(fehl.length?'\n\n'+fehl.join('\n'):''));});};
   $('zuschlSpei').onclick=function(){patchK({zuschlaege:zuschlagLesen($('zuschl').value)});};
   $('beenden').onclick=function(){if(confirm('Klausur für alle beenden? Alle noch schreibenden iPads geben innerhalb ca. 25 Sekunden automatisch ab.'))patchK({beendet:true,aktiv:false});};
   $('auswerten').onclick=function(){if(!confirm('Alle noch offenen Abgaben mit dem zuletzt gespeicherten Zwischenstand auswerten? (z. B. für abgestürzte oder ausgeschaltete iPads)'))return;
@@ -154,17 +164,31 @@ function tabelle(){
   var k=K(),t=$('tab');if(!k||!t)return;
   $('stand').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · aktualisiert alle 10 s';
   if(!abgaben.length){t.innerHTML='<p class="grau">Noch niemand gestartet.</p>';return;}
-  var h='<table><tr><th>Klasse</th><th>Name</th><th>V</th><th>Status</th><th>Punkte</th><th>Note</th><th>Verlassen</th><th>Kopiert</th><th>Köder</th></tr>';
+  var h='<table><tr><th>Klasse</th><th>Name</th><th>V</th><th>Status</th><th>Punkte</th><th>Note</th><th>Verlassen</th><th>Kopiert</th><th>Köder</th><th>Punktekonto</th></tr>';
   abgaben.forEach(function(a){
     var s=summe(k,a),fertig=!!a.abgegeben,kt=koederTreffer(a),vl=nVerlassen(a),kp=nKopiert(a);
     var status=fertig?'<span class="pill '+(a.geprueft?'gruen':'gelb')+'">'+(a.geprueft?'geprüft':'zu prüfen')+'</span>'+(a.verspaetet?' <span class="pill rot">spät</span>':''):'<span class="pill'+(a.letzter_stand&&(Date.now()-new Date(a.letzter_stand).getTime())>120000?' rot':'')+'">schreibt … '+(a.beantwortet||0)+'/'+nReg(k)+'</span><div class="grau" style="font-size:12px">'+(a.letzter_stand?'Stand vor '+vor(a.letzter_stand):'noch kein Stand')+(a.zuschlag_min?' · +'+a.zuschlag_min+' min':'')+'</div>';
     h+='<tr class="klick" data-id="'+a.id+'"><td>'+esc(a.klasse)+'</td><td>'+esc(a.name)+'</td><td>'+esc(a.version)+'</td><td>'+status+'<div class="grau" style="font-size:12px">ab '+zeit(a.beginn)+(fertig?' bis '+zeit(a.abgegeben):'')+'</div></td>'+
       '<td>'+(fertig?dez(s.gesamt)+' / '+s.max+(s.bonus?' <span class="grau">(+'+dez(s.bonus)+')</span>':''):'–')+'</td><td>'+(fertig?note(s.proz):'–')+'</td>'+
       '<td>'+(vl?'<span class="pill '+(vl>=3?'rot':'gelb')+'">'+vl+'×</span>':'–')+'</td><td>'+(kp?'<span class="pill gelb">'+kp+'×</span>':'–')+'</td>'+
-      '<td>'+(fertig&&kt?'<span class="pill '+(kt>=3?'rot':'gelb')+'">'+kt+' / '+Object.keys(a.koeder||{}).length+'</span>':'–')+'</td></tr>';
+      '<td>'+(fertig&&kt?'<span class="pill '+(kt>=3?'rot':'gelb')+'">'+kt+' / '+Object.keys(a.koeder||{}).length+'</span>':'–')+'</td><td>'+pkName(a)+'</td></tr>';
   });
   t.innerHTML=h+'</table><p class="grau" style="font-size:13px">„Köder“ = so oft wurde genau die falsche Köder-Option dieser Version angekreuzt. Das ist ein Hinweis auf KI-Hilfe, kein Beweis – erst das Gespräch führen.</p>';
   Array.prototype.forEach.call(t.querySelectorAll('tr.klick'),function(r){r.onclick=function(){detail(r.dataset.id);};});
+}
+
+
+/* ---------- Punktekonto ---------- */
+function pkName(a){var p=PKS.filter(function(x){return x.id===a.pk_schueler;})[0];return a.pk_schueler?(p?'<span class="pill gruen">'+esc(p.kuerzel)+'</span>':'<span class="pill gelb">zugeordnet</span>'):'<span class="grau">–</span>';}
+function pkBuchen(a,k){
+  var titel=k&&k.pk_lf&&k.pk_nr?k.pk_lf+' · Klausur '+k.pk_nr:'';
+  if(!titel||!a.abgegeben||!a.geprueft)return Promise.resolve('');
+  if(!a.pk_schueler)return Promise.resolve('Nicht ins Punktekonto gebucht: „'+a.name+'“ ist keinem Kürzel zugeordnet (kein Schülercode, Name nicht eindeutig). Zuordnung im Punktekonto unter „Klausuren übernehmen“.');
+  var s=summe(k,a),row={punkte:s.gesamt,max_punkte:s.max,kategorie:'klausur',quelle:'klausur',datum:new Date().toISOString().slice(0,10)};
+  return api('pk_eintraege?select=id&schueler_id=eq.'+a.pk_schueler+'&titel=eq.'+encodeURIComponent(titel)).then(function(r){
+    if(r.length)return api('pk_eintraege?id=eq.'+r[0].id,{method:'PATCH',body:JSON.stringify(row),headers:{'Prefer':'return=minimal'}});
+    return api('pk_eintraege',{method:'POST',body:JSON.stringify(Object.assign({schueler_id:a.pk_schueler,titel:titel},row)),headers:{'Prefer':'return=representation'}});
+  }).then(function(){return '';}).catch(function(){return 'Buchung ins Punktekonto fehlgeschlagen (wurden die SQL-Updates 3 und 5 in Supabase ausgeführt?).';});
 }
 
 /* ---------- Detail ---------- */
@@ -209,7 +233,7 @@ function detail(id){
     Array.prototype.forEach.call(document.querySelectorAll('[data-korr]'),function(sel){if(sel.value==='')delete korr[sel.dataset.korr];else korr[sel.dataset.korr]=Math.max(0,Math.min(Number(sel.max),Number(sel.value)));});
     var p={korrektur:korr,notiz:$('nz').value,zuschlag_min:Math.max(0,Math.min(240,parseInt($('zm').value,10)||0))};
     if(fertig){p.geprueft=true;var b=$('bPkt');if(b)p.bonus_punkte=b.value===''?null:Math.max(0,Math.min(Number(b.max),Number(b.value)));}
-    api('klausur_abgaben?id=eq.'+a.id,{method:'PATCH',body:JSON.stringify(p),headers:{'Prefer':'return=minimal'}}).then(function(){Object.assign(a,p);$('modal').remove();tabelle();}).catch(function(){$('mfehler').textContent='Speichern fehlgeschlagen.';});
+    api('klausur_abgaben?id=eq.'+a.id,{method:'PATCH',body:JSON.stringify(p),headers:{'Prefer':'return=minimal'}}).then(function(){Object.assign(a,p);$('modal').remove();tabelle();pkBuchen(a,K()).then(function(m){if(m)alert(m);});}).catch(function(){$('mfehler').textContent='Speichern fehlgeschlagen.';});
   };
   if($('erzwing'))$('erzwing').onclick=function(){if(!confirm('Diese Abgabe mit dem gespeicherten Zwischenstand auswerten?'))return;api('rpc/klausur_erzwingen',{method:'POST',body:JSON.stringify({p_id:a.id})}).then(function(){$('modal').remove();laden();}).catch(function(){$('mfehler').textContent='Auswerten fehlgeschlagen.';});};
   $('loesch').onclick=function(){if(!confirm('Diese Abgabe wirklich löschen? Die Schülerin/der Schüler kann dann neu starten.'))return;
