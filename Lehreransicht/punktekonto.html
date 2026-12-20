@@ -58,6 +58,7 @@ tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
 <body>
 <header><h1>🎯 Lehreransicht – Punktekonto</h1><a href="index.html">Selbsttests</a><span id="wer"></span><button id="neu" hidden>Neu laden</button><button id="abmelden" hidden>Abmelden</button></header>
 <main id="app"></main>
+<script src="../Punktekonto/note.js"></script>
 <script>
 (function(){
 "use strict";
@@ -66,13 +67,8 @@ var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 var KLASSEN=['V26/1','V26/2','V26/4'];
 var KATS=[['arbeitsblatt','Arbeitsblätter'],['selbsttest','Selbsttests'],['aufgabe','Aufgaben'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche'],['klausur','Klausuren'],['arbeitshaltung','Arbeitshaltung']];
 var LFS=['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10'];
-/* Anzahl Klausuren je Lernfeld: feste Werte; bei den übrigen stellst du es je Klasse ein (Standard 1) */
-var KL_FEST={LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};
-var LE_MAX={LF2:200};          /* Lerneinsatz (Teil I) laut Papier-Punktekonto: sonst 170 P */
-var GEW={klausur:50,fg:20,le:30};   /* Gewichtung der Zeugnisnote in % */
-var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
-function noteVon(p){for(var i=0;i<NOTEN.length;i++)if(p>=NOTEN[i][0])return NOTEN[i][1];return 6;}
-function lfVon(t){var m=String(t||'').match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);return m?m[1]:'';}
+/* Notenberechnung: gemeinsam mit der Schüleransicht in ../Punktekonto/note.js */
+var KL_FEST=PKNote.KL_FEST,LE_MAX=PKNote.LE_MAX,GEW=PKNote.GEW,noteVon=PKNote.noteVon,lfVon=PKNote.lfVon;
 var SITE='https://at654.github.io/Tafelbild/Punktekonto/';
 
 /* Lernfeld 3 laut Papier-Punktekonto (Art: EP = Erledigung, LP = Leistung). Bereich: ab=Arbeitsblatt, st=Selbsttest, au=Aufgabe */
@@ -243,29 +239,12 @@ function zeichneLF3(){
 
 /* ---------- Zeugnisnoten ---------- */
 function klausurAnzahl(kl,lf){
-  if(KL_FEST[lf])return KL_FEST[lf];
-  var e=EINST.filter(function(x){return x.klasse===kl&&x.lf===lf;})[0];return e?Number(e.klausuren):1;
+  var e=EINST.filter(function(x){return x.klasse===kl&&x.lf===lf;})[0];
+  var o={};if(e)o[lf]=Number(e.klausuren);return PKNote.klausurAnzahl(lf,o);
 }
 function r1(x){return Math.round(x*10)/10;}
 function pz(x){return x==null?'–':zahl(r1(x))+' %';}
-function noteBerechnen(sid,lf){
-  var en=eintraegeVon(sid).filter(function(e){return lfVon(e.titel)===lf;}),n=klausurAnzahl(klasse,lf),kp=[];
-  for(var i=1;i<=n;i++){var k=en.filter(function(e){return e.kategorie==='klausur'&&e.titel===lf+' · Klausur '+i;})[0];
-    kp.push(k&&k.max_punkte>0?Math.min(100,Number(k.punkte)/Number(k.max_punkte)*100):null);}
-  var da=kp.filter(function(x){return x!==null;});
-  var klP=da.length?da.reduce(function(a,b){return a+b;},0)/da.length:null,klVoll=da.length===n;
-  var fg=en.filter(function(e){return e.kategorie==='fachgespraech';}),fgp=0,fgm=0;fg.forEach(function(e){fgp+=Number(e.punkte);fgm+=Number(e.max_punkte||0);});
-  var fgP=fgm>0?Math.min(100,fgp/fgm*100):null;
-  var max=LE_MAX[lf]||170,lep=0,lan=0;
-  en.forEach(function(e){if(e.kategorie==='klausur'||e.kategorie==='fachgespraech')return;lep+=Number(e.punkte);lan++;});
-  var leP=lan?Math.min(100,lep/max*100):null;
-  var sw=0,sg=0;
-  if(klP!==null){sw+=GEW.klausur;sg+=GEW.klausur*klP;}
-  if(fgP!==null){sw+=GEW.fg;sg+=GEW.fg*fgP;}
-  if(leP!==null){sw+=GEW.le;sg+=GEW.le*leP;}
-  var ges=sw?r1(sg/sw):null;
-  return {kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
-}
+function noteBerechnen(sid,lf){return PKNote.berechne(eintraegeVon(sid),lf,klausurAnzahl(klasse,lf));}
 function zeichneNoten(){
   var lf=ansicht.lf||'LF3',li=klassenSchueler(),n=klausurAnzahl(klasse,lf),fest=!!KL_FEST[lf];
   var h='<div class="karte"><div class="leiste">'+klassenWahl()+'<label>Lernfeld<select id="nlf">'+LFS.map(function(x){return '<option'+(x===lf?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
