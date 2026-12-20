@@ -140,6 +140,7 @@ textarea.frei{width:100%;min-height:200px;font-size:21px;padding:14px;border:2px
     <div class="felder">
       <label class="f voll">Vor- und Nachname<input id="fName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
       <label class="f">Klasse<select id="fKlasse"><option value="">– bitte wählen –</option><option>V26/1</option><option>V26/2</option><option>V26/4</option></select></label>
+      <label class="f voll">Dein Schülercode fürs Punktekonto (freiwillig – ohne Code ordnet deine Lehrerin dich über den Namen zu)<input id="fPk" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em"></label>
       <label class="f">Freigabe-Code (steht an der Tafel)<input id="fCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em"></label>
     </div>
   </div>
@@ -268,6 +269,7 @@ $('bStart').onclick=function(){
        sprachhilfe:!!r.sprachhilfe,sprache:(vorher&&vorher.sitzung===r.sitzung&&vorher.sprache)||'',
        antworten:(vorher&&vorher.sitzung===r.sitzung&&vorher.antworten)||serverAntworten(r),markiert:(vorher&&vorher.sitzung===r.sitzung&&vorher.markiert)||{},
        pos:0,ereignisse:(vorher&&vorher.sitzung===r.sitzung&&vorher.ereignisse)||[],verlassen:(vorher&&vorher.sitzung===r.sitzung&&vorher.verlassen)||0};
+    try{rpc('klausur_pk_zuordnen',{p_sitzung:r.sitzung,p_code:($('fPk').value||'').trim()}).catch(function(){});}catch(e){}
     sichern();einsteigen();
   }).catch(function(){b.disabled=false;b.textContent='Klausur starten';f.textContent='Keine Verbindung zum Server. Prüfe das WLAN und versuche es noch einmal.';});
 };
