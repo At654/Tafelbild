@@ -143,3 +143,18 @@ revoke all on pk_einstellungen from anon;
 grant select, insert, update, delete on pk_einstellungen to authenticated;
 drop policy if exists "lehrkraft pk_einstellungen" on pk_einstellungen;
 create policy "lehrkraft pk_einstellungen" on pk_einstellungen for all to authenticated using (true) with check (true);
+
+-- ===== Update 4: Schüler sehen ihre Zeugnisnote (pk_konto liefert die Klausuranzahl der Klasse) =====
+create or replace function pk_konto(p_code text) returns json
+language sql security definer set search_path = public as $$
+  select json_build_object(
+    'kuerzel', s.kuerzel,
+    'klasse', s.klasse,
+    'klausuren', coalesce((select json_object_agg(x.lf, x.klausuren) from pk_einstellungen x where x.klasse = s.klasse), '{}'::json),
+    'eintraege', coalesce((select json_agg(json_build_object('kategorie',e.kategorie,'titel',e.titel,'punkte',e.punkte,'max',e.max_punkte,'datum',e.datum,'quelle',e.quelle) order by e.datum desc, e.erstellt desc)
+                           from pk_eintraege e where e.schueler_id = s.id), '[]'::json),
+    'eigene', coalesce((select json_agg(json_build_object('id',g.id,'titel',g.titel,'notiz',g.notiz,'punkte',g.punkte,'erstellt',g.erstellt) order by g.erstellt desc)
+                        from pk_eigene g where g.schueler_id = s.id), '[]'::json)
+  )
+  from pk_schueler s where s.code = upper(trim(p_code));
+$$;
