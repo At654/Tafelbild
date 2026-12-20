@@ -63,13 +63,14 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
   </div>
   <div id="konto" hidden></div>
 </main>
+<script src="note.js"></script>
 <script>
 (function(){
 "use strict";
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 var KATS=['arbeitsblatt','selbsttest','aufgabe','spiel','situation','praesentation','fachgespraech','klausur','arbeitshaltung'];
-var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand','c_selbsttest','c_aufgabe','c_arbeitshaltung','c_klausur'];
+var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand','c_selbsttest','c_aufgabe','c_arbeitshaltung','c_klausur','g_h','g_kl','g_fg','g_le','g_zp','g_note','g_vorl','g_wie'];
 var NAMEN={de:'DE',en:'EN',ar:'AR',vi:'VI',pt:'PT',es:'ES',uk:'UK',ru:'RU',tr:'TR'};
 var TX={
 de:['Mein Punktekonto','Dein Code','Den Code hast du von deiner Lehrerin bekommen.','Öffnen','Auf diesem Gerät merken','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','Hallo','Gesamt','Punkte','Arbeitsblätter','Digitale Lernspiele','Lernsituationen','Präsentationen','Fachgespräche','Noch keine Punkte.','Meine eigenen Einträge','Hier kannst du selbst etwas eintragen, zum Beispiel was du geschafft hast oder was du noch nachholen willst. Diese Einträge zählen nicht für die Punkte.','Was möchtest du eintragen?','Notiz (freiwillig)','Meine Schätzung in Punkten (freiwillig)','Eintragen','Löschen','Abmelden','Aktualisieren','Nur du siehst dein Konto – mit deinem Code. Gib ihn nicht weiter.','Bitte schreibe zuerst, was du eintragen willst.','Noch keine eigenen Einträge.','von','Stand'],
@@ -95,7 +96,18 @@ uk:['Тести для самоперевірки','Завдання','Став�
 ru:['Тесты для самопроверки','Задания','Отношение к работе (посещаемость и участие)'],
 tr:['Kendini sınama testleri','Görevler','Çalışma tutumu (devam ve katılım)']
 };
-for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl],[NEU2[nl]]);
+var NEU3={
+de:['Zeugnisnote','Klausuren','Fachgespräch','Lerneinsatz','Zeugnispunkte','Note','Vorläufig – es fehlen noch Teile.','So wird gerechnet: Klausuren 50 %, Fachgespräch 20 %, Lerneinsatz (Arbeitsblätter, Selbsttests, Spiele, Aufgaben, Mitarbeit) 30 %.'],
+en:['Report grade','Exams','Expert talk','Learning effort','Report points','Grade','Provisional – some parts are still missing.','How it is calculated: exams 50 %, expert talk 20 %, learning effort (worksheets, self-tests, games, tasks, participation) 30 %.'],
+ar:['درجة الشهادة','الامتحانات','المحادثة المهنية','الجهد التعليمي','نقاط الشهادة','الدرجة','مؤقتة – ما زالت بعض الأجزاء ناقصة.','طريقة الحساب: الامتحانات 50٪، المحادثة المهنية 20٪، الجهد التعليمي (أوراق العمل، الاختبارات الذاتية، الألعاب، المهام، المشاركة) 30٪.'],
+vi:['Điểm học bạ','Bài thi','Trao đổi chuyên môn','Quá trình học tập','Điểm tổng kết (thang 100)','Điểm số','Tạm thời – còn thiếu một số phần.','Cách tính: bài thi 50 %, trao đổi chuyên môn 20 %, quá trình học tập (phiếu bài tập, bài tự kiểm tra, trò chơi, bài tập, tham gia) 30 %.'],
+pt:['Nota do certificado','Provas','Conversa técnica','Esforço de aprendizagem','Pontos do certificado','Nota','Provisória – ainda faltam partes.','Como é calculado: provas 50 %, conversa técnica 20 %, esforço de aprendizagem (fichas, autotestes, jogos, tarefas, participação) 30 %.'],
+es:['Nota del boletín','Exámenes','Conversación profesional','Trabajo de aprendizaje','Puntos del boletín','Nota','Provisional: aún faltan partes.','Cómo se calcula: exámenes 50 %, conversación profesional 20 %, trabajo de aprendizaje (fichas, autotests, juegos, tareas, participación) 30 %.'],
+uk:['Оцінка в атестаті','Контрольні роботи','Фахова розмова','Навчальна робота','Бали в атестаті','Оцінка','Попередньо – ще бракує частин.','Як рахується: контрольні роботи 50 %, фахова розмова 20 %, навчальна робота (робочі аркуші, тести, ігри, завдання, участь) 30 %.'],
+ru:['Оценка в аттестате','Контрольные работы','Профессиональная беседа','Учебная работа','Баллы в аттестате','Оценка','Предварительно – ещё не хватает частей.','Как считается: контрольные работы 50 %, профессиональная беседа 20 %, учебная работа (рабочие листы, тесты, игры, задания, участие) 30 %.'],
+tr:['Karne notu','Sınavlar','Meslek sohbeti','Öğrenme çalışması','Karne puanı','Not','Geçici – bazı bölümler henüz eksik.','Hesaplama: sınavlar %50, meslek sohbeti %20, öğrenme çalışması (çalışma kâğıtları, kendini sınama testleri, oyunlar, görevler, katılım) %30.']
+};
+for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl],[NEU2[nl]],NEU3[nl]);
 var $=function(i){return document.getElementById(i);};
 var lang='de',code='',konto=null;
 try{var sl=localStorage.getItem('pkLang');if(sl&&TX[sl])lang=sl;}catch(e){}
@@ -129,6 +141,13 @@ function zeichne(){
   var k=konto,alle=k.eintraege||[],g=summe(alle.filter(function(e){return e.kategorie!=='klausur';}));
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
+  var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
+  lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
+    var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren)),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
+    h+='<div class="karte"><h2>'+esc(t('g_h'))+' '+esc(lf)+'</h2><div class="gesamt"><span class="zahl">'+(b.voll&&b.note!=null?b.note:'–')+'</span><span class="von">'+esc(t('g_zp'))+': '+(b.voll&&b.punkte!=null?zahl(b.punkte):'–')+'</span></div>'+
+      '<div class="zeile"><span>'+esc(t('g_kl'))+' (50 %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' (20 %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' (30 %)</span><span class="p">'+pp(b.leP)+'</span></div>'+
+      (b.voll?'':'<p class="hinweis"><b>'+esc(t('g_vorl'))+'</b></p>')+'<p class="hinweis">'+esc(t('g_wie'))+'</p></div>';
+  });
   h+='<div class="karte">';
   if(!alle.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
   KATS.forEach(function(c){
