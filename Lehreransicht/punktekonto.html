@@ -64,7 +64,15 @@ tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 var KLASSEN=['V26/1','V26/2','V26/4'];
-var KATS=[['arbeitsblatt','Arbeitsblätter'],['selbsttest','Selbsttests'],['aufgabe','Aufgaben'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche'],['arbeitshaltung','Arbeitshaltung']];
+var KATS=[['arbeitsblatt','Arbeitsblätter'],['selbsttest','Selbsttests'],['aufgabe','Aufgaben'],['spiel','Lernspiele'],['situation','Lernsituationen'],['praesentation','Präsentationen'],['fachgespraech','Fachgespräche'],['klausur','Klausuren'],['arbeitshaltung','Arbeitshaltung']];
+var LFS=['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10'];
+/* Anzahl Klausuren je Lernfeld: feste Werte; bei den übrigen stellst du es je Klasse ein (Standard 1) */
+var KL_FEST={LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};
+var LE_MAX={LF2:200};          /* Lerneinsatz (Teil I) laut Papier-Punktekonto: sonst 170 P */
+var GEW={klausur:50,fg:20,le:30};   /* Gewichtung der Zeugnisnote in % */
+var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
+function noteVon(p){for(var i=0;i<NOTEN.length;i++)if(p>=NOTEN[i][0])return NOTEN[i][1];return 6;}
+function lfVon(t){var m=String(t||'').match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);return m?m[1]:'';}
 var SITE='https://at654.github.io/Tafelbild/Punktekonto/';
 
 /* Lernfeld 3 laut Papier-Punktekonto (Art: EP = Erledigung, LP = Leistung). Bereich: ab=Arbeitsblatt, st=Selbsttest, au=Aufgabe */
@@ -98,7 +106,7 @@ var LF3={kurz:'LF3',name:'Kunden im Servicebereich Kasse betreuen',bloecke:[
 var BEREICH={ab:'arbeitsblatt',st:'selbsttest',au:'aufgabe',ah:'arbeitshaltung'};
 function lfTitel(m,l){return typeof m[0]==='string'?LF3.kurz+' · '+l[1]:LF3.kurz+' M'+m[0]+' · '+l[1];}
 var app=document.getElementById('app');
-var sitzung=null,S=[],E=[],G=[],klasse=KLASSEN[0],ansicht={typ:'liste'};
+var sitzung=null,S=[],E=[],G=[],EINST=[],EINST_OK=true,klasse=KLASSEN[0],ansicht={typ:'liste'};
 try{sitzung=JSON.parse(sessionStorage.getItem('lvSitzung')||'null');}catch(e){}
 try{var kk=localStorage.getItem('pkKlasse');if(kk&&KLASSEN.indexOf(kk)>=0)klasse=kk;}catch(e){}
 
@@ -149,8 +157,8 @@ function laden(){
   document.getElementById('abmelden').hidden=false;document.getElementById('neu').hidden=false;
   document.getElementById('wer').textContent=sitzung.email||'';
   app.innerHTML='<p class="leer">Lade …</p>';
-  Promise.all([holeAlles('pk_schueler','kuerzel.asc'),holeAlles('pk_eintraege','datum.desc'),holeAlles('pk_eigene','erstellt.desc')]).then(function(r){
-    S=r[0];E=r[1];G=r[2];zeichne();
+  Promise.all([holeAlles('pk_schueler','kuerzel.asc'),holeAlles('pk_eintraege','datum.desc'),holeAlles('pk_eigene','erstellt.desc'),holeAlles('pk_einstellungen','klasse.asc').then(function(x){EINST_OK=true;return x;}).catch(function(){EINST_OK=false;return [];})]).then(function(r){
+    S=r[0];E=r[1];G=r[2];EINST=r[3];zeichne();
   }).catch(function(err){
     var einr=/42P01|404|HTTP 404/.test(String(err&&err.message));
     sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}
@@ -162,7 +170,7 @@ function laden(){
 function eintraegeVon(id){return E.filter(function(e){return e.schueler_id===id;});}
 function summenVon(id){
   var s={gesamt:0,max:0,hatMax:true};KATS.forEach(function(k){s[k[0]]=0;});
-  eintraegeVon(id).forEach(function(e){s[e.kategorie]+=Number(e.punkte);s.gesamt+=Number(e.punkte);if(e.max_punkte!=null)s.max+=Number(e.max_punkte);});
+  eintraegeVon(id).forEach(function(e){s[e.kategorie]+=Number(e.punkte);if(e.kategorie==='klausur')return;s.gesamt+=Number(e.punkte);if(e.max_punkte!=null)s.max+=Number(e.max_punkte);});
   return s;
 }
 function klassenSchueler(){return S.filter(function(s){return s.klasse===klasse;}).sort(function(a,b){return a.kuerzel.localeCompare(b.kuerzel,'de');});}
@@ -177,21 +185,27 @@ function zeichne(){
   if(ansicht.typ==='neu')return zeichneNeu();
   if(ansicht.typ==='karten')return zeichneKarten();
   if(ansicht.typ==='lf3')return zeichneLF3();
+  if(ansicht.typ==='noten')return zeichneNoten();
+  if(ansicht.typ==='klausur')return zeichneKlausur();
   var li=klassenSchueler();
   var h='<div class="karte"><div class="leiste">'+klassenWahl()+
     '<button class="btn" id="bsam"'+(li.length?'':' disabled')+'>＋ Punkte eintragen (ganze Klasse)</button>'+
     '<button class="btn" id="blf3"'+(li.length?'':' disabled')+' style="background:#1b7a3a">📚 LF 3 – Module</button>'+
+    '<button class="btn" id="bnot"'+(li.length?'':' disabled')+' style="background:#7a3d00">🎓 Zeugnisnoten</button>'+
+    '<button class="btn zweit" id="bklk"'+(li.length?'':' disabled')+'>📝 Klausuren übernehmen</button>'+
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
     '<button class="btn zweit" id="bcsv"'+(li.length?'':' disabled')+'>⬇ CSV</button></div>';
   h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th>Code</th>'+KATS.map(function(k){return '<th class="num">'+esc(k[1])+'</th>';}).join('')+'<th class="num">Gesamt</th><th class="num">von</th></tr></thead><tbody>';
-  if(!li.length)h+='<tr><td colspan="12" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
+  if(!li.length)h+='<tr><td colspan="13" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
   li.forEach(function(s){var m=summenVon(s.id);
     h+='<tr class="klick" data-id="'+esc(s.id)+'"><td><b>'+esc(s.kuerzel)+'</b></td><td class="code">'+esc(s.code)+'</td>'+KATS.map(function(k){return '<td class="num">'+zahl(m[k[0]])+'</td>';}).join('')+'<td class="num"><b>'+zahl(m.gesamt)+'</b></td><td class="num">'+(m.max?zahl(m.max):'–')+'</td></tr>';});
   h+='</tbody></table></div><p class="hinweis">Schüler rufen ihr Konto unter <b>'+esc(SITE)+'</b> mit ihrem Code auf. Zeile anklicken = Einzelansicht.</p></div>';
   app.innerHTML=h;bindeKlasse();
   document.getElementById('bsam').onclick=function(){ansicht={typ:'sammel',kat:'arbeitsblatt',titel:'',max:'',datum:heute()};zeichne();};
   document.getElementById('blf3').onclick=function(){ansicht={typ:'lf3'};zeichne();};
+  document.getElementById('bnot').onclick=function(){ansicht={typ:'noten',lf:(ansicht&&ansicht.lf)||'LF3'};zeichne();};
+  document.getElementById('bklk').onclick=function(){ansicht={typ:'klausur'};zeichne();};
   document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
   document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
   document.getElementById('bcsv').onclick=csv;
@@ -226,12 +240,132 @@ function zeichneLF3(){
     ansicht={typ:'sammel',kat:BEREICH[l[0]],titel:titel,max:String(l[2]),datum:heute(),werte:werte,zurueck:'lf3'};zeichne();};});
 }
 
+
+/* ---------- Zeugnisnoten ---------- */
+function klausurAnzahl(kl,lf){
+  if(KL_FEST[lf])return KL_FEST[lf];
+  var e=EINST.filter(function(x){return x.klasse===kl&&x.lf===lf;})[0];return e?Number(e.klausuren):1;
+}
+function r1(x){return Math.round(x*10)/10;}
+function pz(x){return x==null?'–':zahl(r1(x))+' %';}
+function noteBerechnen(sid,lf){
+  var en=eintraegeVon(sid).filter(function(e){return lfVon(e.titel)===lf;}),n=klausurAnzahl(klasse,lf),kp=[];
+  for(var i=1;i<=n;i++){var k=en.filter(function(e){return e.kategorie==='klausur'&&e.titel===lf+' · Klausur '+i;})[0];
+    kp.push(k&&k.max_punkte>0?Math.min(100,Number(k.punkte)/Number(k.max_punkte)*100):null);}
+  var da=kp.filter(function(x){return x!==null;});
+  var klP=da.length?da.reduce(function(a,b){return a+b;},0)/da.length:null,klVoll=da.length===n;
+  var fg=en.filter(function(e){return e.kategorie==='fachgespraech';}),fgp=0,fgm=0;fg.forEach(function(e){fgp+=Number(e.punkte);fgm+=Number(e.max_punkte||0);});
+  var fgP=fgm>0?Math.min(100,fgp/fgm*100):null;
+  var max=LE_MAX[lf]||170,lep=0,lan=0;
+  en.forEach(function(e){if(e.kategorie==='klausur'||e.kategorie==='fachgespraech')return;lep+=Number(e.punkte);lan++;});
+  var leP=lan?Math.min(100,lep/max*100):null;
+  var sw=0,sg=0;
+  if(klP!==null){sw+=GEW.klausur;sg+=GEW.klausur*klP;}
+  if(fgP!==null){sw+=GEW.fg;sg+=GEW.fg*fgP;}
+  if(leP!==null){sw+=GEW.le;sg+=GEW.le*leP;}
+  var ges=sw?r1(sg/sw):null;
+  return {kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
+}
+function zeichneNoten(){
+  var lf=ansicht.lf||'LF3',li=klassenSchueler(),n=klausurAnzahl(klasse,lf),fest=!!KL_FEST[lf];
+  var h='<div class="karte"><div class="leiste">'+klassenWahl()+'<label>Lernfeld<select id="nlf">'+LFS.map(function(x){return '<option'+(x===lf?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
+    (fest?'<label>Klausuren<span style="padding:9px 0;font-weight:700;color:var(--navy)">'+n+' (fest)</span></label>':'<label>Klausuren in '+lf+'<select id="nkl"><option value="1"'+(n===1?' selected':'')+'>1 Klausur</option><option value="2"'+(n===2?' selected':'')+'>2 Klausuren</option></select></label>')+
+    '<button class="btn zweit" id="nz">← zur Klassenübersicht</button><button class="btn zweit" id="ncsv">⬇ CSV</button><button class="btn zweit" onclick="window.print()">🖨 Drucken</button></div>';
+  if(!fest&&!EINST_OK)h+='<p class="fehler">Die Einstellung „1 oder 2 Klausuren“ lässt sich erst speichern, wenn „Update 3“ aus Punktekonto/setup.sql in Supabase ausgeführt wurde.</p>';
+  h+='<h2>Zeugnisnote '+esc(lf)+' · '+esc(klasse)+'</h2><p class="hinweis">Gewichtung: Klausuren '+GEW.klausur+' % · Fachgespräch '+GEW.fg+' % · Lerneinsatz '+GEW.le+' % (Arbeitsblätter, Selbsttests, Lernspiele, Aufgaben, Arbeitshaltung u. a., von '+(LE_MAX[lf]||170)+' P, höchstens 100 %). Zeugnispunkte = gewichtete Prozentpunkte (von 100). Note: ab 92 % = 1 · 81 = 2 · 67 = 3 · 50 = 4 · 30 = 5 · darunter 6. <b>*</b> = vorläufig, es fehlen noch Teile (Berechnung aus den vorhandenen Teilen).</p>';
+  h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th>'+(n>=1?'<th class="num">Klausur 1</th>':'')+(n>=2?'<th class="num">Klausur 2</th>':'')+'<th class="num">Klausuren ('+GEW.klausur+' %)</th><th class="num">Fachgespräch ('+GEW.fg+' %)</th><th class="num">Lerneinsatz ('+GEW.le+' %)</th><th class="num">Zeugnispunkte</th><th class="num">Note</th></tr></thead><tbody>';
+  li.forEach(function(x){var b=noteBerechnen(x.id,lf);
+    h+='<tr'+(b.voll?'':' style="color:#6b7388"')+'><td><b>'+esc(x.kuerzel)+'</b></td>'+b.kp.map(function(k){return '<td class="num">'+pz(k)+'</td>';}).join('')+'<td class="num">'+pz(b.klP)+'</td><td class="num">'+pz(b.fgP)+'</td><td class="num">'+(b.leP===null?'–':zahl(r1(b.lep))+' / '+b.max+' P ('+pz(b.leP)+')')+'</td><td class="num"><b>'+(b.punkte===null?'–':zahl(b.punkte))+'</b></td><td class="num" style="font-size:18px"><b>'+(b.note===null?'–':b.note+(b.voll?'':'*'))+'</b></td></tr>';});
+  h+='</tbody></table></div></div>';
+  app.innerHTML=h;bindeKlasse();
+  var kl=document.getElementById('nkl');
+  document.getElementById('nlf').onchange=function(){ansicht={typ:'noten',lf:this.value};zeichne();};
+  document.getElementById('nz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  document.getElementById('ncsv').onclick=function(){
+    var z=[['Klasse','Kürzel','Lernfeld','Klausur 1 %','Klausur 2 %','Klausuren %','Fachgespräch %','Lerneinsatz P','Lerneinsatz %','Zeugnispunkte','Note','vorläufig']];
+    li.forEach(function(x){var b=noteBerechnen(x.id,lf);z.push([klasse,x.kuerzel,lf,b.kp[0]==null?'':zahl(r1(b.kp[0])),b.kp[1]==null?'':zahl(r1(b.kp[1])),b.klP==null?'':zahl(r1(b.klP)),b.fgP==null?'':zahl(r1(b.fgP)),zahl(r1(b.lep)),b.leP==null?'':zahl(r1(b.leP)),b.punkte==null?'':zahl(b.punkte),b.note==null?'':b.note,b.voll?'nein':'ja']);});
+    var t='\ufeff'+z.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(';');}).join('\r\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='Zeugnisnoten_'+lf+'_'+klasse.replace('/','-')+'.csv';a.click();};
+  if(kl)kl.onchange=function(){
+    var wert=Number(this.value);
+    api('pk_einstellungen?on_conflict=klasse,lf',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{klasse:klasse,lf:lf,klausuren:wert}])})
+    .then(function(){EINST=EINST.filter(function(x){return !(x.klasse===klasse&&x.lf===lf);});EINST.push({klasse:klasse,lf:lf,klausuren:wert});zeichne();})
+    .catch(function(){alert('Speichern hat nicht geklappt. Wurde „Update 3“ aus Punktekonto/setup.sql in Supabase ausgeführt?');zeichne();});};
+}
+
+/* ---------- Klausuren aus dem Klausursystem übernehmen ---------- */
+function klSumme(k,a){
+  var s=0,mx=0;(k.fragen||[]).forEach(function(q){if(q.typ==='text')return;mx+=Number(q.pt||1);
+    var ko=a.korrektur&&a.korrektur[q.id],pj=a.punkte_je&&a.punkte_je[q.id];
+    s+=ko!=null?Number(ko):(pj!=null?Number(pj):(a.ergebnis&&a.ergebnis[q.id]?Number(q.pt||1):0));});
+  var bo=a.bonus_punkte!=null?Number(a.bonus_punkte):0;
+  return {gesamt:Math.round((s+bo)*10)/10,max:mx};
+}
+function erstesWort(t){return String(t||'').toLowerCase().replace(/[^a-zäöüßáàâéèêíóôúñç\s-]/g,' ').trim().split(/\s+/)[0]||'';}
+function klKarte(){try{return JSON.parse(localStorage.getItem('pkKlausurMap')||'{}');}catch(e){return {};}}
+function zeichneKlausur(){
+  var a=ansicht;
+  if(!a.daten){
+    app.innerHTML='<p class="leer">Lade Klausuren …</p>';
+    api('klausuren?select=id,titel,untertitel,fragen&order=erstellt.desc').then(function(k){a.daten={klausuren:k};a.kid=a.kid||(k[0]&&k[0].id);a.lf=a.lf||((a.kid||'').match(/LF\d+/)||['LF3'])[0];a.nr=a.nr||1;return holeAbg();}).catch(function(){app.innerHTML='<div class="karte"><button class="btn zweit" id="kz">← zurück</button><p class="fehler">Die Klausuren konnten nicht geladen werden (Klausursystem eingerichtet?).</p></div>';document.getElementById('kz').onclick=function(){ansicht={typ:'liste'};zeichne();};});
+    return;
+  }
+  var kl=a.daten.klausuren.filter(function(x){return x.id===a.kid;})[0];
+  var li=klassenSchueler(),karte=klKarte(),abg=(a.abg||[]).filter(function(x){return x.abgegeben&&(a.alle||x.klasse===klasse);});
+  var h='<div class="karte"><div class="leiste">'+klassenWahl()+'<label>Klausur<select id="kk">'+a.daten.klausuren.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===a.kid?' selected':'')+'>'+esc(x.titel+' · '+x.untertitel+' ['+x.id+']')+'</option>';}).join('')+'</select></label>'+
+    '<label>Lernfeld<select id="kl">'+LFS.map(function(x){return '<option'+(x===a.lf?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
+    '<label>zählt als<select id="kn"><option value="1"'+(a.nr==1?' selected':'')+'>Klausur 1</option><option value="2"'+(a.nr==2?' selected':'')+'>Klausur 2</option></select></label>'+
+    '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="ka"'+(a.alle?' checked':'')+'> alle Klassen zeigen</label>'+
+    '<button class="btn zweit" id="kz">← zurück</button></div>'+
+    '<h2>Klausur-Ergebnisse übernehmen → '+esc(a.lf)+' · Klausur '+a.nr+'</h2><p class="hinweis">Übernommen werden nur Klausuren, die du im Klausursystem als <b>geprüft</b> markiert hast (Punkte inklusive Bonus). Die Zuordnung Name → Kürzel wird in diesem Browser gemerkt. Erneutes Übernehmen aktualisiert die Punkte.</p>';
+  if(!abg.length)h+='<p class="leer">Keine abgegebenen Klausuren für diese Auswahl.</p>';
+  else{
+    h+='<div style="overflow-x:auto"><table><thead><tr><th>Name (Klausur)</th><th>Klasse</th><th class="num">Punkte</th><th>Status</th><th>Kürzel im Punktekonto</th></tr></thead><tbody>';
+    abg.forEach(function(x){
+      var sm=kl?klSumme(kl,x):{gesamt:0,max:0},vor=karte[x.klasse+'|'+x.name.toLowerCase()];
+      if(!vor){var w=erstesWort(x.name),tr=li.filter(function(s){return erstesWort(s.kuerzel)===w;});if(tr.length===1)vor=tr[0].id;}
+      h+='<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.klasse)+'</td><td class="num">'+zahl(sm.gesamt)+' / '+zahl(sm.max)+'</td><td>'+(x.geprueft?'<span class="ok">geprüft</span>':'<span class="fehler" style="margin:0">noch nicht geprüft</span>')+'</td>'+
+        '<td><select data-abg="'+esc(x.id)+'" data-key="'+esc(x.klasse+'|'+x.name.toLowerCase())+'" data-p="'+sm.gesamt+'" data-m="'+sm.max+'"'+(x.geprueft?'':' disabled')+'><option value="">– nicht übernehmen –</option>'+
+        li.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===vor?' selected':'')+'>'+esc(s.kuerzel)+'</option>';}).join('')+'</select></td></tr>';});
+    h+='</tbody></table></div><div class="leiste" style="margin-top:12px"><button class="btn" id="kuebern">In Punktekonto übernehmen</button><span id="kmsg" class="fehler"></span></div>';
+  }
+  h+='</div>';app.innerHTML=h;bindeKlasse();
+  document.getElementById('kz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+  document.getElementById('kk').onchange=function(){a.kid=this.value;a.lf=(a.kid.match(/LF\d+/)||[a.lf])[0];holeAbg();};
+  document.getElementById('kl').onchange=function(){a.lf=this.value;zeichne();};
+  document.getElementById('kn').onchange=function(){a.nr=Number(this.value);zeichne();};
+  document.getElementById('ka').onchange=function(){a.alle=this.checked;zeichne();};
+  var ub=document.getElementById('kuebern');
+  if(ub)ub.onclick=function(){
+    var sels=app.querySelectorAll('select[data-abg]'),neu=[],aend=[],titel=a.lf+' · Klausur '+a.nr,map=klKarte(),done={},doppelt=false;
+    Array.prototype.forEach.call(sels,function(sl){
+      if(!sl.value||sl.disabled)return;
+      if(done[sl.value])doppelt=true;done[sl.value]=1;
+      map[sl.dataset.key]=sl.value;
+      var alt=E.filter(function(e){return e.schueler_id===sl.value&&e.titel===titel;})[0],row={punkte:Number(sl.dataset.p),max_punkte:Number(sl.dataset.m),kategorie:'klausur',quelle:'klausur',datum:heute()};
+      if(alt)aend.push([alt.id,row]);else neu.push(Object.assign({schueler_id:sl.value,titel:titel},row));});
+    var msg=document.getElementById('kmsg');
+    if(doppelt){msg.textContent='Ein Kürzel ist mehrfach zugeordnet – bitte prüfen.';return;}
+    if(!aend.length&&!neu.length){msg.textContent='Nichts zugeordnet.';return;}
+    try{localStorage.setItem('pkKlausurMap',JSON.stringify(map));}catch(e){}
+    this.disabled=true;
+    var jobs=aend.map(function(x){return api('pk_eintraege?id=eq.'+x[0],{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(x[1])});});
+    if(neu.length)jobs.push(post('pk_eintraege',neu));
+    Promise.all(jobs).then(function(){ansicht={typ:'noten',lf:a.lf};laden();}).catch(function(){msg.textContent='Speichern hat nicht geklappt. Wurde „Update 3“ aus Punktekonto/setup.sql in Supabase ausgeführt?';ub.disabled=false;});
+  };
+}
+function holeAbg(){
+  var a=ansicht;
+  return api('klausur_abgaben?select=*&klausur=eq.'+encodeURIComponent(a.kid||'')+'&order=klasse.asc,name.asc').then(function(r){a.abg=r;zeichneKlausur();}).catch(function(){a.abg=[];zeichneKlausur();});
+}
+
 /* ---------- Sammel-Eintrag ---------- */
 function zeichneSammel(){
   var li=klassenSchueler(),a=ansicht;
   var h='<div class="karte sam"><h2>Punkte eintragen – '+esc(klasse)+'</h2><div class="leiste">'+
     '<label>Bereich<select id="sk">'+KATS.map(function(k){return '<option value="'+k[0]+'"'+(a.kat===k[0]?' selected':'')+'>'+esc(k[1])+'</option>';}).join('')+'</select></label>'+
-    '<label>Titel (z. B. „Arbeitsblatt LF1 M3“)<input id="st" value="'+esc(a.titel)+'" maxlength="120" style="min-width:260px"></label>'+
+    '<label>Lernfeld<select id="sl"><option value="">–</option>'+LFS.map(function(x){return '<option'+(lfVon(a.titel)===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+
+    '<label>Titel (z. B. „Präsentation Betrieb“)<input id="st" value="'+esc(a.titel)+'" maxlength="120" style="min-width:260px"></label>'+
     '<label>Höchstpunkte<input id="sm" type="text" inputmode="decimal" value="'+esc(a.max)+'" style="width:90px"></label>'+
     '<label>Datum<input id="sd" type="date" value="'+esc(a.datum)+'"></label></div>'+
     '<table><thead><tr><th>Kürzel</th><th>Punkte</th></tr></thead><tbody>'+li.map(function(s,i){return '<tr><td><b>'+esc(s.kuerzel)+'</b></td><td><input type="text" inputmode="decimal" data-id="'+esc(s.id)+'" data-i="'+i+'" value="'+esc((a.werte||{})[s.id]||'')+'"></td></tr>';}).join('')+'</tbody></table>'+
@@ -244,6 +378,7 @@ function zeichneSammel(){
   document.getElementById('ssp').onclick=function(){
     var titel=document.getElementById('st').value.trim(),msg=document.getElementById('smsg');
     if(!titel){msg.textContent='Bitte einen Titel eintragen.';return;}
+    var lfS=document.getElementById('sl').value;if(lfS&&lfVon(titel)!==lfS)titel=(lfS+' · '+titel).slice(0,120);
     var mx=num(document.getElementById('sm').value),rows=[];
     Array.prototype.forEach.call(inp,function(el){var p=num(el.value);if(p!==null)rows.push({schueler_id:el.dataset.id,kategorie:document.getElementById('sk').value,titel:titel,punkte:p,max_punkte:mx,datum:document.getElementById('sd').value||heute()});});
     if(!rows.length){msg.textContent='Noch keine Punkte eingetragen.';return;}

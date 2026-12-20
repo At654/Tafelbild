@@ -68,8 +68,8 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 "use strict";
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
-var KATS=['arbeitsblatt','selbsttest','aufgabe','spiel','situation','praesentation','fachgespraech','arbeitshaltung'];
-var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand','c_selbsttest','c_aufgabe','c_arbeitshaltung'];
+var KATS=['arbeitsblatt','selbsttest','aufgabe','spiel','situation','praesentation','fachgespraech','klausur','arbeitshaltung'];
+var K=['title','code','codeHint','open','remember','wrong','net','hello','total','pts','c_arbeitsblatt','c_spiel','c_situation','c_praesentation','c_fachgespraech','none','own','ownHint','what','note','est','add','del','out','refresh','secret','empty','noOwn','of','stand','c_selbsttest','c_aufgabe','c_arbeitshaltung','c_klausur'];
 var NAMEN={de:'DE',en:'EN',ar:'AR',vi:'VI',pt:'PT',es:'ES',uk:'UK',ru:'RU',tr:'TR'};
 var TX={
 de:['Mein Punktekonto','Dein Code','Den Code hast du von deiner Lehrerin bekommen.','Öffnen','Auf diesem Gerät merken','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','Hallo','Gesamt','Punkte','Arbeitsblätter','Digitale Lernspiele','Lernsituationen','Präsentationen','Fachgespräche','Noch keine Punkte.','Meine eigenen Einträge','Hier kannst du selbst etwas eintragen, zum Beispiel was du geschafft hast oder was du noch nachholen willst. Diese Einträge zählen nicht für die Punkte.','Was möchtest du eintragen?','Notiz (freiwillig)','Meine Schätzung in Punkten (freiwillig)','Eintragen','Löschen','Abmelden','Aktualisieren','Nur du siehst dein Konto – mit deinem Code. Gib ihn nicht weiter.','Bitte schreibe zuerst, was du eintragen willst.','Noch keine eigenen Einträge.','von','Stand'],
@@ -83,6 +83,7 @@ ru:['Мой счёт баллов','Твой код','Код ты получил
 tr:['Puan hesabım','Kodun','Kodu öğretmeninden aldın.','Aç','Bu cihazda hatırla','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','Merhaba','Toplam','Puan','Çalışma kâğıtları','Dijital öğrenme oyunları','Öğrenme durumları','Sunumlar','Meslek sohbetleri','Henüz puan yok.','Kendi kayıtlarım','Burada kendin bir şey yazabilirsin, örneğin neyi bitirdiğini ya da neyi telafi etmek istediğini. Bu kayıtlar puana sayılmaz.','Ne kaydetmek istiyorsun?','Not (isteğe bağlı)','Puan tahminim (isteğe bağlı)','Kaydet','Sil','Çıkış yap','Yenile','Hesabını yalnızca sen görürsün – koduyla. Kimseye verme.','Önce ne kaydetmek istediğini yaz.','Henüz kendi kaydın yok.','/','Güncel']
 };
 
+var NEU2={de:'Klausuren',en:'Exams',ar:'الامتحانات',vi:'Bài thi',pt:'Provas',es:'Exámenes',uk:'Контрольні роботи',ru:'Контрольные работы',tr:'Sınavlar'};
 var NEU={
 de:['Selbsttests','Aufgaben','Arbeitshaltung (Anwesenheit und Mitarbeit)'],
 en:['Self-tests','Tasks','Work attitude (attendance and participation)'],
@@ -94,7 +95,7 @@ uk:['Тести для самоперевірки','Завдання','Став�
 ru:['Тесты для самопроверки','Задания','Отношение к работе (посещаемость и участие)'],
 tr:['Kendini sınama testleri','Görevler','Çalışma tutumu (devam ve katılım)']
 };
-for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl]);
+for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl],[NEU2[nl]]);
 var $=function(i){return document.getElementById(i);};
 var lang='de',code='',konto=null;
 try{var sl=localStorage.getItem('pkLang');if(sl&&TX[sl])lang=sl;}catch(e){}
@@ -125,7 +126,7 @@ function balken(s){var pr=s.m?Math.min(100,Math.round(s.p/s.m*100)):0;return '<d
 function pktText(s){return '<span class="p">'+zahl(s.p)+(s.m!=null?' '+t('of')+' '+zahl(s.m):'')+'</span>';}
 
 function zeichne(){
-  var k=konto,alle=k.eintraege||[],g=summe(alle);
+  var k=konto,alle=k.eintraege||[],g=summe(alle.filter(function(e){return e.kategorie!=='klausur';}));
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
   h+='<div class="karte">';
