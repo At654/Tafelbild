@@ -31,13 +31,14 @@ const UI={
  vorhanden:txt('Deine Lehrerin hat hier schon Punkte eingetragen.¦Cô giáo đã ghi điểm cho phần này rồi.¦سجّلت معلّمتك نقاطًا هنا بالفعل.¦Öğretmenin burada zaten puan girmiş.¦Tu profesora ya ha anotado puntos aquí.¦A tua professora já registou pontos aqui.¦Вчителька вже записала тут бали.¦Учительница уже записала здесь баллы.')
 };
 /* ===== Punktekonto (dieselbe Datenbank wie punktekonto_buchen.js) ===== */
-const SB_URL='https://ujbeugydrnmgawdubmts.supabase.co', SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H', PUNKTE=2;
+const SB_URL='https://ujbeugydrnmgawdubmts.supabase.co', SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H', PUNKTE=3;
 function rpc(fn,daten){
  return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(daten)}).then(r=>{if(!r.ok)throw 0;return r.json();});
 }
 const lager=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k)||localStorage.getItem(k);if(v===null){sessionStorage.removeItem(k);localStorage.removeItem(k);}else{sessionStorage.setItem(k,v);}}catch(e){return null;}};
 let konto=null;try{konto=JSON.parse(lager('snack_konto'));}catch(e){}
 function kontoFeld(danach){
+ if(!window.PKK||!PKK.an())return;   // Lehrkraft schaltet das Buchen ein (punkte_konto.js)
  const box=el('div','b konto');
  if(konto){
   box.append(el('span','','👤 '+konto.name+' · Punkte werden automatisch gebucht '));
@@ -63,10 +64,11 @@ function kontoFeld(danach){
  }
  chat.append(box);
 }
-/* Punkte nach Anteil der beim ersten Versuch richtigen Antworten; ab 85 % volle Punktzahl */
+/* Punkte nach Anteil der beim ersten Versuch richtigen Antworten: über 92 % = 3, über 80 % = 2, über 67 % = 1 */
 function buchen(m,anteil){
+ if(!window.PKK||!PKK.an())return;
  if(!konto){kontoFeld(()=>buchen(m,anteil));return;}   // Code erst am Ende eingeben geht auch
- const pp=anteil>=0.85?PUNKTE:Math.round(anteil*PUNKTE*2)/2, box=el('div','b ok');zeig(box);
+ const pp=PKK.punkte(anteil), box=el('div','b ok');zeig(box);
  const los=()=>{
   box.replaceChildren('🏅 …');
   rpc('pk_auto_buchen',{p_code:konto.code,p_titel:(fach==='LFX'?'WPF-Datenschutz':fach)+' M'+m+' · Häppchen',p_kategorie:'spiel',p_punkte:pp,p_max:PUNKTE}).then(r=>{

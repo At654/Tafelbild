@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kassen-Quiz live – LF 3 Modul 1–2</title>
@@ -1477,7 +1478,7 @@ let lang=(store("lf3q_lang")||"de");if(!LANGS.some(l=>l[0]===lang))lang="de";
 const LI={de:0,tr:1,vi:2,ar:3};
 const tl=(a)=>{if(lang==="de")return null;const s=a[LI[lang]];return s?h("span",{class:"tl",lang:lang,dir:lang==="ar"?"rtl":"ltr"},s):null;};
 const L=(a)=>[a[0],tl(a)];
-const joinUrl=(code)=>location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+code+(BR?"&broker="+encodeURIComponent(BR):""):"";
+const joinUrl=(code)=>location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+code+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):""):"";
 const root=$("app");
 function mount(...kids){root.replaceChildren(...kids.flat().filter(Boolean));}
 
@@ -1631,7 +1632,7 @@ function phoneApp(){
     if(!ST||!ST.pl[id]){mount(h("div",{class:"ph center"},langBar(),h("div",{class:"big"},"…"),h("p",null,...L(UI.conn)),h("p",{class:"small"},conn.up?"":"keine Verbindung")));return;}
     const me=ST.pl[id],team=TEAMS[me[1]];
     if(ST.ph==="lobby"){mount(h("div",{class:"ph center"},langBar(),h("div",{class:"big"},"👋 "+name),h("p",null,...L(UI.team),": ",h("b",null,team)),h("p",null,...L(UI.wait))));return;}
-    if(ST.ph==="end"){const r=rankOf();mount(h("div",{class:"ph center"},langBar(),h("h2",{style:"font:700 30px Georgia,serif"},...L(UI.done)),h("div",{class:"big"},"🏆 "+me[2]),h("p",null,...L(UI.pts)),
+    if(ST.ph==="end"){const r=rankOf();window.PKK&&PKK.fertig();mount(h("div",{class:"ph center"},langBar(),h("h2",{style:"font:700 30px Georgia,serif"},...L(UI.done)),h("div",{class:"big"},"🏆 "+me[2]),h("p",null,...L(UI.pts)),
       h("p",{style:"font-size:24px"},...L(UI.rank),": ",h("b",null,r.i+" / "+r.n)),h("p",null,...L(UI.team),": ",h("b",null,team))));return;}
     const q=Q[ST.qi];if(!q)return;
     if(ST.qi!==lastQ){lastQ=ST.qi;qStart=Date.now();}
@@ -1648,7 +1649,7 @@ function phoneApp(){
     }
     /* Auflösung */
     const a=mine[ST.qi],ok=a===ST.r;
-    const res=a==null?h("div",{class:"res bad"},h("b",null,...L(UI.noans))):ok?h("div",{class:"res good"},h("b",null,"✔ "),...L(UI.right)):h("div",{class:"res bad"},h("b",null,"✘ "),...L(UI.wrong));
+    window.PKK&&PKK.urteil('q'+ST.qi,ok?1:0);const res=a==null?h("div",{class:"res bad"},h("b",null,...L(UI.noans))):ok?h("div",{class:"res good"},h("b",null,"✔ "),...L(UI.right)):h("div",{class:"res bad"},h("b",null,"✘ "),...L(UI.wrong));
     const r=rankOf();
     mount(h("div",{class:"ph"},langBar(),qhead,opts(true),res,h("div",{class:"res good"},h("b",null,"+"+me[3]+" "),...L(UI.pts),h("br"),h("span",null,UI.rank[0]+" "+r.i+" / "+r.n+" · "+team)),
       h("div",{class:"erkl",style:"font-size:16px"},q.x[0],tl(q.x)),h("p",{class:"small center"},...L(UI.next))));

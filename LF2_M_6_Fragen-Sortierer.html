@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fragen-Sortierer</title>
@@ -1786,7 +1787,7 @@ function tafelApp(){
   const net=new Net(onMsg,c=>{conn=c;renderHead();pub();});
   net.sub(T.code+"/in");
   const players=()=>Object.entries(T.pl);
-  const joinUrl=()=>location.origin+location.pathname+"?s="+T.code+(LOCAL?"&bc=1":"");
+  const joinUrl=()=>location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"");
   const ranking=()=>players().sort((a,b)=>b[1].pts-a[1].pts||a[1].n.localeCompare(b[1].n));
 
   function state(){
@@ -2062,9 +2063,11 @@ function phoneApp(){
           else if(sel!==undefined)s=topBar()+q+`<div class="fb ok"><b>${u("asent")}</b><div style="margin-top:6px">${tname(sel)}</div></div>`;
           else s=topBar()+q+`<p><b>${u("which")}</b></p>${typeBtns(-1)}`;
         }else{const mineQ=v.au===me.pid,ok=sel===v.sol;
+if(!mineQ)window.PKK&&PKK.urteil('v'+v.i,ok?1:0);
           s=topBar()+q+`<div class="fb ${mineQ||ok?"ok":"bad"}">${mineQ?"":`<b>${u(ok?"right":"wrong")}</b>`}<div class="pov t${v.sol}" style="margin:8px 0 0"><div class="lbl" style="margin-top:0">${u("sol")}</div>${tname(v.sol)}<div style="margin-top:6px">${h(TY[v.sol].m)}${tl(TY[v.sol].mt)}</div></div></div><p>${u("look")}</p>`;}}
     }else{
       const pos=S.rk?S.rk.indexOf(me.pid)+1:0;
+CARDS.forEach((c,i)=>{window.PKK&&PKK.urteil('c'+i,me.a[i]!==undefined&&+me.a[i]===c.k?1:0);});window.PKK&&PKK.fertig();
       s=topBar()+`<div class="pcard" style="text-align:center"><h2>${u("res")}</h2><div class="bigpts">${m[0]} ${h(U.pts[0])}</div>${pos?`<div class="pq">${h(U.place[0])} ${pos}</div>`:""}</div>
         <div class="pcard" style="text-align:center"><div class="pq">${u("merk")}</div></div><button id="bOv" style="width:100%">${u("ovb")}</button>`;}
     P.innerHTML=s;

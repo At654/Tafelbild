@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wer bestimmt, was ich lerne?</title>
@@ -1654,7 +1655,7 @@ function startBoard(){
   setInterval(()=>{if(net.count().up)pubState();},30000);
 
   function joinUrl(){
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"");
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(window.PKK?PKK.q():"")+(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"");
     return "";
   }
   function drawQR(canvas,text){
@@ -1948,6 +1949,7 @@ function startPhone(code){
     if(!st){if(drawn==="wait0")return;drawn="wait0";B.innerHTML="";const c=el("div","pcard");
       c.append(el("h2","",net.count().up?"Du bist dabei.":"Verbinde …"),el("p","muted",net.count().up?"Gleich geht es los. Schau zur Tafel.":"Falls es nicht klappt: WLAN aus, mobile Daten an."));B.append(c);return;}
     const ph=st.phase;
+    if(ph==="score")window.PKK&&PKK.fertig();
     if(ph==="intro"){if(drawn==="intro")return;drawn="intro";B.innerHTML="";const c=el("div","pcard");c.append(el("h2","","Du bist dabei – Tisch "+mine.tisch+"."),el("p","muted","Gleich geht es los. Schau zur Tafel."));B.append(c);return;}
     if(ph==="r1"){
       const key="r1/"+st.collect+"/"+mine.words.length;if(drawn===key)return;drawn=key;B.innerHTML="";
@@ -1970,6 +1972,7 @@ function startPhone(code){
       c.append(el("div","muted",R.noun+" "+(i+1)+" von "+R.items.length),el("div","pq",it.t));B.append(c);
       if(rev){
         const right=my&&my.c===it.exp;
+        window.PKK&&PKK.urteil(ph+"-"+i,right?1:0);
         const f=el("div","fb "+(my?(right?"ok":"no"):"no"));
         f.append(document.createTextNode(!my?"Du hast nicht geantwortet.":right?"✓ Richtig! Ein Punkt für Tisch "+mine.tisch+".":"✗ Leider nicht."+(my.s===1?" Du warst dir sicher – merk dir das hier gut:":"")));
         const p=el("p","");p.textContent="Lösung: "+R.cats[it.exp].lab+". "+it.why;f.append(p);B.append(f);return;

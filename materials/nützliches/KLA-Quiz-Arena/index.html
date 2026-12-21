@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8"><script src="../../../tafel_aus.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KLA Quiz-Arena</title>
@@ -2271,9 +2272,9 @@ function tafelApp(){
   function joinUrl(){
     const extra=(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"")+(LOCAL?"&bc=1":"");
     if(!G)return "";
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+G.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+G.code+(window.PKK?PKK.q():"")+extra;
     const u=(settings().url||"").trim();if(u)return u+(u.includes("?")?"&":"?")+"s="+G.code+extra;
-    if(LOCAL)return location.href.split("?")[0]+"?s="+G.code+extra;return "";}
+    if(LOCAL)return location.href.split("?")[0]+"?s="+G.code+(window.PKK?PKK.q():"")+extra;return "";}
   function drawQR(canvas,text){
     if(!canvas)return;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
     if(!text||typeof QRLib==="undefined"){ctx.fillStyle="#999";ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillText("keine Adresse",canvas.width/2,canvas.height/2);return;}
@@ -2852,6 +2853,8 @@ function phoneApp(){
     if(S.ph==="closed")return {k:"closed",html:`<div class="paus">${D("over")}</div>`};
     if(M&&M.kick)return {k:"kick",html:`<div class="paus" style="font-size:1.6rem">${D("kicked")}</div>`};
     if(!M||!M.ok)return {k:"join"+J.err+(M&&M.rj?"r":""),html:vJoin(),join:1};
+    if(window.PKK&&M.fb&&M.fb.ok!=null)PKK.urteil(M.fb.q,M.fb.ok===1?1:M.fb.ok===2?0.5:0);
+    if(window.PKK&&(S.ph==="end"||M.ss==="done"))PKK.fertig();
     const q=curQ(),i=curQi();
     if(S.pa&&!self())return {k:"pause",html:`<div class="paus">${D("pause")}</div>`};
     if(self()){
@@ -2936,7 +2939,7 @@ function phoneApp(){
 const roomCode=(params.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function joinPage(){const r=$("phone");r.hidden=false;const l=guessLang();
   r.innerHTML=`<h2 style="margin-top:30px">${h(tr(l,"join"))}</h2><label>Code</label><input id="jc" maxlength="5" autocomplete="off" style="font-size:2rem;text-transform:uppercase;letter-spacing:.2em;text-align:center"><button class="pri" id="jb" style="width:100%;margin-top:14px;font-size:1.2rem;padding:.8em">${h(tr(l,"go"))}</button>`;
-  $("jb").onclick=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)location.search="?s="+c;};}
+  $("jb").onclick=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)location.search="?s="+c+(window.PKK?PKK.q():"");};}
 if(roomCode)phoneApp();else if(params.get("join"))joinPage();else tafelApp();
 
 </script>

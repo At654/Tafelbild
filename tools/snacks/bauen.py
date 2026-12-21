@@ -95,6 +95,7 @@ SEITE = '''<!DOCTYPE html>
 <main id="chat" aria-live="polite"></main>
 <script src="snacks/@FACH@_daten.js" charset="utf-8"></script>
 <script src="snacks/@FACH@_audio.js" charset="utf-8"></script>
+<script src="punkte_konto.js" charset="utf-8"></script>
 <script src="snacks.js" charset="utf-8"></script>
 <script src="qr_button.js"></script>
 <script src="tafel_zoom.js"></script>
