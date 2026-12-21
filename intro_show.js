@@ -3,7 +3,7 @@
 (function(){
 const S=window.SHOW, $=id=>document.getElementById(id), root=document.documentElement;
 const NAMEN={de:'Deutsch',vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',ru:'Русский',pt:'Português'};
-const N=S.held.length, DAUER=10;
+const N=S.held.length, DAUER=S.dauer||10;
 root.style.setProperty('--f',S.farbe);
 document.body.style.background=`linear-gradient(${S.grund[0]},${S.grund[1]})`;
 const sprachen=Object.keys(S.T);
