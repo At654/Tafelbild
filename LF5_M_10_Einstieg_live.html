@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LF5 · Modul 10 · Live-Einstieg</title>
@@ -1824,7 +1825,7 @@ function tafelApp(){
     /* nicht gewertete Runde verlassen: Delta nullen */
     S.ri=ni;S.rev=false;Object.keys(S.sc).forEach(id=>S.sc[id].d=0);save();pub();draw();if(ni===NR)setTimeout(confetti,300);}
   function newSession(){if(!confirm("Neue Sitzung starten? Alle Spielstände werden gelöscht."))return;S={code:codeGen(),ri:-1,rev:false,P:{},A:{},sc:{},B:{},ids:[]};save();location.reload();}
-  function joinUrl(){return location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+S.code:"";}
+  function joinUrl(){return location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+S.code+(window.PKK?PKK.q():""):"";}
   /* --- Zeichnen --- */
   const head=h("div"),body=h("div"),foot=h("div");root.replaceChildren(head,body,foot);
   let netEl=h("span",{class:"net"});
@@ -1883,6 +1884,7 @@ function phoneApp(){
   let ME=store(KEY)||{id:"p"+rnd(7),n:"",joined:false,ans:{}};
   const saveMe=()=>store(KEY,ME);
   let ST=null,U={},pending=null,netSt={up:0,all:2};
+  PKK.runden({anzahl:NR,stand:()=>ST&&{rid:CODE,cur:ST.ri,rev:ST.rev},antwort:i=>ME.ans[i],wert:(i,v)=>isScored(ROUNDS[i])?(v==null?0:score(ROUNDS[i],v)/100):null});
   const net=new Net(onMsg,(s)=>{if(s)netSt=s;paintTop();});
   net.sub(CODE+"/st");
   function onMsg(t,p){if(t!==CODE+"/st"||!p)return;ST=p;

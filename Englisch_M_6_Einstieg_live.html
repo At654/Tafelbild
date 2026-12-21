@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="de"><head>
+<script src="punkte_konto.js" data-pkk-live></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Englisch · Termin 6 · Quick Five – vor der Übungsklausur 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>:root{--bg:#F5F6F3;--panel:#FFFFFF;--fg:#1B2428;--muted:#566067;--line:#D3D8D2;--accent:#D9472B;--accent-ink:#FFFFFF;--steel:#1D5C70;--steel-soft:#DCEBF0;--ok:#237A4B;--ok-soft:#DDF0E4;--bad:#B3261E;--bad-soft:#F8E1DE;--gold:#E6A82C;
@@ -1433,7 +1434,7 @@ function board(){
     h("p",{class:"url",id:"urlQ"}),h("p",{class:"stat"},h("b",{id:"pplQ"},"0")," Handys verbunden · Nur Spitznamen, keine echten Namen!"),h("button",{class:"btn prim",onclick:()=>{$("qr").hidden=true;}},"Los geht’s"))));
   const rl=h("div",{class:"overlay",id:"rang",hidden:true});
   root.append(top,h("div",{class:"stripe"}),main,ov,rl);
-  const joinUrl=()=>location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+S.code+(BR?"&broker="+encodeURIComponent(BR):""):"";
+  const joinUrl=()=>location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+S.code+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):""):"";
   $("urlQ").textContent=joinUrl()||"Diese Datei läuft lokal. Für den QR-Code auf GitHub Pages hochladen.";
   drawQR($("qrc"),joinUrl());
   function nickOf(cid){const p=peers.get(cid);return p?p.nick:"?";}
@@ -1519,7 +1520,7 @@ function board(){
 /* ============================== HANDY ============================== */
 function phone(code){
   const root=$("app");root.innerHTML="";const cidKey="englive:cid";let cid=store(cidKey,undefined,true);if(!cid){cid="c"+rnd(9);store(cidKey,cid,true);}
-  let nick=store("engNick")||"";const st={rid:null,cur:-1,ph:"wait",ak:[],res:null,pk:null,tot:null};const sent=store("englive:sent:"+CFG.id+":"+code,undefined,true)||{};
+  let nick=store("engNick")||"";const st={rid:null,cur:-1,ph:"wait",ak:[],res:null,pk:null,tot:null};const sent=store("englive:sent:"+CFG.id+":"+code,undefined,true)||{};PKK.runden({anzahl:CFG.rounds.length,stand:()=>({rid:st.rid,cur:st.ph==="end"?CFG.rounds.length:st.cur,rev:st.ph==="rev"}),antwort:i=>sent[st.rid+":"+i],wert:(i,v)=>{const r=CFG.rounds[i];if(!isScored(r))return null;if(v==null)return 0;return r.t==="pair"?pairHits(r,v)/r.pairs.length:(isRight(r,v)?1:0);}});
   const top=h("div",{class:"top"},h("span",{class:"chip"},"Englisch · T"+CFG.termin),h("span",{class:"name",style:"font-size:20px"},CFG.title),h("span",{class:"spacer"}),h("span",{class:"stat",id:"netst"},h("span",{class:"dot",id:"netdot"}),"verbinde …"));
   const main=h("main",{class:"phone",id:"pm"});root.append(top,h("div",{class:"stripe"}),main);
   let net,pending=null;
@@ -1573,7 +1574,7 @@ function start(){
   const inp=h("input",{type:"text",id:"codeIn",maxlength:6,placeholder:"Code, z. B. K7QD",autocomplete:"off"});
   root.append(h("div",{class:"stripe"}),h("div",{class:"start"},h("div",{class:"leit"},"Englisch · Termin "+CFG.termin+" · Live-Einstieg"),h("h1",{class:"frage"},CFG.title),h("p",{class:"sub"},CFG.intro),
     h("div",{class:"card"},h("div",{class:"leit"},"Lehrkraft"),h("p",null,"Am Beamer starten. Die Tafel zeigt den QR-Code und die Antworten der Klasse."),h("button",{class:"btn prim",onclick:board},"Tafel starten")),
-    h("div",{class:"card"},h("div",{class:"leit"},"Schüler:in"),h("p",null,"Code von der Tafel eingeben:"),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(BR?"&broker="+encodeURIComponent(BR):""));params.set("s",c);phone(c);}}},"Mitmachen")),
+    h("div",{class:"card"},h("div",{class:"leit"},"Schüler:in"),h("p",null,"Code von der Tafel eingeben:"),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):""));params.set("s",c);phone(c);}}},"Mitmachen")),
     h("p",{class:"hint"},"Keine Anmeldung. Bitte nur einen Spitznamen benutzen, keinen echten Namen. Die Antworten laufen über einen öffentlichen Nachrichtendienst und sind nach der Stunde weg.")));
 }
 if(typeof roomCodeBoot==="undefined")start();
