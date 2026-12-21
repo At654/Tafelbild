@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Baut die Modul-Escape-Rooms (LF4 M5, LF2 M14) aus vorlage.html + Daten + SVG-Szene.
 Aufruf: python3 tools/escape-modul/bauen.py   (im Repo-Root)"""
-import json, pathlib
+import json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from uebersetzungen import T, UI, LANGS
 HIER = pathlib.Path(__file__).parent
 ROOT = HIER.parent.parent
 V = (HIER / "vorlage.html").read_text(encoding="utf-8")
@@ -176,8 +178,32 @@ LF2 = dict(
     labels=["Kunde","Regal","Weihnachtsbaum","Sessel","Kasse"],
     out="LF2_M_14_Escape_Room.html", szene=szene_lf2)
 
+def sammle(raeume):
+    """Alle deutschen Texte in fester Reihenfolge (Index = Schlüssel in uebersetzungen.T)."""
+    S, L = [], []
+    for d in raeume:
+        for k in ("story", "tresor", "siegTitel", "siegText", "verlorenText"): S.append(d[k])
+        for s in d["stationen"]:
+            S += [s["name"], s["kurz"], s["intro"], s["tipp"]]
+            for a in s["aufg"]:
+                S.append(a["q"])
+                if a["t"] == "match":
+                    S += [r[1] for r in a["rows"]]; L += [r[0] for r in a["rows"]]
+                else: S += a["o"]
+    out = []
+    for x in S + L:
+        if x not in out: out.append(x)
+    return out
+
+ALLE = sammle([LF4, LF2])
+assert len(ALLE) == len(T), (len(ALLE), len(T))
+DE2TR = {de: T[i] for i, de in enumerate(ALLE)}
+
 for d in (LF4, LF2):
-    data = dict(minuten=d["minuten"], siegTitel=d["siegTitel"], siegText=d["siegText"], verlorenText=d["verlorenText"], stationen=d["stationen"])
+    mein = set(sammle([d]))
+    tr = {code: {de: v[j] for de, v in DE2TR.items() if de in mein} for j, (code, _, _) in enumerate(LANGS)}
+    ui = {k: v for k, v in UI.items()}
+    data = dict(minuten=d["minuten"], siegTitel=d["siegTitel"], siegText=d["siegText"], verlorenText=d["verlorenText"], stationen=d["stationen"], story=d["story"], tresor=d["tresor"], tr=tr, ui=ui, langs=[[c, n, r] for c, n, r in LANGS])
     h = V
     for k, v in {"__TITEL__": d["titel"], "__KOPF__": d["kopf"], "__LFTXT__": d["lftxt"], "__BG1__": d["bg1"], "__BG2__": d["bg2"],
                  "__AK__": d["ak"], "__AK2__": d["ak2"], "__STORY__": d["story"], "__TRESORNAME__": d["tresor"],
