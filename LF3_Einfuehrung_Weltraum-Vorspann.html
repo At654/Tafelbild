@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LF 3 · Mission Kasse</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0a26;color:#eafcff;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+#himmel{position:fixed;inset:0;width:100%;height:100%}
+#start,#ende{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;z-index:5;overflow:auto}
+#ende,.aus{display:none!important}
+#ende.an{display:flex!important}
+h1{font-size:clamp(34px,7vw,90px);color:#5ff2d6;text-shadow:0 0 24px #5ff2d680}
+p.unter{font-size:clamp(18px,2.4vw,30px)}
+button,select{font:inherit;font-size:20px;border-radius:14px;border:2px solid #5ff2d6;background:#171546;color:#eafcff;padding:10px 20px;cursor:pointer}
+button.gross{background:#ff6fb5;border-color:#ff6fb5;color:#1a0618;font-weight:800;font-size:30px;padding:16px 40px}
+#buehne{position:fixed;left:0;right:0;top:0;bottom:120px;overflow:hidden;display:none}
+#bon{position:absolute;left:50%;top:0;width:min(880px,92vw);background:#fffdf4;color:#161616;font-family:"Courier New",ui-monospace,monospace;font-weight:700;padding:34px 5% 50px;font-size:calc(clamp(19px,2.7vw,36px) * var(--z,1));line-height:1.45;text-align:center;will-change:transform;box-shadow:0 0 50px #5ff2d655}
+#bon h2{font-size:1.5em;line-height:1.2;margin:.2em 0}
+#bon h3{font-size:1.1em;margin:1.2em 0 .3em;border-top:3px dashed #777;padding-top:.8em}
+#bon .gr{font-size:2em}
+#kasse{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);width:min(940px,96vw);height:72px;border-radius:20px 20px 8px 8px;background:linear-gradient(#8a7dff,#3b2f9c);display:none;align-items:center;justify-content:center;gap:14px}
+#kasse::before{content:"";position:absolute;top:-4px;left:4%;right:4%;height:10px;border-radius:6px;background:#08071a}
+#kasse i{width:16px;height:16px;border-radius:50%;background:#5ff2d6;box-shadow:0 0 12px #5ff2d6}
+#kasse i:nth-child(2){background:#ff6fb5;box-shadow:0 0 12px #ff6fb5}
+#leiste{position:fixed;left:0;right:0;bottom:4px;display:none;justify-content:center;gap:8px;z-index:4;flex-wrap:wrap}
+#leiste button{font-size:17px;padding:6px 14px}
+[dir=rtl]{font-family:system-ui,Arial,sans-serif!important}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<canvas id="himmel"></canvas>
+
+<div id="start">
+  <p class="unter" id="s_klein"></p>
+  <h1 id="s_titel"></h1>
+  <p class="unter" id="s_text"></p>
+  <select id="sprache" aria-label="Sprache / Language">
+    <option value="de">Deutsch</option><option value="vi">Tiếng Việt</option><option value="ar">العربية</option>
+    <option value="uk">Українська</option><option value="es">Español</option><option value="pt">Português</option>
+  </select>
+  <button class="gross" id="los"></button>
+</div>
+
+<div id="buehne"><div id="bon"></div></div>
+<div id="kasse"><i></i><i></i><i></i></div>
+<div id="leiste">
+  <button id="pause">⏯</button><button id="langsam">🐢</button><button id="schnell">🐇</button>
+  <button id="kleiner">A−</button><button id="groesser">A+</button><button id="ton">🔊</button>
+  <button id="voll">⛶</button><button id="zurueck">↺</button>
+</div>
+<div id="ende"><h1 id="e_titel"></h1><p class="unter" id="e_text"></p><button class="gross" id="nochmal"></button></div>
+
+<script>
+/* Reihenfolge: klein, titel, hinweis, knopf, kopf, hallo, ort, lage, h1, a1, h2, a2, h3, a3, h4, a4, ziel, los, endeTitel, endeFrage, nochmal */
+const T={
+de:["Verkäufer/innen · Lernfeld 3","Mission Kasse","Ton an – und dann geht es los!","▶ Start","★ GALAXIE-MARKT ★","Lernfeld 3","Kunden im Servicebereich Kasse betreuen",
+"Samstag, 17:55 Uhr. Die Schlange ist lang. Alle Augen schauen auf dich. Heute sitzt du an der Kasse!",
+"Kassieren","Du begrüßt, scannst, kassierst und verabschiedest freundlich. Du kennst den Kassenbon.",
+"Geld und Karte","Du erkennst Falschgeld. Du nimmst Bargeld, Karte, Handy und Gutschein an.",
+"Recht","Wer darf was kaufen? Wann entsteht ein Kaufvertrag? Wem gehört die Ware?",
+"Rechnen","Dreisatz, Prozent, Rabatt, Skonto und Umsatzsteuer – Schritt für Schritt.",
+"Dein Ziel: Die Kasse stimmt und der Kunde kommt gern wieder.","Bist du bereit? Mission starten!",
+"Mission gestartet!","Was hast du schon einmal an einer Kasse erlebt? Erzähle!","↺ Noch einmal"],
+vi:["Nhân viên bán hàng · Lĩnh vực học tập 3","Nhiệm vụ Quầy thu ngân","Bật âm thanh – rồi bắt đầu!","▶ Bắt đầu","★ SIÊU THỊ NGÂN HÀ ★","Lĩnh vực học tập 3","Phục vụ khách hàng tại quầy thu ngân",
+"Thứ Bảy, 17:55. Hàng người xếp rất dài. Mọi người đều nhìn bạn. Hôm nay bạn đứng quầy thu ngân!",
+"Thu tiền","Bạn chào khách, quét hàng, thu tiền và tạm biệt thân thiện. Bạn hiểu hóa đơn.",
+"Tiền mặt và thẻ","Bạn nhận biết tiền giả. Bạn nhận tiền mặt, thẻ, điện thoại và phiếu quà tặng.",
+"Pháp luật","Ai được mua gì? Khi nào hợp đồng mua bán được hình thành? Hàng hóa thuộc về ai?",
+"Tính toán","Quy tắc tam suất, phần trăm, giảm giá, chiết khấu và thuế giá trị gia tăng – từng bước một.",
+"Mục tiêu của bạn: Quầy tiền khớp và khách muốn quay lại.","Bạn đã sẵn sàng chưa? Bắt đầu nhiệm vụ!",
+"Nhiệm vụ đã bắt đầu!","Bạn đã từng gặp chuyện gì ở quầy thu ngân? Hãy kể!","↺ Xem lại"],
+ar:["موظفو البيع · مجال التعلم 3","مهمة الصندوق","شغّل الصوت، ثم نبدأ!","▶ ابدأ","★ متجر المجرّة ★","مجال التعلم 3","خدمة الزبائن عند صندوق الدفع",
+"السبت الساعة 17:55. الطابور طويل. كل العيون تنظر إليك. اليوم أنت على الصندوق!",
+"المحاسبة","ترحّب بالزبون، تمسح السلع، تستلم المبلغ وتودّعه بلطف. وتعرف إيصال الصندوق.",
+"النقود والبطاقة","تكتشف النقود المزيفة. وتقبل الدفع نقدًا وبالبطاقة وبالهاتف وبقسيمة الشراء.",
+"القانون","من يحق له شراء ماذا؟ متى ينشأ عقد البيع؟ ولمن تعود ملكية السلعة؟",
+"الحساب","القاعدة الثلاثية، النسبة المئوية، الخصم، خصم الدفع المبكر وضريبة القيمة المضافة، خطوة بخطوة.",
+"هدفك: أن يكون حساب الصندوق صحيحًا وأن يعود الزبون بسرور.","هل أنت مستعد؟ ابدأ المهمة!",
+"بدأت المهمة!","ماذا حدث معك من قبل عند صندوق الدفع؟ احكِ لنا!","↺ مرة أخرى"],
+uk:["Продавці · Навчальне поле 3","Місія «Каса»","Увімкни звук – і починаємо!","▶ Старт","★ МАРКЕТ «ГАЛАКТИКА» ★","Навчальне поле 3","Обслуговування клієнтів на касі",
+"Субота, 17:55. Черга довга. Усі дивляться на тебе. Сьогодні ти на касі!",
+"Розрахунок на касі","Ти вітаєшся, скануєш, приймаєш оплату й чемно прощаєшся. Ти розумієш касовий чек.",
+"Гроші та картка","Ти розпізнаєш фальшиві гроші. Ти приймаєш готівку, картку, телефон і подарунковий сертифікат.",
+"Право","Хто що може купувати? Коли виникає договір купівлі-продажу? Кому належить товар?",
+"Обчислення","Пропорції, відсотки, знижка, сконто та податок на додану вартість – крок за кроком.",
+"Твоя мета: каса сходиться, а клієнт охоче повертається.","Готовий? Почати місію!",
+"Місію розпочато!","Що з тобою вже траплялося біля каси? Розкажи!","↺ Ще раз"],
+es:["Vendedores · Campo de aprendizaje 3","Misión Caja","Activa el sonido y ¡empezamos!","▶ Empezar","★ SUPERMERCADO GALAXIA ★","Campo de aprendizaje 3","Atender a los clientes en la caja",
+"Sábado, 17:55. La cola es larga. Todos te miran. ¡Hoy estás tú en la caja!",
+"Cobrar","Saludas, escaneas, cobras y te despides con amabilidad. Conoces el tique de caja.",
+"Dinero y tarjeta","Reconoces billetes falsos. Aceptas efectivo, tarjeta, móvil y vales.",
+"Derecho","¿Quién puede comprar qué? ¿Cuándo nace un contrato de compraventa? ¿De quién es la mercancía?",
+"Cálculo","Regla de tres, porcentajes, descuento, pronto pago e IVA, paso a paso.",
+"Tu objetivo: la caja cuadra y el cliente vuelve con gusto.","¿Preparado? ¡Comienza la misión!",
+"¡Misión en marcha!","¿Qué te ha pasado alguna vez en una caja? ¡Cuéntalo!","↺ Otra vez"],
+pt:["Vendedores · Campo de aprendizagem 3","Missão Caixa","Liga o som e começamos!","▶ Começar","★ SUPERMERCADO GALÁXIA ★","Campo de aprendizagem 3","Atender os clientes na caixa",
+"Sábado, 17:55. A fila é grande. Todos olham para ti. Hoje és tu que estás na caixa!",
+"Cobrar","Cumprimentas, registas os artigos, recebes o pagamento e despedes-te com simpatia. Conheces o talão.",
+"Dinheiro e cartão","Reconheces notas falsas. Aceitas dinheiro, cartão, telemóvel e vales.",
+"Direito","Quem pode comprar o quê? Quando nasce um contrato de compra e venda? De quem é a mercadoria?",
+"Cálculo","Regra de três, percentagens, desconto, desconto de pronto pagamento e IVA, passo a passo.",
+"O teu objetivo: a caixa bate certo e o cliente volta com gosto.","Estás pronto? Começar a missão!",
+"Missão iniciada!","O que já te aconteceu numa caixa? Conta!","↺ Outra vez"]};
+
+const $=id=>document.getElementById(id);
+let sp='de',y=0,tempo=1,laeuft=false,pause=false,zoom=1,alt=0;
+const t=i=>T[sp][i];
+
+function texte(){
+  document.documentElement.lang=sp;
+  const dir=sp==='ar'?'rtl':'ltr';
+  ['start','bon','ende'].forEach(i=>$(i).dir=dir);
+  $('s_klein').textContent=t(0);$('s_titel').textContent=t(1);$('s_text').textContent=t(2);$('los').textContent=t(3);
+  $('e_titel').textContent=t(18);$('e_text').textContent=t(19);$('nochmal').textContent=t(20);
+  let h=`<div>${t(4)}</div><h2>${t(5)}<br>${t(6)}</h2><p>${t(7)}</p>`;
+  [['🧾',8],['💶',10],['⚖️',12],['🧮',14]].forEach(([e,i])=>h+=`<h3>${e} ${t(i)}</h3><p>${t(i+1)}</p>`);
+  h+=`<h3>🎯</h3><p>${t(16)}</p><h2 style="margin-top:1em">🚀 ${t(17)}</h2><div class="gr" dir="ltr">║▌║█║▌│║▌║▌</div>`;
+  $('bon').innerHTML=h;
+}
+
+/* Sternenhimmel (eigene Zeichnung) */
+const c=$('himmel'),g=c.getContext('2d');let sterne=[];
+function groesse(){c.width=innerWidth;c.height=innerHeight;sterne=Array.from({length:220},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.8+.3,p:Math.random()*6.3,f:['#fff','#5ff2d6','#ff9fd0','#b9b0ff'][Math.random()*4|0]}))}
+addEventListener('resize',groesse);groesse();
+
+function bild(ms){
+  const dt=Math.min(.05,(ms-alt)/1000||0);alt=ms;
+  const v=g.createLinearGradient(0,0,c.width,c.height);v.addColorStop(0,'#0b0a26');v.addColorStop(.55,'#251257');v.addColorStop(1,'#07263a');
+  g.fillStyle=v;g.fillRect(0,0,c.width,c.height);
+  for(const s of sterne){g.globalAlpha=.55+.45*Math.sin(ms/600+s.p);g.fillStyle=s.f;g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}
+  g.globalAlpha=1;
+  const px=c.width*.86,py=c.height*.2,pr=Math.min(c.width,c.height)*.08;
+  g.fillStyle='#ffb347';g.beginPath();g.arc(px,py,pr,0,7);g.fill();
+  g.fillStyle='#3a1b05';g.font=`800 ${pr}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText('€',px,py);
+  g.strokeStyle='#5ff2d6';g.lineWidth=4;g.beginPath();g.ellipse(px,py,pr*1.6,pr*.4,-.3,0,Math.PI);g.stroke();
+  if(laeuft){
+    const h=$('buehne').clientHeight,bh=$('bon').offsetHeight;
+    if(!pause)y+=dt*tempo*Math.max(34,parseFloat(getComputedStyle($('bon')).fontSize)*1.35);
+    $('bon').style.transform=`translate(-50%,${h-y}px)`;
+    if(y>h+bh){laeuft=false;sicht(false);$('ende').classList.add('an');fertig()}
+  }
+  requestAnimationFrame(bild);
+}
+
+/* Eigene Melodie, im Browser erzeugt (keine Audiodatei) */
+let ac,laut,uhr,takt=0,naechst=0,stumm=false;
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function note(n,wann,dauer,art,pegel){
+  const o=ac.createOscillator(),a=ac.createGain();o.type=art;o.frequency.value=hz(n);
+  a.gain.setValueAtTime(0,wann);a.gain.linearRampToValueAtTime(pegel,wann+.03);a.gain.exponentialRampToValueAtTime(.001,wann+dauer);
+  o.connect(a).connect(laut);o.start(wann);o.stop(wann+dauer+.05);
+}
+const AKKORDE=[[50,57,62,65,69],[48,55,60,64,67],[53,60,65,69,72],[55,62,67,71,74]];
+const MELODIE=[[74,0,77,76,0,69,0,0],[72,0,76,74,0,67,0,0],[77,0,81,79,77,0,76,0],[79,0,74,0,83,0,81,0]];
+function plane(){
+  while(naechst<ac.currentTime+.3){
+    const i=takt%8,b=(takt/8|0)%4,a=AKKORDE[b];
+    note(a[1+[0,1,2,3,2,1,2,3][i]],naechst,.35,'triangle',.11);
+    if(i===0){note(a[0]-12,naechst,2,'sine',.3);note(a[2],naechst,2.1,'sine',.08)}
+    if(i===4)note(a[0]-12,naechst,.8,'sine',.18);
+    if((takt/32|0)%2===1||takt>=32){const m=MELODIE[b][i];if(m)note(m,naechst,.55,'square',.045)}
+    takt++;naechst+=.27;
+  }
+}
+function musik(){
+  if(!ac){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;ac=new K();laut=ac.createGain();laut.connect(ac.destination)}
+  clearInterval(uhr);ac.resume();laut.gain.value=stumm?0:.8;takt=0;naechst=ac.currentTime+.1;uhr=setInterval(plane,100);
+}
+function fertig(){clearInterval(uhr);if(ac){[62,66,69,74].forEach((n,i)=>note(n,ac.currentTime+i*.12,1.6,'triangle',.18))}}
+
+function sicht(an){$('buehne').style.display=an?'block':'none';$('kasse').style.display=an?'flex':'none';$('leiste').style.display=an?'flex':'none'}
+function start(){$('start').classList.add('aus');$('ende').classList.remove('an');y=0;pause=false;sicht(true);laeuft=true;musik()}
+function halt(){pause=!pause;if(ac)pause?ac.suspend():ac.resume()}
+$('los').onclick=$('nochmal').onclick=start;
+$('sprache').onchange=e=>{sp=e.target.value;texte()};
+$('pause').onclick=halt;
+$('buehne').onclick=halt;
+$('langsam').onclick=()=>tempo=Math.max(.4,tempo-.2);
+$('schnell').onclick=()=>tempo=Math.min(3,tempo+.2);
+const zoomen=d=>{zoom=Math.min(1.8,Math.max(.6,zoom+d));$('bon').style.setProperty('--z',zoom)};
+$('kleiner').onclick=()=>zoomen(-.1);$('groesser').onclick=()=>zoomen(.1);
+$('ton').onclick=()=>{stumm=!stumm;if(laut)laut.gain.value=stumm?0:.8;$('ton').textContent=stumm?'🔇':'🔊'};
+$('voll').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+$('zurueck').onclick=()=>{laeuft=false;clearInterval(uhr);sicht(false);$('start').classList.remove('aus')};
+addEventListener('keydown',e=>{if(e.code==='Space'&&laeuft){e.preventDefault();e.target.blur?.();halt()}});
+texte();requestAnimationFrame(bild);
+</script>
+</body>
+</html>
