@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schnäppchenjagd (Auktion)</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.los{background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px;text-align:center}
+.los .em{font-size:4rem;line-height:1.1}.los h2{margin:0}
+.fakten{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.fakten div{background:#f1f5f9;border-radius:12px;padding:6px 14px;font-weight:700}.fakten b{display:block;font-size:1.35rem}
+.preis{font-size:clamp(3rem,10vw,5.5rem);font-weight:900;color:var(--bad);font-variant-numeric:tabular-nums;line-height:1}
+.preis small{font-size:1.1rem;color:var(--mut);display:block;font-weight:700}
+.fall{height:16px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fall i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b,#dc2626);width:100%}
+.kauf{display:grid;gap:10px;margin-top:10px}
+.kb{border:0;border-radius:20px;min-height:110px;background:var(--pc);color:#fff;font:inherit;font-weight:900;font-size:1.15rem;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none}
+.kb .b{font-size:2.4rem;line-height:1}.kb:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.25)}.kb:disabled{filter:grayscale(.9);opacity:.5}
+.erg{margin-top:10px;border-radius:16px;padding:14px 18px;font-size:1.1rem}.erg.g{background:#dcfce7;border:2px solid var(--ok)}.erg.v{background:#fee2e2;border:2px solid var(--bad)}.erg.n{background:#e0e7ff;border:2px solid var(--ac)}
+.rw{background:#fff;border-radius:10px;padding:6px 12px;margin:6px 0;font-family:ui-monospace,Menlo,monospace;font-size:.98rem}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🔨 Schnäppchenjagd','Mathe · LF 6 Beschaffung · LF 9 Preise · Gewinn');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Ihr seid <b>Einkäufer</b> von Geschäften und ersteigert Warenposten (Lose). Es gibt <b>8 Lose</b>.',
+ 'Bei dieser Auktion <b>fällt der Preis pro Stück</b> von oben nach unten. Wer <b>zuerst „Kaufen!“</b> drückt, bekommt das ganze Los zu genau diesem Preis.',
+ 'Wartest du zu lange, kauft ein anderes Team. Kaufst du zu früh, zahlst du zu viel!',
+ 'Die Prognose „<b>Absatz</b>“ sagt, wie viel Prozent der Ware ihr zum Verkaufspreis loswerdet. Der Rest bleibt unverkäuflich liegen.',
+ '<b>Gewinn = Umsatz − Einkaufskosten</b>, Umsatz = Menge · Absatz % · Verkaufspreis. Beispiel: 10 Stück, VK 40 €, Absatz 80 % → 8 Stück verkauft = 320 € Umsatz.',
+ 'Der <b>Break-even-Preis</b> (Einkaufspreis, bei dem der Gewinn genau 0 ist) = Verkaufspreis · Absatz %. Alles darunter ist Gewinn!',
+ 'Wer am Ende den größten Gesamtgewinn hat, gewinnt. Kein Kauf = kein Gewinn, aber auch kein Verlust.',
+ 'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Schnäppchenjagd',REGELN);};
+/* [Emoji, Ware, Menge, VK je Stück in Cent, Absatz %, Bemerkung] */
+var LOSE=[['☕','Kaffeemaschinen',10,4000,80,'Ganzjahres-Ware, solide Nachfrage.'],['🧦','Socken-Sets',50,600,90,'Beliebter Artikel, schnell verkauft.'],['🎄','Weihnachtsdeko',40,1000,50,'Die Saison ist fast vorbei – viel bleibt liegen.'],
+['🎧','Kopfhörer',20,3000,70,'Viele Konkurrenten im Markt.'],['🍫','Schoko-Nikoläuse',100,200,60,'Nach dem Nikolaus kaum noch gefragt.'],['🧥','Winterjacken',15,8000,60,'Winter noch lang – aber warmes Wetter drückt die Nachfrage.'],
+['🧴','Shampoo',60,300,95,'Verbrauchsartikel mit konstanter Nachfrage.'],['🧩','Puzzles',30,1500,80,'Stabile Nachfrage, besonders vor Weihnachten.'],['🔋','Batterien (4er)',80,500,85,'Dauerbrenner an der Kasse.'],['🕯️','Duftkerzen',40,800,70,'Saisonal gefragt.']];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🔨 Schnäppchenjagd',intro:'Der Preis fällt – wer drückt zur rechten Zeit? Kaufe Warenposten so günstig, dass du Gewinn machst.',min:2,max:4,bots:true,defBots:[0,0,1,1],teams:true,regeln:REGELN,
+ optionen:[{id:'zeit',label:'Fallzeit pro Los',def:14,werte:[[20,'Lang (20 s)'],[14,'Mittel (14 s)'],[9,'Kurz (9 s)']]},
+  {id:'hilfe',label:'Break-even-Hilfe anzeigen',def:0,werte:[[0,'Nein (ich rechne selbst)'],[1,'Ja (Anfänger)']]}]},start);
+function start(pl,o){pl.forEach(function(p){p.score=0;p.pos=0;});G={pl:pl,lose:NSP.shuffle(LOSE).slice(0,8),i:-1,zeit:+o.zeit,hilfe:+o.hilfe,lock:false};
+ var h='<div id="sb"></div><div id="los"></div><div class="kauf" style="grid-template-columns:repeat('+pl.length+',minmax(0,1fr))">';
+ pl.forEach(function(p,i){h+='<button class="kb pc'+i+'" id="k'+i+'" '+(p.bot?'disabled':'')+'><span class="b">🔨</span>'+NSP.esc(p.name)+'<small>'+(p.bot?'Computer':'Kaufen! ('+'AFJL'[i]+')')+'</small></button>';});
+ app.innerHTML=h+'</div><div id="erg"></div>';
+ pl.forEach(function(p,i){if(!p.bot)document.getElementById('k'+i).addEventListener('pointerdown',function(e){e.preventDefault();kauf(i);});});
+ document.addEventListener('keydown',function(e){var i='afjl'.indexOf(e.key.toLowerCase());if(i>-1&&i<G.pl.length&&!G.pl[i].bot)kauf(i);});
+ nl();}
+function eu(c){return NSP.eur(c);}
+function sb(){document.getElementById('sb').innerHTML=NSP.board(G.pl,-1,function(p){return eu(p.score);});}
+function nl(){
+ G.i++;if(G.i>=8)return fin();var L=G.lose[G.i];G.L={e:L[0],n:L[1],m:L[2],vk:L[3],ab:L[4],b:L[5]};G.open=true;G.t0=Date.now();G.start=Math.round(G.L.vk*1.1/5)*5;G.min=Math.round(G.L.vk*.3/5)*5;
+ G.be=G.L.vk*G.L.ab/100;document.getElementById('erg').innerHTML='';
+ var h='<div class="los popin"><div style="color:var(--mut);font-weight:800">Los '+(G.i+1)+' von 8</div><div class="em">'+L[0]+'</div><h2>'+L[2]+' × '+NSP.esc(L[1])+'</h2><p style="margin:2px 0 6px;color:var(--mut)">'+NSP.esc(L[5])+'</p>'+
+ '<div class="fakten"><div>Verkaufspreis<b>'+eu(G.L.vk)+'</b>je Stück</div><div>Absatz-Prognose<b>'+G.L.ab+' %</b></div>'+(G.hilfe?'<div style="background:#dcfce7">Break-even<b>'+eu(Math.round(G.be))+'</b>je Stück</div>':'')+'</div>'+
+ '<div class="preis" id="pr"></div><div class="fall"><i id="fi"></i></div></div>';
+ document.getElementById('los').innerHTML=h;sb();G.pl.forEach(function(p,i){document.getElementById('k'+i).disabled=!!p.bot;});
+ /* Computer: kauft, wenn der Preis seinen Wunschwert erreicht */
+ G.bw={};G.pl.forEach(function(p,i){if(p.bot)G.bw[i]=G.be*(0.62+Math.random()*0.33);});
+ tick();G.iv=setInterval(tick,60);}
+function preis(){var f=Math.min(1,(Date.now()-G.t0)/(G.zeit*1000));return Math.max(G.min,Math.round((G.start-(G.start-G.min)*f)/5)*5);}
+function tick(){if(!G.open)return;var p=preis(),f=(Date.now()-G.t0)/(G.zeit*1000);G.cp=p;document.getElementById('pr').innerHTML=eu(p)+'<small>pro Stück</small>';document.getElementById('fi').style.width=Math.max(0,100-f*100)+'%';
+ if(Math.floor(f*G.zeit)!==G.lastS){G.lastS=Math.floor(f*G.zeit);NSP.snd.tick();}
+ for(var i in G.bw){if(p<=G.bw[i]){kauf(+i);return;}}
+ if(f>=1){G.open=false;clearInterval(G.iv);NSP.snd.fail();erg(null);}}
+function kauf(i){if(!G.open)return;G.open=false;clearInterval(G.iv);NSP.snd.hammer();setTimeout(NSP.snd.kasse,300);erg(i,G.cp);}
+function erg(i,p){var L=G.L,verk=Math.round(L.m*L.ab/100),umsatz=verk*L.vk,ek=L.m*p,gew=umsatz-ek,box='';
+ if(i===null){box='<div class="erg n popin"><b>⏰ Niemand hat gekauft.</b> Der Preis fiel bis '+eu(G.min)+'. Der Break-even lag bei <b>'+eu(Math.round(G.be))+'</b> – hier hätte man früher oder später Gewinn machen können.</div>';}
+ else{G.pl[i].score+=gew;sb();box='<div class="erg '+(gew>=0?'g':'v')+' popin"><b>'+G.pl[i].av+' '+NSP.esc(G.pl[i].name)+' kauft zu '+eu(p)+' pro Stück!</b>'+
+  '<div class="rw">Verkauft: '+L.m+' Stück · '+L.ab+' % = '+verk+' Stück</div><div class="rw">Umsatz: '+verk+' · '+eu(L.vk)+' = '+eu(umsatz)+'</div><div class="rw">Einkauf: '+L.m+' · '+eu(p)+' = '+eu(ek)+'</div><div class="rw"><b>Gewinn: '+eu(umsatz)+' − '+eu(ek)+' = <span style="color:'+(gew>=0?'var(--ok)':'var(--bad)')+'">'+(gew>=0?'+':'')+eu(gew)+'</span></b></div>'+
+  '<div style="margin-top:6px">Break-even-Preis: '+eu(L.vk)+' · '+L.ab+' % = <b>'+eu(Math.round(G.be))+'</b> je Stück '+(p<=G.be?'– ihr habt darunter gekauft. 👍':'– ihr habt darüber gekauft. 😬')+'</div></div>';}
+ if(i!==null&&gew>=0)NSP.snd.ok();else if(i!==null)NSP.snd.fail();
+ document.getElementById('erg').innerHTML=box+'<div style="margin-top:10px"><button class="btn" id="w">'+(G.i+1>=8?'Zur Auswertung ▶':'Nächstes Los ▶')+'</button></div>';
+ document.getElementById('w').onclick=nl;G.pl.forEach(function(q,k){document.getElementById('k'+k).disabled=true;});}
+function fin(){G.over=true;NSP.ende(app,G.pl,{fmt:function(p){return eu(p.score);}});}
+</script></body></html>
