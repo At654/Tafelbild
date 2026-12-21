@@ -263,7 +263,15 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const F=DATA.felder,KA=DATA.karten;
-const S={ok:[],sel:null,fehler:0,pool:shuffle(KA.map((_,i)=>i))};
+const S={pl:{},sel:null,fehler:0,pool:shuffle(KA.map((_,i)=>i))};
+// Austauschbare Felder: Kopf-Felder einer Gruppe nehmen jede ihrer Karten; das Feld darunter muss zur Karte darüber passen.
+const HEAD={A:[2,4,6],B:[8,10,12,14]};
+const CHILD={3:2,5:4,7:6,9:8,11:10,13:12,15:14}; // Feld darunter -> Feld darüber
+const BELOW={2:5,3:6,4:7,8:12,9:13,10:14,11:15}; // Karte darüber -> passende Karte darunter
+const GRP={};Object.keys(HEAD).forEach(g=>HEAD[g].forEach(i=>GRP[i]=g));
+function passt(i,k){if(i in GRP){return HEAD[GRP[i]].some(j=>F[j].k===k);}
+ if(i in CHILD){const p=S.pl[CHILD[i]];return p!=null&&BELOW[p]===k;}
+ return F[i].k===k;}
 function pct(f){return `left:${f.x/DATA.W*100}%;top:${f.y/DATA.H*100}%;width:${f.w/DATA.W*100}%;height:${f.h/DATA.H*100}%`;}
 function linien(){return `<svg class="ln" viewBox="0 0 ${DATA.W} ${DATA.H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>${['#2c5aa0','#c0392b','#555'].map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`
  +DATA.linien.map(l=>{const c=l.col||'#555';const mi=['#2c5aa0','#c0392b','#555'].indexOf(c);return `<polyline points="${l.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${l.sw||4}" ${l.pfeil?`marker-end="url(#ar${mi<0?2:mi})"`:''}/>`;}).join('')+'</svg>';}
@@ -272,16 +280,16 @@ function board(fill,cls,st){return `<div class="${cls}" style="${st||''}">${lini
  +F.map((f,i)=>{const k=fill(i);return k==null?`<div class="fld" data-f="${i}" style="${pct(f)}"><b style="color:#8a93a3">${i+1}</b></div>`:`<div class="fld ok" style="${pct(f)}">${esc(KA[k].de)}${U(KA[k])}</div>`;}).join('')+'</div>';}
 function scaleBoard(){const b=$('#game .board');if(b){b.style.height=(b.clientWidth*DATA.H/DATA.W)+'px';b.style.fontSize=(b.clientWidth/DATA.W*14)+'px';}}
 window.addEventListener('resize',scaleBoard);
-function renderGame(){const fertig=S.ok.length===F.length;const rest=S.pool.filter(k=>S.ok.indexOf(k)<0);
- $('#game').innerHTML=`<div class="row"><span class="tag">${S.ok.length} / ${F.length} Felder</span><span>Fehler: <b id="fz">${S.fehler}</b></span><button class="btn grey" id="neu" style="margin-left:auto">↺ Neu</button></div>
- <div class="bwrap">${board(i=>S.ok.indexOf(F[i].k)>-1?F[i].k:null,'board')}</div>
+function renderGame(){const placed=Object.keys(S.pl).map(i=>S.pl[i]);const fertig=placed.length===F.length;const rest=S.pool.filter(k=>placed.indexOf(k)<0);
+ $('#game').innerHTML=`<div class="row"><span class="tag">${placed.length} / ${F.length} Felder</span><span>Fehler: <b id="fz">${S.fehler}</b></span><button class="btn grey" id="neu" style="margin-left:auto">↺ Neu</button></div>
+ <div class="bwrap">${board(i=>S.pl[i]==null?null:S.pl[i],'board')}</div>
  ${fertig?`<div class="box" style="font-size:1.1em">🎉 <b>Das Schaubild ist fertig!</b> Fehler: ${S.fehler}${rest.length?`<div class="hint">🚫 <b>${rest.map(k=>esc(KA[k].de)).join(', ')}</b> – ${esc(DATA.falsch.de)}${U(DATA.falsch)}</div>`:''}</div>`
  :`<p>${S.sel==null?'1️⃣ Tippe eine Karte an:':'2️⃣ Jetzt das passende Feld im Schaubild antippen.'}</p><div class="pool">${rest.map(k=>`<button class="opt ${S.sel===k?'sel':''}" data-k="${k}">${esc(KA[k].de)}${U(KA[k])}</button>`).join('')}</div>`}`;
  scaleBoard();
- $('#neu').onclick=()=>{S.ok=[];S.sel=null;S.fehler=0;S.pool=shuffle(S.pool);renderGame();};
+ $('#neu').onclick=()=>{S.pl={};S.sel=null;S.fehler=0;S.pool=shuffle(S.pool);renderGame();};
  document.querySelectorAll('.pool .opt').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.k;renderGame();});
- document.querySelectorAll('.fld[data-f]').forEach(el=>el.onclick=()=>{if(S.sel==null)return;const f=F[+el.dataset.f];
-  if(f.k===S.sel){S.ok.push(S.sel);S.sel=null;renderGame();}else{S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+ document.querySelectorAll('.fld[data-f]').forEach(el=>el.onclick=()=>{if(S.sel==null)return;
+  const fi=+el.dataset.f;if(passt(fi,S.sel)){S.pl[fi]=S.sel;S.sel=null;renderGame();}else{S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){const loes=$('#ploes')?$('#ploes').checked:true;const hc=27*DATA.H/DATA.W;
  $('#print').innerHTML='<style>@page{size:A4 landscape;margin:0.8cm}</style><h3 style="margin:0 0 4px;font-size:12pt">'+esc(DATA.titel)+' – Legebogen</h3>'+board(()=>null,'board pbrd','height:'+hc.toFixed(2)+'cm')
