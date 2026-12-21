@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vertont die deutschen Texte der Kranich-Häppchen mit der Piper-Stimme "Thorsten" (CC0).
+"""Vertont die deutschen Texte der Kranich-Häppchen und LF2-Lern-Apps (kranich_kit.js) mit der Piper-Stimme "Thorsten" (CC0).
 Ergebnis: audio/snacks/<kennung>.mp3 und snacks_audio.js (Text -> Kennung). Vorhandene Dateien bleiben.
 Braucht:  pip install piper-tts  und ffmpeg. Stimme (entpackt) aus
   https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-thorsten-high.tar.bz2
@@ -20,7 +20,7 @@ for(const lf of [1,2]){
  const {TERMS,MC,PH}=window.KV_DATA,{DIA}=window.SNACK;
  TERMS.forEach(t=>{out.add(t.t.de);out.add(t.d.de);});PH.forEach(p=>out.add(p.ex.de));
  MC.forEach(q=>{out.add(q.q.de);out.add(q.e.de);out.add(q.o[q.r].de);});
- Object.values(DIA).forEach(d=>{out.add(d.k.de);d.a.forEach(a=>out.add(a.r.de));});
+ Object.values(DIA).forEach(d=>{out.add(d.k.de);d.a.forEach(a=>{out.add(a.t.de);out.add(a.r.de);});});
 }
 process.stdout.write(JSON.stringify([...out]));
 """
