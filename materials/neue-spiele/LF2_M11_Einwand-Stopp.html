@@ -193,7 +193,7 @@ S.forEach(function(s,i){s[5]=i;});
 function trs(s,k){var t=G&&G.lang&&TRC[G.lang];return t?t[s[5]][k]:'';}
 var app=document.getElementById('app'),G;
 NSP.setup(app,{titel:'🛑 Einwand-Stopp',intro:'Ein Kunde hat einen Einwand. Klingle, wenn die <b>Antwort des Verkäufers falsch</b> ist – aber nur dann!',min:2,max:4,bots:false,regeln:REGELN,
- optionen:[NSP.spr(["vi", "ar", "tr"]),{id:'zeit',label:'Zeit zum Lesen',def:14,werte:[[20,'Lang (20 s)'],[14,'Mittel (14 s)'],[9,'Kurz (9 s)']]}]},start);
+ optionen:[NSP.spr(["vi", "ar", "tr"]),{id:'zeit',label:'Zeit zum Lesen',def:14,werte:[[60,'Ohne Zeitdruck (60 s)'],[20,'Lang (20 s)'],[14,'Mittel (14 s)'],[9,'Kurz (9 s)']]}]},start);
 function start(pl,o){
  var fehler=NSP.shuffle(S.filter(function(s){return s[2];})).slice(0,12),ok=NSP.shuffle(S.filter(function(s){return !s[2];})).slice(0,8);
  G={lang:o.sprache||'de',pl:pl,deck:NSP.shuffle(fehler.concat(ok)),i:-1,zeit:+o.zeit,lock:pl.map(function(){return 0;}),open:false,t:null,n:20};
@@ -219,7 +219,7 @@ function ring(i){
  NSP.snd.klingel();var s=G.deck[G.i];
  if(s[2]){G.open=false;clearTimeout(G.t);erklaere(i,s);}
  else{G.pl[i].score=Math.max(0,G.pl[i].score-2);G.lock[i]=Date.now()+3000;var b=document.getElementById('k'+i);b.disabled=true;setTimeout(function(){b.disabled=false;},3000);
-  setTimeout(NSP.snd.fail,250);NSP.toast('❌ '+NSP.esc(G.pl[i].name)+': Hier ist gar kein Fehler! −2');sb();}
+  setTimeout(NSP.snd.fail,250);NSP.stat('(Kein Fehler) '+String(s[1]).slice(0,100),false);NSP.toast('❌ '+NSP.esc(G.pl[i].name)+': Hier ist gar kein Fehler! −2');sb();}
 }
 function erklaere(i,s){
  var rest=NSP.shuffle(S.filter(function(x){return x[2]&&x[3]!==s[3];})),o=NSP.shuffle([s,rest[0],rest[1]]);
@@ -229,7 +229,7 @@ function erklaere(i,s){
   else{var j=(i+1)%G.pl.length;G.pl[j].score+=2;NSP.snd.fail();show(j,s,'neutral','❌ '+NSP.esc(G.pl[i].name)+' hat den Fehler nicht richtig erklärt. Die Punkte gehen an '+NSP.esc(G.pl[j].name)+'! <b>+2</b>');}});}
 function timeout(){if(!G.open)return;G.open=false;var s=G.deck[G.i];if(s[2]){NSP.snd.fail();show(-1,s,'neutral','⏰ Niemand hat geklingelt – hier war ein Fehler!');}else{NSP.snd.ok();show(-1,s,'ok','👍 Richtig: kein Fehler, kein Klingeln nötig.');}}
 function show(i,s,cls,kopf){
- sb();
+ sb();NSP.stat(String(s[1]).slice(0,110),cls==='ok');
  document.getElementById('res').innerHTML='<div class="res '+cls+' popin">'+kopf+'<br><br>'+(s[2]?'<b>Warum ist das ein Fehler?</b> '+NSP.esc(s[3])+NSP.tl(trs(s,1),G.lang)+'<br><br><b class="r">Besser:</b> '+NSP.esc(s[4])+NSP.tl(trs(s,2),G.lang):'<b>Warum ist das gut?</b> '+NSP.esc(s[3])+NSP.tl(trs(s,1),G.lang))+'<div style="margin-top:12px"><button class="btn" id="weiter">'+(G.i+1>=G.n?'Zur Auswertung ▶':'Nächster Satz ▶')+'</button></div></div>';
  document.getElementById('weiter').onclick=nextQ;
 }
