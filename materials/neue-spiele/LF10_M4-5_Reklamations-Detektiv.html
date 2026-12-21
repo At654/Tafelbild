@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reklamations-Detektiv – LF 10 Reklamation und Umtausch</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.fall{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border-radius:20px;padding:18px 22px}
+.fall h2{margin:0 0 6px}.fall p{margin:6px 0}
+.beleg{background:#fffef5;border:2px solid #d6c98a;border-radius:6px;padding:12px 16px;font-family:ui-monospace,Menlo,"Courier New",monospace;font-size:1rem;line-height:1.5;box-shadow:3px 3px 0 rgba(0,0,0,.15);margin:8px 0;color:#1f2937}
+.beleg h4{margin:0 0 6px;font-family:system-ui;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem}
+.seats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.seat{flex:1;min-width:150px;border:3px solid var(--pc);border-radius:14px;padding:8px 12px;background:#fff;font-weight:800;text-align:center}
+.fr{background:#fff;border:3px solid var(--ac);border-radius:18px;padding:16px 20px;margin:10px 0}
+.fr h3{margin:0 0 8px;font-size:1.4rem}
+.opts{display:grid;gap:8px}
+.stars{font-size:1.8rem;letter-spacing:2px}
+.num input{font:inherit;font-size:22px;width:200px;padding:10px;border:3px solid var(--ac);border-radius:12px;text-align:right}
+.tipp{background:#fff7e0;border:2px dashed var(--gold);border-radius:12px;padding:8px 12px;margin-top:8px}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🕵️ Reklamations-Detektiv','LF 10 · Module 4–5 · Reklamation & Umtausch');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Das ist ein <b>Teamspiel</b>: Ihr löst gemeinsam einen Fall aus dem Geschäftsalltag.',
+ 'Jede Person bekommt <b>geheime Belege</b> (Bestellung, Lieferschein, Rechnung, Notiz …). Nur <b>du</b> siehst deine Belege – das Gerät wird weitergegeben.',
+ '<b>Nicht vorlesen und nicht zeigen!</b> Erzähle den anderen in eigenen Worten, was auf deinen Belegen steht. Sprecht miteinander!',
+ 'Danach beantwortet das Team die Fragen zum Fall. Pro Frage gibt es bis zu 3 Sterne ⭐: beim 1. Versuch 3, beim 2. Versuch 2, danach 1.',
+ 'Bei „Tipp“ wird verraten, welche Belege helfen. Wer seine Belege nochmal sehen will, tippt auf seinen Namen.',
+ 'Alle Zahlen sind in Euro und Cent. Als Zahl eingeben, z. B. 10,80.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Reklamations-Detektiv',REGELN);};
+var FAELLE=[
+{
+"id": "kopfhoerer",
+"icon": "🎧",
+"titel": "Die stummen Kopfhörer",
+"lf": "LF 10 · Gewährleistung",
+"story": "Ein Kunde kommt mit Kopfhörern in den Laden: Auf dem linken Ohr ist kein Ton mehr. Findet heraus, welche Rechte er hat – und wer was beweisen muss!",
+"clues": [
+{
+"k": "A",
+"t": "Kassenbon",
+"h": "Kopfhörer „SoundMax“: 79,90 €<br>Kaufdatum: <b>14. Mai</b>"
+},
+{
+"k": "B",
+"t": "Aussage des Kunden",
+"h": "„Seit gestern, dem <b>14. Oktober</b>, hört man links nichts mehr. Ich habe sie nie fallen lassen.“"
+},
+{
+"k": "C",
+"t": "Prüfbericht der Werkstatt",
+"h": "Ursache: schlechte Lötstelle im linken Lautsprecher (Produktionsfehler).<br>Keine Spuren von äußerer Gewalt oder Wasser."
+},
+{
+"k": "D",
+"t": "Hausregel des Geschäfts",
+"h": "Bei berechtigten Mängeln bieten wir zunächst <b>Reparatur oder Ersatzgerät</b> an. Erst wenn das scheitert, sind Rücktritt oder Minderung möglich."
+}
+],
+"fr": [
+{
+"q": "Wie viele Monate liegen zwischen Kauf und Mangel?",
+"t": "num",
+"a": 5,
+"unit": "Monate",
+"need": "A und B",
+"e": "14. Mai bis 14. Oktober = 5 Monate."
+},
+{
+"q": "Wer muss beweisen, dass der Mangel schon beim Kauf da war oder nicht?",
+"t": "mc",
+"o": [
+"Der Verkäufer muss beweisen, dass er noch nicht da war (Beweislastumkehr)",
+"Der Kunde muss alles beweisen",
+"Der Hersteller allein",
+"Niemand muss etwas beweisen"
+],
+"a": 0,
+"need": "A und B",
+"e": "In den ersten 12 Monaten wird vermutet, dass der Mangel schon beim Kauf da war (Beweislastumkehr). Der Verkäufer muss das Gegenteil beweisen."
+},
+{
+"q": "Um welche Art von Mangel handelt es sich?",
+"t": "mc",
+"o": [
+"Sachmangel (Produktionsfehler)",
+"Rechtsmangel",
+"Montagemangel",
+"Falschlieferung"
+],
+"a": 0,
+"need": "C",
+"e": "Die Ware hat nicht die übliche Beschaffenheit – ein Sachmangel."
+},
+{
+"q": "Wie viele Monate Gewährleistung (2 Jahre) bleiben dem Kunden noch?",
+"t": "num",
+"a": 19,
+"unit": "Monate",
+"need": "A und B",
+"e": "24 Monate − 5 Monate = 19 Monate."
+},
+{
+"q": "Was darf der Kunde zuerst verlangen?",
+"t": "mc",
+"o": [
+"Nacherfüllung: Reparatur oder Ersatz",
+"Sofort sein Geld zurück",
+"Schadensersatz in doppelter Höhe",
+"Einen Gutschein"
+],
+"a": 0,
+"need": "D",
+"e": "Der Vorrang gehört der Nacherfüllung. Erst wenn sie scheitert, kommen Rücktritt oder Minderung in Frage."
+}
+]
+},
+{
+"id": "pullover",
+"icon": "🧶",
+"titel": "Der Pullover, der nicht gefällt",
+"lf": "LF 10 · Kulanz und Umtausch",
+"story": "Eine Kundin möchte einen Pullover zurückgeben, weil er ihr nicht mehr gefällt. Der Pullover ist nicht kaputt. Was ist hier möglich?",
+"clues": [
+{
+"k": "A",
+"t": "Kassenbon",
+"h": "Pullover „Nordlicht“: 39,90 €<br>Gekauft <b>vor 12 Tagen</b>."
+},
+{
+"k": "B",
+"t": "Hausregel Kulanzumtausch",
+"h": "Umtausch innerhalb von <b>14 Tagen</b> gegen andere Ware, wenn die Ware ungetragen und mit Etikett ist und der Bon vorliegt.<br>Ohne Kassenbon nur ein <b>Warengutschein</b>."
+},
+{
+"k": "C",
+"t": "Zustand der Ware",
+"h": "Ungetragen, Etikett dran, Original-Verpackung."
+},
+{
+"k": "D",
+"t": "Wunsch der Kundin",
+"h": "„Ich möchte stattdessen den Pullover „Eisblau“ für <b>49,90 €</b> nehmen.“"
+}
+],
+"fr": [
+{
+"q": "Hat die Kundin ein gesetzliches Recht auf Umtausch?",
+"t": "mc",
+"o": [
+"Nein – bei mangelfreier Ware gibt es nur Kulanz",
+"Ja, immer innerhalb von 14 Tagen",
+"Ja, innerhalb von 2 Jahren",
+"Ja, aber nur mit Gutschein"
+],
+"a": 0,
+"need": "A und C",
+"e": "Im Laden gibt es bei mangelfreier Ware kein gesetzliches Umtauschrecht. Ein Umtausch ist eine freiwillige Kulanzleistung."
+},
+{
+"q": "Wie viele Tage bleiben der Kundin noch für den Kulanzumtausch?",
+"t": "num",
+"a": 2,
+"unit": "Tage",
+"need": "A und B",
+"e": "14 − 12 = 2 Tage."
+},
+{
+"q": "Erfüllt die Kundin die Bedingungen der Hausregel?",
+"t": "mc",
+"o": [
+"Ja – Bon, Etikett und Frist passen",
+"Nein – die Frist ist abgelaufen",
+"Nein – der Pullover ist benutzt",
+"Nein – es fehlt der Bon"
+],
+"a": 0,
+"need": "A, B und C",
+"e": "Bon vorhanden, ungetragen, Etikett dran und innerhalb von 14 Tagen: alles erfüllt."
+},
+{
+"q": "Wie viel muss die Kundin zuzahlen?",
+"t": "num",
+"a": 10,
+"unit": "€",
+"need": "A und D",
+"e": "49,90 € − 39,90 € = 10,00 €."
+},
+{
+"q": "Was bekäme die Kundin, wenn sie den Bon nicht mehr hätte?",
+"t": "mc",
+"o": [
+"Einen Warengutschein",
+"Bargeld",
+"Gar nichts, auch keinen Gutschein",
+"Einen neuen Pullover gratis"
+],
+"a": 0,
+"need": "B",
+"e": "Ohne Kaufbeleg gibt es nach der Hausregel nur einen Warengutschein."
+}
+]
+},
+{
+"id": "toaster",
+"icon": "🍞",
+"titel": "Der zerkratzte Toaster",
+"lf": "LF 10 · Minderung",
+"story": "Ein Toaster hat einen deutlichen Kratzer im Gehäuse. Er funktioniert einwandfrei. Der Kunde will ihn behalten, aber weniger zahlen. Was ist angemessen?",
+"clues": [
+{
+"k": "A",
+"t": "Kassenbon",
+"h": "Toaster „Brotfix“: <b>40,00 €</b> (brutto).<br>Gekauft vor 3 Wochen."
+},
+{
+"k": "B",
+"t": "Aussage des Kunden",
+"h": "„Der Kratzer war schon in der Verpackung. Der Toaster funktioniert gut, ich möchte ihn behalten, wenn der Preis sinkt.“"
+},
+{
+"k": "C",
+"t": "Entscheidung der Filialleiterin",
+"h": "Bei geringen optischen Mängeln gewähren wir <b>15 % Preisminderung</b>."
+},
+{
+"k": "D",
+"t": "Prüfung der Ware",
+"h": "Kratzer ist tief, Funktion und Sicherheit sind in Ordnung. Zubehör ist vollständig."
+}
+],
+"fr": [
+{
+"q": "Welches Recht übt der Kunde hier aus?",
+"t": "mc",
+"o": [
+"Minderung (Preisnachlass bei behaltener Ware)",
+"Rücktritt vom Vertrag",
+"Anfechtung",
+"Widerruf"
+],
+"a": 0,
+"need": "B",
+"e": "Wer die mangelhafte Ware behält und weniger zahlen will, verlangt Minderung."
+},
+{
+"q": "Wie hoch ist die Minderung in Euro (15 % von 40,00 €)?",
+"t": "num",
+"a": 6,
+"unit": "€",
+"need": "A und C",
+"e": "40,00 € · 0,15 = 6,00 €."
+},
+{
+"q": "Wie viel hat der Kunde nach der Minderung insgesamt bezahlt?",
+"t": "num",
+"a": 34,
+"unit": "€",
+"need": "A und C",
+"e": "40,00 € − 6,00 € = 34,00 €."
+},
+{
+"q": "Warum ist Rücktritt hier nicht angemessen?",
+"t": "mc",
+"o": [
+"Der Mangel ist gering und der Kunde will die Ware behalten",
+"Weil der Kunde zu spät ist",
+"Weil Rücktritt immer verboten ist",
+"Weil der Toaster zu billig ist"
+],
+"a": 0,
+"need": "B und D",
+"e": "Die Funktion ist in Ordnung und der Kunde will den Toaster behalten – die Minderung ist die angemessene Lösung."
+},
+{
+"q": "Was gehört noch zu einer sauberen Reklamationsabwicklung?",
+"t": "mc",
+"o": [
+"Reklamation mit Datum, Mangel und Lösung dokumentieren",
+"Den Kunden nicht informieren",
+"Den Kassenbon einbehalten und nichts notieren",
+"Den Toaster zurück ins Regal stellen"
+],
+"a": 0,
+"need": "A bis D",
+"e": "Eine kurze Dokumentation schützt Kunden und Geschäft bei Rückfragen."
+}
+]
+}
+];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🕵️ Reklamations-Detektiv',intro:'Ein Kunde reklamiert. Jede Person hat geheime Belege. Nur wer redet und kombiniert, löst den Fall richtig!',min:2,max:4,teams:true,regeln:REGELN,
+ optionen:[{id:'fall',label:'Welcher Fall?',def:'kopfhoerer',werte:FAELLE.map(function(f){return [f.id,f.icon+' '+f.titel];})}]},start);
+function start(pl,o){var F=FAELLE.filter(function(f){return f.id===o.fall;})[0];G={pl:pl,F:F,q:0,sterne:0,att:0,show:0};
+ G.own=F.clues.map(function(_,i){return i%pl.length;});
+ app.innerHTML='<div class="fall popin"><div style="opacity:.8;font-weight:700">'+F.lf+'</div><h2>'+F.icon+' '+NSP.esc(F.titel)+'</h2><p style="font-size:1.2rem">'+F.story+'</p><p>Ihr seid <b>'+pl.length+' Personen</b> und bekommt <b>'+F.clues.length+' Belege</b>. Jede Person sieht nur ihre eigenen.</p><button class="btn gold" id="go">🔎 Belege verteilen</button></div>';
+ document.getElementById('go').onclick=function(){G.vp=0;verteile();};}
+function verteile(){
+ if(G.vp>=G.pl.length)return fragen();
+ var p=G.pl[G.vp];NSP.cover(p,'Nur du darfst hinschauen! Merke dir, was auf deinen Belegen steht.',function(){showClues(G.vp,function(){G.vp++;verteile();},'Gelesen – weitergeben');},'Meine Belege anzeigen');}
+function cluesOf(i){return G.F.clues.filter(function(c,k){return G.own[k]===i;});}
+function showClues(i,cb,btn){var cs=cluesOf(i),p=G.pl[i];
+ var h='<div class="card popin"><h2 style="margin:0">'+p.av+' '+NSP.esc(p.name)+': deine geheimen Belege</h2>'+(cs.length?cs.map(function(c){return '<div class="beleg"><h4>Beleg '+c.k+' · '+NSP.esc(c.t)+'</h4>'+c.h+'</div>';}).join(''):'<p>Du hast keinen eigenen Beleg – du bist <b>Chef-Detektiv</b>: Stelle gute Fragen an die anderen!</p>')+'<p style="color:var(--mut)">Nicht vorlesen und nicht zeigen – erzähle in eigenen Worten.</p><button class="btn ok" id="gl">'+btn+'</button></div>';
+ app.innerHTML=h;document.getElementById('gl').onclick=cb;}
+function fragen(){
+ if(G.q>=G.F.fr.length)return fin();
+ var f=G.F.fr[G.q];G.att=G.att||0;G.tipp=false;
+ var h='<div class="seats">'+G.pl.map(function(p,i){return '<button class="seat pc'+i+'" data-i="'+i+'">'+p.av+' '+NSP.esc(p.name)+'<br><small>Belege ansehen 🔍</small></button>';}).join('')+'</div><div style="text-align:right;font-weight:800">⭐ '+G.sterne+' / '+G.F.fr.length*3+'</div>'+
+ '<div class="fr popin"><div style="color:var(--mut);font-weight:700">Frage '+(G.q+1)+' von '+G.F.fr.length+'</div><h3>'+NSP.esc(f.q)+'</h3>';
+ if(f.t==='mc'){var idx=NSP.shuffle(f.o.map(function(_,k){return k;}));h+='<div class="opts">'+idx.map(function(k){return '<button class="btn grey optb" data-k="'+k+'" style="text-align:left">'+NSP.esc(f.o[k])+'</button>';}).join('')+'</div>';}
+ else h+='<div class="num row"><input id="ant" inputmode="decimal" placeholder="Antwort" autocomplete="off"> <b>'+f.unit+'</b> <button class="btn ok" id="pr">Prüfen</button></div>';
+ h+='<div style="margin-top:10px"><button class="btn gold" id="tp" style="font-size:.95rem;padding:8px 14px">💡 Tipp</button> <span id="tt"></span></div></div>';
+ app.innerHTML=h;
+ app.querySelectorAll('.seat').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;NSP.cover(G.pl[i],'Deine Belege noch einmal ansehen?',function(){showClues(i,function(){fragen2(f);},'Zurück zur Frage');},'Anzeigen');};});
+ document.getElementById('tp').onclick=function(){document.getElementById('tt').innerHTML='<span class="tipp">Hilfreich: Beleg <b>'+f.need+'</b></span>';};
+ if(f.t==='mc')app.querySelectorAll('.optb').forEach(function(b){b.onclick=function(){antwort(+b.dataset.k===f.a,f,b);};});
+ else{var a=document.getElementById('ant');a.focus();a.onkeydown=function(e){if(e.key==='Enter')document.getElementById('pr').click();};document.getElementById('pr').onclick=function(){var v=parseFloat(String(a.value).replace(',','.'));if(isNaN(v)){a.focus();return;}antwort(Math.abs(v-f.a)<0.011,f);};}
+}
+function fragen2(f){fragenRe();}
+function fragenRe(){var keep=G.att;fragen();G.att=keep;}
+function antwort(ok,f,btn){
+ if(ok){var st=G.att===0?3:G.att===1?2:1;G.sterne+=st;G.att=0;NSP.snd.ok();NSP.modal('<h3>✅ Richtig! '+'⭐'.repeat(st)+'</h3><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(f.e)+'</p>',[{t:G.q+1>=G.F.fr.length?'Zum Ergebnis ▶':'Nächste Frage ▶',cls:'ok',f:function(){G.q++;fragen();}}]);}
+ else{G.att++;NSP.snd.fail();if(btn){btn.disabled=true;btn.className='btn bad optb';}
+  if(G.att>=3){var st2=0;NSP.modal('<h3>🔎 Nicht gelöst</h3><p><b>Lösung:</b> '+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE',{minimumFractionDigits:2}).replace(',00','')+' '+f.unit)+'</p><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(f.e)+'</p>',[{t:'Weiter ▶',cls:'ok',f:function(){G.att=0;G.q++;fragen();}}]);}
+  else NSP.toast('❌ Leider nicht. Sprecht nochmal über eure Belege! (Versuch '+G.att+' von 3)');}}
+function fin(){var max=G.F.fr.length*3,p=G.sterne/max,t=p>=.85?'🏆 Meisterdetektive!':p>=.6?'👍 Gute Arbeit!':p>=.35?'🙂 Geschafft – beim nächsten Mal noch besser reden!':'🔍 Übt weiter – miteinander sprechen hilft!';
+ NSP.snd.fanfare();NSP.confetti(2500);
+ app.innerHTML='<div class="card popin" style="text-align:center"><h2 style="font-size:2rem;margin:0">'+t+'</h2><div class="stars">'+'⭐'.repeat(Math.round(G.sterne/3))+'</div><p style="font-size:1.3rem"><b>'+G.sterne+'</b> von '+max+' Sternen</p>'+
+ '<div style="text-align:left;background:#f1f5f9;border-radius:14px;padding:12px 16px"><b>Fall gelöst – die Geschichte in Kurzform:</b><ul>'+G.F.fr.map(function(f){return '<li>'+NSP.esc(f.q)+' → <b>'+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE')+' '+f.unit)+'</b></li>';}).join('')+'</ul></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn ok" onclick="location.reload()">🔁 Anderer Fall</button></div></div>';}
+</script></body></html>

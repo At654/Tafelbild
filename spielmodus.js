@@ -6,6 +6,7 @@ window.spielModus=function(m){
   var k=(m.u||'')+' '+(m.label||'');
   if(/Lernkartei|Werkstatt|Generator/.test(k)&&!/Preisschild/.test(k))return 'solo';
   if(/Fragen-Showdown|Foto-Memory|Palette_packen/.test(k))return 'both';
+  if(/neue-spiele\//.test(m.u||'')){return /Kniffel|Lagerlauf|Karriereleiter|Mau-Mau|Quartett|Schnaeppchenjagd/.test(m.u)?'both':'team';}
   if(/Live|Klassenspiel|Teamspiel|Zweierteams|Brettspiel|Haendler-Spiel|Händler-Spiel|Loop|Bingo|Tabu|Begriffs-Domino|Reklamations-Karten|Wer-bin-ich|Würfel|Himmel-und-Hoelle|Quartett|Domino|Fragen-Sortierer|Englisch_Activity|Karten drucken|Offline-Spiel|Ladenmacher/i.test(k))return 'team';
   if(/bastelboegen\//.test(m.u||'')||/drucken \+ digital/.test(m.label||''))return 'both';
   return 'solo';

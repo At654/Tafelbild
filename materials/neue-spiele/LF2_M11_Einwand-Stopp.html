@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Einwand-Stopp – LF 2 Modul 11</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.szene{background:#fff;border-radius:22px;border:3px solid var(--line);padding:18px 22px;text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.szene .sit{color:var(--mut);font-weight:700;font-size:1rem}
+.szene .satz{font-size:1.9rem;font-weight:800;line-height:1.25}
+.szene .satz.klein{font-size:1.6rem}
+.zeit{height:12px;background:#dbe2ee;border-radius:9px;overflow:hidden;margin:8px 0}.zeit i{display:block;height:100%;background:var(--gold);width:100%}
+.klingeln{display:grid;gap:10px;margin-top:10px}
+.kl{border:0;border-radius:20px;min-height:120px;background:var(--pc);color:#fff;font:inherit;font-weight:900;font-size:1.2rem;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none}
+.kl:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.kl .b{font-size:2.6rem;line-height:1}.kl small{font-weight:600;opacity:.92}
+.kl:disabled{filter:grayscale(.85);opacity:.55}
+.res{margin-top:8px;border-radius:16px;padding:14px 18px;font-size:1.15rem}
+.res.ok{background:#dcfce7;border:2px solid var(--ok)}.res.bad{background:#fee2e2;border:2px solid var(--bad)}.res.neutral{background:#e0e7ff;border:2px solid var(--ac)}
+.res b.r{color:var(--ok)}.res s{color:var(--bad)}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🛑 Einwand-Stopp','LF 2 · Modul 11 · Kundeneinwände');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Auf dem Bildschirm steht ein <b>Kundeneinwand und die Antwort des Verkäufers</b>. Lies mit!',
+ 'Steckt in dem Satz ein <b>Fehler</b> (so sollte eine Verkäuferin / ein Verkäufer auf den Einwand <u>nicht</u> reagieren), klingelst du <b>so schnell wie möglich</b> 🔔.',
+ 'Wer richtig klingelt, muss <b>sagen, was der Fehler ist</b>, und die passende Erklärung antippen. Richtig: <b>+2 Punkte</b>. Falsch erklärt: Die <b>+2 Punkte gehen an den nächsten Spieler</b>. Danach wird die bessere Formulierung gezeigt.',
+ 'Klingelst du bei einem <b>richtigen</b> Satz: <b>−2 Punkte</b> und 3 Sekunden Sperre.',
+ 'Klingelt niemand, obwohl es ein Fehler war, bekommt keiner Punkte – die Lösung wird trotzdem gezeigt.',
+ 'Nach 20 Sätzen gewinnt, wer die meisten Punkte hat.',
+ 'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Einwand-Stopp',REGELN);};
+/* [Situation, Satz, istFehler, Erklärung, bessere Formulierung] */
+var S=[
+[
+"Preis-Einwand",
+"Kunde: „Das ist mir zu teuer.“ Verkäufer: „Dann kaufen Sie es halt woanders.“",
+1,
+"Ein Einwand ist oft eine Frage in Verkleidung. Kunden nie wegschicken, sondern Verständnis zeigen und den Nutzen erklären.",
+"„Ich verstehe, der Preis ist Ihnen wichtig. Darf ich zeigen, was im Preis alles enthalten ist?“"
+],
+[
+"Preis-Einwand",
+"Kunde: „Das ist mir zu teuer.“ Verkäufer: „Ich verstehe, der Preis ist Ihnen wichtig. Dafür hält das Gerät viele Jahre und hat 3 Jahre Garantie.“",
+0,
+"Verständnis zeigen und dann ein Nutzenargument nennen – so wird ein Preis-Einwand behandelt.",
+""
+],
+[
+"Preis-Einwand",
+"Kunde: „Das ist mir zu teuer.“ Verkäufer: „Okay, ich gebe Ihnen sofort 50 % Rabatt!“",
+1,
+"Wer sofort den Preis senkt, entwertet die Ware und verschenkt Gewinn. Erst Nutzen zeigen, dann Alternativen oder Zugaben anbieten.",
+"„Ich zeige Ihnen ein Modell mit etwas weniger Ausstattung, das besser zu Ihrem Preisrahmen passt.“"
+],
+[
+"Preis-Einwand",
+"Verkäufer: „Wenn Sie den Preis auf die Nutzungsdauer verteilen, kostet es nur etwa 20 Cent pro Tag.“",
+0,
+"Den Preis auf die Nutzungsdauer verteilen (Zerlegungsmethode) lässt ihn kleiner wirken – das ist erlaubt und ehrlich, solange die Rechnung stimmt.",
+""
+],
+[
+"Konkurrenz-Einwand",
+"Kunde: „Woanders ist es billiger.“ Verkäufer: „Dann gehen Sie doch dahin.“",
+1,
+"Nicht beleidigt reagieren. Verständnis zeigen und eigene Stärken nennen (Beratung, Service, Garantie).",
+"„Gut, dass Sie vergleichen! Bei uns bekommen Sie zusätzlich persönliche Beratung und Lieferung.“"
+],
+[
+"Konkurrenz-Einwand",
+"Kunde: „Woanders ist es billiger.“ Verkäufer: „Gut, dass Sie vergleichen! Bei uns bekommen Sie zusätzlich Beratung und Lieferung.“",
+0,
+"Der Einwand wird ernst genommen und mit eigenen Vorteilen beantwortet.",
+""
+],
+[
+"Zeit-Einwand",
+"Kunde: „Ich überlege es mir noch.“ Verkäufer: „Das Angebot gibt es nur heute, entscheiden Sie sofort!“",
+1,
+"Druck wirkt unseriös. Außerdem ist die Aussage nur dann erlaubt, wenn sie stimmt. Besser nachfragen, was noch offen ist.",
+"„Natürlich. Darf ich fragen, was noch offen ist? Ich lege es Ihnen gern bis morgen zurück.“"
+],
+[
+"Zeit-Einwand",
+"Kunde: „Ich überlege es mir noch.“ Verkäufer: „Natürlich. Darf ich fragen, was noch offen ist? Ich lege es Ihnen gern bis morgen zurück.“",
+0,
+"Nachfragen findet den wahren Grund und bietet eine Lösung an – ohne Druck.",
+""
+],
+[
+"Zeit-Einwand",
+"Kunde: „Ich brauche es nicht sofort.“ Verkäufer: „Dann kommen Sie halt wieder, wenn es weg ist.“",
+1,
+"Drohungen und Spott schrecken Kunden ab. Besser Vorteile des Kaufs jetzt nennen und eine Reservierung anbieten.",
+"„Gern. Wenn Sie möchten, reserviere ich es Ihnen zwei Tage.“"
+],
+[
+"Entscheidungs-Einwand",
+"Kunde: „Ich muss erst meine Frau fragen.“ Verkäufer: „Das ist doch Quatsch, entscheiden Sie selbst.“",
+1,
+"Respektlos. Der Kunde darf andere einbeziehen. Man kann Hilfe anbieten (Foto, Prospekt, Reservierung).",
+"„Gern! Soll ich Ihnen ein Foto und die Daten mitgeben? Ich lege es bis morgen zurück.“"
+],
+[
+"Geschmack-Einwand",
+"Kunde: „Das gefällt mir nicht so.“ Verkäufer: „Doch, das ist doch total schön!“",
+1,
+"Dem Kunden nicht widersprechen. Nachfragen, was nicht gefällt, und Alternativen zeigen.",
+"„Was genau gefällt Ihnen nicht? Dann suche ich passende Modelle heraus.“"
+],
+[
+"Geschmack-Einwand",
+"Kunde: „Die Farbe ist mir zu dunkel.“ Verkäufer: „Was genau stört Sie an der Farbe? Dann suche ich passende Alternativen heraus.“",
+0,
+"Nachfragen und Alternativen anbieten – genau richtig.",
+""
+],
+[
+"Geschmack-Einwand",
+"Kunde: „Die Farbe ist mir zu dunkel.“ Verkäufer: „Da kann man nichts machen.“",
+1,
+"Ohne Alternative bleibt der Kunde unzufrieden. Prüfen, ob andere Farben oder Modelle lieferbar sind.",
+"„Wir haben das Modell auch in Hellgrau – darf ich es Ihnen holen?“"
+],
+[
+"Technik-Einwand",
+"Kunde: „Das Gerät ist mir zu kompliziert.“ Verkäufer: „Das ist ganz einfach, das verstehen sogar Sie.“",
+1,
+"Herablassend! Kunden dürfen sich nie dumm fühlen. Einfach erklären und zeigen.",
+"„Das kann ich gut verstehen. Ich zeige Ihnen die drei wichtigsten Tasten – mehr brauchen Sie nicht.“"
+],
+[
+"Technik-Einwand",
+"Kunde: „Das ist mir zu kompliziert.“ Verkäufer: „Das kann ich gut verstehen. Ich zeige Ihnen die drei wichtigsten Tasten – mehr brauchen Sie nicht.“",
+0,
+"Verständnis zeigen und Komplexität verringern – das beruhigt den Kunden.",
+""
+],
+[
+"Marken-Einwand",
+"Kunde: „Ich habe schlechte Erfahrungen mit der Marke gemacht.“ Verkäufer: „Das kann gar nicht sein.“",
+1,
+"Den Kunden nicht Lügen strafen. Nachfragen, was passiert ist, und eine Lösung anbieten.",
+"„Das tut mir leid. Was ist passiert? Dann zeige ich Ihnen ein Modell, das besser zu Ihren Wünschen passt.“"
+],
+[
+"Marken-Einwand",
+"Kunde: „Ich habe schlechte Erfahrungen mit der Marke gemacht.“ Verkäufer: „Das tut mir leid. Was ist passiert? Dann zeige ich Ihnen ein Modell, das besser zu Ihren Wünschen passt.“",
+0,
+"Verständnis, Nachfrage und eine Alternative – professionell.",
+""
+],
+[
+"Qualitäts-Einwand",
+"Kunde: „Das ist ja nur Plastik!“ Verkäufer: „Genau, ist ja auch billig.“",
+1,
+"Nicht die eigene Ware schlechtreden. Sachlich die Eigenschaften und den Nutzen erklären.",
+"„Der Kunststoff ist besonders leicht und bruchfest – das ist ideal für den Alltag.“"
+],
+[
+"Lautstärke-Einwand",
+"Kunde: „Das ist mir zu laut.“ Verkäufer: „Ja, aber das hört man doch kaum!“",
+1,
+"„Ja, aber …“ klingt wie Widerspruch. Erst Verständnis zeigen, dann eine Lösung vorstellen.",
+"„Ruhe ist Ihnen wichtig, verstehe ich gut. Unser Flüstermodell ist besonders leise – hören Sie mal.“"
+],
+[
+"Lautstärke-Einwand",
+"Kunde: „Das ist mir zu laut.“ Verkäufer: „Ruhe ist Ihnen wichtig, verstehe ich gut. Dieses Modell ist besonders leise – hören Sie mal.“",
+0,
+"Verständnis, dann eine konkrete Lösung zum Ausprobieren.",
+""
+],
+[
+"Unsicherheit",
+"Kunde: „Ich bin nicht sicher, ob es passt.“ Der Verkäufer geht wortlos weg.",
+1,
+"Den Kunden mit seiner Unsicherheit allein zu lassen, verspielt den Kauf. Anprobe oder Ausprobieren anbieten.",
+"„Probieren Sie es gern an. Wenn es nicht passt, finden wir bestimmt eine Lösung.“"
+],
+[
+"Unsicherheit",
+"Kunde: „Ich bin nicht sicher, ob es passt.“ Verkäufer: „Probieren Sie es gern an. Und falls es doch nicht passt, tauschen wir es mit dem Bon gern um.“",
+0,
+"Ausprobieren anbieten und Sicherheit geben (Umtausch aus Kulanz) – nimmt dem Kunden die Angst.",
+""
+]
+];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🛑 Einwand-Stopp',intro:'Ein Kunde hat einen Einwand. Klingle, wenn die <b>Antwort des Verkäufers falsch</b> ist – aber nur dann!',min:2,max:4,bots:false,regeln:REGELN,
+ optionen:[{id:'zeit',label:'Zeit zum Lesen',def:14,werte:[[20,'Lang (20 s)'],[14,'Mittel (14 s)'],[9,'Kurz (9 s)']]}]},start);
+function start(pl,o){
+ var fehler=NSP.shuffle(S.filter(function(s){return s[2];})).slice(0,12),ok=NSP.shuffle(S.filter(function(s){return !s[2];})).slice(0,8);
+ G={pl:pl,deck:NSP.shuffle(fehler.concat(ok)),i:-1,zeit:+o.zeit,lock:pl.map(function(){return 0;}),open:false,t:null,n:20};
+ var h='<div id="sb"></div><div class="zeit"><i id="zb"></i></div><div class="szene" id="sz"></div><div id="res"></div><div class="klingeln" style="grid-template-columns:repeat('+(pl.length<=2?2:pl.length)+',minmax(0,1fr))">';
+ pl.forEach(function(p,i){h+='<button class="kl pc'+i+'" id="k'+i+'"><span class="b">🔔</span>'+NSP.esc(p.name)+'<small>Fehler! (Taste '+'AFJL'[i]+')</small></button>';});
+ app.innerHTML=h+'</div>';
+ pl.forEach(function(p,i){document.getElementById('k'+i).addEventListener('pointerdown',function(e){e.preventDefault();ring(i);});});
+ document.addEventListener('keydown',function(e){var i='afjl'.indexOf(e.key.toLowerCase());if(i>-1&&i<G.pl.length&&!G.over)ring(i);});
+ nextQ();
+}
+function sb(){document.getElementById('sb').innerHTML=NSP.board(G.pl,-1);}
+function nextQ(){
+ G.i++;if(G.i>=G.n)return finish();
+ var s=G.deck[G.i];G.open=true;G.winner=-1;
+ document.getElementById('res').innerHTML='';
+ document.getElementById('sz').innerHTML='<div class="sit">Satz '+(G.i+1)+' von '+G.n+' · '+s[0]+'</div><div class="satz'+(s[1].length>90?' klein':'')+'">'+NSP.esc(s[1])+'</div>';
+ sb();var bar=document.getElementById('zb');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition='width '+G.zeit+'s linear';bar.style.width='0%';
+ clearTimeout(G.t);G.t=setTimeout(timeout,G.zeit*1000);
+ G.pl.forEach(function(p,i){document.getElementById('k'+i).disabled=false;});G.lock=G.pl.map(function(){return 0;});
+}
+function ring(i){
+ if(G.over||!G.open||G.lock[i]>Date.now())return;
+ NSP.snd.klingel();var s=G.deck[G.i];
+ if(s[2]){G.open=false;clearTimeout(G.t);erklaere(i,s);}
+ else{G.pl[i].score=Math.max(0,G.pl[i].score-2);G.lock[i]=Date.now()+3000;var b=document.getElementById('k'+i);b.disabled=true;setTimeout(function(){b.disabled=false;},3000);
+  setTimeout(NSP.snd.fail,250);NSP.toast('❌ '+NSP.esc(G.pl[i].name)+': Hier ist gar kein Fehler! −2');sb();}
+}
+function erklaere(i,s){
+ var o=[s[3]],rest=NSP.shuffle(S.filter(function(x){return x[2]&&x[3]!==s[3];}));o.push(rest[0][3]);o.push(rest[1][3]);o=NSP.shuffle(o);
+ var m=NSP.modal('<h3>🔔 '+NSP.esc(G.pl[i].name)+', was ist der Fehler?</h3><p>Sag den anderen laut, was an der Antwort falsch ist. Tippe dann die <b>richtige Erklärung</b>. Stimmt sie nicht, bekommt ein anderer Spieler die Punkte!</p><div style="display:grid;gap:8px">'+o.map(function(t,k){return '<button class="btn" data-o="'+k+'" style="white-space:normal;text-align:left">'+NSP.esc(t)+'</button>';}).join('')+'</div>',[]);
+ m.addEventListener('click',function(e){var b=e.target.closest('[data-o]');if(!b)return;m.remove();
+  if(o[+b.dataset.o]===s[3]){G.pl[i].score+=2;NSP.snd.ok();show(i,s,'ok','✅ '+NSP.esc(G.pl[i].name)+' hat den Fehler gefunden und richtig erklärt! <b>+2</b>');}
+  else{var j=(i+1)%G.pl.length;G.pl[j].score+=2;NSP.snd.fail();show(j,s,'neutral','❌ '+NSP.esc(G.pl[i].name)+' hat den Fehler nicht richtig erklärt. Die Punkte gehen an '+NSP.esc(G.pl[j].name)+'! <b>+2</b>');}});}
+function timeout(){if(!G.open)return;G.open=false;var s=G.deck[G.i];if(s[2]){NSP.snd.fail();show(-1,s,'neutral','⏰ Niemand hat geklingelt – hier war ein Fehler!');}else{NSP.snd.ok();show(-1,s,'ok','👍 Richtig: kein Fehler, kein Klingeln nötig.');}}
+function show(i,s,cls,kopf){
+ sb();
+ document.getElementById('res').innerHTML='<div class="res '+cls+' popin">'+kopf+'<br><br>'+(s[2]?'<b>Warum ist das ein Fehler?</b> '+NSP.esc(s[3])+'<br><br><b class="r">Besser:</b> '+NSP.esc(s[4]):'<b>Warum ist das gut?</b> '+NSP.esc(s[3]))+'<div style="margin-top:12px"><button class="btn" id="weiter">'+(G.i+1>=G.n?'Zur Auswertung ▶':'Nächster Satz ▶')+'</button></div></div>';
+ document.getElementById('weiter').onclick=nextQ;
+}
+function finish(){G.over=true;NSP.ende(app,G.pl,{einheit:' P.'});}
+</script></body></html>

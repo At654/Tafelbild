@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quartett Kaufvertrag</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.q{background:#fff;border:3px solid var(--gc);border-radius:14px;padding:8px 10px;min-height:110px;position:relative}
+.q .gn{background:var(--gc);color:#fff;border-radius:7px;padding:1px 8px;font-size:.72rem;font-weight:800;display:inline-block}
+.q b{display:block;font-size:1.05rem;margin:3px 0 2px}.q span{font-size:.82rem;color:#334155;display:block;line-height:1.25}
+.q.neu{animation:pop .5s;box-shadow:0 0 0 4px var(--gold)}
+.fr .gr{border:3px solid var(--gc);border-radius:14px;background:#fff;padding:8px 12px;margin:8px 0}
+.fr .gr h4{margin:0 0 6px;color:var(--gc)}
+.fr .gr .row .btn{background:var(--gc);font-size:.95rem;padding:8px 14px;min-height:42px}
+.legt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.legt span{border-radius:99px;padding:2px 10px;color:#fff;font-weight:800;font-size:.8rem}
+.meld{background:#14213d;color:#fff;border-radius:14px;padding:8px 14px;margin:8px 0;font-weight:700;min-height:2.4rem}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🃏 Quartett Kaufvertrag','WiSo · Kaufvertrag · LF 3 / LF 10');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['32 Karten gehören zu <b>8 Quartetten</b> (je 4 Karten, z. B. „Rechte bei Mängeln“). Jeder bekommt 6 Karten (bei 4 Spielern 5), der Rest ist der <b>Stapel</b>.',
+ 'Wer dran ist, <b>fragt einen Mitspieler</b> nach einer Karte, die zu einem Quartett gehört, von dem er <u>mindestens eine Karte</u> auf der Hand hat: „Hast du <i>Minderung</i>?“',
+ 'Hat der Gefragte die Karte, gibt er sie ab – und du darfst <b>nochmal fragen</b>. Hat er sie nicht, <b>ziehst du eine Karte vom Stapel</b>. War es genau die gesuchte, darfst du weiterfragen, sonst ist der Nächste dran.',
+ 'Wer alle 4 Karten eines Quartetts auf der Hand hat, legt es ab und bekommt <b>1 Punkt</b>.',
+ 'Das Spiel endet, wenn alle 8 Quartette abgelegt sind. Wer die meisten hat, gewinnt.',
+ 'Lies die Karten genau: Die Texte helfen dir zu entscheiden, welche Karten zusammengehören.',
+ 'Mit mehreren Menschen: Übergabe-Bildschirm, damit niemand fremde Karten sieht.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Quartett Kaufvertrag',REGELN);};
+var GR=[
+ ['Geschäftsfähigkeit','#2563eb',[['Geschäftsunfähig','Kinder unter 7 Jahren: Ihre Willenserklärungen sind nichtig.'],['Beschränkt geschäftsfähig','7 bis 17 Jahre: Verträge brauchen meist die Zustimmung der Eltern.'],['Voll geschäftsfähig','Ab 18 Jahren: darf alle Verträge selbst abschließen.'],['Taschengeldparagraf','Minderjährige dürfen mit ihrem Taschengeld kaufen, ohne die Eltern zu fragen.']]],
+ ['Zustandekommen des Kaufvertrags','#7c3aed',[['Anfrage','Der Kunde fragt unverbindlich nach Ware, Preis und Bedingungen.'],['Angebot','Der Verkäufer nennt Ware, Preis und Bedingungen und ist daran gebunden.'],['Bestellung','Der Käufer bestellt – das ist sein verbindlicher Antrag.'],['Auftragsbestätigung','Der Verkäufer bestätigt die Bestellung – der Vertrag ist da.']]],
+ ['Pflichten aus dem Kaufvertrag','#0d9488',[['Ware übergeben','Pflicht des Verkäufers: rechtzeitig und vollständig liefern.'],['Eigentum verschaffen','Pflicht des Verkäufers: Der Käufer wird Eigentümer, frei von Rechten Dritter.'],['Kaufpreis zahlen','Pflicht des Käufers: den vereinbarten Preis bezahlen.'],['Ware abnehmen','Pflicht des Käufers: die gelieferte Ware annehmen.']]],
+ ['Rechte bei Mängeln','#dc2626',[['Nacherfüllung','Reparatur oder Ersatzlieferung – das kommt zuerst.'],['Minderung','Der Kaufpreis wird herabgesetzt.'],['Rücktritt','Der Vertrag wird rückgängig gemacht: Ware zurück, Geld zurück.'],['Schadensersatz','Ersatz für zusätzlichen Schaden, wenn der Verkäufer schuld ist.']]],
+ ['Arten von Mängeln','#ea580c',[['Sachmangel','Die Ware hat nicht die vereinbarte Beschaffenheit, z. B. einen Kratzer.'],['Rechtsmangel','Ein Dritter hat Rechte an der Ware, z. B. gestohlenes Fahrrad.'],['Montagemangel','Fehler beim Aufbau oder eine falsche Montageanleitung.'],['Falsch- oder Minderlieferung','Andere Ware oder zu wenig Ware wurde geliefert.']]],
+ ['Störungen des Kaufvertrags','#b45309',[['Lieferverzug','Der Verkäufer liefert zu spät.'],['Annahmeverzug','Der Käufer nimmt die Ware nicht an.'],['Zahlungsverzug','Der Käufer bezahlt zu spät.'],['Schlechtleistung','Die gelieferte Ware ist mangelhaft.']]],
+ ['Zahlungsarten','#16a34a',[['Barzahlung','Zahlen mit Scheinen und Münzen – sofort an der Kasse.'],['Kartenzahlung','Zahlen mit Girocard oder Kreditkarte.'],['Überweisung','Der Betrag geht von Konto zu Konto.'],['Ratenzahlung','Der Preis wird in Teilbeträgen bezahlt – oft mit Zinsen.']]],
+ ['Fristen','#db2777',[['Gewährleistungsfrist','2 Jahre bei neuer Ware.'],['Beweislastumkehr','In den ersten 12 Monaten wird vermutet: Der Mangel war schon beim Kauf da.'],['Widerrufsfrist','14 Tage beim Online-Kauf (Fernabsatz).'],['Regelmäßige Verjährung','3 Jahre, z. B. für Zahlungsforderungen.']]]];
+var app=document.getElementById('app'),G;
+var CARDS=[];GR.forEach(function(g,gi){g[2].forEach(function(c,ci){CARDS.push({id:gi*4+ci,g:gi,n:c[0],t:c[1]});});});
+NSP.setup(app,{titel:'🃏 Quartett Kaufvertrag',intro:'Sammle zusammengehörige Karten und frage clever nach. Wer legt die meisten Quartette ab?',min:2,max:4,bots:true,defBots:[0,1,1,1],regeln:REGELN},start);
+function start(pl){var d=NSP.shuffle(CARDS),h=pl.map(function(){return [];}),n=pl.length===4?5:6;pl.forEach(function(_,i){for(var k=0;k<n;k++)h[i].push(d.pop());});
+ G={pile:d,pl:pl,h:h,cur:0,legt:[],no:{},neu:{},last:-1,msg:''};pl.forEach(function(p){p.score=0;});
+ pl.forEach(function(p,i){check(i,true);});turn();}
+function check(i,silent){var cnt={};G.h[i].forEach(function(c){cnt[c.g]=(cnt[c.g]||0)+1;});var got=false;
+ Object.keys(cnt).forEach(function(g){if(cnt[g]===4){G.h[i]=G.h[i].filter(function(c){return c.g!==+g;});G.legt.push({g:+g,p:i});G.pl[i].score++;got=true;if(!silent){NSP.snd.fanfare();NSP.toast('🎉 '+NSP.esc(G.pl[i].name)+' legt ein Quartett ab: '+GR[+g][0]);}}});return got;}
+function turn(){
+ if(G.legt.length>=8)return fin();
+ var p=G.pl[G.cur];
+ if(!G.h[G.cur].length){for(var z=0;z<3&&G.pile.length;z++)G.h[G.cur].push(G.pile.pop());if(!G.h[G.cur].length){G.cur=(G.cur+1)%G.pl.length;return turn();}}
+ if(G.pl.every(function(q,i){return !G.h[i].length;}))return fin();
+ var humans=G.pl.filter(function(x){return !x.bot;}).length;
+ if(!p.bot&&humans>1&&G.last!==G.cur){return NSP.cover(p,'Du bist dran. Die anderen schauen weg!',function(){G.last=G.cur;show();});}
+ G.last=G.cur;show();}
+function cardH(c,neu){return '<div class="q'+(neu?' neu':'')+'" style="--gc:'+GR[c.g][1]+'"><span class="gn">'+GR[c.g][0]+'</span><b>'+NSP.esc(c.n)+'</b><span>'+NSP.esc(c.t)+'</span></div>';}
+function obenK(){return NSP.board(G.pl,G.cur,function(p){return p.score+' 🏆 · '+G.h[p.id].length+' 🂠';})+'<div class="legt"><span style="background:#475569">🂠 Stapel: '+G.pile.length+'</span>'+G.legt.map(function(l){return '<span style="background:'+GR[l.g][1]+'">'+GR[l.g][0]+' ✔ '+G.pl[l.p].av+'</span>';}).join('')+'</div>'+(G.msg?'<div class="meld">'+G.msg+'</div>':'');}
+function show(){
+ var p=G.pl[G.cur];
+ if(p.bot){app.innerHTML=obenK()+'<div class="card">'+p.av+' '+NSP.esc(p.name)+' (Computer) überlegt …</div>';setTimeout(botZug,1300);return;}
+ var hand=G.h[G.cur].slice().sort(function(a,b){return a.g-b.g||a.id-b.id;});
+ var h=obenK()+'<h3 style="margin:8px 0 0">'+p.av+' '+NSP.esc(p.name)+': deine Karten</h3><div class="hand">'+hand.map(function(c){return cardH(c,G.neu[c.id]);}).join('')+'</div><div class="card fr"><b>Frage einen Mitspieler nach einer Karte:</b>';
+ var others=G.pl.map(function(_,i){return i;}).filter(function(i){return i!==G.cur&&G.h[i].length>0;});
+ if(!others.length){h+='<p>Niemand hat Karten.</p>';}
+ else{
+  if(others.length>1)h+='<div class="seg" style="margin:8px 0" id="opp">'+others.map(function(i){return '<button data-i="'+i+'" class="'+(G.target===i?'on':'')+'">'+G.pl[i].av+' '+NSP.esc(G.pl[i].name)+'</button>';}).join('')+'</div>';
+  if(others.indexOf(G.target)<0)G.target=others[0];
+  var mine={};G.h[G.cur].forEach(function(c){mine[c.g]=(mine[c.g]||[]).concat(c.id);});
+  Object.keys(mine).forEach(function(g){g=+g;var miss=CARDS.filter(function(c){return c.g===g&&mine[g].indexOf(c.id)<0;});
+   h+='<div class="gr" style="--gc:'+GR[g][1]+'"><h4>'+GR[g][0]+' <small style="color:var(--mut)">(du hast '+mine[g].length+' von 4)</small></h4><div class="row">'+miss.map(function(c){return '<button class="btn" data-c="'+c.id+'">Hast du „'+NSP.esc(c.n)+'“?</button>';}).join('')+'</div></div>';});
+ }
+ app.innerHTML=h+'</div>';
+ var o=document.getElementById('opp');if(o)o.onclick=function(e){var b=e.target.closest('button');if(b){G.target=+b.dataset.i;show();}};
+ app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){frage(G.cur,G.target,+b.dataset.c);};});
+ G.neu={};}
+function frage(a,b,cid){var c=CARDS[cid],idx=G.h[b].findIndex(function(x){return x.id===cid;});
+ if(idx>-1){G.h[b].splice(idx,1);G.h[a].push(c);G.neu[cid]=1;NSP.snd.ok();G.msg='✅ '+NSP.esc(G.pl[b].name)+' gibt „'+NSP.esc(c.n)+'“ an '+NSP.esc(G.pl[a].name)+'. '+NSP.esc(G.pl[a].name)+' darf nochmal fragen!';
+  check(a);if(G.legt.length>=8)return fin();if(!G.h[a].length){G.cur=(a+1)%G.pl.length;return turn();}
+  if(G.pl[a].bot){setTimeout(function(){show();},1200);}else show();}
+ else{NSP.snd.fail();G.no[a+'-'+b+'-'+cid]=1;
+  var drawn=G.pile.length?G.pile.pop():null,lucky=false;
+  if(drawn){G.h[a].push(drawn);G.neu[drawn.id]=1;lucky=(drawn.id===cid);check(a);}
+  if(G.legt.length>=8)return fin();
+  if(lucky){NSP.snd.ok();G.msg='❌ '+NSP.esc(G.pl[b].name)+': „Nein – zieh vom Stapel!“ 🍀 '+NSP.esc(G.pl[a].name)+' zieht genau „'+NSP.esc(c.n)+'“ und darf nochmal fragen.';if(!G.h[a].length){G.cur=(a+1)%G.pl.length;return turn();}if(G.pl[a].bot)setTimeout(show,1200);else show();return;}
+  G.msg='❌ '+NSP.esc(G.pl[b].name)+': „Nein, die habe ich nicht – zieh vom Stapel.“'+(drawn?' '+(G.pl[a].bot?NSP.esc(G.pl[a].name)+' zieht eine Karte.':''):' (Der Stapel ist leer.)')+' → '+NSP.esc(G.pl[(a+1)%G.pl.length].name)+' ist dran.';G.cur=(a+1)%G.pl.length;G.last=-1;
+  if(G.pl[a].bot)setTimeout(turn,1100);else NSP.modal('<h3>❌ Leider nicht!</h3><p>'+NSP.esc(G.pl[b].name)+' hat „'+NSP.esc(c.n)+'“ nicht.</p>'+(drawn?'<p>Du ziehst vom Stapel: <b>'+NSP.esc(drawn.n)+'</b> ('+NSP.esc(GR[drawn.g][0])+').</p>':'<p>Der Stapel ist leer.</p>'),[{t:'Weiter ▶',cls:'ok',f:function(){turn();}}]);}}
+function botZug(){var a=G.cur,mine={};G.h[a].forEach(function(c){mine[c.g]=(mine[c.g]||[]).concat(c.id);});
+ var opts=[];var others=G.pl.map(function(_,i){return i;}).filter(function(i){return i!==a&&G.h[i].length;});
+ Object.keys(mine).forEach(function(g){CARDS.filter(function(c){return c.g===+g&&mine[g].indexOf(c.id)<0;}).forEach(function(c){others.forEach(function(b){if(!G.no[a+'-'+b+'-'+c.id]||Math.random()<.15)opts.push({b:b,c:c.id,w:mine[g].length});});});});
+ if(!opts.length){G.cur=(a+1)%G.pl.length;return turn();}
+ opts.sort(function(x,y){return y.w-x.w+(Math.random()-.5);});var o=opts[0];G.msg=NSP.esc(G.pl[a].name)+' fragt '+NSP.esc(G.pl[o.b].name)+': „Hast du '+NSP.esc(CARDS[o.c].n)+'?“';app.innerHTML=obenK();setTimeout(function(){frage(a,o.b,o.c);},1200);}
+function fin(){if(G.over)return;G.over=true;NSP.ende(app,G.pl,{einheit:' Quartette',extra:'<div style="text-align:left;margin-top:10px"><b>Alle Quartette:</b><ul>'+GR.map(function(g){return '<li><b>'+g[0]+'</b>: '+g[2].map(function(c){return c[0];}).join(' · ')+'</li>';}).join('')+'</ul></div>'});}
+</script></body></html>

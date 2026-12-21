@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalkulations-Kniffel</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:12px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.wuerfel{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.w{width:78px;height:78px;border-radius:16px;background:#fff;border:3px solid #14213d;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);position:relative;font:inherit}
+.w i{width:15px;height:15px;border-radius:50%;background:#14213d;place-self:center}
+.w.halt{background:#fde68a;border-color:#b45309;transform:translateY(-8px)}
+.w.halt::after{content:'🔒';position:absolute;right:-6px;top:-12px;font-size:1.1rem}
+.w.roll{animation:shake .3s}
+.warenwert{text-align:center;background:#14213d;color:#fff;border-radius:16px;padding:10px;margin:8px 0}
+.warenwert b{font-size:2rem;color:#fcd34d}
+.felder{display:grid;gap:8px}
+.fd{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:9px 12px;font:inherit;text-align:left;cursor:pointer;min-height:54px}
+.fd:disabled{opacity:.45;cursor:default;background:#eef2f7}.fd b.p{background:var(--gold);border-radius:99px;padding:2px 10px;color:#3b2a00;white-space:nowrap}
+.fd.erledigt{background:#dcfce7;border-color:var(--ok)}.fd.falsch{background:#fee2e2;border-color:var(--bad)}
+.fd .t{font-weight:700}.fd small{display:block;color:var(--mut);font-weight:500}
+.rech input{font:inherit;font-size:22px;width:100%;padding:12px;border:3px solid var(--ac);border-radius:12px;text-align:right}
+.tab{width:100%;border-collapse:collapse}.tab td,.tab th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:center}.tab th:first-child,.tab td:first-child{text-align:left}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🎲 Kalkulations-Kniffel','Mathe Prozent · LF 6/9 Kalkulation');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Du darfst bis zu <b>3-mal würfeln</b>. Nach jedem Wurf kannst du Würfel durch Antippen <b>festhalten 🔒</b> und nur die anderen neu würfeln.',
+ 'Die Augensumme × 10 € ist dein <b>Warenwert</b> (z. B. Summe 17 → 170 €).',
+ 'Dann wählst du <b>ein freies Feld</b> auf dem Block und rechnest die Aufgabe zum Warenwert. Der Taschenrechner ist erlaubt (Schalter beim Start).',
+ 'Richtig gerechnet = Punkte des Feldes. Jedes Feld kann nur <b>einmal</b> benutzt werden – auch bei falscher Antwort.',
+ '<b>Bonus:</b> Kniffel (5 gleiche) +15 · Full House +8 · große Straße (1-2-3-4-5 oder 2-3-4-5-6) +8 · Viererpasch +5. Bonus gibt es nur, wenn die Aufgabe stimmt.',
+ 'Nach 8 Feldern ist das Spiel für alle zu Ende.',
+ 'Tipp: Ein glatter Warenwert (z. B. 200 €) macht 10 % und 25 % leichter. Aber dann bleiben die schweren Felder für später …'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Kalkulations-Kniffel',REGELN);};
+/* Felder: [id, Name, Punkte, Aufgabe(W)→Text, Lösung(W), Rechenweg(W)] */
+function f2(x){return Math.round(x*100)/100;}
+var FELDER=[
+ {id:'r10',n:'10 % Rabatt',p:1,q:function(W){return 'Ein Artikel kostet '+NSP.eurf(W)+'. Der Kunde bekommt <b>10 % Rabatt</b>. Wie hoch ist der <b>Rabatt in €</b>?';},a:function(W){return f2(W*.10);},w:function(W){return NSP.eurf(W)+' · 0,10 = '+NSP.eurf(W*.1);}},
+ {id:'h50',n:'Halber Preis',p:1,q:function(W){return 'Preis '+NSP.eurf(W)+' – im Schlussverkauf gibt es <b>50 % Nachlass</b>. Wie viel zahlt der Kunde <b>jetzt</b>?';},a:function(W){return f2(W*.5);},w:function(W){return NSP.eurf(W)+' : 2 = '+NSP.eurf(W/2);}},
+ {id:'r25',n:'25 % Rabatt (neuer Preis)',p:2,q:function(W){return 'Preis '+NSP.eurf(W)+'. Aktion: <b>25 % Rabatt</b>. Wie hoch ist der <b>neue Verkaufspreis</b>?';},a:function(W){return f2(W*.75);},w:function(W){return NSP.eurf(W)+' · 0,75 = '+NSP.eurf(W*.75)+' (100 % − 25 % = 75 %)';}},
+ {id:'sk2',n:'2 % Skonto',p:2,q:function(W){return 'Rechnungsbetrag '+NSP.eurf(W)+'. Du zahlst rechtzeitig und ziehst <b>2 % Skonto</b> ab. Wie hoch ist der <b>Skontobetrag</b>?';},a:function(W){return f2(W*.02);},w:function(W){return NSP.eurf(W)+' · 0,02 = '+NSP.eurf(W*.02);}},
+ {id:'mw',n:'19 % Mehrwertsteuer',p:3,q:function(W){return 'Nettopreis '+NSP.eurf(W)+'. Wie hoch ist die <b>Mehrwertsteuer (19 %)</b> in €?';},a:function(W){return f2(W*.19);},w:function(W){return NSP.eurf(W)+' · 0,19 = '+NSP.eurf(W*.19);}},
+ {id:'br',n:'Bruttopreis (Netto + 19 %)',p:4,q:function(W){return 'Nettopreis '+NSP.eurf(W)+'. Wie hoch ist der <b>Bruttopreis</b> (mit 19 % Mehrwertsteuer)?';},a:function(W){return f2(W*1.19);},w:function(W){return NSP.eurf(W)+' · 1,19 = '+NSP.eurf(W*1.19);}},
+ {id:'gw',n:'15 % Gewinnaufschlag',p:3,q:function(W){return 'Der <b>Einkaufspreis</b> einer Ware beträgt '+NSP.eurf(W)+'. Du schlägst <b>15 % Gewinn</b> auf. Wie hoch ist der <b>Verkaufspreis</b>?';},a:function(W){return f2(W*1.15);},w:function(W){return NSP.eurf(W)+' · 1,15 = '+NSP.eurf(W*1.15);}},
+ {id:'pr',n:'Prozentsatz bestimmen',p:4,q:function(W){var r=W/4;return 'Ein Artikel kostet '+NSP.eurf(W)+'. Er wird um <b>'+NSP.eurf(r)+'</b> billiger. Wie viel <b>Prozent</b> sind das? (Zahl ohne %)';},a:function(W){return 25;},w:function(W){return NSP.eurf(W/4)+' : '+NSP.eurf(W)+' = 0,25 = 25 %';}}
+];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🎲 Kalkulations-Kniffel',intro:'Würfle deinen Warenwert und rechne damit Rabatt, Skonto und Mehrwertsteuer aus. Gute Rechner sammeln die meisten Punkte!',min:1,max:4,regeln:REGELN,teams:false,
+ optionen:[{id:'tr',label:'Taschenrechner',def:1,werte:[[1,'Erlaubt'],[0,'Ohne']]}]},start);
+function start(pl,o){G={pl:pl,tr:+o.tr,cur:0,wurf:0,d:[0,0,0,0,0],halt:[0,0,0,0,0],felder:pl.map(function(){return {};}),W:0,phase:'wuerfeln',bonusNote:''};zug();}
+function bonus(d){var c={};d.forEach(function(x){c[x]=(c[x]||0)+1;});var v=Object.values(c).sort(function(a,b){return b-a;}),s=d.slice().sort().join('');
+ if(v[0]===5)return [15,'Kniffel! (5 gleiche)'];if(v[0]===4)return [5,'Viererpasch'];if(v[0]===3&&v[1]===2)return [8,'Full House'];
+ if(s==='12345'||s==='23456')return [8,'Große Straße'];return [0,''];}
+function dice(v){var m={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[v]||[],h='';for(var i=1;i<=9;i++)h+='<i style="grid-area:'+Math.ceil(i/3)+'/'+(((i-1)%3)+1)+(m.indexOf(i)>-1?'':';visibility:hidden')+'"></i>';return h;}
+function zug(){G.wurf=0;G.d=[0,0,0,0,0];G.halt=[0,0,0,0,0];G.phase='wuerfeln';G.W=0;draw();}
+function draw(){
+ var p=G.pl[G.cur],h=NSP.board(G.pl,G.cur)+'<div class="grid"><div class="card"><div style="font-weight:800">'+p.av+' '+NSP.esc(p.name)+' ist dran – Wurf '+Math.min(G.wurf+(G.phase==='wuerfeln'?1:0),3)+' von 3</div><div class="wuerfel">';
+ for(var i=0;i<5;i++)h+='<button class="w'+(G.halt[i]?' halt':'')+'" data-i="'+i+'" '+(G.wurf===0||G.phase!=='wuerfeln'?'disabled':'')+' aria-label="Würfel '+(i+1)+'">'+dice(G.d[i])+'</button>';
+ h+='</div>';
+ if(G.phase==='wuerfeln')h+='<div class="row" style="justify-content:center"><button class="btn gold" id="wf" '+(G.wurf>=3?'disabled':'')+'>🎲 '+(G.wurf===0?'Würfeln':'Nochmal würfeln')+'</button>'+(G.wurf>0?'<button class="btn ok" id="fertig">Fertig – Feld wählen ▶</button>':'')+'</div>'+(G.wurf>0&&G.wurf<3?'<p style="text-align:center;color:var(--mut);margin:6px 0 0">Tippe Würfel zum Festhalten 🔒</p>':'');
+ else{var s=G.d.reduce(function(a,b){return a+b;},0);h+='<div class="warenwert">Augensumme '+s+' × 10 € = Warenwert<br><b>'+NSP.eurf(G.W)+'</b>'+(G.bon[0]?'<div>🌟 '+G.bon[1]+' → +'+G.bon[0]+' Bonus bei richtiger Antwort</div>':'')+'</div><p style="text-align:center;margin:0;color:var(--mut)">Wähle rechts ein freies Feld.</p>';}
+ h+='</div><div class="card"><b>Dein Block</b><div class="felder" style="margin-top:6px">';
+ FELDER.forEach(function(f){var st=G.felder[G.cur][f.id];h+='<button class="fd '+(st?(st.ok?'erledigt':'falsch'):'')+'" data-f="'+f.id+'" '+(st||G.phase!=='feld'?'disabled':'')+'><span class="t">'+f.n+(st?'<small>'+(st.ok?'✓ richtig':'✗ falsch')+' bei '+NSP.eurf(st.W)+'</small>':'')+'</span><b class="p">'+f.p+' P.</b></button>';});
+ h+='</div></div></div>';app.innerHTML=h;
+ var wf=document.getElementById('wf');if(wf)wf.onclick=werfen;var fe=document.getElementById('fertig');if(fe)fe.onclick=fertig;
+ app.querySelectorAll('.w').forEach(function(b){b.onclick=function(){G.halt[+b.dataset.i]^=1;NSP.snd.tick();draw();};});
+ app.querySelectorAll('.fd').forEach(function(b){b.onclick=function(){aufgabe(b.dataset.f);};});}
+function werfen(){NSP.snd.wuerfel();for(var i=0;i<5;i++)if(!G.halt[i])G.d[i]=1+NSP.rnd(6);G.wurf++;draw();app.querySelectorAll('.w').forEach(function(b,i){if(!G.halt[i])b.classList.add('roll');});if(G.wurf>=3)setTimeout(fertig,900);}
+function fertig(){G.phase='feld';var s=G.d.reduce(function(a,b){return a+b;},0);G.W=s*10;G.bon=bonus(G.d);draw();}
+function aufgabe(id){
+ var f=FELDER.filter(function(x){return x.id===id;})[0],W=G.W;
+ var m=NSP.modal('<h3>'+f.n+' · '+f.p+' P.</h3><p style="font-size:1.2rem">'+f.q(W)+'</p><div class="rech"><input id="ant" inputmode="decimal" placeholder="Ergebnis" autocomplete="off"></div>'+(G.tr?'<p style="color:var(--mut);margin:6px 0 0">Taschenrechner ist erlaubt.</p>':'<p style="color:var(--mut);margin:6px 0 0">Rechne im Kopf oder auf Papier.</p>'),[{t:'Prüfen',cls:'ok',f:function(){}}]);
+ var inp=m.querySelector('#ant');inp.focus();inp.addEventListener('keydown',function(e){if(e.key==='Enter')m.querySelector('button[data-i]').click();});
+ m.querySelector('button[data-i]').onclick=function(e){e.stopImmediatePropagation();var v=parseFloat(String(inp.value).replace(',','.'));if(isNaN(v)){inp.focus();return;}pruef(f,v);m.remove();};
+}
+function pruef(f,v){var W=G.W,ok=Math.abs(v-f.a(W))<0.011,pts=0,bt='';
+ G.felder[G.cur][f.id]={ok:ok,W:W};
+ if(ok){pts=f.p+G.bon[0];G.pl[G.cur].score+=pts;NSP.snd.ok();}else NSP.snd.fail();
+ NSP.modal('<h3>'+(ok?'✅ Richtig!':'❌ Nicht ganz')+'</h3><p>'+(ok?'+'+f.p+' Punkte'+(G.bon[0]?' + '+G.bon[0]+' Bonus ('+G.bon[1]+')':''):'Das richtige Ergebnis ist <b>'+(f.id==='pr'?f.a(W)+' %':NSP.eurf(f.a(W)))+'</b>.')+'</p><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px"><b>Rechenweg:</b> '+f.w(W)+'</p>',[{t:'Weiter ▶',cls:'ok',f:naechster}]);}
+function naechster(){var n=G.pl.length,alle=G.felder.every(function(x){return Object.keys(x).length>=FELDER.length;});
+ if(alle){return NSP.ende(app,G.pl,{einheit:' P.'});}
+ G.cur=(G.cur+1)%n;if(n>1)NSP.cover(G.pl[G.cur],'Du bist an der Reihe!',zug,'Würfeln starten');else zug();}
+</script></body></html>
