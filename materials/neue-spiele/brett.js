@@ -5,6 +5,9 @@
 var app=document.getElementById('app'),C,G;
 window.BRETT={init:function(cfg){C=cfg;
  document.getElementById('hrg').onclick=function(){NSP.hilfe(C.titel,C.regeln);};
+ var sv=NSP.save.get(C.titel);
+ if(sv&&sv.o&&sv.o.pl&&!sv.o.over){var m=NSP.modal('<h3>💾 Gespeicherter Spielstand</h3><p>Es gibt ein angefangenes Spiel ('+sv.o.pl.map(function(p){return NSP.esc(p.name);}).join(', ')+'). Weiterspielen?</p>',
+   [{t:'Neu beginnen',cls:'grey',f:function(){NSP.save.del(C.titel);}},{t:'▶ Weiterspielen',cls:'ok',f:function(){NSP.teamModus=true;G=sv.o;G.busy=false;build();turn();}}]);}
  NSP.setup(app,{titel:C.titel,intro:C.intro,min:2,max:4,bots:true,defBots:[0,0,1,1],teams:true,regeln:C.regeln,
   optionen:[{id:'len',label:'Länge des Spielplans',def:C.langLaenge[0],werte:[[C.langLaenge[0],'Kurz ('+C.langLaenge[0]+' Felder, ca. 15 Min.)'],[C.langLaenge[1],'Lang ('+C.langLaenge[1]+' Felder, ca. 30 Min.)']]}]},start);}};
 function start(pl,o){
@@ -35,6 +38,7 @@ function pawns(){
  document.getElementById('sb').innerHTML=NSP.board(G.pl,G.cur,function(p){return p.score;});
 }
 function turn(){
+ if(!G.over)NSP.save.put(C.titel,G);
  if(G.pl.every(function(p,k){return G.fin.indexOf(k)>-1;})||G.fin.length>=G.pl.length-0)return end();
  if(G.fin.indexOf(G.cur)>-1){G.cur=(G.cur+1)%G.pl.length;return turn();}
  var p=G.pl[G.cur];pawns();
@@ -99,5 +103,5 @@ function ereignis(){
  else NSP.modal('<h3>⚡ Ereignis – '+p.av+' '+NSP.esc(p.name)+'</h3><p style="font-size:1.3rem">'+NSP.esc(e.t)+'</p><p style="font-weight:800;color:'+(e.v>0||e.fx==='again'?'var(--ok)':'var(--bad)')+'">'+fxText(e)+'</p>',[{t:'OK ▶',cls:'ok',f:apply}]);
 }
 function fxText(e){return e.fx==='move'?(e.v>0?'➡ '+e.v+' Felder vor':'⬅ '+(-e.v)+' Felder zurück'):e.fx==='skip'?'⏸ Eine Runde aussetzen':e.fx==='pts'?(e.v>0?'+'+e.v+' Punkte':e.v+' Punkte'):e.fx==='again'?'🎲 Nochmal würfeln!':'';}
-function end(){G.over=true;var n=G.pl.length;NSP.ende(app,G.pl,{einheit:' '+(C.einheit||'P.'),extra:'<p style="color:var(--mut)">Zielreihenfolge: '+G.fin.map(function(k,i){return (i+1)+'. '+G.pl[k].name;}).join(' · ')+'</p>'});}
+function end(){G.over=true;NSP.save.del(C.titel);var n=G.pl.length;NSP.ende(app,G.pl,{einheit:' '+(C.einheit||'P.'),extra:'<p style="color:var(--mut)">Zielreihenfolge: '+G.fin.map(function(k,i){return (i+1)+'. '+G.pl[k].name;}).join(' · ')+'</p>'});}
 })();

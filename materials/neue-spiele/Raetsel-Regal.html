@@ -98,11 +98,11 @@ function fragen2(f){fragenRe();}
 function fragenRe(){var keep=G.att;fragen();G.att=keep;}
 function antwort(ok,f,btn){
  if(ok){var st=G.att===0?3:G.att===1?2:1;G.sterne+=st;G.att=0;NSP.snd.ok();NSP.modal('<h3>✅ Richtig! '+'⭐'.repeat(st)+'</h3><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(f.e)+'</p>',[{t:G.q+1>=G.F.fr.length?'Zum Ergebnis ▶':'Nächste Frage ▶',cls:'ok',f:function(){G.q++;fragen();}}]);}
- else{G.att++;NSP.snd.fail();if(btn){btn.disabled=true;btn.className='btn bad optb';}
+ else{G.att++;NSP.stat(String(f.q).slice(0,110),false);NSP.snd.fail();if(btn){btn.disabled=true;btn.className='btn bad optb';}
   if(G.att>=3){var st2=0;NSP.modal('<h3>🔎 Nicht gelöst</h3><p><b>Lösung:</b> '+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE',{minimumFractionDigits:2}).replace(',00','')+' '+f.unit)+'</p><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(f.e)+'</p>',[{t:'Weiter ▶',cls:'ok',f:function(){G.att=0;G.q++;fragen();}}]);}
   else NSP.toast('❌ Leider nicht. Sprecht nochmal über eure Belege! (Versuch '+G.att+' von 3)');}}
 function fin(){var max=G.F.fr.length*3,p=G.sterne/max,t=p>=.85?'🏆 Meisterdetektive!':p>=.6?'👍 Gute Arbeit!':p>=.35?'🙂 Geschafft – beim nächsten Mal noch besser reden!':'🔍 Übt weiter – miteinander sprechen hilft!';
  NSP.snd.fanfare();NSP.confetti(2500);
  app.innerHTML='<div class="card popin" style="text-align:center"><h2 style="font-size:2rem;margin:0">'+t+'</h2><div class="stars">'+'⭐'.repeat(Math.round(G.sterne/3))+'</div><p style="font-size:1.3rem"><b>'+G.sterne+'</b> von '+max+' Sternen</p>'+
- '<div style="text-align:left;background:#f1f5f9;border-radius:14px;padding:12px 16px"><b>Fall gelöst – die Geschichte in Kurzform:</b><ul>'+G.F.fr.map(function(f){return '<li>'+NSP.esc(f.q)+' → <b>'+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE')+' '+f.unit)+'</b></li>';}).join('')+'</ul></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn ok" onclick="location.reload()">🔁 Anderer Fall</button></div></div>';}
+ '<div style="text-align:left;background:#f1f5f9;border-radius:14px;padding:12px 16px"><b>Fall gelöst – die Geschichte in Kurzform:</b><ul>'+G.F.fr.map(function(f){return '<li>'+NSP.esc(f.q)+' → <b>'+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE')+' '+f.unit)+'</b></li>';}).join('')+'</ul></div><div id="kto"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn ok" onclick="location.reload()">🔁 Anderer Fall</button></div></div>';var _k=document.getElementById('kto');NSP.kontoAnteil(_k,p,'Team');var _st=NSP.statHtml();if(_st)_k.insertAdjacentHTML('beforebegin',_st);}
 </script></body></html>
