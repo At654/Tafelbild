@@ -96,7 +96,7 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 .planqr b{font-size:clamp(1rem,1.5vw,1.5rem);line-height:1.25}
 .planqr small{color:var(--mut);font-size:clamp(.85rem,1.15vw,1.15rem);line-height:1.3}
 .auf li.hasbk{flex-wrap:wrap;grid-column:1/-1}
-.auf li.lesen{background:var(--gelbbg);border-color:var(--gelbline)}
+.auf li.lesen{background:var(--gelbbg);border-color:var(--gelbline);grid-column:1/-1}
 .auf li.hasbk{background:var(--bkbg);border-color:var(--bkline)}
 .bk{flex:0 0 100%;min-width:0;display:grid;gap:6px}
 .bk .bl{display:flex;align-items:center;gap:14px;border-top:2px solid var(--bkline);padding-top:6px}
@@ -370,8 +370,9 @@ function bkFor(label){
  let lfs=mods.filter(k=>S[k]&&S[k].ah&&pgs(S[k].ah)===a0+'-'+a1).map(k=>k.split('.')[0]);
  if(!lfs.length)lfs=mods.map(k=>k.split('.')[0]);
  const out=[],ov=window.TP_BKMOD||{};
- mods.forEach(k=>{if(ov[k]&&S[k]&&S[k].ah&&pgs(S[k].ah)===a0+'-'+a1)ov[k].forEach(id=>out.push([k.split('.')[0],id]));});
- if(out.length)return out;
+ let fest=false; /* feste Zuordnung gilt auch, wenn sie leer ist (Modul ohne passende Begleitkarte) */
+ mods.forEach(k=>{if(ov[k]&&S[k]&&S[k].ah&&pgs(S[k].ah)===a0+'-'+a1){fest=true;ov[k].forEach(id=>out.push([k.split('.')[0],id]));}});
+ if(fest)return out;
  [...new Set(lfs)].forEach(lf=>{
   const ks=window.TP_BK[lf];if(!ks||!ks.length||a0<ks[0][1])return;
   let c=0;ks.forEach((k,i)=>{if(k[1]<=a0)c=i;});
