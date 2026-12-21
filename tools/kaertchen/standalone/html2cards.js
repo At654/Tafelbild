@@ -11,9 +11,9 @@ const L = { tr: ['TR', 'ltr', '#c0392b'], ar: ['AR', 'rtl', '#1f8a80'], vi: ['VI
 const SETS = {
   rezept: { src: 'LF3_Rezeptkarten_Rechnen_mehrsprachig.html', sel: 'article.card.rz', mode: 'block', cols: 2, rows: 2,
     out: 'LF3_Rezeptkarten_Rechnen.pdf', s1: 'LF3_Rezeptkarten_Rechnen_S1.pdf', foot: 'LF 3 · Rezeptkarten Rechnen', maxfs: 18, german: true },
-  minute1: { src: 'LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html', sel: 'article.card', mode: 'inline', cols: 2, rows: 2, duplex: true,
+  minute1: { src: 'Modulübergreifend/LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html', sel: 'article.card', mode: 'inline', cols: 2, rows: 2, duplex: true,
     out: 'LF3_Rechen-Minute_-_Karten_1-20.pdf', s1: 'LF3_Rechen-Minute_-_Karten_1-20_S1.pdf', foot: 'LF 3 · Rechen-Minute', maxfs: 15 },
-  minute2: { src: 'LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html', sel: 'article.card', mode: 'inline', cols: 2, rows: 2, duplex: true,
+  minute2: { src: 'Modulübergreifend/LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html', sel: 'article.card', mode: 'inline', cols: 2, rows: 2, duplex: true,
     out: 'LF3_Rechen-Minute_-_Karten_21-40.pdf', s1: 'LF3_Rechen-Minute_-_Karten_21-40_S1.pdf', foot: 'LF 3 · Rechen-Minute', maxfs: 15 },
 };
 const fontB64 = f => fs.readFileSync(path.join(ROOT, 'i18n', 'fonts', f)).toString('base64');

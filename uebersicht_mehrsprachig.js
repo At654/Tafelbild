@@ -21,14 +21,14 @@ window.UEB_ML={
   "vi": "LF1_Modul_1-12_-_Rettet_Kaje_7_mehrsprachig.html?lang=vi"
  },
  "LF3_Rechen-Minute_-_Karten_1-20.pdf": {
-  "tr": "LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html?lang=tr",
-  "vi": "LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html?lang=vi",
-  "ar": "LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html?lang=ar"
+  "tr": "Modulübergreifend/LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html?lang=tr",
+  "vi": "Modulübergreifend/LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html?lang=vi",
+  "ar": "Modulübergreifend/LF3_Rechen-Minute_-_Karten_1-20_mehrsprachig.html?lang=ar"
  },
  "LF3_Rechen-Minute_-_Karten_21-40.pdf": {
-  "tr": "LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html?lang=tr",
-  "vi": "LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html?lang=vi",
-  "ar": "LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html?lang=ar"
+  "tr": "Modulübergreifend/LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html?lang=tr",
+  "vi": "Modulübergreifend/LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html?lang=vi",
+  "ar": "Modulübergreifend/LF3_Rechen-Minute_-_Karten_21-40_mehrsprachig.html?lang=ar"
  },
  "LF3_Rezeptkarten_Rechnen.pdf": {
   "tr": "LF3_Rezeptkarten_Rechnen_mehrsprachig.html?lang=tr",
