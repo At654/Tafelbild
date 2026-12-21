@@ -1,6 +1,7 @@
-from _h import V
+import pathlib
+from _h import V, sprachhilfe_quartett
 import json
-v = V("Quartett-Kaufvertrag.html", "LF4_M1-11_Quartett-Verkaufsraum.html")
+v = V("basis/Quartett-Kaufvertrag.html", "LF4_M1-11_Quartett-Verkaufsraum.html")
 v.rep("<title>Quartett Kaufvertrag</title>", "<title>Quartett Verkaufsraum – LF 4 Warenpräsentation</title>")
 v.rep("NSP.kopf('🃏 Quartett Kaufvertrag','WiSo · Kaufvertrag · LF 3 / LF 10');", "NSP.kopf('🃏 Quartett Verkaufsraum','LF 4 · Module 1–11 · Verkaufsraum & Warenpräsentation');")
 v.rep("NSP.hilfe('Quartett Kaufvertrag',REGELN)", "NSP.hilfe('Quartett Verkaufsraum',REGELN)")
@@ -18,4 +19,7 @@ GR=[
 ["Preisauszeichnung","#db2777",[["Preisangabenverordnung","Gesetz: Endpreise einschließlich Mehrwertsteuer müssen angegeben werden."],["Grundpreis","Preis je 1 kg oder 1 Liter – Vergleich von Waren möglich."],["Preisschild am Regal","Regalschild mit Preis und Artikelbezeichnung."],["Elektronisches Preisschild","Digitales Display, Preise sind per Klick änderbar."]]]]
 assert len(GR)==8 and all(len(g[2])==4 for g in GR)
 v.span("var GR=[", "var app=document.getElementById('app'),G;", "var GR="+json.dumps(GR,ensure_ascii=False)+";\n")
+T = pathlib.Path(__file__).parent / "tr"
+exec(open(T/"quartett_vr.py",encoding="utf-8").read()); exec(open(T/"quartett_rules.py",encoding="utf-8").read())
+sprachhilfe_quartett(v, VR, QR, ["vi","ar","tr","es","pt","ru"], "Regalzonen", "Greifzone")
 v.save()

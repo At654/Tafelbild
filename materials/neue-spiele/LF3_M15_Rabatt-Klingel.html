@@ -39,7 +39,8 @@ var REGELN=['Reihum wird für jeden Spieler eine <b>Rabatt-Karte</b> aufgedeckt,
  'Nach 40 Karten ist das Spiel aus. Nach jedem Treffer siehst du die Rechnung: „10 % von 50 € = 5,00 €“.',
  'Tipp: 10 % = durch 10 teilen · 50 % = halbieren · 25 % = zweimal halbieren · 20 % = durch 5 teilen · 5 % = die Hälfte von 10 %.',
  'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
-document.getElementById('hrg').onclick=function(){NSP.hilfe('Rabatt-Klingel',REGELN);};
+var TRR={"vi": ["Lần lượt mỗi người chơi được lật một thẻ giảm giá, ví dụ „10 % của 50 €“. Hãy tính nhẩm số tiền giảm! Luôn nhìn thấy thẻ trên cùng của mỗi người chơi (với 2 người chơi: hai thẻ trên cùng).", "Nếu tất cả các khoản giảm giá cộng lại đúng bằng số tiền mục tiêu, hãy bấm chuông 🔔 càng nhanh càng tốt.", "Bấm chuông đúng: bạn nhận tất cả các thẻ nhìn thấy làm điểm.", "Bấm chuông sai: −2 điểm và chuông của bạn bị khóa 3 giây.", "Sau 40 thẻ, trò chơi kết thúc. Sau mỗi lần trúng bạn thấy phép tính: „10 % của 50 € = 5,00 €“.", "Mẹo: 10 % = chia cho 10 · 50 % = chia đôi · 25 % = chia đôi hai lần · 20 % = chia cho 5 · 5 % = một nửa của 10 %.", "Bàn phím: Người chơi 1 = A, 2 = F, 3 = J, 4 = L."], "ar": ["بالتناوب تُكشف بطاقة خصم لكل لاعب، مثل „10 % من 50 يورو“. احسب الخصم في رأسك! تظهر دائمًا البطاقة العليا لكل لاعب (مع لاعبين اثنين: أعلى بطاقتين).", "إذا كانت مبالغ الخصم كلها معًا تساوي المبلغ المطلوب بالضبط فاضغط الجرس 🔔 بأسرع ما يمكن.", "ضغط صحيح: تحصل على كل البطاقات الظاهرة كنقاط.", "ضغط خاطئ: −2 نقطة ويُقفل جرسك 3 ثوانٍ.", "بعد 40 بطاقة تنتهي اللعبة. بعد كل إصابة ترى الحسبة: „10 % من 50 يورو = 5,00 يورو“.", "نصيحة: 10 % = القسمة على 10 · 50 % = النصف · 25 % = النصف مرتين · 20 % = القسمة على 5 · 5 % = نصف الـ 10 %.", "لوحة المفاتيح: اللاعب 1 = A، 2 = F، 3 = J، 4 = L."], "tr": ["Sırayla her oyuncu için bir indirim kartı açılır, örn. „50 €’nun %10’u“. İndirimi kafadan hesapla! Her oyuncunun en üstteki kartı görünür (2 oyuncuda en üstteki iki kart).", "Tüm indirim tutarları birlikte tam olarak hedef tutarı ediyorsa mümkün olduğunca hızlı zile bas 🔔.", "Doğru çalarsan: görünen tüm kartları puan olarak alırsın.", "Yanlış çalarsan: −2 puan ve zilin 3 saniye kilitlenir.", "40 karttan sonra oyun biter. Her doğru vuruştan sonra hesabı görürsün: „50 €’nun %10’u = 5,00 €“.", "İpucu: %10 = 10’a böl · %50 = ikiye böl · %25 = iki kez ikiye böl · %20 = 5’e böl · %5 = %10’un yarısı.", "Klavye: Oyuncu 1 = A, 2 = F, 3 = J, 4 = L."]};var TRZ={"vi": "Mục tiêu: tổng tất cả các khoản giảm giá đúng bằng {X}", "ar": "الهدف: مجموع كل الخصومات بالضبط {X}", "tr": "Hedef: tüm indirimler birlikte tam {X}"};
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Rabatt-Klingel',NSP.rl(REGELN,TRR,typeof G!=='undefined'&&G?G.lang:'de'));};
 var app=document.getElementById('app');
 var SETS={1000:[100,200,300,500],2000:[200,300,500,1000],5000:[500,1000,1500,2500]}; /* ohne die Zielkarte selbst, damit immer addiert werden muss */
 var LAB={
@@ -52,19 +53,19 @@ var LAB={
  2500:['10 % von 250 €','25 % von 100 €','50 % von 50 €','5 % von 500 €','20 % von 125 €']}; /* optional: {Wert in Cent:[Rechenaufgaben,...]} – Karten zeigen dann die Aufgabe statt des Betrags */
 var G;
 NSP.setup(app,{titel:'🏷️ Rabatt-Klingel',intro:'Wie bei Halli Galli – nur mit Prozentrechnung! Klingle, sobald die Rabatte auf dem Tisch zusammen genau den Zielbetrag ergeben.',min:2,max:4,bots:true,defBots:[0,0,1,1],regeln:REGELN,
- optionen:[{id:'ziel',label:'Zielbetrag (Summe der Rabatte)',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]},
+ optionen:[NSP.spr(["vi", "ar", "tr"]),{id:'ziel',label:'Zielbetrag (Summe der Rabatte)',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]},
   {id:'tempo',label:'Tempo',def:3000,werte:[[4500,'Langsam'],[3000,'Mittel'],[2000,'Schnell']]},
   {id:'hilfe',label:'Rechenhilfe (laufende Summe zeigen)',def:0,werte:[[0,'Aus'],[1,'An']]},
   {id:'comp',label:'Computer-Gegner',def:1500,werte:[[2600,'Gemütlich'],[1700,'Fit'],[1000,'Blitzschnell']]}]},start);
 function start(pl,o){
- G={pl:pl,ziel:+o.ziel,tempo:+o.tempo,hilfe:+o.hilfe,comp:+o.comp,top:pl.map(function(){return [];}),lab:pl.map(function(){return [];}),show:pl.length===2?2:1,cur:0,n:0,max:40,hit:false,lock:pl.map(function(){return 0;}),timer:null,pause:false,btimers:[]};
+ G={lang:o.sprache||'de',pl:pl,ziel:+o.ziel,tempo:+o.tempo,hilfe:+o.hilfe,comp:+o.comp,top:pl.map(function(){return [];}),lab:pl.map(function(){return [];}),show:pl.length===2?2:1,cur:0,n:0,max:40,hit:false,lock:pl.map(function(){return 0;}),timer:null,pause:false,btimers:[]};
  build();next(900);
 }
 function cardsHtml(v,l){if(l)return '<div class="geld rabk">'+l+'</div>';var e=v/100,cls;
  if(v<500){cls='geld muenze '+(v===50?'mu05':v===100?'mu1':'mu2');return '<div class="'+cls+'">'+(v===50?'50 ct':e+' €')+'</div>';}
  return '<div class="geld schein s'+e+'">'+e+' €</div>';}
 function build(){
- var n=G.pl.length,h='<div class="ziel">Ziel: alle Rabatte zusammen genau '+NSP.eur(G.ziel)+'</div><div class="bar"><i id="bar"></i></div><div id="sb"></div>';
+ var n=G.pl.length,h='<div class="ziel">Ziel: alle Rabatte zusammen genau '+NSP.eur(G.ziel)+''+(TRZ[G.lang]?NSP.tl(TRZ[G.lang].replace('{X}',NSP.eur(G.ziel)),G.lang):'')+'</div><div class="bar"><i id="bar"></i></div><div id="sb"></div>';
  h+='<div class="tisch" style="grid-template-columns:repeat('+(n<=2?2:n===3?3:4)+',minmax(0,1fr))" id="tisch">';
  G.pl.forEach(function(p,i){h+='<div class="slot pc'+i+'" id="sl'+i+'"><small>'+p.av+' '+NSP.esc(p.name)+'</small><span style="color:#aab;font-size:2rem">🂠</span></div>';});
  h+='</div><div class="summe" id="sum"></div><div class="rw" id="rw"></div><div class="klingeln" style="grid-template-columns:repeat('+(n<=2?2:n===3?3:4)+',minmax(0,1fr))">';

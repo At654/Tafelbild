@@ -1,5 +1,5 @@
 from _h import V
-v = V("Stopp-Kundenfehler.html", "LF2_M11_Einwand-Stopp.html")
+v = V("basis/Stopp-Kundenfehler.html", "LF2_M11_Einwand-Stopp.html")
 v.rep("<title>Stopp, Kundenfehler! (wie Halli Galli)</title>", "<title>Einwand-Stopp – LF 2 Modul 11</title>")
 v.rep("NSP.kopf('🛑 Stopp, Kundenfehler!','LF 2 · Verkaufsgespräch');", "NSP.kopf('🛑 Einwand-Stopp','LF 2 · Modul 11 · Kundeneinwände');")
 v.rep("NSP.hilfe('Stopp, Kundenfehler!',REGELN)", "NSP.hilfe('Einwand-Stopp',REGELN)")
@@ -32,16 +32,14 @@ S = [
 ]
 import json
 v.span("var S=[", "var app=document.getElementById('app'),G;", "var S="+json.dumps(S, ensure_ascii=False, indent=0)+";\n")
-v.rep("if(s[2]){G.open=false;clearTimeout(G.t);G.pl[i].score+=2;NSP.snd.ok();show(i,s,'ok','✅ '+NSP.esc(G.pl[i].name)+' hat den Fehler gefunden! <b>+2</b>');}",
- "if(s[2]){G.open=false;clearTimeout(G.t);erklaere(i,s);}")
-v.rep("function timeout(){", r"""function erklaere(i,s){
- var o=[s[3]],rest=NSP.shuffle(S.filter(function(x){return x[2]&&x[3]!==s[3];}));o.push(rest[0][3]);o.push(rest[1][3]);o=NSP.shuffle(o);
- var m=NSP.modal('<h3>🔔 '+NSP.esc(G.pl[i].name)+', was ist der Fehler?</h3><p>Sag den anderen laut, was an der Antwort falsch ist. Tippe dann die <b>richtige Erklärung</b>. Stimmt sie nicht, bekommt ein anderer Spieler die Punkte!</p><div style="display:grid;gap:8px">'+o.map(function(t,k){return '<button class="btn" data-o="'+k+'" style="white-space:normal;text-align:left">'+NSP.esc(t)+'</button>';}).join('')+'</div>',[]);
- m.addEventListener('click',function(e){var b=e.target.closest('[data-o]');if(!b)return;m.remove();
-  if(o[+b.dataset.o]===s[3]){G.pl[i].score+=2;NSP.snd.ok();show(i,s,'ok','✅ '+NSP.esc(G.pl[i].name)+' hat den Fehler gefunden und richtig erklärt! <b>+2</b>');}
-  else{var j=(i+1)%G.pl.length;G.pl[j].score+=2;NSP.snd.fail();show(j,s,'neutral','❌ '+NSP.esc(G.pl[i].name)+' hat den Fehler nicht richtig erklärt. Die Punkte gehen an '+NSP.esc(G.pl[j].name)+'! <b>+2</b>');}});}
-function timeout(){""")
-v.rep("'Erste richtige Klingel: <b>+2 Punkte</b>. Danach wird der Fehler erklärt und die bessere Formulierung gezeigt.'",
- "'Wer richtig klingelt, muss <b>sagen, was der Fehler ist</b>, und die passende Erklärung antippen. Richtig: <b>+2 Punkte</b>. Falsch erklärt: Die <b>+2 Punkte gehen an den nächsten Spieler</b>. Danach wird die bessere Formulierung gezeigt.'")
+import sys, pathlib
+from _h import sprachhilfe_stopp
+_T = pathlib.Path(__file__).parent / "tr"
+exec(open(_T/"einwand_tr.py",encoding="utf-8").read())
+exec(open(_T/"stopp_rules.py",encoding="utf-8").read())
+assert len(S)==len(VI)==len(AR)==len(TRK)==22
+RE = {k: E12[k] + R[k][2:] for k in R}
+sprachhilfe_stopp(v, {"vi":VI,"ar":AR,"tr":TRK}, RE, ["vi","ar","tr"])
 
+v.rep("was an dem Satz falsch ist.","was an der Antwort falsch ist.")
 v.save()
