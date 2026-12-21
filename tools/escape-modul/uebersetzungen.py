@@ -1,5 +1,5 @@
-# Übersetzungen der Escape Rooms. Reihenfolge je Eintrag: es, pt, uk, ar, vi  (kein Tigrinya, Stand Dez. 2026)
-LANGS = [("es", "Español", "ltr"), ("pt", "Português", "ltr"), ("uk", "Українська", "ltr"), ("ar", "العربية", "rtl"), ("vi", "Tiếng Việt", "ltr")]
+# Übersetzungen der Escape Rooms. Reihenfolge je Eintrag: es, pt, uk, ar, vi, ru, tr (ru/tr aus uebersetzungen_ru_tr.py)  (kein Tigrinya, Stand Dez. 2026)
+LANGS = [("es", "Español", "ltr"), ("pt", "Português", "ltr"), ("uk", "Українська", "ltr"), ("ar", "العربية", "rtl"), ("vi", "Tiếng Việt", "ltr"), ("ru", "Русский", "ltr"), ("tr", "Türkçe", "ltr")]
 # Texte nach Index der deutschen Reihenfolge (siehe uebersetzen.py: sammle())
 T = {
 0: ["<b>Sábado, 7:30 – ¡apertura en 20 minutos!</b> La nueva tienda de muebles Nordlicht abre enseguida. Pero el jefe cerró la puerta del almacén con un código numérico… y está atrapado en un atasco. Escondió sus notas con el código en la tienda: en <b>cinco lugares del plano</b>. Tocad los puntos amarillos, resolved las tareas y reunid <b>5 cifras</b>. El orden es el de las estaciones 1 a 5. El reloj empieza con vuestra primera estación. <b>¡Tenéis 20 minutos!</b>",
@@ -188,3 +188,8 @@ UI = {
 "von": ["von","de","de","з","من","trên"],
 "fuss": ["Fehlversuch = −20 s · Tipp = −45 s · falscher Code = −30 s","Intento fallido = −20 s · Pista = −45 s · código incorrecto = −30 s","Tentativa falhada = −20 s · Dica = −45 s · código errado = −30 s","Помилка = −20 с · Підказка = −45 с · хибний код = −30 с","محاولة خاطئة = −20 ث · تلميح = −45 ث · رمز خاطئ = −30 ث","Thử sai = −20 giây · Gợi ý = −45 giây · sai mã = −30 giây"],
 }
+
+from uebersetzungen_ru_tr import T2, UI2
+for _i, _v in T2.items(): T[_i] = T[_i] + _v
+for _k, _v in UI2.items(): UI[_k] = UI[_k] + _v
+assert all(len(v) == 7 for v in T.values()) and all(len(v) == 8 for v in UI.values())
