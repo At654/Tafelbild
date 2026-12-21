@@ -52,11 +52,24 @@ function fill(box,t,vor,tippbar){
  if(x){const s=el('span','tr',x);s.lang=lang;if(lang==='ar')s.dir='rtl';box.append(s);}
 }
 function zeig(e){chat.append(e);e.scrollIntoView({behavior:'smooth',block:'nearest'});}
+/* Vorlesen: aufgenommene Stimme (snacks_audio.js), sonst die Stimme des Geräts */
+const AUDIO=window.SNACK_AUDIO||{}, ton=new Audio();
+function geraet(text){
+ if(!('speechSynthesis' in window))return;
+ const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.85;speechSynthesis.speak(u);
+}
+function still(){ton.pause();if('speechSynthesis' in window)speechSynthesis.cancel();}
+function vorlesen(text){
+ still();
+ if(!AUDIO[text])return geraet(text);
+ ton.src='audio/snacks/'+AUDIO[text]+'.mp3';
+ ton.play().catch(e=>{if(e.name!=='AbortError')geraet(text);});
+}
 function blase(t,cls,vor){
  const b=el('div','b '+(cls||''));fill(b,t,vor,cls!=='ich');
- if('speechSynthesis' in window&&cls!=='ich'){
+ if(cls!=='ich'&&(AUDIO[t.de]||'speechSynthesis' in window)){
   const l=el('button','lesen','🔊');l.type='button';l.setAttribute('aria-label','Vorlesen');
-  l.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.de);u.lang='de-DE';u.rate=.85;speechSynthesis.speak(u);};
+  l.onclick=()=>vorlesen(t.de);
   b.append(l);
  }
  zeig(b);
@@ -153,7 +166,7 @@ function wahlreihe(liste,aktiv,setze){
  chat.append(s);
 }
 function menue(){
- lauf++;
+ lauf++;still();
  chat.replaceChildren();balken(0);document.getElementById('titel').textContent='Lernen wie im Chat';
  wahlreihe([['de','Deutsch'],['vi','+ Tiếng Việt'],['ar','+ العربية'],['tr','+ Türkçe'],['es','+ Español'],['pt','+ Português'],['uk','+ Українська']],lang,c=>{lang=c;merk('lang',c);});
  wahlreihe([[false,'🙂 Basis'],[true,'⭐ Profi']],profi,c=>{profi=c;merk('profi',c?'1':'0');});
