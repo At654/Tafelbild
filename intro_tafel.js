@@ -24,6 +24,14 @@
   minus.onclick=function(){stufe(-1)};plus.onclick=function(){stufe(1)};
   schalter.onclick=function(){auf=!auf;zeigen()};
   tafel.onclick=function(){st.t=!st.t;st.z=st.t?120:100;zeigen();};
+  /* Leiste ganz ausblenden: unten rechts bleibt nur ein blasser Punkt zum Zurückholen (Taste L geht auch) */
+  var weg=knopf('tzWeg','⬇ Leiste','Leiste ausblenden'), da=knopf('tzDa','⬆','Leiste einblenden');
+  da.hidden=true;leiste.append(weg);document.body.append(da);
+  function leisteZeigen(an){leiste.classList.toggle('weg',!an);da.hidden=an;root.style.setProperty('--lh',an?(leiste.offsetHeight||50)+'px':'0px');}
+  weg.onclick=function(){leisteZeigen(false)};da.onclick=function(){leisteZeigen(true)};
+  addEventListener('keydown',function(e){if(e.key==='l'||e.key==='L')leisteZeigen(leiste.classList.contains('weg'));});
+  /* "Neu" führt zur Startseite: dort keinen Punkt zeigen */
+  var zurStart=document.getElementById('neu')||document.getElementById('zurueck');zurStart.addEventListener('click',function(){leisteZeigen(true)});
   var voll=document.getElementById('voll'), an=root.requestFullscreen||root.webkitRequestFullscreen;
   if(!an)voll.hidden=true;
   voll.onclick=function(){
