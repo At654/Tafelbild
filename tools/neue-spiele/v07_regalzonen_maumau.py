@@ -1,6 +1,7 @@
-from _h import V
+import pathlib
+from _h import V, sprachhilfe_maumau
 import json
-v = V("Sortiments-Mau-Mau.html", "LF4_M8_Regalzonen-Mau-Mau.html")
+v = V("basis/Sortiments-Mau-Mau.html", "LF4_M8_Regalzonen-Mau-Mau.html")
 v.rep("<title>Sortiments-Mau-Mau</title>", "<title>Regalzonen-Mau-Mau – LF 4 Warenplatzierung</title>")
 v.rep("NSP.kopf('🃏 Sortiments-Mau-Mau','LF 4 Sortiment · Warengruppen');", "NSP.kopf('🃏 Regalzonen-Mau-Mau','LF 4 · Modul 8 · Warenplatzierung');")
 v.rep("NSP.hilfe('Sortiments-Mau-Mau',REGELN)", "NSP.hilfe('Regalzonen-Mau-Mau',REGELN)")
@@ -21,4 +22,7 @@ W={
 v.span("var GR={", "var app=document.getElementById('app'),G;", GR+"var W="+json.dumps(W,ensure_ascii=False)+";\n")
 v.rep("['f','t','e','d'].forEach(function(g){", "['r','s','g','b'].forEach(function(g){")
 v.rep("var best=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||'f';", "var best=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||'g';")
+T = pathlib.Path(__file__).parent / "tr"
+exec(open(T/"mau_rules.py",encoding="utf-8").read())
+sprachhilfe_maumau(v, T/"mau_words.txt", MR, ["vi","ar","tr","es","pt","ru"], "r")
 v.save()

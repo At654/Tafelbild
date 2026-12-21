@@ -95,3 +95,9 @@ NSP.ende=function(host,pl,opt){opt=opt||{};var s=pl.slice().sort(function(a,b){r
 /* Spielvorlage: Kopf */
 NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</h1><span class="tag">'+tag+'</span><button class="hbtn" id="hrg">📖 Regeln</button><button class="hbtn" onclick="location.reload()">↺ Neu</button></header>');};
 })();
+
+/* Sprachhilfe: Übersetzung unter dem deutschen Text (vi, ar, tr, es, pt, ru) */
+NSP.LANGNAMES={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',pt:'Português',ru:'Русский'};
+NSP.spr=function(codes){return {id:'sprache',label:'🌍 Übersetzung anzeigen',def:'de',werte:[['de','Nur Deutsch']].concat(codes.map(function(c){return [c,NSP.LANGNAMES[c]];}))};};
+NSP.tl=function(txt,lang){return (txt&&lang&&lang!=='de')?'<div class="tl" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+NSP.esc(txt)+'</div>':'';};
+NSP.rl=function(regeln,tr,lang){return regeln.map(function(r,i){return r+((tr&&lang&&lang!=='de'&&tr[lang]&&tr[lang][i])?NSP.tl(tr[lang][i],lang):'');});};
