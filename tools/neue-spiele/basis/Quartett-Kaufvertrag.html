@@ -13,6 +13,7 @@
 .fr .gr{border:3px solid var(--gc);border-radius:14px;background:#fff;padding:8px 12px;margin:8px 0}
 .fr .gr h4{margin:0 0 6px;color:var(--gc)}
 .fr .gr .row .btn{background:var(--gc);font-size:.95rem;padding:8px 14px;min-height:42px}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:4px 0 8px}.abg>div{border:3px solid var(--gc);border-radius:12px;padding:4px 10px;background:#fff;font-size:.85rem;line-height:1.3}.abg b{color:var(--gc)}.abgh{font-weight:800;margin:6px 0 0}
 .legt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.legt span{border-radius:99px;padding:2px 10px;color:#fff;font-weight:800;font-size:.8rem}
 .meld{background:#14213d;color:#fff;border-radius:14px;padding:8px 14px;margin:8px 0;font-weight:700;min-height:2.4rem}
 </style></head><body>
@@ -50,18 +51,19 @@ function turn(){
  var p=G.pl[G.cur];
  if(!G.h[G.cur].length){for(var z=0;z<3&&G.pile.length;z++)G.h[G.cur].push(G.pile.pop());if(!G.h[G.cur].length){G.cur=(G.cur+1)%G.pl.length;return turn();}}
  if(G.pl.every(function(q,i){return !G.h[i].length;}))return fin();
+ if(!G.pile.length&&G.pl.every(function(q,i){return i===G.cur||!G.h[i].length;}))return fin();
  var humans=G.pl.filter(function(x){return !x.bot;}).length;
  if(!p.bot&&humans>1&&G.last!==G.cur){return NSP.cover(p,'Du bist dran. Die anderen schauen weg!',function(){G.last=G.cur;show();});}
  G.last=G.cur;show();}
 function cardH(c,neu){return '<div class="q'+(neu?' neu':'')+'" style="--gc:'+GR[c.g][1]+'"><span class="gn">'+GR[c.g][0]+'</span><b>'+NSP.esc(c.n)+'</b><span>'+NSP.esc(c.t)+'</span></div>';}
-function obenK(){return NSP.board(G.pl,G.cur,function(p){return p.score+' 🏆 · '+G.h[p.id].length+' 🂠';})+'<div class="legt"><span style="background:#475569">🂠 Stapel: '+G.pile.length+'</span>'+G.legt.map(function(l){return '<span style="background:'+GR[l.g][1]+'">'+GR[l.g][0]+' ✔ '+G.pl[l.p].av+'</span>';}).join('')+'</div>'+(G.msg?'<div class="meld">'+G.msg+'</div>':'');}
+function obenK(){return NSP.board(G.pl,G.cur,function(p){return p.score+' 🏆 · '+G.h[p.id].length+' 🂠';})+'<div class="legt"><span style="background:#475569">🂠 Stapel: '+G.pile.length+'</span><span style="background:#16a34a">✔ Abgelegt: '+G.legt.length+' von 8 Quartetten</span></div>'+(G.legt.length?'<div class="abgh">Abgelegte Quartette (bleiben hier sichtbar):</div><div class="abg">'+G.legt.map(function(l){return '<div style="--gc:'+GR[l.g][1]+'"><b>✔ '+GR[l.g][0]+'</b> '+G.pl[l.p].av+' '+NSP.esc(G.pl[l.p].name)+'<br>'+GR[l.g][2].map(function(c){return NSP.esc(c[0]);}).join(' · ')+'</div>';}).join('')+'</div>':'')+(G.msg?'<div class="meld">'+G.msg+'</div>':'');}
 function show(){
  var p=G.pl[G.cur];
  if(p.bot){app.innerHTML=obenK()+'<div class="card">'+p.av+' '+NSP.esc(p.name)+' (Computer) überlegt …</div>';setTimeout(botZug,1300);return;}
  var hand=G.h[G.cur].slice().sort(function(a,b){return a.g-b.g||a.id-b.id;});
  var h=obenK()+'<h3 style="margin:8px 0 0">'+p.av+' '+NSP.esc(p.name)+': deine Karten</h3><div class="hand">'+hand.map(function(c){return cardH(c,G.neu[c.id]);}).join('')+'</div><div class="card fr"><b>Frage einen Mitspieler nach einer Karte:</b>';
  var others=G.pl.map(function(_,i){return i;}).filter(function(i){return i!==G.cur&&G.h[i].length>0;});
- if(!others.length){h+='<p>Niemand hat Karten.</p>';}
+ if(!others.length){h+='<p>Niemand hat Karten, die du erfragen kannst.</p><button class="btn ok" id="zieh">🂠 Karte vom Stapel ziehen</button>';}
  else{
   if(others.length>1)h+='<div class="seg" style="margin:8px 0" id="opp">'+others.map(function(i){return '<button data-i="'+i+'" class="'+(G.target===i?'on':'')+'">'+G.pl[i].av+' '+NSP.esc(G.pl[i].name)+'</button>';}).join('')+'</div>';
   if(others.indexOf(G.target)<0)G.target=others[0];
@@ -72,6 +74,7 @@ function show(){
  app.innerHTML=h+'</div>';
  var o=document.getElementById('opp');if(o)o.onclick=function(e){var b=e.target.closest('button');if(b){G.target=+b.dataset.i;show();}};
  app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){frage(G.cur,G.target,+b.dataset.c);};});
+ var z=document.getElementById('zieh');if(z)z.onclick=function(){var d=G.pile.pop();if(d){G.h[G.cur].push(d);G.neu[d.id]=1;check(G.cur);}G.msg='';G.cur=(G.cur+1)%G.pl.length;G.last=-1;turn();};
  G.neu={};}
 function frage(a,b,cid){var c=CARDS[cid],idx=G.h[b].findIndex(function(x){return x.id===cid;});
  if(idx>-1){G.h[b].splice(idx,1);G.h[a].push(c);G.neu[cid]=1;NSP.snd.ok();G.msg='✅ '+NSP.esc(G.pl[b].name)+' gibt „'+NSP.esc(c.n)+'“ an '+NSP.esc(G.pl[a].name)+'. '+NSP.esc(G.pl[a].name)+' darf nochmal fragen!';
@@ -87,7 +90,7 @@ function frage(a,b,cid){var c=CARDS[cid],idx=G.h[b].findIndex(function(x){return
 function botZug(){var a=G.cur,mine={};G.h[a].forEach(function(c){mine[c.g]=(mine[c.g]||[]).concat(c.id);});
  var opts=[];var others=G.pl.map(function(_,i){return i;}).filter(function(i){return i!==a&&G.h[i].length;});
  Object.keys(mine).forEach(function(g){CARDS.filter(function(c){return c.g===+g&&mine[g].indexOf(c.id)<0;}).forEach(function(c){others.forEach(function(b){if(!G.no[a+'-'+b+'-'+c.id]||Math.random()<.15)opts.push({b:b,c:c.id,w:mine[g].length});});});});
- if(!opts.length){G.cur=(a+1)%G.pl.length;return turn();}
+ if(!opts.length){if(!others.length&&G.pile.length){var dr=G.pile.pop();G.h[a].push(dr);check(a);}G.cur=(a+1)%G.pl.length;G.last=-1;return turn();}
  opts.sort(function(x,y){return y.w-x.w+(Math.random()-.5);});var o=opts[0];G.msg=NSP.esc(G.pl[a].name)+' fragt '+NSP.esc(G.pl[o.b].name)+': „Hast du '+NSP.esc(CARDS[o.c].n)+'?“';app.innerHTML=obenK();setTimeout(function(){frage(a,o.b,o.c);},1200);}
 function fin(){if(G.over)return;G.over=true;NSP.ende(app,G.pl,{einheit:' Quartette',extra:'<div style="text-align:left;margin-top:10px"><b>Alle Quartette:</b><ul>'+GR.map(function(g){return '<li><b>'+g[0]+'</b>: '+g[2].map(function(c){return c[0];}).join(' · ')+'</li>';}).join('')+'</ul></div>'});}
 </script></body></html>
