@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🧩 LF 2 Satzbaukasten</title>
@@ -23,11 +24,12 @@ const DIA=SNACK.DIA,title=n=>KV_DATA.TERMS.find(t=>t.m===+n).t;
 const answer=()=>DIA[m].a[0].t.de;
 function pieces(s){const w=s.split(' ');if(profi)return w;const out=[];for(let i=0;i<w.length;i+=2)out.push(w.slice(i,i+2).join(' '));return out;}
 function open(n){m=n;built=[];state='';hints=0;pool=shuffle(pieces(answer()).map((t,i)=>({t,i})));draw();}
-function check(){state=built.map(p=>p.t).join(' ')===answer()?'ok':'no';if(state==='ok'){done[m+(profi?'p':'')]=1;store(KEY,done);say(answer());}draw();}
+function check(){state=built.map(p=>p.t).join(' ')===answer()?'ok':'no';window.PKK&&PKK.urteil('s'+m,state==='ok'&&!hints?1:0);if(state==='ok'){done[m+(profi?'p':'')]=1;store(KEY,done);say(answer());}draw();}
 function hint(){const want=pieces(answer());let k=0;while(k<built.length&&built[k].t===want[k])k++;pool.push(...built.splice(k));const j=pool.findIndex(p=>p.t===want[k]);if(j>=0)built.push(pool.splice(j,1)[0]);hints++;state='';draw();}
 function draw(){
   app.textContent='';
   if(m===null){
+    if(window.PKK&&PKK.anzahl()>=Object.keys(DIA).length)PKK.fertig();
     app.append(both('Ein Kunde spricht. Baue deine Antwort aus den Wortkärtchen.¦Khách hàng nói. Hãy ghép câu trả lời từ các thẻ từ.¦الزبون يتكلم. رتّب إجابتك من بطاقات الكلمات.¦Un cliente habla. Forma tu respuesta con las tarjetas de palabras.¦Um cliente fala. Monta a tua resposta com os cartões de palavras.¦Клієнт говорить. Склади свою відповідь із карток зі словами.¦Müşteri konuşuyor. Cevabını kelime kartlarından oluştur.'),
       el('label',null,el('input',{type:'checkbox',checked:profi,onchange:e=>{profi=e.target.checked;draw();}}),' Profi: jedes Wort einzeln'),
       el('div',{class:'grid'},Object.keys(DIA).map(n=>el('button',{onclick:()=>open(+n)},DIA[n].ware+' '+n+'. '+title(n).de+(done[n+(profi?'p':'')]?' ✅':''),sub(title(n))))));

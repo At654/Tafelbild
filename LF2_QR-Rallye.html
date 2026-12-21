@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🧭 LF 2 QR-Rallye</title>
@@ -41,13 +42,13 @@ function draw(){
   if(!s.name){const i=el('input',{type:'text',maxlength:30,placeholder:'Spitzname / Team'});
     app.append(both('Gib euren Teamnamen ein. Dann sucht die 8 Stationen und scannt den QR-Code.¦Nhập tên đội. Sau đó tìm 8 trạm và quét mã QR.¦اكتب اسم فريقك. ثم ابحثوا عن المحطات الثماني وامسحوا رمز QR.¦Escribid el nombre del equipo. Luego buscad las 8 estaciones y escanead el código QR.¦Escrevam o nome da equipa. Depois procurem as 8 estações e leiam o código QR.¦Введіть назву команди. Потім знайдіть 8 станцій і відскануйте QR-код.¦Takım adını yazın. Sonra 8 istasyonu bulup QR kodunu okutun.'),
       el('div',{class:'card'},i,el('div',{class:'row'},el('button',{class:'pri',onclick:()=>{s.name=clean(i.value,30);if(s.name){save();draw();}}},'Start'))),el('p',{class:'center'},el('a',{href:url('druck=1')},'Lehrkraft: QR-Zettel drucken')));return;}
-  if(count===ST.length){app.append(el('div',{class:'card center'},el('div',{class:'big'},'🏆 Geschafft! Das Lösungswort ist '+WORD+'.'),el('p',null,'Zeigt diesen Bildschirm eurer Lehrkraft.'),el('button',{onclick:restart},'Neu anfangen')));return;}
+  if(count===ST.length){window.PKK&&PKK.fertig();app.append(el('div',{class:'card center'},el('div',{class:'big'},'🏆 Geschafft! Das Lösungswort ist '+WORD+'.'),el('p',null,'Zeigt diesen Bildschirm eurer Lehrkraft.'),el('button',{onclick:restart},'Neu anfangen')));return;}
   const x=ST[nr-1];
   if(!x){app.append(el('div',{class:'card'},'Sucht eine Station und scannt den QR-Code mit der Kamera.'),el('button',{onclick:restart},'Neu anfangen'));return;}
   if(s.found[nr]){app.append(el('div',{class:'card'},el('div',{class:'big'},'✅ Station '+nr+' ist fertig. Buchstabe: '+WORD[nr-1]),el('p',null,'Sucht die nächste Station.')));return;}
   const q=KV_DATA.MC.find(m=>m.i===x[0]);opts=opts||shuffle(q.o.map((_,i)=>i));
   app.append(el('div',{class:'card'},el('div',{class:'mut'},'Station '+nr),el('div',{class:'big'},q.q.de,sayBtn(q.q.de)),sub(q.q),
-    el('div',{class:'opts'},opts.map(i=>el('button',{onclick:e=>{if(i!==q.r){e.currentTarget.className='wrong';return;}e.currentTarget.className='right';task(x);}},q.o[i].de,sub(q.o[i]))))));
+    el('div',{class:'opts'},opts.map(i=>el('button',{onclick:e=>{window.PKK&&PKK.urteil('st'+nr,i===q.r?1:0);if(i!==q.r){e.currentTarget.className='wrong';return;}e.currentTarget.className='right';task(x);}},q.o[i].de,sub(q.o[i]))))));
 }
 function task(x){app.lastChild.append(el('div',{class:'card'},el('b',null,'👀 Auftrag: '),x[1],sayBtn(x[1]),el('div',{class:'row'},el('button',{class:'pri',onclick:()=>{s.found[nr]=1;opts=null;save();draw();}},'Erledigt – Buchstabe holen'))));app.lastChild.lastChild.scrollIntoView({behavior:'smooth'});}
 function restart(){if(confirm('Rallye auf diesem Handy neu anfangen?')){s={name:'',found:{}};save();draw();}}

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Händler-Spiel</title>
@@ -309,7 +310,7 @@ const testTab=params.get('t')||'';
 
 function joinUrl(code){
   const u=new URL(location.href);
-  u.search='?s='+code;
+  u.search='?s='+code+(window.PKK?PKK.q():'');
   return u.toString();
 }
 
@@ -663,6 +664,7 @@ function phoneApp(){
         }
       </div>`;
     } else if(st.phase==='ende'){
+      window.PKK&&PKK.fertig();
       const list=st.bestenliste||[];
       const myRank=list.findIndex(t=>t.name===name)+1;
       body=`<div class="panel center" style="flex-direction:column;gap:.5em">
@@ -681,6 +683,7 @@ function phoneApp(){
   }
   function resultBlock(st){
     const mine=st.result.scores && st.result.scores[name];
+    window.PKK&&PKK.urteil("r"+st.roundNo,mine&&mine.correct?1:0);
     return `<div class="ui" style="font-size:1.1em;font-weight:800;color:${mine&&mine.correct?'var(--good)':'var(--bad)'}">${mine?(mine.correct?'Richtig! +'+mine.points+' Taler':'Leider falsch'):'Keine Antwort abgegeben'}</div>
       <div>Lösung: ${h(fmtNum(st.result.antwort))} ${h(st.einheit)}</div>
       <div class="muted">${h(st.result.x)}</div>`;

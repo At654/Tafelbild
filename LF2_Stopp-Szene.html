@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🎬 LF 2 Stopp-Szene</title>
@@ -25,6 +26,7 @@ function bubble(who,o,me){return el('div',{class:'bubble'+(me?' me':'')},el('spa
 function draw(){
   app.textContent='';
   if(view==='menu'){
+    if(window.PKK&&PKK.anzahl()>=Object.keys(DIA).length)PKK.fertig();
     app.append(both('Schau die Szene. Sie stoppt, und du entscheidest.¦Hãy xem cảnh. Cảnh sẽ dừng lại và bạn quyết định.¦شاهد المشهد. سيتوقف وأنت تقرر.¦Mira la escena. Se detiene y tú decides.¦Vê a cena. Ela para e tu decides.¦Дивись сцену. Вона зупиняється, і вирішуєш ти.¦Sahneyi izle. Durduğunda kararı sen ver.'),
       el('div',{class:'grid'},Object.keys(DIA).map(n=>el('button',{onclick:()=>scene(+n)},DIA[n].ware+' Szene '+n+': '+title(n).de,sub(title(n))))),
       el('div',{class:'card'},el('b',null,'🎥 Eigenes Video'),el('p',{class:'mut'},'Wähle ein Video vom Gerät und setze Stopp-Fragen. Das Video bleibt auf diesem Gerät.'),el('input',{type:'file',accept:'video/*',onchange:e=>{if(e.target.files[0])openVideo(e.target.files[0]);}})));
@@ -35,7 +37,7 @@ function draw(){
   const d=DIA[m];
   app.append(back,el('div',{class:'stage'},el('div',{class:'actor'},d.wer),el('div',{class:'ware'},d.ware),el('div',{class:'actor'},'🧑‍💼')),bubble(d.wer,d.k));
   if(step===0){app.append(el('div',{class:'row'},el('button',{class:'pri',onclick:()=>{step=1;draw();}},'⏸ Stopp – ich antworte')));return;}
-  if(picked===null){app.append(el('div',{class:'card'},el('b',null,'⏸ Was antwortest du?'),el('div',{class:'opts'},order.map(i=>el('button',{onclick:()=>{picked=i;if(!tried){tried=true;if(i===0)score++;}draw();say(d.a[i].r.de);}},d.a[i].t.de,sub(d.a[i].t))))));return;}
+  if(picked===null){app.append(el('div',{class:'card'},el('b',null,'⏸ Was antwortest du?'),el('div',{class:'opts'},order.map(i=>el('button',{onclick:()=>{picked=i;if(!tried){tried=true;if(i===0)score++;}window.PKK&&PKK.urteil("s"+m,i===0?1:0);draw();say(d.a[i].r.de);}},d.a[i].t.de,sub(d.a[i].t))))));return;}
   app.append(bubble('🧑‍💼',d.a[picked].t,true),bubble(d.wer,d.a[picked].r),
     el('div',{class:'card'},el('div',{class:'big'},picked===0?'✅ Gut gemacht!':'❌ Das war nicht gut.'),el('div',{class:'row'},
       picked===0?el('button',{class:'pri',onclick:()=>DIA[m+1]?scene(m+1):(view='menu',draw())},'Nächste Szene →'):el('button',{class:'pri',onclick:()=>{picked=null;draw();}},'Noch einmal'),

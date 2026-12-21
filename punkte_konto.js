@@ -25,7 +25,10 @@
   function token(){var s=datei+'|'+heute()+'|tafelbild',h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
   var KEY='pkk:an:'+datei;
   function lehrerAn(){try{return localStorage.getItem(KEY)===heute();}catch(e){return false;}}
-  function an(){return urlToken===token()||(!handy&&lehrerAn());}
+  var FREI='pkk:frei:'+datei;
+  try{if(urlToken===token())localStorage.setItem(FREI,heute());}catch(e){}
+  function frei(){try{return localStorage.getItem(FREI)===heute();}catch(e){return false;}}
+  function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
   function punkte(a){return a>0.92+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
@@ -154,6 +157,19 @@
     return 0;
   }
 
+  /* ---------- Einzelstücke: jede Auflösung einzeln melden ----------
+     PKK.urteil(frageId, 0..1) zählt nur beim ersten Mal je Frage · PKK.fertig(mindestZahl) am Spielende · PKK.neu() bei neuer Runde */
+  var raum=params.get('s')||params.get('r')||'';var uKey='pkk:u:'+location.pathname+':'+(raum.length>=4?raum:heute()),um=null,uEnde=0,uDa=false;
+  function uLaden(){if(um)return;try{um=JSON.parse(sessionStorage.getItem(uKey)||'null');}catch(e){}if(!um)um={};}
+  function uMelde(){if(uDa)return;uDa=true;melde(function(){uLaden();var k=Object.keys(um),r=0;k.forEach(function(x){r+=um[x];});
+    var n=Math.max(k.length,uMin);return {r:Math.round(r*100)/100,n:n,ende:uEnde>0&&Date.now()-uEnde<2500};});}
+  var uMin=0;
+  function urteil(id,w){uLaden();uMelde();if(!(id in um)){um[id]=Math.max(0,Math.min(1,+w||0));try{sessionStorage.setItem(uKey,JSON.stringify(um));}catch(e){}}}
+  /* fertig() bei jedem Zeichnen der Endansicht aufrufen; danach bleibt die Leiste, bis neu() kommt */
+  function fertig(min){uLaden();uMelde();uMin=min||0;uEnde=Infinity;}
+  function anzahl(){uLaden();return Object.keys(um).length;}
+  function neu(){uEnde=0;um={};try{sessionStorage.removeItem(uKey);}catch(e){}}
+
   /* ---------- Schalter der Lehrkraft ---------- */
   function link(){var p=new URLSearchParams(location.search);p.set('pk',token());return location.origin+location.pathname+'?'+p.toString();}
   function ov(html){
@@ -198,6 +214,6 @@
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();

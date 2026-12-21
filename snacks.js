@@ -156,6 +156,7 @@ async function start(m){
  await pause();
  blase(UI.fertig,'ok','🎉 ');
  blase({de:name(m)+' ('+(profi?'Profi':'Basis')+'): '+punkte+' von '+fragen.length+' Fragen beim ersten Versuch richtig · Kundengespräch '+(g.erstes?'sofort richtig':'im zweiten Anlauf')+' · '+new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})},'ok');
+ if(window.PKK&&PKK.an()){const pk=el('div');zeig(pk);PKK.zeige(pk,punkte,fragen.length);}
  if(g.eigen)zeig(el('div','b ok','✍️ Meine Antwort: '+g.eigen));
  const w=el('div','wahl'),k=el('button','', '⬅️ Anderes Modul');k.onclick=menue;w.append(k);zeig(w);
 }

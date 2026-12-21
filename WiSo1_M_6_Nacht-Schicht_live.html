@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nacht-Schicht: Laras Woche</title>
@@ -1810,7 +1811,7 @@ function tafelApp(){
 
   function joinUrl(){
     const extra=(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"")+(LOCAL?"&bc=1":"");
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+extra;
     if(T.url){const u=T.url.trim();return u+(u.includes("?")?"&":"?")+"s="+T.code+extra;}
     return "";}
   function drawQR(canvas,text){
@@ -1937,6 +1938,7 @@ function phoneApp(){
       $("bJ").onclick=()=>{const n=clean($("nk").value,16);if(!n)return;me.nick=n;store(KEY,me);hello();lastKey="";render();};return;}
     if(!S){P.innerHTML=top+`<p>Verbinde mit der Tafel …${es(me.es,"Conectando con la pizarra…")}</p>`;return;}
     const T=tm(),head=T!=null?`<div style="margin-bottom:8px"><span class="chip" style="background:${TEAMS[T].c};color:#fff">${TEAMS[T].n}</span> <span class="muted">Joker: ${S.jk[me.pid]||0}</span></div>`:"";
+    if(S.m==="win")window.PKK&&PKK.fertig();
     if(S.m==="start"){P.innerHTML=top+head+`<h2>Du bist dabei!</h2>${es(me.es,"¡Ya estás dentro!")}<p>Gleich geht es los. Schau auf die Tafel.${es(me.es,"Enseguida empezamos. Mira la pizarra.")}</p>`;return;}
     if(S.m==="intro"){const C=CH[S.ch];P.innerHTML=top+head+`<h2>${h(C.t)}</h2>${es(me.es,C.es)}<div class="box">${h(C.s)}${es(me.es,C.se)}</div>`+evCard()+rankBox(sc);return;}
     if(S.m==="merk"){P.innerHTML=top+head+`<h2>Merken</h2>${es(me.es,"Recordar")}<p>Schau auf die Tafel: Die wichtigsten Regeln.${es(me.es,"Mira la pizarra: las reglas más importantes.")}</p>`+rankBox(sc);return;}
@@ -1970,6 +1972,7 @@ function phoneApp(){
     const A=sel[qi];let ok=null;
     if(A!=null){ok=scoreOf(qi,A,0,false,false).ok;}
     const g=sc?sc[2]:0;
+    window.PKK&&PKK.urteil('q'+qi,ok?1:g>0?0.5:0);
     P.innerHTML=top+head+`<p class="muted">Frage ${qi+1} von ${SC.length}</p>
       <div class="status ${A==null?"":ok?"ok":(g>0?"":"bad")}">${A==null?"Keine Antwort."+es(me.es,"Sin respuesta."):ok?`<b>Richtig! +${g} Punkte</b>${es(me.es,"¡Correcto!")}`:g>0?`<b>Teilweise richtig: +${g} Punkte</b>${es(me.es,"Parcialmente correcto")}`:`<b>Leider falsch.</b>${es(me.es,"Incorrecto.")}`}</div>
       <p><b>Richtig: ${h(okText(Q))}</b>${es(me.es,okTextEs(Q))}</p><p>${h(Q.x)}${es(me.es,Q.e.x)}</p>${Q.pz?`<div class="merk"><b>Profi-Zusatz:</b> ${h(Q.pz)}${es(me.es,Q.e.pz)}</div>`:""}${evCard()}${rankBox(sc)}`;}
