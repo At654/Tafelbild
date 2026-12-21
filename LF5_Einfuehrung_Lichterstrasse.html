@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LF 5 · Die Lichterstraße</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -20,11 +20,11 @@ button.gross{background:#ffd166;color:#241600;font-weight:800;font-size:30px;pad
 .haus.an{filter:none}
 .schild{font-weight:800;font-size:clamp(20px,3vw,34px);color:#777;letter-spacing:2px}
 .an .schild{color:var(--f);text-shadow:0 0 14px var(--f)}
-.fenster{width:88%;flex:1;max-height:65%;border:6px solid #554a75;border-radius:10px;background:#15102a;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,11vh,120px);transition:background 1s,box-shadow 1s}
+.fenster{width:88%;flex:1;max-height:68%;border:6px solid #554a75;border-radius:10px;background:#15102a;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,11vh,120px);transition:background 1s,box-shadow 1s}
 .an .fenster{background:radial-gradient(#fff6d8,#ffcf6b);box-shadow:0 0 50px var(--f)}
-#text{flex:1;overflow:auto;padding:16px 5%;text-align:center;display:flex;flex-direction:column;justify-content:safe center;gap:14px}
-#text h2{font-size:calc(clamp(26px,4.4vw,56px)*var(--z,1));color:#ffd166}
-#text p{font-size:calc(clamp(20px,3vw,38px)*var(--z,1));line-height:1.4}
+#text{flex:1;min-height:0;overflow:auto;padding:12px 5%;text-align:center;display:flex;flex-direction:column;justify-content:safe center;gap:14px}
+#text h2{font-size:calc(clamp(24px,min(4.4vw,6.4vh),80px)*var(--z,1));color:#ffd166}
+#text p{font-size:calc(clamp(19px,min(3vw,4.4vh),54px)*var(--z,1));line-height:1.4}
 #leiste{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}
 #leiste button{font-size:17px;padding:6px 14px}
 #balken{height:6px;background:#ffd166;width:0}
@@ -32,6 +32,7 @@ button.gross{background:#ffd166;color:#241600;font-weight:800;font-size:30px;pad
 #qrbild img{width:min(80vw,70vh);background:#fff;border-radius:12px}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
+<link rel="stylesheet" href="intro_tafel.css">
 </head>
 <body>
 <div class="schirm" id="start">
@@ -47,7 +48,7 @@ button.gross{background:#ffd166;color:#241600;font-weight:800;font-size:30px;pad
   <div id="strasse"><div id="reihe"></div></div>
   <div id="balken"></div>
   <div id="text"></div>
-  <div id="leiste"><button id="zurueck">⏮</button><button id="pause">⏯</button><button id="weiter">⏭</button><button id="kleiner">A−</button><button id="groesser">A+</button><button id="ton">🔊</button><button id="voll">⛶</button><button id="neu">↺</button></div>
+  <div id="leiste"><button id="zurueck">⏮</button><button id="pause">⏯</button><button id="weiter">⏭</button><button id="ton">🔊</button><button id="voll">⛶</button><button id="neu">↺</button></div>
 </div>
 <div id="qrbild" class="aus"><img src="LF5_QR_Intro.png" alt="QR-Code zum Intro"></div>
 <script>
@@ -119,8 +120,8 @@ pt:["Vendedores · Campo de aprendizagem 5","A rua das luzes","Liga o som e a lu
 const HAUS=[['🌙','LF 5','#ffd166'],['📣','1','#ff6fb5'],['🗓️','2','#5ff2d6'],['🎁','3','#b9a0ff'],['⚖️','4','#7ee081'],['📦','5','#ffa45c'],['🤝','6','#6fc3ff'],['✨','★','#ffd166']];
 const DAUER=10;
 const $=id=>document.getElementById(id);
-let sp='de',nr=0,zeit=0,pause=false,laeuft=false,zoom=1;
-function breite(){return Math.min(innerWidth*.6,420)}
+let sp='de',nr=0,zeit=0,pause=false,laeuft=false;
+function breite(){return Math.min(innerWidth*.6,Math.max(420,innerWidth*.32))}
 function texte(){
   const t=T[sp];document.documentElement.lang=sp;
   $('start').dir=$('text').dir=sp==='ar'?'rtl':'ltr';
@@ -173,15 +174,13 @@ $('los').onclick=()=>{$('start').classList.add('aus');$('spiel').classList.remov
 $('sprache').onchange=e=>{sp=e.target.value;texte()};
 $('pause').onclick=halt;$('weiter').onclick=()=>blaettern(1);$('zurueck').onclick=()=>blaettern(-1);
 $('neu').onclick=()=>{laeuft=false;clearInterval(uhr);$('spiel').classList.add('aus');$('start').classList.remove('aus')};
-const zoomen=d=>{zoom=Math.min(1.6,Math.max(.6,zoom+d));$('text').style.setProperty('--z',zoom)};
-$('kleiner').onclick=()=>zoomen(-.1);$('groesser').onclick=()=>zoomen(.1);
 $('ton').onclick=()=>{stumm=!stumm;if(laut)laut.gain.value=stumm?0:.7;$('ton').textContent=stumm?'🔇':'🔊'};
-$('voll').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
 $('qr').onclick=()=>$('qrbild').classList.remove('aus');$('qrbild').onclick=()=>$('qrbild').classList.add('aus');
 addEventListener('resize',()=>{if(!$('spiel').classList.contains('aus')){bauen();zeige()}});
 addEventListener('keydown',e=>{if(!laeuft)return;if(e.code==='Space'){e.preventDefault();e.target.blur?.();halt()}if(e.code==='ArrowRight')blaettern(1);if(e.code==='ArrowLeft')blaettern(-1)});
 const wahl=new URLSearchParams(location.search).get('lang');if(T[wahl]){sp=wahl;$('sprache').value=sp}
 texte();
 </script>
+<script src="intro_tafel.js"></script>
 </body>
 </html>
