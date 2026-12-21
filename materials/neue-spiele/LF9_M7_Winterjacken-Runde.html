@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Winterjacken-Runde – LF 9 Preisgestaltung</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.ereig{background:#fff7e0;border:3px solid var(--gold);border-radius:18px;padding:14px 18px;text-align:center}
+.ereig h3{margin:0 0 4px;font-size:1.5rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.in label{display:block;font-weight:800;margin-top:8px}
+.in input[type=range]{width:100%;height:36px}
+.big{font-size:2rem;font-weight:900;text-align:center}
+table.t{width:100%;border-collapse:collapse}table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}table.t th:first-child,table.t td:first-child{text-align:left}
+.pos{color:var(--ok);font-weight:800}.neg{color:var(--bad);font-weight:800}
+.mk{height:140px;position:relative;background:#f8fafc;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+.mk i{position:absolute;bottom:0;width:6px;background:var(--ac);opacity:.7}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🧥 Winterjacken-Runde','LF 9 · Modul 7 · Preisgestaltung & Gewinn');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Ihr führt <b>Geschäfte</b>, die dieselbe Ware verkaufen: die <b>Winterjacke „Polar“</b>. Gespielt wird <b>6 Wochen</b> lang.',
+ 'Jede Woche gibt es ein <b>Ereignis</b> (z. B. Schulanfang, Streik, Konkurrenz-Aktion). Danach entscheidet jedes Team <b>geheim</b>: Wie viele Jacken bestellen wir? Zu welchem Verkaufspreis?',
+ 'Einkauf: <b>30 € pro Jacke</b>. Fixkosten: <b>150 € pro Woche</b> (Miete, Strom, Personal). Nicht verkaufte Jacken kosten <b>2 € Lagerkosten</b> pro Stück.',
+ 'Die Kunden kaufen beim <b>billigsten Geschäft zuerst</b>. Ist es ausverkauft, gehen sie zum nächsten. Je höher der Preis, desto weniger Kunden kaufen überhaupt.',
+ 'Am Ende jeder Woche seht ihr Absatz, Umsatz und Gewinn. Wer nach 6 Wochen am meisten Geld hat, gewinnt.',
+ '<b>Wichtig:</b> Gewinn = Umsatz − Einkaufskosten − Fixkosten − Lagerkosten. Die Aufgabe trainiert Angebot, Nachfrage und Preisbildung.',
+ 'Gespielt wird mit Übergabe-Bildschirm: Wer eingibt, wird einzeln aufgerufen, damit die anderen nichts sehen.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Winterjacken-Runde',REGELN);};
+var EK=3000,FIX=15000,LAGER=200,START=100000; /* Cent */
+var EREIGNISSE=[
+ {t:'❄️ Kälteeinbruch',d:'Über Nacht wird es eisig – viele Kunden brauchen jetzt eine warme Jacke.',f:1.5,hi:2,lim:99},
+ {t:'🍂 Milder Herbst',d:'Es bleibt warm. Kaum jemand denkt an Winterjacken.',f:.7,hi:-2,lim:99},
+ {t:'🚚 Streik beim Spediteur',d:'Jedes Geschäft kann nur höchstens 20 Jacken bestellen.',f:1,hi:0,lim:20},
+ {t:'📱 Influencer-Hype',d:'Eine Influencerin trägt „Polar“. Mehr Kunden, höhere Zahlungsbereitschaft.',f:1.6,hi:3,lim:99},
+ {t:'🏷️ Black Friday',d:'Alle suchen Schnäppchen. Viele Kunden, aber sie achten stark auf den Preis.',f:1.5,hi:-3,lim:99},
+ {t:'💻 Preisvergleichsportal',d:'Kunden vergleichen im Internet und achten stark auf den Preis.',f:1.1,hi:-3,lim:99},
+ {t:'🌧️ Dauerregen',d:'Schlechtes Wetter: weniger Kunden kommen in die Stadt.',f:.8,hi:0,lim:99},
+ {t:'🎄 Weihnachtsgeschäft',d:'Geschenke! Viele Kunden – gute Zeit für den Verkauf.',f:1.4,hi:2,lim:99},
+ {t:'😐 Ganz normale Woche',d:'Kein besonderes Ereignis.',f:1,hi:0,lim:99}];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🧥 Winterjacken-Runde',intro:'Eure Modegeschäfte verkaufen dieselbe Winterjacke. Entscheidet Menge und Preis – das billigste Geschäft verkauft zuerst. Wer macht den größten Gewinn?',min:2,max:4,teams:true,regeln:REGELN},start);
+function start(pl){pl.forEach(function(p){p.geld=START;p.score=0;});G={pl:pl,w:0,ev:NSP.shuffle(EREIGNISSE).slice(0,6),log:[]};woche();}
+function money(c){return NSP.eur(c);}
+function woche(){
+ if(G.w>=6)return fin();var e=G.ev[G.w];G.e=e;G.ent=[];G.i=0;
+ var N=Math.round(36*e.f),lo=4500,hi=11000+e.hi*500;G.N=N;G.lo=lo;G.hi=hi;
+ var h=NSP.board(G.pl,-1,function(p){return money(p.geld);})+'<div class="ereig popin"><div style="font-weight:800;color:var(--mut)">Woche '+(G.w+1)+' von 6</div><h3>'+e.t+'</h3><p style="margin:0;font-size:1.15rem">'+e.d+'</p>'+
+ '<p style="margin:8px 0 0"><b>Kundenschätzung:</b> etwa <b>'+N+'</b> Kunden; Jacken kosten im Markt meist zwischen <b>'+money(lo)+'</b> und <b>'+money(hi)+'</b>.</p></div>'+
+ '<div class="card" style="margin-top:10px"><b>Ablauf:</b> Jedes Team gibt jetzt <u>einzeln</u> Menge und Preis ein. Die anderen schauen weg. <br><br><button class="btn ok" id="go">▶ Erstes Team eingeben lassen</button></div>';
+ app.innerHTML=h;document.getElementById('go').onclick=eingabe;}
+function eingabe(){
+ var p=G.pl[G.i];NSP.cover(p,'Gebt jetzt Bestellmenge und Verkaufspreis ein – die anderen Teams schauen weg!',function(){
+  var e=G.e,max=e.lim,h='<div class="card in popin"><h2 style="margin:0">'+p.av+' '+NSP.esc(p.name)+' – Woche '+(G.w+1)+'</h2><p style="margin:2px 0;color:var(--mut)">'+e.t+' · Kasse: <b>'+money(p.geld)+'</b></p>'+
+  '<label>Wie viele Jacken bestellt ihr? (Einkauf '+money(EK)+' pro Stück, max. '+max+')</label><div class="big" id="vm">12</div><input type="range" id="m" min="0" max="'+Math.min(max,40)+'" value="'+Math.min(12,max)+'" step="1">'+
+  '<label>Verkaufspreis pro Jacke</label><div class="big" id="vp">'+money(7000)+'</div><input type="range" id="p" min="'+EK+'" max="12000" step="250" value="7000">'+
+  '<div class="grid2" style="margin-top:10px"><div class="card" style="background:#f8fafc"><b>Eure Rechnung (wenn alles verkauft wird):</b><br>Einkauf: <span id="k1"></span><br>Fixkosten: '+money(FIX)+'<br>Umsatz: <span id="k2"></span><br><b>Gewinn: <span id="k3"></span></b></div><div class="card" style="background:#fff7e0"><b>Denkt nach:</b><ul style="margin:6px 0 0;padding-left:1.1em"><li>Ist euer Preis höher als die der anderen?</li><li>Kommt die Menge bei dem Preis im Markt an?</li><li>Was kostet Ware, die liegen bleibt?</li></ul></div></div>'+
+  '<div class="row" style="margin-top:12px"><button class="btn ok" id="fertig">✔ Fertig – weitergeben</button></div></div>';
+  app.innerHTML=h;var m=document.getElementById('m'),pr=document.getElementById('p');
+  function upd(){var mm=+m.value,pp=+pr.value;document.getElementById('vm').textContent=mm+' Stück';document.getElementById('vp').textContent=money(pp);
+   document.getElementById('k1').textContent=money(mm*EK);document.getElementById('k2').textContent=money(mm*pp);var g=mm*pp-mm*EK-FIX;var el=document.getElementById('k3');el.textContent=money(g);el.className=g>=0?'pos':'neg';}
+  m.oninput=pr.oninput=upd;upd();
+  document.getElementById('fertig').onclick=function(){G.ent[G.i]={m:+m.value,p:+pr.value};G.i++;if(G.i<G.pl.length){app.innerHTML='<div class="card"><p>Eingabe gespeichert ✅ – bitte weitergeben.</p></div>';setTimeout(eingabe,350);}else auswerten();};
+ },'Eingabe öffnen');}
+function auswerten(){
+ var e=G.e,N=G.N,lo=G.lo,hi=G.hi,order=G.pl.map(function(_,i){return i;}).sort(function(a,b){return G.ent[a].p-G.ent[b].p;}),sold=0,res=[];
+ function D(p){return Math.max(0,Math.round(N*(hi-p)/(hi-lo)));} /* Gesamtnachfrage bei Preis p */
+ var done=0;
+ var groups=[];order.forEach(function(i){var last=groups[groups.length-1];if(last&&G.ent[last[0]].p===G.ent[i].p)last.push(i);else groups.push([i]);});
+ groups.forEach(function(gr){var p=G.ent[gr[0]].p,avail=Math.max(0,D(p)-sold),left=avail;
+  /* Gleichstand: reihum je eine Jacke */
+  var st=gr.map(function(i){return {i:i,rest:G.ent[i].m,v:0};}),prog=true;
+  while(left>0&&prog){prog=false;st.forEach(function(s){if(left>0&&s.rest>0){s.rest--;s.v++;left--;prog=true;}});}
+  st.forEach(function(s){res[s.i]={v:s.v};sold+=s.v;});});
+ var rows='';
+ G.pl.forEach(function(p,i){var en=G.ent[i],v=res[i].v,u=v*en.p,ek=en.m*EK,lag=(en.m-v)*LAGER,g=u-ek-FIX-lag;p.geld+=g;res[i].g=g;p.score=p.geld;
+  rows+='<tr><td>'+p.av+' '+NSP.esc(p.name)+'</td><td>'+en.m+'</td><td>'+money(en.p)+'</td><td>'+v+'</td><td>'+money(u)+'</td><td class="'+(g>=0?'pos':'neg')+'">'+(g>=0?'+':'')+money(g)+'</td></tr>';});
+ var cheapest=G.pl[order[0]].name;
+ var lehre=sold>=D(G.ent[order[0]].p)?'Das billigste Geschäft hat die Nachfrage an sich gezogen.':'';
+ var tipp=G.pl.some(function(p,i){return G.ent[i].m>res[i].v;})?'<li>📦 Wer <b>Ware übrig</b> hat, zahlt Lagerkosten und hat zu viel eingekauft oder den Preis zu hoch angesetzt.</li>':'';
+ tipp+=G.pl.some(function(p,i){return res[i].v===G.ent[i].m&&sold<N;})?'<li>📈 Wer <b>ausverkauft</b> war, hätte vielleicht mehr bestellen oder den Preis erhöhen können.</li>':'';
+ G.w++;
+ app.innerHTML=NSP.board(G.pl,-1,function(p){return money(p.geld);})+'<div class="card popin"><h2 style="margin:0 0 6px">Auswertung Woche '+G.w+' – '+e.t+'</h2><table class="t"><tr><th>Team</th><th>Bestellt</th><th>Preis</th><th>Verkauft</th><th>Umsatz</th><th>Gewinn</th></tr>'+rows+'</table>'+
+ '<p style="margin:10px 0 4px"><b>Im Markt wurden '+sold+' von etwa '+N+' möglichen Kunden bedient.</b> Die Kunden gingen zuerst zu <b>'+NSP.esc(cheapest)+'</b> (billigster Preis).</p><ul style="margin:6px 0">'+tipp+'<li>Gewinn = Umsatz − Einkauf − Fixkosten ('+money(FIX)+') − Lagerkosten ('+money(LAGER)+' je übrig gebliebener Jacke).</li></ul>'+
+ '<button class="btn ok" id="nw">'+(G.w>=6?'Zur Endabrechnung ▶':'Nächste Woche ▶')+'</button></div>';
+ NSP.snd.kasse();document.getElementById('nw').onclick=woche;}
+function fin(){var best=G.pl.slice().sort(function(a,b){return b.geld-a.geld;});
+ NSP.ende(app,G.pl,{fmt:function(p){return money(p.geld);},extra:'<div style="text-align:left;margin-top:12px;background:#f1f5f9;border-radius:14px;padding:12px 16px"><b>Nachdenken im Gespräch:</b><ul><li>Welche Preisstrategie war erfolgreich – billig und viel oder teuer und wenig?</li><li>Wie haben Ereignisse (Streik, Kälteeinbruch …) eure Entscheidung verändert?</li><li>Wann lohnt sich ein höherer Preis? Wann schadet er?</li></ul></div>'});}
+</script></body></html>

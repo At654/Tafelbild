@@ -39,21 +39,60 @@ SPIELE = [
   "Jede Person hat geheime Belege und erzählt den anderen davon. Gemeinsam lösen sie einen Fall: zerbrochenes Pesto (Wareneingang), Kaffee-Differenz (Inventur) oder falsche Rechnung (Rabatt und Skonto).",
   "LF 7 M 1–3 (Wareneingang, Mängelrüge) · LF 8 M 2 (Inventurdifferenzen) · LF 3 M 15 / LF 6 M 6 (Rabatt, Skonto, Rechnung prüfen)."),
 ]
+SPIELE2 = [
+ ("N12", "🏷️", "Rabatt-Klingel (LF 3 M 15)", "LF3_M15_Rabatt-Klingel.html", "Rabatt-Klingel (2–4 Spieler, mit Klingel-Ton)",
+  "Wie Kassen-Klingel, aber die Karten zeigen Rabatt-Aufgaben (z. B. „10 % von 50 €“). Klingle, wenn alle sichtbaren Rabatte zusammen genau den Zielbetrag ergeben.",
+  "LF 3 Modul 15 (Rabatt, Skonto, Prozentrechnung)."),
+ ("N13", "🛑", "Einwand-Stopp (LF 2 M 11)", "LF2_M11_Einwand-Stopp.html", "Einwand-Stopp (2–4 Spieler, mit Klingel-Ton)",
+  "Ein Kunde bringt einen Einwand (zu teuer, überlege noch, woanders billiger …). Klingle, wenn die Antwort des Verkäufers falsch ist. 22 Beispiele mit besseren Formulierungen.",
+  "LF 2 Modul 11 (Kundeneinwände, Preisargumentation)."),
+ ("N14", "👀", "Lager-Dobble (LF 7 M 6–9)", "LF7_M6-9_Lager-Dobble.html", "Lager-Dobble (2–4 Spieler)",
+  "Dobble mit 31 Begriffen rund um Lager und Bestand: Meldebestand, FIFO, Inventur, Palette, Retoure …",
+  "LF 7 Module 6–9 (Lager, Bestand, Inventur)."),
+ ("N15", "🎲", "Zuschlags-Kniffel (LF 9 M 4–5)", "LF9_M4-5_Zuschlags-Kniffel.html", "Zuschlags-Kniffel (1–4 Spieler)",
+  "Der Würfelwurf bestimmt den Bezugspreis. Dann kalkulieren: Handlungskosten, Gewinn, Barverkaufspreis, Kalkulationsfaktor, Handelsspanne, Bruttopreis.",
+  "LF 9 Module 4–5 (Kalkulation mit Zuschlägen)."),
+ ("N16", "📬", "Reklamations-Lauf (LF 10 M 3–5)", "LF10_M3-5_Reklamations-Lauf.html", "Reklamations-Lauf (2–4 Teams, auch gegen den Computer)",
+  "Brettspiel mit 24 Fragen zu Kundengespräch, Mängeln und Gewährleistung, Kulanz und Umtausch, Rechten und Fristen.",
+  "LF 10 Module 3–5 (Reklamation, Umtausch, Gewährleistung)."),
+ ("N17", "🏥", "Sozialversicherungs-Lauf (WiSo 2)", "WiSo2_M1-6_Sozialversicherungs-Lauf.html", "Sozialversicherungs-Lauf (2–4 Teams, auch gegen den Computer)",
+  "Brettspiel mit 24 Fragen zu den fünf Versicherungszweigen, Beiträgen, Lohnabrechnung und Leistungen im Ernstfall.",
+  "WiSo 2 Module 1–6 (Sozialversicherung, Lohnabrechnung)."),
+ ("N18", "🃏", "Regalzonen-Mau-Mau (LF 4 M 8)", "LF4_M8_Regalzonen-Mau-Mau.html", "Regalzonen-Mau-Mau (1–4 Spieler, auch gegen den Computer)",
+  "Mau-Mau, bei dem die Farbe die Regalzone ist: Reckzone, Sichtzone, Greifzone, Bückzone und Kassenzone. Wer weiß, wohin die Ware gehört?",
+  "LF 4 Modul 8 (Warenplatzierung, Regalzonen)."),
+ ("N19", "🧥", "Winterjacken-Runde (LF 9 M 7)", "LF9_M7_Winterjacken-Runde.html", "Winterjacken-Runde (2–4 Teams)",
+  "Wie die Handels-Runde, aber mit der Winterjacke „Polar“: Einkauf 30 €, Fixkosten 150 €. Wer findet den besten Verkaufspreis?",
+  "LF 9 Modul 7 (Preisgestaltung, Preispolitik, Gewinn)."),
+ ("N20", "🃏", "Quartett Verkaufsraum (LF 4)", "LF4_M1-11_Quartett-Verkaufsraum.html", "Quartett Verkaufsraum (2–4 Spieler, auch gegen den Computer)",
+  "8 Quartette zu Sinnen, Schaufenster, Verkaufsformen, Zonen, Warenträgern, Regalzonen, Platzierung und Preisauszeichnung.",
+  "LF 4 Module 1–11 (Verkaufsraum, Warenpräsentation)."),
+ ("N21", "🔨", "Bezugs-Auktion (LF 6 M 7–8)", "LF6_M7-8_Bezugs-Auktion.html", "Bezugs-Auktion (2–4 Teams, auch gegen den Computer)",
+  "Fallende Preise wie bei der Schnäppchenjagd – aber jedes Los hat Bezugskosten (Fracht, Verpackung). Wer rechnet den Bezugspreis richtig?",
+  "LF 6 Module 7–8 (Bezugskosten, Bezugspreis)."),
+ ("N22", "🕵️", "Reklamations-Detektiv (LF 10 M 4–5)", "LF10_M4-5_Reklamations-Detektiv.html", "Reklamations-Detektiv (2–4 Personen, Teamspiel)",
+  "Drei Fälle: stumme Kopfhörer (Gewährleistung, Beweislastumkehr), Pullover-Umtausch (Kulanz), zerkratzter Toaster (Minderung).",
+  "LF 10 Module 4–5 (Gewährleistung, Kulanz, Minderung)."),
+]
 up = R / "uebersicht_daten.js"; raw = up.read_text(encoding="utf-8")
 U = json.loads(raw[raw.index("=") + 1:].strip().rstrip(";"))
 now = int(time.time())
-mods = []
-for mid, ic, title, f, label, blurb, fit in SPIELE:
-    assert (R / D / f).exists(), f
-    mods.append({"id": mid, "label": ic, "title": title, "blurb": blurb,
-                 "mats": [{"u": D + f, "label": label, "t": "web", "lang": [], "mt": now, "c": "lernspiel"}], "fit": fit})
+def bau(liste):
+    out = []
+    for mid, ic, title, f, label, blurb, fit in liste:
+        assert (R / D / f).exists(), f
+        out.append({"id": mid, "label": ic, "title": title, "blurb": blurb,
+                    "mats": [{"u": D + f, "label": label, "t": "web", "lang": [], "mt": now, "c": "lernspiel"}], "fit": fit})
+    return out
+mods = bau(SPIELE); mods2 = bau(SPIELE2)
 grp = {"id": "NEUSP", "icon": "🧪", "tag": "Neu · Test", "name": "Neue Spiele zum Testen",
        "desc": "Brett- und Kartenspiele zum Ausprobieren (nur Deutsch): Klingel-Spiele, Würfel-, Karten- und Brettspiele für die Klasse. Gespielt wird zu zweit bis zu viert an einem Gerät, mehrere auch gegen den Computer.",
        "gruen": 1,
-       "sections": [{"id": "NEUSP", "icon": "", "name": "Neue Spiele zum Testen", "desc": "Spiele zum Testen – Rückmeldung an die Lehrerin.", "extras": [], "modules": mods}]}
+       "sections": [{"id": "NEUSP", "icon": "", "name": "Grundspiele (für viele Themen)", "desc": "Spiele zum Testen – Rückmeldung an die Lehrerin.", "extras": [], "modules": mods},
+                    {"id": "NEUSP2", "icon": "", "name": "Passend zu einem Modul oder Lernfeld", "desc": "Zu jedem Grundspiel eine Variante für ein bestimmtes Modul oder Lernfeld.", "extras": [], "modules": mods2}]}
 U["groups"] = [g for g in U["groups"] if g["id"] != "NEUSP"]
 i = next(k for k, g in enumerate(U["groups"]) if g["id"] == "SPIELE")
 U["groups"].insert(i + 1, grp)
 U["built"] = datetime.date.today().isoformat()
 up.write_text("window.UEB=" + json.dumps(U, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-print("eingetragen:", len(mods), "Spiele")
+print("eingetragen:", len(mods)+len(mods2), "Spiele")
