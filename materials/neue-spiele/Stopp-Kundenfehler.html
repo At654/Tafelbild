@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stopp, Kundenfehler! (wie Halli Galli)</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.szene{background:#fff;border-radius:22px;border:3px solid var(--line);padding:18px 22px;text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.szene .sit{color:var(--mut);font-weight:700;font-size:1rem}
+.szene .satz{font-size:1.9rem;font-weight:800;line-height:1.25}
+.szene .satz.klein{font-size:1.6rem}
+.zeit{height:12px;background:#dbe2ee;border-radius:9px;overflow:hidden;margin:8px 0}.zeit i{display:block;height:100%;background:var(--gold);width:100%}
+.klingeln{display:grid;gap:10px;margin-top:10px}
+.kl{border:0;border-radius:20px;min-height:120px;background:var(--pc);color:#fff;font:inherit;font-weight:900;font-size:1.2rem;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none}
+.kl:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.kl .b{font-size:2.6rem;line-height:1}.kl small{font-weight:600;opacity:.92}
+.kl:disabled{filter:grayscale(.85);opacity:.55}
+.res{margin-top:8px;border-radius:16px;padding:14px 18px;font-size:1.15rem}
+.res.ok{background:#dcfce7;border:2px solid var(--ok)}.res.bad{background:#fee2e2;border:2px solid var(--bad)}.res.neutral{background:#e0e7ff;border:2px solid var(--ac)}
+.res b.r{color:var(--ok)}.res s{color:var(--bad)}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🛑 Stopp, Kundenfehler!','LF 2 · Verkaufsgespräch');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Auf dem Bildschirm steht ein <b>Satz aus einem Verkaufsgespräch</b>. Lies mit!',
+ 'Steckt in dem Satz ein <b>Fehler</b> (so sollte eine Verkäuferin / ein Verkäufer <u>nicht</u> sprechen oder handeln), klingelst du <b>so schnell wie möglich</b> 🔔.',
+ 'Erste richtige Klingel: <b>+2 Punkte</b>. Danach wird der Fehler erklärt und die bessere Formulierung gezeigt.',
+ 'Klingelst du bei einem <b>richtigen</b> Satz: <b>−2 Punkte</b> und 3 Sekunden Sperre.',
+ 'Klingelt niemand, obwohl es ein Fehler war, bekommt keiner Punkte – die Lösung wird trotzdem gezeigt.',
+ 'Nach 20 Sätzen gewinnt, wer die meisten Punkte hat.',
+ 'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Stopp, Kundenfehler!',REGELN);};
+/* [Situation, Satz, istFehler, Erklärung, bessere Formulierung] */
+var S=[
+['Begrüßung','„Na, kann ich dir helfen?“',1,'Zu locker und eine Ja/Nein-Frage: Kunden antworten oft „Nein, ich schau nur.“ Außerdem wird gesiezt, solange der Kunde nichts anderes sagt.','„Guten Tag! Wie kann ich Ihnen helfen?“'],
+['Begrüßung','„Guten Tag, willkommen bei uns! Wie kann ich Ihnen helfen?“',0,'Freundlicher Blickkontakt, Gruß und eine offene Frage – so ist es richtig.',''],
+['Begrüßung','„Ich bin gleich bei Ihnen, ich muss nur noch kurz die Kasse zählen.“ (Kunde wartet 5 Minuten, der Verkäufer sagt nichts mehr)',1,'Wartende Kunden müssen wahrgenommen werden: Blickkontakt und ein kurzer Gruß oder „Ich bin sofort für Sie da“ – und dann auch wirklich kommen.','Kurz Blickkontakt aufnehmen, grüßen und sagen, wie lange es dauert.'],
+['Bedarfsermittlung','„Brauchen Sie ein Handy?“',1,'Eine geschlossene Frage („ja/nein“) bringt kaum Informationen über die Wünsche des Kunden.','„Wofür möchten Sie das Handy hauptsächlich nutzen?“'],
+['Bedarfsermittlung','„Wofür brauchen Sie die Jacke – eher für den Alltag oder zum Wandern?“',0,'Offene Frage mit zwei Beispielen: Der Kunde erzählt von seinem Bedarf.',''],
+['Bedarfsermittlung','„Ich zeige Ihnen mal unser teuerstes Modell, das ist das beste.“ (ohne vorher zu fragen)',1,'Erst den Bedarf ermitteln, dann Ware zeigen. Sonst passt das Angebot oft nicht zum Budget oder zu den Wünschen.','„Welchen Preisrahmen haben Sie sich vorgestellt?“'],
+['Bedarfsermittlung','„Für wen ist das Geschenk, und wie viel möchten Sie ungefähr ausgeben?“',0,'Zwei wichtige Informationen: Anlass/Person und Preisrahmen.',''],
+['Warenvorlage','Der Verkäufer legt dem Kunden gleich zehn verschiedene Pullover auf den Tisch.',1,'Zu viel Auswahl überfordert. Besser zwei bis drei passende Stücke zeigen.','Zwei bis drei passende Pullover vorlegen und den Kunden wählen lassen.'],
+['Warenvorlage','„Fühlen Sie mal, wie weich der Stoff ist.“ (Kunde nimmt den Pullover in die Hand)',0,'Den Kunden mit mehreren Sinnen einbeziehen – anfassen, ausprobieren – erhöht die Kaufbereitschaft.',''],
+['Warenvorlage','„Das Gerät hat einen 2000-Watt-Motor mit Turbo-Modus.“ (ohne zu sagen, was der Kunde davon hat)',1,'Eine Eigenschaft allein überzeugt nicht. Besser: Eigenschaft + Vorteil für den Kunden (Nutzenargument).','„Der 2000-Watt-Motor saugt auch Tierhaare gründlich auf – so sparen Sie Zeit beim Putzen.“'],
+['Argumentation','„Dieser Staubsauger ist leise. Das bedeutet: Sie können auch abends saugen, ohne die Nachbarn zu stören.“',0,'Eigenschaft + Vorteil: ein richtiges Verkaufsargument.',''],
+['Argumentation','„Das ist doch das Beste vom Besten, glauben Sie mir!“',1,'Leere Behauptungen ohne Begründung überzeugen nicht. Sachlich argumentieren und am Bedarf des Kunden anknüpfen.','„Das Gerät hat Testsiegel X – und passt zu Ihrem Wunsch nach einem leichten Modell.“'],
+['Argumentation','„Das Konkurrenzgeschäft verkauft nur Schrott.“',1,'Über Mitbewerber schlecht reden wirkt unprofessionell. Eigene Stärken betonen.','„Bei uns bekommen Sie zusätzlich eine kostenlose Beratung und 2 Jahre Garantie.“'],
+['Preisnennung','„Das kostet leider 89 Euro.“',1,'„Leider“ klingt, als sei der Preis schlecht. Nutzen vor und nach dem Preis nennen („Sandwich-Methode“).','„Das hochwertige Modell mit Garantie kostet 89 Euro – dafür halten Sie lange Freude daran.“'],
+['Preisnennung','„Sie erhalten dieses Modell für 89 Euro – inklusive zwei Jahren Garantie und kostenloser Lieferung.“',0,'Preis mit Nutzen verpackt: der Kunde sieht, was er für sein Geld bekommt.',''],
+['Preisnennung','Der Verkäufer murmelt den Preis, ohne den Kunden anzusehen.',1,'Den Preis selbstbewusst, deutlich und mit Blickkontakt nennen. Unsicherheit wirkt wie „der Preis ist zu hoch“.','Preis klar nennen, Blickkontakt halten, dann kurz Pause lassen.'],
+['Einwandbehandlung','Kunde: „Das ist mir zu teuer.“ Verkäufer: „Billiger geht es nicht, das ist der Preis.“',1,'Einwände ernst nehmen und Verständnis zeigen, dann den Nutzen oder Alternativen nennen. Nicht abblocken.','„Ich verstehe, der Preis ist Ihnen wichtig. Das günstigere Modell hat eine kürzere Garantie – darf ich Ihnen beide zeigen?“'],
+['Einwandbehandlung','Kunde: „Das ist mir zu teuer.“ Verkäufer: „Ich verstehe. Darf ich fragen, mit welchem Preis Sie gerechnet hatten? Dann suche ich passende Modelle heraus.“',0,'Verständnis zeigen und per Frage zum Preisrahmen zurückführen – genau richtig.',''],
+['Einwandbehandlung','Kunde: „Ich überlege es mir noch.“ Verkäufer: „Wie Sie wollen, tschüss.“',1,'Den Kunden nicht einfach gehen lassen: nach offenen Fragen fragen, Visitenkarte/Reservierung anbieten und freundlich verabschieden.','„Gern! Welche Frage ist noch offen? Ich lege Ihnen das Modell auch bis morgen zurück.“'],
+['Einwandbehandlung','Kunde: „Ich brauche das gar nicht.“ Verkäufer: „Doch, brauchen Sie.“',1,'Kunden nicht widersprechen oder belehren. Nachfragen, was ihm wichtig ist.','„Was wäre Ihnen bei so einem Gerät denn besonders wichtig?“'],
+['Zusatzverkauf','„Dazu passen noch diese Ersatzakkus – viele Kunden nehmen sie gleich mit, damit der Akku nie leer wird.“',0,'Ergänzungsartikel (Zusatzverkauf) mit Nutzen anbieten – nach dem Kauf der Hauptware.',''],
+['Zusatzverkauf','„Brauchen Sie sonst noch was? Nein? Dann kostet das alles zusammen 20 Euro.“',1,'„Sonst noch was?“ ist eine geschlossene Frage und klingt gelangweilt. Besser einen konkreten Zusatzartikel mit Nutzen anbieten.','„Passend zur Kamera haben wir eine Schutztasche – damit sie auf Reisen nichts abbekommt.“'],
+['Zusatzverkauf','Der Verkäufer drängt: „Das nehmen Sie jetzt noch dazu, sonst bereuen Sie es!“',1,'Kein Druck: Zusatzartikel anbieten und dem Kunden Zeit zur Entscheidung lassen.','„Möchten Sie sich die passende Tasche einmal ansehen?“'],
+['Kassieren','„Das macht 24,50 Euro.“ – „Hier sind 50 Euro.“ – „Danke“ (der Verkäufer steckt das Geld sofort in die Kasse und gibt Wechselgeld, ohne den Betrag zu nennen.)',1,'Beim Bezahlen den erhaltenen Betrag laut nennen („Aus 50 Euro“) und Wechselgeld laut zurückzählen. So gibt es keine Streitigkeiten.','„Aus 50 Euro. Von 24,50 Euro: 50 Cent sind 25, dann 5 Euro sind 30, dann 20 Euro sind 50 Euro – stimmt so?“'],
+['Kassieren','„Aus 50 Euro. Ich zähle Ihnen 25,50 Euro zurück.“',0,'Betrag nennen und Wechselgeld laut zurückzählen – sicher und transparent.',''],
+['Verabschiedung','„Tschüss, bis irgendwann!“',1,'Zu salopp. Freundlich verabschieden, Dank aussprechen und zum Wiederkommen einladen.','„Vielen Dank für Ihren Einkauf! Auf Wiedersehen und einen schönen Tag.“'],
+['Verabschiedung','„Vielen Dank für Ihren Einkauf, viel Freude mit dem Gerät! Auf Wiedersehen.“',0,'Dank, ein positiver Wunsch und Verabschiedung – so bleibt der Kunde in guter Erinnerung.',''],
+['Reklamation','Kunde (verärgert): „Das Gerät ist kaputt!“ Verkäufer: „Das haben Sie bestimmt falsch benutzt.“',1,'Dem Kunden keine Schuld zuweisen. Ruhig bleiben, zuhören, Verständnis zeigen und sachlich klären.','„Das tut mir leid. Erzählen Sie mir bitte, was passiert ist.“'],
+['Reklamation','Kunde (verärgert): „Das Gerät ist kaputt!“ Verkäufer: „Das tut mir leid. Zeigen Sie es mir bitte kurz – und haben Sie den Kassenbon dabei?“',0,'Verständnis zeigen, zuhören und den Kaufbeleg zur Prüfung erbitten – professionell.',''],
+['Reklamation','„Dafür bin ich nicht zuständig, gehen Sie zur Info.“ (Kunde wird allein stehen gelassen)',1,'Auch wenn man nicht zuständig ist: Kunden nicht abwimmeln, sondern selbst weiterhelfen oder den Kollegen holen.','„Ich hole gern jemanden, der Ihnen dabei hilft – einen Moment bitte.“'],
+['Telefon','„Ja?“ (Verkäufer nimmt das Telefon ab, ohne Namen oder Firma)',1,'Am Telefon immer mit Firma, Namen und Gruß melden.','„Modehaus Nordlicht, Sie sprechen mit Lena Meyer, guten Tag!“'],
+['Sprache','Der Verkäufer sagt zum älteren Kunden: „Okay, safe, das Teil geht klar, Digga.“',1,'Umgangs- und Jugendsprache passen nicht zum Kundengespräch. Höflich und verständlich sprechen.','„Sehr gern, das Modell können Sie sofort mitnehmen.“'],
+['Sprache','Der Verkäufer erklärt: „Das Gerät hat ein OLED-Display mit HDR10-Dolby-Vision-Kompatibilität.“ (Kunde sieht ratlos aus)',1,'Fachwörter verstehen Kunden oft nicht. In einfacher Sprache erklären, was sie davon haben.','„Das Bild hat besonders satte Farben und tiefes Schwarz – auch bei Filmen im Dunkeln.“'],
+['Körpersprache','Der Verkäufer steht mit verschränkten Armen und schaut auf sein Handy, während der Kunde sucht.',1,'Verschränkte Arme und Handy wirken desinteressiert. Offene Haltung, aufmerksamer Blick.','Aufmerksam in Kundennähe stehen, offene Haltung, Blickkontakt suchen.'],
+['Körpersprache','Die Verkäuferin lächelt, steht offen zum Kunden und hört aufmerksam zu.',0,'Offene Körperhaltung und Interesse zeigen – genau richtig.',''],
+['Beratung','„Ich kenne mich damit nicht so aus, nehmen Sie einfach irgendeins.“',1,'Wenn man etwas nicht weiß: ehrlich sagen, dass man nachfragt, und sich Wissen holen (Kollege, Beschreibung).','„Das schaue ich gern für Sie nach – einen Moment bitte.“'],
+['Beratung','„Das weiß ich gerade nicht genau. Ich frage kurz meinen Kollegen aus der Abteilung und komme gleich zurück.“',0,'Ehrlichkeit statt Raten – das schafft Vertrauen.',''],
+['Beratung','„Das ist ein Sonderangebot, nur noch heute!“ (Es gilt noch eine Woche.)',1,'Falsche Angaben sind unlauter und können rechtliche Folgen haben (Irreführung). Immer bei der Wahrheit bleiben.','„Das Angebot gilt noch bis nächsten Samstag.“'],
+['Schlussphase','Der Kunde sagt: „Ich nehme das.“ Der Verkäufer redet weitere zehn Minuten über andere Modelle.',1,'Sagt der Kunde Ja, den Kauf direkt abschließen („Kaufsignale“ nicht zerreden).','„Sehr gern! Dann gehen wir zusammen zur Kasse.“']
+];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🛑 Stopp, Kundenfehler!',intro:'Klingle, wenn im Verkaufsgespräch ein <b>Fehler</b> steckt – aber nur dann!',min:2,max:4,bots:false,regeln:REGELN,
+ optionen:[{id:'zeit',label:'Zeit zum Lesen',def:14,werte:[[20,'Lang (20 s)'],[14,'Mittel (14 s)'],[9,'Kurz (9 s)']]}]},start);
+function start(pl,o){
+ var fehler=NSP.shuffle(S.filter(function(s){return s[2];})).slice(0,12),ok=NSP.shuffle(S.filter(function(s){return !s[2];})).slice(0,8);
+ G={pl:pl,deck:NSP.shuffle(fehler.concat(ok)),i:-1,zeit:+o.zeit,lock:pl.map(function(){return 0;}),open:false,t:null,n:20};
+ var h='<div id="sb"></div><div class="zeit"><i id="zb"></i></div><div class="szene" id="sz"></div><div id="res"></div><div class="klingeln" style="grid-template-columns:repeat('+(pl.length<=2?2:pl.length)+',minmax(0,1fr))">';
+ pl.forEach(function(p,i){h+='<button class="kl pc'+i+'" id="k'+i+'"><span class="b">🔔</span>'+NSP.esc(p.name)+'<small>Fehler! (Taste '+'AFJL'[i]+')</small></button>';});
+ app.innerHTML=h+'</div>';
+ pl.forEach(function(p,i){document.getElementById('k'+i).addEventListener('pointerdown',function(e){e.preventDefault();ring(i);});});
+ document.addEventListener('keydown',function(e){var i='afjl'.indexOf(e.key.toLowerCase());if(i>-1&&i<G.pl.length&&!G.over)ring(i);});
+ nextQ();
+}
+function sb(){document.getElementById('sb').innerHTML=NSP.board(G.pl,-1);}
+function nextQ(){
+ G.i++;if(G.i>=G.n)return finish();
+ var s=G.deck[G.i];G.open=true;G.winner=-1;
+ document.getElementById('res').innerHTML='';
+ document.getElementById('sz').innerHTML='<div class="sit">Satz '+(G.i+1)+' von '+G.n+' · '+s[0]+'</div><div class="satz'+(s[1].length>90?' klein':'')+'">'+NSP.esc(s[1])+'</div>';
+ sb();var bar=document.getElementById('zb');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition='width '+G.zeit+'s linear';bar.style.width='0%';
+ clearTimeout(G.t);G.t=setTimeout(timeout,G.zeit*1000);
+ G.pl.forEach(function(p,i){document.getElementById('k'+i).disabled=false;});G.lock=G.pl.map(function(){return 0;});
+}
+function ring(i){
+ if(G.over||!G.open||G.lock[i]>Date.now())return;
+ NSP.snd.klingel();var s=G.deck[G.i];
+ if(s[2]){G.open=false;clearTimeout(G.t);G.pl[i].score+=2;NSP.snd.ok();show(i,s,'ok','✅ '+NSP.esc(G.pl[i].name)+' hat den Fehler gefunden! <b>+2</b>');}
+ else{G.pl[i].score=Math.max(0,G.pl[i].score-2);G.lock[i]=Date.now()+3000;var b=document.getElementById('k'+i);b.disabled=true;setTimeout(function(){b.disabled=false;},3000);
+  setTimeout(NSP.snd.fail,250);NSP.toast('❌ '+NSP.esc(G.pl[i].name)+': Hier ist gar kein Fehler! −2');sb();}
+}
+function timeout(){if(!G.open)return;G.open=false;var s=G.deck[G.i];if(s[2]){NSP.snd.fail();show(-1,s,'neutral','⏰ Niemand hat geklingelt – hier war ein Fehler!');}else{NSP.snd.ok();show(-1,s,'ok','👍 Richtig: kein Fehler, kein Klingeln nötig.');}}
+function show(i,s,cls,kopf){
+ sb();
+ document.getElementById('res').innerHTML='<div class="res '+cls+' popin">'+kopf+'<br><br>'+(s[2]?'<b>Warum ist das ein Fehler?</b> '+NSP.esc(s[3])+'<br><br><b class="r">Besser:</b> '+NSP.esc(s[4]):'<b>Warum ist das gut?</b> '+NSP.esc(s[3]))+'<div style="margin-top:12px"><button class="btn" id="weiter">'+(G.i+1>=G.n?'Zur Auswertung ▶':'Nächster Satz ▶')+'</button></div></div>';
+ document.getElementById('weiter').onclick=nextQ;
+}
+function finish(){G.over=true;NSP.ende(app,G.pl,{einheit:' P.'});}
+</script></body></html>

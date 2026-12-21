@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kassen-Klingel (wie Halli Galli)</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.tisch{display:grid;gap:10px;margin:8px 0}
+.slot{flex-direction:row!important;flex-wrap:wrap;gap:6px;background:#fff;border:3px dashed var(--pc);border-radius:16px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;position:relative}
+.slot small{position:absolute;top:4px;left:8px;font-weight:800;color:var(--pc)}
+.geld{display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 3px 8px rgba(0,0,0,.25);animation:pop .3s}
+.schein{width:128px;height:70px;border-radius:8px;font-size:1.7rem;border:3px solid rgba(255,255,255,.55)}
+.muenze{width:84px;height:84px;border-radius:50%;font-size:1.35rem;border:6px solid #d4a017}
+.mu2{background:radial-gradient(circle,#c0c7d1 55%,#d4a017 56%)!important;color:#3a3f48;text-shadow:none}
+.mu1{background:radial-gradient(circle,#d4a017 55%,#c0c7d1 56%)!important;color:#3a3f48;text-shadow:none}
+.mu05{background:#e0a526;color:#3a3f48;text-shadow:none;border-color:#b8860b}
+.s5{background:linear-gradient(135deg,#7b8794,#a0abb8)}.s10{background:linear-gradient(135deg,#c0262d,#e5575d)}.s20{background:linear-gradient(135deg,#1d4ed8,#4f83f0)}.s50{background:linear-gradient(135deg,#d97706,#f3a53b)}
+.summe{font-size:1.5rem;font-weight:900;text-align:center;margin:4px 0;min-height:2rem}
+.ziel{background:#14213d;color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;text-align:center;font-size:1.25rem}
+.bar{height:10px;background:#dbe2ee;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.klingeln{display:grid;gap:10px;margin-top:10px}
+.kl{border:0;border-radius:20px;min-height:130px;background:var(--pc);color:#fff;font:inherit;font-weight:900;font-size:1.25rem;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none}
+.kl:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.kl .b{font-size:3rem;line-height:1}.kl small{font-weight:600;opacity:.9}
+.kl:disabled{filter:grayscale(.85);opacity:.55}
+.kl.bot{opacity:.8}
+.rw{font-size:1.15rem;font-weight:800;text-align:center;min-height:1.6rem}
+.rw.ok{color:var(--ok)}.rw.bad{color:var(--bad)}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🔔 Kassen-Klingel','LF 3 · Kasse · Mathe Rechnen mit Geld');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Reihum wird für jeden Spieler eine <b>Geld-Karte</b> aufgedeckt. Sichtbar ist immer die <b>oberste Karte jedes Spielers</b> (bei 2 Spielern die obersten <b>zwei</b>).',
+ 'Ergeben alle sichtbaren Karten <b>zusammen genau den Zielbetrag</b> (z. B. 10 €), klingelst du <b>so schnell wie möglich</b> mit deiner Klingel 🔔.',
+ 'Richtig geklingelt: Du bekommst <b>alle sichtbaren Karten</b> als Punkte.',
+ 'Falsch geklingelt (die Summe stimmt nicht): <b>−2 Punkte</b> und deine Klingel ist 3 Sekunden gesperrt.',
+ 'Nach 40 aufgedeckten Karten ist das Spiel aus. Wer die meisten Punkte hat, gewinnt.',
+ 'Tipp für Einsteiger: Schalte die <b>Rechenhilfe</b> an, dann siehst du die laufende Summe.',
+ 'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Kassen-Klingel',REGELN);};
+var app=document.getElementById('app');
+var SETS={1000:[50,100,200,500],2000:[100,200,500,1000],5000:[200,500,1000,2000]}; /* ohne die Zielkarte selbst, damit immer addiert werden muss */
+var G;
+NSP.setup(app,{titel:'🔔 Kassen-Klingel',intro:'Wie bei Halli Galli – nur mit Geld! Klingle, sobald das Geld auf dem Tisch genau den Zielbetrag ergibt.',min:2,max:4,bots:true,defBots:[0,0,1,1],regeln:REGELN,
+ optionen:[{id:'ziel',label:'Zielbetrag',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]},
+  {id:'tempo',label:'Tempo',def:3000,werte:[[4500,'Langsam'],[3000,'Mittel'],[2000,'Schnell']]},
+  {id:'hilfe',label:'Rechenhilfe (laufende Summe zeigen)',def:0,werte:[[0,'Aus'],[1,'An']]},
+  {id:'comp',label:'Computer-Gegner',def:1500,werte:[[2600,'Gemütlich'],[1700,'Fit'],[1000,'Blitzschnell']]}]},start);
+function start(pl,o){
+ G={pl:pl,ziel:+o.ziel,tempo:+o.tempo,hilfe:+o.hilfe,comp:+o.comp,top:pl.map(function(){return [];}),show:pl.length===2?2:1,cur:0,n:0,max:40,hit:false,lock:pl.map(function(){return 0;}),timer:null,pause:false,btimers:[]};
+ build();next(900);
+}
+function cardsHtml(v){var e=v/100,cls;
+ if(v<500){cls='geld muenze '+(v===50?'mu05':v===100?'mu1':'mu2');return '<div class="'+cls+'">'+(v===50?'50 ct':e+' €')+'</div>';}
+ return '<div class="geld schein s'+e+'">'+e+' €</div>';}
+function build(){
+ var n=G.pl.length,h='<div class="ziel">Ziel: genau '+NSP.eur(G.ziel)+' auf dem Tisch</div><div class="bar"><i id="bar"></i></div><div id="sb"></div>';
+ h+='<div class="tisch" style="grid-template-columns:repeat('+(n<=2?2:n===3?3:4)+',minmax(0,1fr))" id="tisch">';
+ G.pl.forEach(function(p,i){h+='<div class="slot pc'+i+'" id="sl'+i+'"><small>'+p.av+' '+NSP.esc(p.name)+'</small><span style="color:#aab;font-size:2rem">🂠</span></div>';});
+ h+='</div><div class="summe" id="sum"></div><div class="rw" id="rw"></div><div class="klingeln" style="grid-template-columns:repeat('+(n<=2?2:n===3?3:4)+',minmax(0,1fr))">';
+ G.pl.forEach(function(p,i){h+='<button class="kl pc'+i+(p.bot?' bot':'')+'" id="k'+i+'" '+(p.bot?'disabled':'')+'><span class="b">🔔</span>'+NSP.esc(p.name)+'<small>'+(p.bot?'Computer':'Taste '+'AFJL'[i])+'</small></button>';});
+ h+='</div>';app.innerHTML=h;
+ G.pl.forEach(function(p,i){if(!p.bot){var b=document.getElementById('k'+i);b.addEventListener('pointerdown',function(e){e.preventDefault();ring(i);});}});
+ sb();
+}
+document.addEventListener('keydown',function(e){if(!G||G.over)return;var i='afjl'.indexOf(e.key.toLowerCase());if(i>-1&&i<G.pl.length&&!G.pl[i].bot){e.preventDefault();ring(i);}});
+function sb(){document.getElementById('sb').innerHTML=NSP.board(G.pl,-1);document.getElementById('bar').style.width=(G.n/G.max*100)+'%';}
+function sum(){return G.top.reduce(function(s,a){return s+a.reduce(function(x,y){return x+y;},0);},0);}
+function nCards(){return G.top.reduce(function(s,a){return s+a.length;},0);}
+function next(ms){clearTimeout(G.timer);G.timer=setTimeout(flip,ms||G.tempo);}
+function flip(){
+ if(G.over)return;
+ if(G.n>=G.max)return finish();
+ var i=G.cur,keep=G.top[i].slice(-(G.show-1)).slice(G.show-1?0:0),others=0,seen=0;
+ if(G.show===1)keep=[];
+ G.top.forEach(function(a,k){var arr=(k===i)?keep:a;arr.forEach(function(v){others+=v;seen++;});});
+ var set=SETS[G.ziel],need=G.ziel-others,v;
+ if(seen>=1&&need>0&&set.indexOf(need)>-1&&Math.random()<.42)v=need;
+ else{var c=set.slice();if(seen>=1)c=c.filter(function(x){return others+x!==G.ziel;});
+  var w=[];c.forEach(function(x,j){for(var q=0;q<(c.length-j);q++)w.push(x);});v=NSP.pick(w);}
+ G.top[i]=keep.concat([v]);G.n++;G.cur=(G.cur+1)%G.pl.length;
+ var sl=document.getElementById('sl'+i);sl.innerHTML='<small>'+G.pl[i].av+' '+NSP.esc(G.pl[i].name)+'</small>'+G.top[i].map(cardsHtml).join('');NSP.snd.tick();
+ var s=sum();G.hit=(s===G.ziel&&nCards()>=2);G.missed=false;
+ document.getElementById('sum').innerHTML=G.hilfe?'Summe: <b>'+NSP.eur(s)+'</b>':'';
+ sb();
+ if(G.hit){G.hitAt=Date.now();G.pl.forEach(function(p,k){if(p.bot){var t=setTimeout(function(){ring(k);},G.comp+Math.random()*1300);G.btimers.push(t);}});}
+ next();
+}
+function clearBots(){G.btimers.forEach(clearTimeout);G.btimers=[];}
+function ring(i){
+ if(G.over||G.pause)return;var now=Date.now();if(G.lock[i]>now)return;
+ NSP.snd.klingel();var kb=document.getElementById('k'+i);kb.classList.remove('shake');void kb.offsetWidth;
+ var rw=document.getElementById('rw');
+ if(G.hit){
+  G.pause=true;clearBots();clearTimeout(G.timer);
+  var cards=[].concat.apply([],G.top),text=cards.map(function(v){return v<100?'50 ct':(v/100)+' €';}).join(' + ')+' = '+NSP.eur(G.ziel);
+  G.pl[i].score+=cards.length;rw.className='rw ok';rw.innerHTML='✅ '+NSP.esc(G.pl[i].name)+' hat die Summe! '+text+' → +'+cards.length+' Punkte';NSP.snd.ok();
+  G.hit=false;G.top=G.top.map(function(){return [];});
+  setTimeout(function(){G.pl.forEach(function(p,k){var s=document.getElementById('sl'+k);s.innerHTML='<small>'+p.av+' '+NSP.esc(p.name)+'</small><span style="color:#aab;font-size:2rem">🂠</span>';});
+   document.getElementById('sum').innerHTML='';G.pause=false;sb();next(1200);},3200);
+  G.cur=(i+1)%G.pl.length;
+  sb();
+ }else{
+  G.lock[i]=now+3000;kb.classList.add('shake');kb.disabled=true;setTimeout(function(){if(!G.pl[i].bot)kb.disabled=false;},3000);
+  G.pl[i].score=Math.max(0,G.pl[i].score-2);rw.className='rw bad';rw.innerHTML='❌ '+NSP.esc(G.pl[i].name)+' hat zu früh geklingelt – die Summe ist '+NSP.eur(sum())+' (Ziel: '+NSP.eur(G.ziel)+') → −2';
+  setTimeout(NSP.snd.fail,260);sb();
+ }
+}
+function finish(){G.over=true;clearBots();NSP.ende(app,G.pl,{einheit:' P.'});}
+</script></body></html>
