@@ -143,10 +143,10 @@ function zeichne(){
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
   var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
-    var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren)),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
+    var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren),k.klasse),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
     h+='<div class="karte"><h2>'+esc(t('g_h'))+' '+esc(lf)+'</h2><div class="gesamt"><span class="zahl">'+(b.voll&&b.note!=null?b.note:'–')+'</span><span class="von">'+esc(t('g_zp'))+': '+(b.voll&&b.punkte!=null?zahl(b.punkte):'–')+'</span></div>'+
-      '<div class="zeile"><span>'+esc(t('g_kl'))+' (50 %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' (20 %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' (30 %)</span><span class="p">'+pp(b.leP)+'</span></div>'+
-      (b.voll?'':'<p class="hinweis"><b>'+esc(t('g_vorl'))+'</b></p>')+'<p class="hinweis">'+esc(t('g_wie'))+'</p></div>';
+      '<div class="zeile"><span>'+esc(t('g_kl'))+' ('+b.gew.klausur+' %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' ('+b.gew.fg+' %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' ('+b.gew.le+' %)</span><span class="p">'+pp(b.leP)+'</span></div>'+
+      (b.voll?'':'<p class="hinweis"><b>'+esc(t('g_vorl'))+'</b></p>')+'<p class="hinweis">'+esc(b.neu?t('g_wie').replace('50','40').replace('30','40'):t('g_wie'))+'</p></div>';
   });
   h+='<div class="karte">';
   if(!alle.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
