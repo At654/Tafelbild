@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regalzonen-Mau-Mau – LF 4 Warenplatzierung</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.mitte{display:flex;gap:18px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
+.k{width:104px;min-height:150px;border-radius:14px;background:#fff;border:4px solid var(--kc,#64748b);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 4px;font:inherit;text-align:center;box-shadow:0 4px 8px rgba(0,0,0,.2);cursor:pointer;position:relative}
+.k .e{font-size:2.4rem;line-height:1.1}.k .n{font-weight:800;font-size:.82rem;line-height:1.05;word-break:break-word}
+.k .g{background:var(--kc);color:#fff;border-radius:8px;padding:1px 6px;font-size:.68rem;font-weight:800;width:100%}
+.k .pr{font-weight:900;font-size:.95rem;color:#14213d}
+.k.spez{background:linear-gradient(180deg,#fff,#fef3c7)}
+.k.rueck{background:repeating-linear-gradient(45deg,#14213d,#14213d 8px,#1e3a8a 8px,#1e3a8a 16px);border-color:#fff;color:#fff;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800}
+.k.ok{outline:4px solid var(--ok);transform:translateY(-8px)}
+.k:disabled{opacity:.5;cursor:default}.k.dim{opacity:.55}
+.hand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 4px 6px}
+.wunsch{display:inline-block;border-radius:99px;padding:3px 14px;font-weight:800;color:#fff}
+.sig{background:#14213d;color:#fff;border-radius:14px;padding:8px 16px;text-align:center;font-weight:700;min-height:2.6rem}
+.gruppen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0;font-size:.85rem;font-weight:700}
+.gruppen span{border-radius:99px;padding:2px 10px;color:#fff}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🃏 Regalzonen-Mau-Mau','LF 4 · Modul 8 · Warenplatzierung');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Jeder bekommt 5 Karten. Jede Karte ist eine <b>Ware</b> mit passender <b>Regalzone</b> (Farbe) und <b>Preislage</b> (€ günstig · €€ mittel · €€€ teuer).',
+ 'Du darfst eine Karte ablegen, wenn sie zur obersten Karte passt: <b>gleiche Regalzone ODER gleiche Preislage</b>.',
+ 'Kannst du nicht ablegen, ziehst du eine Karte vom Stapel (und darfst sie sofort ablegen, wenn sie passt).',
+ 'Sonderkarten: <b>Aktionsware ⭐ (+2)</b> – der Nächste zieht 2 Karten (kann weitergegeben werden). <b>Ladenhüter 🚫</b> – der Nächste setzt aus. <b>Sortimentserweiterung 🌈</b> – du wünschst dir eine Regalzone.',
+ 'Wer zuerst keine Karte mehr hat, gewinnt. Mit dem Computer: Mensch-Spieler bekommen einen Übergabe-Bildschirm, damit niemand die Karten der anderen sieht.',
+ 'Lernziel: Welche Ware gehört in welche Regalzone? 🙌 Reckzone (ganz oben) · 👀 Sichtzone (Augenhöhe, Markenware) · ✋ Greifzone (Hüfthöhe, Alltagsware) · ⬇️ Bückzone (unten, schwere Ware) · 🛒 Kassenzone (Quengelware).'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Regalzonen-Mau-Mau',REGELN);};
+var GR={r:{n:'Reckzone',c:'#0891b2',ic:'🙌'},s:{n:'Sichtzone',c:'#2563eb',ic:'👀'},g:{n:'Greifzone',c:'#16a34a',ic:'✋'},b:{n:'Bückzone',c:'#b45309',ic:'⬇️'},k:{n:'Kassenzone',c:'#db2777',ic:'🛒'}};
+var W={"r": [["🎄", "Weihnachtsdeko", 1], ["🎈", "Luftballons", 1], ["🕯️", "Kerzen", 1], ["🎁", "Geschenkpapier", 1], ["👒", "Strohhut", 2], ["🧻", "Küchenrolle 12er", 2], ["🍽️", "Partyteller", 1], ["🪅", "Konfetti", 1]], "s": [["🌸", "Markenparfüm", 3], ["☕", "Markenkaffee", 2], ["🕶️", "Sonnenbrille", 3], ["🍫", "Praline", 2], ["🫒", "Olivenöl", 3], ["📱", "Handyhülle", 2], ["🧴", "Premium-Shampoo", 2], ["⌚", "Armbanduhr", 3]], "g": [["🥛", "Milch", 1], ["🍞", "Brot", 1], ["🍝", "Nudeln", 1], ["🪥", "Zahnpasta", 1], ["🧈", "Butter", 1], ["🍚", "Reis", 1], ["🥚", "Eier", 2], ["🍯", "Honig", 2]], "b": [["💧", "Wasserkasten", 2], ["🐱", "Katzenstreu", 2], ["🧺", "Waschpulver", 3], ["🥔", "Kartoffelsack", 2], ["🐕", "Hundefutter", 3], ["🪴", "Blumenerde", 2], ["👶", "Windel-Großpack", 3], ["🥤", "Getränkekiste", 2]], "k": [["🍬", "Bonbons", 1], ["🍫", "Schokoriegel", 1], ["🔋", "Batterien", 1], ["📰", "Zeitschrift", 1], ["🍭", "Lutscher", 1], ["🩹", "Pflaster", 1], ["🐻", "Fruchtgummi", 1], ["🖊️", "Kugelschreiber", 1]]};
+var app=document.getElementById('app'),G;
+function deck(){var d=[],g,i;for(g in W)W[g].forEach(function(w){d.push({g:g,e:w[0],n:w[1],p:w[2]});});
+ ['r','s','g','b'].forEach(function(g){d.push({g:g,e:'⭐',n:'Aktionsware',p:NSP.rnd(3)+1,sp:'plus2'});d.push({g:g,e:'🚫',n:'Ladenhüter',p:NSP.rnd(3)+1,sp:'aus'});});
+ for(i=0;i<3;i++)d.push({g:'*',e:'🌈',n:'Sortiments-erweiterung',p:0,sp:'wunsch'});return NSP.shuffle(d);}
+function kc(c){return c.g==='*'?'#14213d':GR[c.g].c;}
+function eu(p){return p?['','€','€€','€€€'][p]:'';}
+function cardHtml(c,extra){return '<button class="k'+(c.sp?' spez':'')+(extra||'')+'" style="--kc:'+kc(c)+'"><span class="g">'+(c.g==='*'?'Joker':GR[c.g].n)+'</span><span class="e">'+c.e+'</span><span class="n">'+NSP.esc(c.n)+'</span><span class="pr">'+eu(c.p)+'</span></button>';}
+NSP.setup(app,{titel:'🃏 Regalzonen-Mau-Mau',intro:'Leg Karten ab: gleiche Regalzone oder gleiche Preislage. Wer zuerst alle Karten los ist, gewinnt.',min:2,max:4,bots:true,defBots:[0,1,1,1],regeln:REGELN},start);
+function start(pl){G={pl:pl,d:deck(),ab:[],h:pl.map(function(){return [];}),cur:0,pend:0,wunsch:null,last:-1};
+ for(var r=0;r<5;r++)pl.forEach(function(_,i){G.h[i].push(G.d.pop());});
+ var c;do{c=G.d.pop();if(c.sp){G.d.unshift(c);}}while(c.sp);G.ab.push(c);
+ turn(true);}
+function obenK(){return G.ab[G.ab.length-1];}
+function ziehe(i,n){var got=[];for(var k=0;k<n;k++){if(!G.d.length){var t=G.ab.pop();G.d=NSP.shuffle(G.ab);G.ab=[t];}if(G.d.length){var c=G.d.pop();G.h[i].push(c);got.push(c);}}return got;}
+function passt(c){var t=obenK();if(c.g==='*')return true;if(G.wunsch)return c.g===G.wunsch||(c.sp==='wunsch');return c.g===t.g||(c.p&&c.p===t.p&&t.p)||t.g==='*'&&!G.wunsch;}
+function legal(i){return G.h[i].filter(function(c){
+ if(G.pend>0)return c.sp==='plus2';
+ return passt(c);});}
+function next(){G.cur=(G.cur+1)%G.pl.length;turn(false);}
+function hint(){var t=obenK();return G.wunsch?'<span class="wunsch" style="background:'+GR[G.wunsch].c+'">Gewünscht: '+GR[G.wunsch].ic+' '+GR[G.wunsch].n+'</span>':'';}
+function turn(first){
+ var p=G.pl[G.cur];
+ if(G.h.some(function(h){return h.length===0;}))return fin();
+ if(!p.bot&&G.last!==G.cur&&G.pl.filter(function(x){return !x.bot;}).length>1&&!first){return NSP.cover(p,'Das Gerät wurde weitergegeben.',function(){G.last=G.cur;show();});}
+ G.last=G.cur;show();}
+function head(){return NSP.board(G.pl,G.cur,function(q){return G.h[q.id].length+' 🂠';})+'<div class="mitte"><div style="text-align:center"><div class="k rueck" id="stap" style="cursor:pointer">Stapel<br>'+G.d.length+'</div></div><div style="text-align:center">'+cardHtml(obenK(),' ok').replace('<button','<div').replace('</button>','</div>')+'<div style="margin-top:6px">'+hint()+'</div></div></div>';}
+function show(){
+ var p=G.pl[G.cur],h=head(),L=legal(G.cur);
+ if(p.bot){h+='<div class="sig" id="sig">'+p.av+' '+NSP.esc(p.name)+' (Computer) denkt nach …</div>';app.innerHTML=h;setTimeout(botZug,1100);return;}
+ h+='<div class="sig" id="sig">'+(G.pend?'⚠️ Aktionsware! Lege selbst eine Aktionsware ⭐ oder ziehe '+G.pend+' Karten.':L.length?'Du bist dran: Lege eine passende Karte (grün) oder ziehe vom Stapel.':'Keine passende Karte – ziehe vom Stapel!')+'</div><div class="hand">'+
+ G.h[G.cur].map(function(c,i){var ok=L.indexOf(c)>-1;return cardHtml(c,ok?' ok':' dim').replace('<button','<button data-i="'+i+'"');}).join('')+'</div>';
+ app.innerHTML=h;
+ app.querySelectorAll('.hand .k').forEach(function(b){b.onclick=function(){leg(G.cur,+b.dataset.i);};});
+ document.getElementById('stap').onclick=function(){zieh();};
+}
+function zieh(){var i=G.cur;if(G.pend>0){var n=G.pend;G.pend=0;ziehe(i,n);NSP.snd.fail();NSP.toast(NSP.esc(G.pl[i].name)+' zieht '+n+' Karten.');return next();}
+ var g=ziehe(i,1);NSP.snd.tick();if(g.length&&passt(g[0])){if(G.pl[i].bot){setTimeout(function(){leg(i,G.h[i].length-1);},700);return;}show();var sig=document.getElementById('sig');sig.innerHTML='Gezogen: '+g[0].n+' – passt! Lege sie ab oder tippe nochmal auf den Stapel zum Weitergeben.';document.getElementById('stap').onclick=function(){next();};}else next();}
+function leg(i,idx){var c=G.h[i][idx],L=legal(i);if(L.indexOf(c)<0){NSP.snd.fail();NSP.toast('❌ Das passt nicht: gleiche Regalzone oder gleiche Preislage nötig.');return;}
+ G.h[i].splice(idx,1);G.ab.push(c);G.wunsch=null;NSP.snd.ding();
+ if(c.sp==='plus2'){G.pend+=2;}
+ if(!G.h[i].length)return fin();
+ if(c.sp==='aus'){NSP.toast('🚫 '+NSP.esc(G.pl[(i+1)%G.pl.length].name)+' setzt aus!');G.cur=(i+1)%G.pl.length;return next();}
+ if(c.sp==='wunsch'){
+  if(G.pl[i].bot){var cnt={};G.h[i].forEach(function(x){if(x.g!=='*')cnt[x.g]=(cnt[x.g]||0)+1;});var best=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||'g';G.wunsch=best;NSP.toast('🌈 '+NSP.esc(G.pl[i].name)+' wünscht: '+GR[best].n);return next();}
+  return NSP.modal('<h3>🌈 Sortimentserweiterung</h3><p>Welche Regalzone wünschst du dir?</p><div class="row">'+Object.keys(GR).map(function(g){return '<button class="btn" data-g="'+g+'" style="background:'+GR[g].c+'">'+GR[g].ic+' '+GR[g].n+'</button>';}).join('')+'</div>',[]).addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;G.wunsch=b.dataset.g;e.currentTarget.remove();next();});}
+ next();}
+function botZug(){var i=G.cur,L=legal(i);
+ if(L.length){var pref=L.filter(function(c){return c.sp;}),pool=(Math.random()<.55&&pref.length)?pref:L,c=NSP.pick(pool);leg(i,G.h[i].indexOf(c));}
+ else zieh();}
+function fin(){var w=G.h.findIndex(function(h){return !h.length;});G.pl.forEach(function(p,i){p.score=Math.max(0,12-G.h[i].length);});G.pl[w].score+=5;
+ NSP.ende(app,G.pl,{fmt:function(p){return G.h[p.id].length+' Karten übrig';},einheit:'',extra:'<p>Gewonnen hat <b>'+NSP.esc(G.pl[w].name)+'</b> – als Erste/r alle Karten abgelegt.</p>'});}
+</script></body></html>
