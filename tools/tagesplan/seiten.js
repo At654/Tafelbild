@@ -10,7 +10,7 @@ Object.keys(M).forEach(k=>{
  let t='';try{t=cp.execFileSync('pdftotext',['-l','2','-layout',path.join(root,pdf),'-'],{encoding:'utf8',maxBuffer:1<<24});}catch(e){return;}
  const head=t.split('\n').slice(0,25).join('\n');
  const cut=s=>s.replace(/\s+/g,' ').replace(/\s*(und|,)\s*$/,'').trim();
- const lb=/(?:Lehrbuch|LB)\s+S\.?\s*([0-9][0-9–\-, und]*)/i.exec(head),ah=/(?:Arbeitsheft|AH)\s+S\.?\s*([0-9][0-9–\-, und]*)/i.exec(head);
+ const lb=/(?:Lehrbuch|LB)\s+S\.?\s*([0-9][0-9–\-, und]*(?:\s*\(LF \d+\))?)/i.exec(head),ah=/(?:Arbeitsheft|AH)\s+S\.?\s*([0-9][0-9–\-, und]*)/i.exec(head);
  if(lb||ah){out[k]={};if(lb)out[k].lb=cut(lb[1]);if(ah)out[k].ah=cut(ah[1]);n++;}else miss.push(k);
 });
 fs.writeFileSync(path.join(root,'tagesplan_seiten.js'),'/* Seiten in Lehrbuch und Arbeitsheft je Modul (erzeugt mit tools/tagesplan/seiten.js aus den Arbeitsblatt-PDFs). */\nwindow.TP_SEITEN='+JSON.stringify(out)+';\n');
