@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Organisations-Arena</title>
@@ -1725,7 +1726,7 @@ function startBoard(){
   $("qrClose").onclick=()=>$("qrOverlay").hidden=true;
   function joinUrl(){
     const extra=(LOCAL?"&local=1":"")+(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"");
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(window.PKK?PKK.q():"")+extra;
     if(S.url){const u=S.url.trim();return u+(u.includes("?")?"&":"?")+"s="+S.code+extra;}
     return "";
   }
@@ -1898,14 +1899,14 @@ function startStudent(code){
       const i=ST.w.i,Q=WARM[i],mine=A.w[i],rev=ST.w.rev;
       m.innerHTML='<div class="kicker">Ankommen · Frage '+(i+1)+'/'+WARM.length+'</div><div class="s-q">'+h(Q.q)+'</div>'+
         Q.o.map((o,j)=>'<button class="opt'+(rev?(j===Q.a?" right":j===mine?" wrong":""):(j===mine?" sel":""))+'" data-o="'+j+'"'+(rev?" disabled":"")+'>'+h(o)+'</button>').join("")+
-        (rev?'<div class="note '+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"Richtig! ":mine===undefined?"":"Nicht ganz. ")+h(Q.w)+'</div>':'<p class="muted">Aus dem Kopf antworten. Du kannst noch ändern.</p>');
+        (rev?(window.PKK&&PKK.urteil(Q.q,mine===Q.a?1:0),'<div class="note ')+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"Richtig! ":mine===undefined?"":"Nicht ganz. ")+h(Q.w)+'</div>':'<p class="muted">Aus dem Kopf antworten. Du kannst noch ändern.</p>');
       m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{A.w[i]=+b.dataset.o;save();send("w",{i,o:A.w[i]});key="";render();});
     }
     else if(ST.ph==="cards")renderCards(m,A);
     else if(ST.ph==="pi")renderPI(m,A);
     else if(ST.ph==="quiz")renderQuiz(m,A);
     else if(ST.ph==="final"){
-      const r=myRes();
+      window.PKK&&PKK.fertig();const r=myRes();
       m.innerHTML='<div class="kicker">Finale</div>'+(r?'<div class="big">Platz '+r[1]+'</div><p style="text-align:center">von '+RES.np+' · <b>'+r[0]+' Punkte</b><br>Dein Tisch: Platz '+r[3]+' von '+RES.nt+'</p>':'<p>Schau zur Tafel!</p>')+
         '<div class="note"><b>Jetzt sichern:</b> Selbsttest machen und Aufgabe 8 ausfüllen.<br>Erst schätzen: Wie viele der 16 Punkte schaffst du?</div>';
     }
@@ -1941,7 +1942,7 @@ function startStudent(code){
     }
     else if(st==="v2")html+=optBtns(v2,false,false)+'<p class="muted">Hat dich jemand überzeugt? Stimme nochmal ab.</p>';
     else{const mine=v2!==undefined?v2:v1;
-      html+=optBtns(mine,true,true)+'<div class="note '+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"Richtig! ":"")+h(Q.w)+'</div>'+
+      html+=optBtns(mine,true,true)+(window.PKK&&PKK.urteil(Q.q,mine===Q.a?1:0),'<div class="note ')+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"Richtig! ":"")+h(Q.w)+'</div>'+
         (v1!==undefined&&v2!==undefined&&v1!==Q.a&&v2===Q.a?'<div class="note ok">Stark: Du hast dich in der Diskussion verbessert!</div>':"");}
     m.innerHTML=html;
     m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=+b.dataset.o;if(st==="v1"){A.p1[i]=o;send("p1",{i,o});}else{A.p2[i]=o;send("p2",{i,o});}save();key="";render();});

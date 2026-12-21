@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kaufhaus Kranich – Mission „Ruhig bleiben“ · LF 2 Modul 12</title>
@@ -1997,7 +1998,7 @@ function tafelApp(){
   const net=new Net(onMsg,c=>{conn=c;renderHead();pub();});
   net.sub(T.code+"/in");
   const players=()=>Object.entries(T.pl);
-  const joinUrl=()=>location.origin+location.pathname+"?s="+T.code+(LOCAL?"&bc=1":"");
+  const joinUrl=()=>location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"");
   const ranking=()=>players().sort((a,b)=>b[1].pts-a[1].pts||a[1].n.localeCompare(b[1].n));
   function teamStats(){const a=[];for(let i=0;i<T.nt;i++)a.push({i,n:0,sum:0,avg:0});
     for(const [,p] of players())if(p.tm>=0&&p.tm<T.nt){a[p.tm].n++;a[p.tm].sum+=p.pts;}
@@ -2256,6 +2257,7 @@ function phoneApp(){
       if(sel!==undefined)s+=`<div class="fb ok"><b>${u("sent")}</b><div style="margin-top:6px">${L(it.o[sel])}</div></div>`;
       else s+=q.ord.map((c,j)=>`<button class="popt o${j}" data-q="${c}">${L(it.o[c])}</button>`).join("")+`<p class="muted">${u("hurry")}</p>`;}
     else{const ok=sel===0;
+window.PKK&&PKK.urteil('q'+q.id,ok?1:0);
       s+=`<div class="fb ${sel===undefined?"":ok?"ok":"bad"}">${sel===undefined?"":`<b>${u(ok?"right":"wrong")}</b>`}<div class="lbl">${u("sol")}</div><b>${L(it.o[0])}</b>
         <div class="lbl" style="margin-top:8px">${u("expl")}</div>${L(it.x)}</div><p>${u("look")}</p>`+geh(ph);}
     return s;}
@@ -2296,6 +2298,7 @@ function phoneApp(){
       else if(S.ph===4||S.ph===5)s+=quiz(S.ph);
       else if(S.ph===7)s+=finale();
       else{const pos=S.rk?S.rk.indexOf(me.pid)+1:0,tp=S.tr?S.tr.indexOf(m[1])+1:0;
+[2,3,6].forEach(p=>PICK[p].items.forEach((x,i)=>{window.PKK&&PKK.urteil(p+'-'+i,me.as[p][i]!==undefined&&+me.as[p][i]===x.k?1:0);}));window.PKK&&PKK.fertig();
         s+=`<div class="pcard" style="text-align:center"><h2>${u("res")}</h2><div class="bigpts">${m[0]} ${h(U.pts[0])}</div>${pos?`<div class="pq">${h(U.place[0])} ${pos}</div>`:""}
           ${tp?`<div style="margin-top:8px">${temb(m[1],22)} ${h(U.tplace[0])} ${tp}</div>`:""}</div>
           <div class="pcard" style="text-align:center"><div class="lbl">${u("code")}</div>${codeStrip()}<div class="pq" style="margin-top:10px">${u("merk")}</div></div>

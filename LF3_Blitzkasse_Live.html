@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blitzkasse Live</title>
@@ -1638,9 +1639,9 @@ function tafelApp(){
   function go(ph){if(ph===1&&!T.shift){T.shift=makeShift();T.q=-1;T.qAns={};}T.ph=ph;T.qOpen=false;save();pub();render();}
   function joinUrl(){
     const extra=(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"")+(LOCAL?"&bc=1":"");
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+extra;
     if(T.url){const u=T.url.trim();return u+(u.includes("?")?"&":"?")+"s="+T.code+extra;}
-    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+extra;return "";}
+    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+(window.PKK?PKK.q():"")+extra;return "";}
   function drawQR(canvas,text){
     const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
     if(!text||typeof QRLib==="undefined"){ctx.fillStyle="#999";ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillText("keine Adresse",canvas.width/2,canvas.height/2);return;}
@@ -1756,7 +1757,7 @@ function phoneApp(){
       <div class="merk">Tipp: Beim Rückgeld vom Preis aus hochzählen, wie an der echten Kasse.</div>`;return;}
     if(S.ph===1)return rShift(P);
     const sc=(S.sc&&S.sc[me.pid])||[0,"–",0];
-    P.innerHTML=top()+`<h2>Feierabend!</h2><div class="box"><div class="bigpts">Platz ${sc[1]}</div>${sc[0]} Punkte · ${S.np||"?"} haben mitgespielt</div><p>Danke fürs Mitmachen!</p>`;
+    window.PKK&&PKK.fertig();P.innerHTML=top()+`<h2>Feierabend!</h2><div class="box"><div class="bigpts">Platz ${sc[1]}</div>${sc[0]} Punkte · ${S.np||"?"} haben mitgespielt</div><p>Danke fürs Mitmachen!</p>`;
   }
   function submit(msg,show){const q=S.q;given[q]=show;msg.k="a";msg.q=q;pending={msg,done:()=>S.q!==q||!S.qOpen||answered()};send(msg);lastKey="";render();}
   function rShift(P){
@@ -1790,6 +1791,7 @@ function phoneApp(){
         $("cGo").onclick=()=>{if(!lay.length)return;const s=lay.reduce((a,b)=>a+b,0);submit({l:lay.slice()},`${fmt(s)} in ${lay.length} ${lay.length===1?"Teil":"Teilen"}`);};}
       return;}
     const sc=(S.sc&&S.sc[me.pid])||[0,"–",0,-1],ok=sc[3],sol=S.sol?(me.pro?S.sol.p:S.sol.b):null;
+    window.PKK&&PKK.urteil('q'+S.q,ok===1?1:ok===2?0.5:0);
     P.innerHTML=top()+head+`<div class="status ${ok===1?"ok":ok===2?"":"bad"}">${ok===-1?"Keine Antwort abgegeben.":ok===1?`<b>Richtig!</b> +${sc[2]} Punkte`:ok===2?`<b>Betrag stimmt!</b> Aber es geht mit weniger Teilen. +${sc[2]} Punkte`:"<b>Leider falsch.</b>"}
       ${given[S.q]?`<br>Deine Antwort: ${h(given[S.q])}`:""}</div>
       ${sol?`<p><b>Richtig: ${h(sol.a)}</b></p><div class="merk"><b>${h(sol.intro)}</b><ol>${sol.steps.map(s=>`<li>${h(s)}</li>`).join("")}</ol></div>`:""}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🤝 Lerntandem</title>
+<link rel="stylesheet" href="kranich_kit.css">
+<style>.conn{font-size:.85rem}.top{display:grid;grid-template-columns:320px 1fr;gap:14px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.cols .help{border-top:8px solid var(--no)}.cols .done{border-top:8px solid var(--ok)}.name{margin:4px;border-color:var(--line);color:var(--ink)}.pair{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:1.4rem;margin-top:8px}button.sel{background:var(--acc)!important;color:#fff!important;text-align:left}@media(max-width:700px){.top,.cols{grid-template-columns:1fr}}</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header><h1>🤝 Lerntandem</h1></header>
+<main id="app"></main>
+<script src="qrlib.js"></script>
+<script src="kranich_kit.js"></script>
+<script>
+
+const {el,sub,both,store,rnd,clean,url,qr,params}=KK,app=document.getElementById('app');
+const code=(params.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),host=!code;
+const LABEL={work:'✏️ Ich arbeite',help:'✋ Ich brauche Hilfe',done:'✅ Ich bin fertig'};
+let conn;const badge=el('span',{class:'conn'});document.querySelector('header').append(badge);
+const online=()=>badge.textContent=conn&&conn.isUp()?'● verbunden':'○ keine Verbindung';
+if(host){
+  let T=store('kk-tandem-host');if(!T||Date.now()-T.born>12*36e5)T={code:rnd(5,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),born:Date.now(),p:{},pairs:[]};
+  const save=()=>store('kk-tandem-host',T);save();
+  const inPair=id=>T.pairs.find(p=>p.a===id||p.b===id);
+  /* am längsten wartende Hilfe-Anfrage + am längsten wartende fertige Person */
+  function match(){const wait=s=>Object.keys(T.p).filter(id=>T.p[id].s===s&&!inPair(id)).sort((a,b)=>T.p[a].t-T.p[b].t);const h=wait('help'),d=wait('done');
+    while(h.length&&d.length)T.pairs.push({a:h.shift(),b:d.shift(),id:rnd(6)});}
+  function publish(){const st={p:{}};for(const id in T.p){const pr=inPair(id);st.p[id]={s:T.p[id].s,v:T.p[id].v,pair:pr?{id:pr.id,other:T.p[pr.a===id?pr.b:pr.a].n,helper:pr.b===id}:null};}conn.pub(T.code+'/st',st);}
+  function change(){match();save();publish();draw();}
+  function endPair(pr){T.pairs=T.pairs.filter(p=>p!==pr);for(const id of [pr.a,pr.b]){const x=T.p[id];if(!x)continue;x.s=id===pr.a?'work':'done';x.t=Date.now();x.v++;}change();}
+  function onMsg(topic,m){if(!topic.startsWith(T.code+'/m/'))return;const id=clean(topic.split('/')[2],12),n=clean(m.n,20);if(!id||!n||!LABEL[m.s])return;
+    let x=T.p[id];if(!x){if(Object.keys(T.p).length>=60)return;x=T.p[id]={n,s:'work',t:Date.now(),v:0};}
+    if(m.end){const pr=inPair(id);if(pr&&pr.id===m.end)endPair(pr);return;}
+    /* v = Stand, den das Handy zuletzt vom Lehrergerät gesehen hat; ältere Meldungen ignorieren */
+    if(m.v===x.v&&x.s!==m.s&&!inPair(id)){x.s=m.s;x.t=Date.now();change();}}
+  function draw(){
+    app.textContent='';app.className='wide';
+    const join=url('s='+T.code),names=s=>Object.keys(T.p).filter(id=>T.p[id].s===s&&!inPair(id)).map(id=>el('button',{class:'name',title:'Antippen: entfernen',onclick:()=>{if(confirm(T.p[id].n+' entfernen?')){delete T.p[id];change();}}},T.p[id].n));
+    app.append(el('div',{class:'top'},el('div',{class:'card center'},qr(join,260),el('div',{class:'big'},'Code '+T.code),el('div',{class:'mut'},location.protocol==='file:'?'⚠️ Zum Scannen bitte über die Internetadresse öffnen.':join)),
+      el('div',{class:'card'},el('b',null,'🤝 Tandems ('+T.pairs.length+')'),T.pairs.map(p=>el('div',{class:'pair'},el('span',null,T.p[p.b].n+' hilft '+T.p[p.a].n),el('button',{onclick:()=>endPair(p)},'Fertig'))),T.pairs.length?null:el('p',{class:'mut'},'Ein Tandem entsteht, sobald jemand Hilfe braucht und jemand anderes fertig ist.'))),
+      el('div',{class:'cols'},['work','help','done'].map(s=>el('div',{class:'card '+s},el('b',null,LABEL[s].replace('Ich brauche','Brauche').replace('Ich bin ','').replace('Ich ','')),el('div',null,names(s))))),
+      el('button',{onclick:()=>{if(confirm('Neue Stunde? Alle Namen werden gelöscht.')){localStorage.removeItem('kk-tandem-host');location.reload();}}},'Neue Stunde'));
+    online();}
+  conn=KK.net('kranichtandem1',onMsg,online);conn.sub(T.code+'/m/+');
+  setInterval(publish,4000);draw();
+}else{
+  const me=store('kk-tandem-me')||{id:rnd(10),n:''};let s='work',v=0,pair=null,seen=false;
+  const send=extra=>me.n&&conn.pub(code+'/m/'+me.id,Object.assign({n:me.n,s,v},extra));
+  function onMsg(topic,m){const x=m.p&&m.p[me.id];if(!x)return;const np=x.pair;
+    if(x.v>v||!seen){seen=true;v=x.v;if(LABEL[x.s])s=x.s;}
+    if(x.v===v&&JSON.stringify(np)!==JSON.stringify(pair)){if(np&&navigator.vibrate)navigator.vibrate(300);pair=np;draw();}else if(x.s!==s&&x.v===v){send();}draw();}
+  let last='';
+  function draw(){
+    const sig=JSON.stringify([me.n,s,pair,KK.getLang()]);if(sig===last)return;last=sig;app.textContent='';
+    if(!me.n){const i=el('input',{type:'text',maxlength:20,placeholder:'Spitzname'});
+      app.append(el('div',{class:'card'},both('Gib deinen Spitznamen ein.¦Nhập biệt danh của bạn.¦اكتب اسمك المستعار.¦Escribe tu apodo.¦Escreve o teu apelido.¦Введи своє прізвисько.¦Takma adını yaz.'),i,el('div',{class:'row'},el('button',{class:'pri',onclick:()=>{me.n=clean(i.value,20);if(me.n){store('kk-tandem-me',me);send();draw();}}},'Mitmachen'))));return;}
+    if(pair){app.append(el('div',{class:'card center'},el('div',{class:'big'},pair.helper?'🧑‍🏫 Du hilfst '+pair.other+'!':'🤝 '+pair.other+' hilft dir!'),
+        both(pair.helper?'Geh hin. Erkläre, aber schreib nicht selbst.¦Đến đó. Hãy giải thích, đừng viết hộ.¦اذهب إليه. اشرح ولا تكتب بدلاً منه.¦Ve allí. Explica, pero no escribas tú.¦Vai até lá. Explica, mas não escrevas tu.¦Підійди. Поясни, але не пиши замість нього.¦Yanına git. Açıkla ama kendin yazma.':'Zeig, wo du nicht weiterkommst.¦Hãy chỉ chỗ bạn chưa làm được.¦أرِه أين تواجه الصعوبة.¦Enséñale dónde te has atascado.¦Mostra onde estás com dificuldade.¦Покажи, де тобі складно.¦Nerede takıldığını göster.'),
+        el('div',{class:'row mid'},el('button',{class:'pri',onclick:()=>send({end:pair.id})},'Wir sind fertig'))));return;}
+    app.append(el('div',{class:'card center'},el('div',{class:'mut'},me.n),both('Wie weit bist du?¦Bạn làm đến đâu rồi?¦إلى أين وصلت؟¦¿Cómo vas?¦Como estás a ir?¦Як твої успіхи?¦Ne durumdasın?'),
+      el('div',{class:'opts'},Object.keys(LABEL).map(k=>el('button',{class:k===s?'sel':'',onclick:()=>{s=k;send();draw();}},LABEL[k])))));
+  }
+  conn=KK.net('kranichtandem1',onMsg,online);conn.sub(code+'/st');setInterval(()=>send(),4000);
+  KK.langSelect(draw);draw();
+}
+
+</script>
+</body>
+</html>

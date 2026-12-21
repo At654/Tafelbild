@@ -28,6 +28,7 @@ a.it .ic{font-size:1.5rem;flex:none}
 a.it .tx{min-width:0;flex:1}
 a.it .t{font-weight:600;overflow-wrap:anywhere}
 a.it .m{font-size:.82rem;color:var(--muted);margin-top:2px}
+a.it .nw{display:inline-block;background:#e11d48;color:#fff;font-size:.7rem;font-weight:800;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:2px}
 a.it .go{flex:none;color:var(--ac);font-weight:700;font-size:1.3rem}
 .empty{padding:30px 10px;text-align:center;color:var(--muted)}
 footer{margin-top:30px;font-size:.8rem;color:var(--muted);text-align:center}
@@ -43,6 +44,7 @@ footer{margin-top:30px;font-size:.8rem;color:var(--muted);text-align:center}
  <footer>Tipp: Speichere diese Seite als Lesezeichen oder auf dem Home-Bildschirm.</footer>
 </div>
 <script src="../uebersicht_daten.js"></script>
+<script src="neu.js"></script>
 <script>
 /* Kurzlink für Schülerinnen und Schüler von außen: …/Tafelbild/s
    Liest die Materialübersicht (uebersicht_daten.js) und zeigt nur Spiele, Escape Rooms, Live-Einstiege, Trainer, Lern-Apps,
@@ -51,7 +53,7 @@ footer{margin-top:30px;font-size:.8rem;color:var(--muted);text-align:center}
 (function(){
 var D=window.UEB,out=document.getElementById('out');
 if(!D){out.innerHTML='<p class="empty">Die Übersicht konnte nicht geladen werden.</p>';return;}
-var GN={LF1:'LF 1',LF2:'LF 2',LF3:'LF 3',LF4:'LF 4',LF5:'LF 5',LF6:'LF 6',LF7:'LF 7',LF8:'LF 8',LF9:'LF 9',LF10:'LF 10',WPF:'Wahlpflicht',WISO:'WiSo',ENG:'Englisch',FACH:'Fachlager'};
+var GN={NEUSP:'🧪 Neue Spiele (zum Testen)',LF1:'LF 1',LF2:'LF 2',LF3:'LF 3',LF4:'LF 4',LF5:'LF 5',LF6:'LF 6',LF7:'LF 7',LF8:'LF 8',LF9:'LF 9',LF10:'LF 10',WPF:'Wahlpflicht',WISO:'WiSo',ENG:'Englisch',FACH:'Fachlager'};
 var NUETZ_OK=['N1','N2','N4','N5','N6','N7','N9','N10']; /* Notenrechner, Berichtsheft, Quiz-Arena, Lern-Apps, Rätsel, Klingel-Kasse, Würfel, Azubi-Start */
 var SEC=[
  {id:'spiele',ic:'🎲',n:'Lernspiele',h:'Spiele zu den Lernfeldern – allein oder mit Freunden.'},
@@ -64,13 +66,15 @@ var SEC=[
  {id:'pruef',ic:'📝',n:'Prüfungsvorbereitung',h:'Üben für die Zwischen- und Abschlussprüfung.'},
  {id:'tools',ic:'🧰',n:'Tools – Nützliches',h:'Praktische Helfer für Ausbildung und Schule.'}
 ];
+var NEU_TAGE=7; /* so lange gilt ein Spiel als neu */
 var items=[],seen={};
 function url(u){u=u.replace(/&tafel=1/,'').replace(/\?tafel=1&/,'?').replace(/\?tafel=1$/,'');
   return '../'+u.replace(/[^\x00-\x7f]/g,function(c){return encodeURIComponent(c);}).replace(/ /g,'%20');}
 function add(sec,g,x,mod){
   if(x.t!=='web'||!x.u)return;
   var k=sec+'|'+x.u;if(seen[k])return;seen[k]=1;
-  items.push({sec:sec,g:g,u:url(x.u),l:x.label,lang:x.lang||[],mod:mod||''});
+  var key=x.u.split('?')[0],ts=(window.SNEU||{})[key];
+  items.push({sec:sec,g:g,u:url(x.u),l:x.label,lang:x.lang||[],mod:mod||'',neu:!!ts&&Date.now()/1000-ts<NEU_TAGE*86400,ts:ts||0});
 }
 D.groups.forEach(function(g){
   var fach=g.id==='FACH';
@@ -78,6 +82,7 @@ D.groups.forEach(function(g){
     s.modules.forEach(function(m){
       var mod=(m.label&&!/[^\x00-\x7f]/.test(m.label)?m.label+' · ':'')+m.title;
       if(g.id==='SPIELE'){(m.mats||[]).forEach(function(x){add('klasse',g.id,x,'');});return;}
+      if(g.id==='NEUSP'){(m.mats||[]).forEach(function(x){add('spiele',g.id,x,'');});return;}
       if(g.id==='PRUEF'){(m.mats||[]).forEach(function(x){if(x.c!=='lhr')add('pruef',g.id,x,'');});return;}
       if(g.id==='NUETZ'){if(NUETZ_OK.indexOf(m.id)>-1&&s.id==='NUETZ')(m.mats||[]).forEach(function(x){add('tools',g.id,x,'');});return;}
       if(g.id==='FACHG')return;
@@ -110,20 +115,24 @@ chips.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b
   Array.prototype.forEach.call(chips.children,function(c){c.classList.toggle('on',c===b);});render();window.scrollTo(0,0);});
 document.getElementById('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();render();});
 function gOrder(id){var o=Object.keys(GN);var i=o.indexOf(id);return i<0?99:i;}
+function card(i,s){
+  var m=[];if(i.mod)m.push(i.mod);if(i.lang.length&&!/ · /.test(i.l))m.push(i.lang.map(function(l){return l.toUpperCase();}).join(' · '));
+  return '<a class="it" href="'+i.u+'" target="_blank" rel="noopener"><span class="ic">'+s.ic+'</span><span class="tx"><span class="t">'+(i.neu?'<span class="nw">NEU</span>':'')+esc(i.l)+'</span>'+(m.length?'<div class="m">'+esc((GN[i.g]?GN[i.g]+' · ':'')+m.join(' · '))+'</div>':'')+'</span><span class="go">›</span></a>';
+}
 function render(){
   var h='',any=false;
+  var nl=items.filter(function(i){return i.neu&&(!curSec||curSec===i.sec)&&(!q||(i.l+' '+i.mod+' '+(GN[i.g]||'')).toLowerCase().indexOf(q)>-1);}).sort(function(a,b){return b.ts-a.ts;});
+  if(nl.length){any=true;h+='<h2>🆕 Neu</h2><p class="hint">Neu in den letzten '+NEU_TAGE+' Tagen.</p><div class="list">'+nl.map(function(i){return card(i,SEC.filter(function(s){return s.id===i.sec;})[0]);}).join('')+'</div>';}
   SEC.forEach(function(s){
     if(curSec&&curSec!==s.id)return;
     var list=items.filter(function(i){return i.sec===s.id&&(!q||(i.l+' '+i.mod+' '+(GN[i.g]||'')).toLowerCase().indexOf(q)>-1);});
     if(!list.length)return;any=true;
     h+='<h2>'+s.ic+' '+esc(s.n)+'</h2><p class="hint">'+esc(s.h)+'</p>';
+    list.sort(function(a,b){return (b.neu?1:0)-(a.neu?1:0);});
     var byG={};list.forEach(function(i){(byG[i.g]=byG[i.g]||[]).push(i);});
     Object.keys(byG).sort(function(a,b){return gOrder(a)-gOrder(b);}).forEach(function(g){
       if(GN[g])h+='<div class="grp">'+esc(GN[g])+'</div>';
-      h+='<div class="list">'+byG[g].map(function(i){
-        var m=[];if(i.mod)m.push(i.mod);if(i.lang.length&&!/ · /.test(i.l))m.push(i.lang.map(function(l){return l.toUpperCase();}).join(' · '));
-        return '<a class="it" href="'+i.u+'" target="_blank" rel="noopener"><span class="ic">'+s.ic+'</span><span class="tx"><span class="t">'+esc(i.l)+'</span>'+(m.length?'<div class="m">'+esc(m.join(' · '))+'</div>':'')+'</span><span class="go">›</span></a>';
-      }).join('')+'</div>';
+      h+='<div class="list">'+byG[g].map(function(i){return card(i,s);}).join('')+'</div>';
     });
   });
   out.innerHTML=any?h:'<p class="empty">Nichts gefunden.</p>';

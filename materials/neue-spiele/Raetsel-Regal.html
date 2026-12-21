@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rätsel-Regal – Detektivspiel im Team</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.fall{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border-radius:20px;padding:18px 22px}
+.fall h2{margin:0 0 6px}.fall p{margin:6px 0}
+.beleg{background:#fffef5;border:2px solid #d6c98a;border-radius:6px;padding:12px 16px;font-family:ui-monospace,Menlo,"Courier New",monospace;font-size:1rem;line-height:1.5;box-shadow:3px 3px 0 rgba(0,0,0,.15);margin:8px 0;color:#1f2937}
+.beleg h4{margin:0 0 6px;font-family:system-ui;text-transform:uppercase;letter-spacing:.05em;font-size:.95rem}
+.seats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.seat{flex:1;min-width:150px;border:3px solid var(--pc);border-radius:14px;padding:8px 12px;background:#fff;font-weight:800;text-align:center}
+.fr{background:#fff;border:3px solid var(--ac);border-radius:18px;padding:16px 20px;margin:10px 0}
+.fr h3{margin:0 0 8px;font-size:1.4rem}
+.opts{display:grid;gap:8px}
+.stars{font-size:1.8rem;letter-spacing:2px}
+.num input{font:inherit;font-size:22px;width:200px;padding:10px;border:3px solid var(--ac);border-radius:12px;text-align:right}
+.tipp{background:#fff7e0;border:2px dashed var(--gold);border-radius:12px;padding:8px 12px;margin-top:8px}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('🕵️ Rätsel-Regal','LF 7 · LF 8 · LF 3 · Teamspiel');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Das ist ein <b>Teamspiel</b>: Ihr löst gemeinsam einen Fall aus dem Geschäftsalltag.',
+ 'Jede Person bekommt <b>geheime Belege</b> (Bestellung, Lieferschein, Rechnung, Notiz …). Nur <b>du</b> siehst deine Belege – das Gerät wird weitergegeben.',
+ '<b>Nicht vorlesen und nicht zeigen!</b> Erzähle den anderen in eigenen Worten, was auf deinen Belegen steht. Sprecht miteinander!',
+ 'Danach beantwortet das Team die Fragen zum Fall. Pro Frage gibt es bis zu 3 Sterne ⭐: beim 1. Versuch 3, beim 2. Versuch 2, danach 1.',
+ 'Bei „Tipp“ wird verraten, welche Belege helfen. Wer seine Belege nochmal sehen will, tippt auf seinen Namen.',
+ 'Alle Zahlen sind in Euro und Cent. Als Zahl eingeben, z. B. 10,80.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Rätsel-Regal',REGELN);};
+var FAELLE=[
+{id:'pesto',icon:'🍝',titel:'Das zerbrochene Pesto',lf:'LF 7 Wareneingang',story:'Heute um 9 Uhr kam die Lieferung vom Großhandel „Feinkost Nordsee“. Im Lager riecht es nach Basilikum und etwas stimmt nicht. Findet heraus, was passiert ist!',
+ clues:[
+ {k:'A',t:'Bestellung Nr. 4711 (3. Dezember)',h:'24 Dosen Tomaten (2 Kisten à 12 Dosen)<br>30 Packungen Spaghetti<br>18 Gläser Pesto<br>12 Flaschen Olivenöl'},
+ {k:'B',t:'Lieferschein (10. Dezember)',h:'Geliefert wurden laut Lieferschein:<br>2 Kisten Tomaten (24 Dosen)<br>30 Packungen Spaghetti<br>18 Gläser Pesto<br>12 Flaschen Olivenöl<br><br>Vermerk des Zustellers: „Karton Pesto beschädigt“'},
+ {k:'C',t:'Notiz vom Lagerist',h:'Beim Auspacken war der Pesto-Karton nass und klebrig. <br>12 Gläser sind heil, der Rest ist zerbrochen (Scherben im Karton). Alles andere ist vollständig und in Ordnung.<br>Fotos habe ich gemacht.'},
+ {k:'D',t:'Rechnung (Einzelpreise)',h:'Tomaten: 0,70 € je Dose<br>Spaghetti: 0,90 € je Packung<br>Pesto: 1,80 € je Glas<br>Olivenöl: 5,20 € je Flasche'}],
+ fr:[
+ {q:'Welche Ware ist betroffen?',t:'mc',o:['Pesto','Tomaten','Spaghetti','Olivenöl'],a:0,need:'C',e:'Nur beim Pesto-Karton gab es Probleme (nass, Scherben).'},
+ {q:'Welche Art von Mangel liegt vor?',t:'mc',o:['Beschädigung durch den Transport','Mengenmangel','Falschlieferung','Lieferverzug'],a:0,need:'B und C',e:'Menge und Ware stimmen mit der Bestellung überein (Lieferschein = Bestellung). Das Pesto wurde beschädigt – ein Transportschaden.'},
+ {q:'Wie viele Gläser Pesto sind unbrauchbar?',t:'num',a:6,unit:'Gläser',need:'B und C',e:'18 geliefert − 12 heil = 6 zerbrochen.'},
+ {q:'Wie hoch ist der Wert der zerbrochenen Gläser laut Rechnung?',t:'num',a:10.8,unit:'€',need:'C und D',e:'6 · 1,80 € = 10,80 €.'},
+ {q:'Was ist jetzt richtig?',t:'mc',o:['Den Lieferanten unverzüglich informieren und Fotos plus Lieferschein-Vermerk schicken','Nichts tun, in einem Monat nachfragen','Die Gläser verkaufen, so gut es geht','Die Rechnung bezahlen und den Vorfall vergessen'],a:0,need:'B und C',e:'Offene Mängel müssen unverzüglich gerügt werden (Mängelrüge) – mit Beweisen (Fotos, Vermerk).'}]},
+{id:'kaffee',icon:'☕',titel:'Die Kaffee-Differenz',lf:'LF 8 Inventur',story:'Inventur im Supermarkt! Beim Kaffee (250 g) stimmt die Zählung nicht mit dem Computer überein. War es Diebstahl? Oder gibt es eine andere Erklärung?',
+ clues:[
+ {k:'A',t:'Warenwirtschaft (Soll)',h:'Artikel: Kaffee 250 g<br>Buchbestand (Soll): <b>80</b> Packungen<br>Hinweis: Der Wareneingang von heute ist noch <u>nicht</u> gebucht.'},
+ {k:'B',t:'Zählliste (Ist)',h:'Gezählt im Regal und im Lager: <b>86</b> Packungen Kaffee 250 g<br>(Die heutige Lieferung ist schon mitgezählt.)'},
+ {k:'C',t:'Lieferschein von heute',h:'12 Packungen Kaffee 250 g<br>Einkaufspreis: 3,20 € je Packung'},
+ {k:'D',t:'Notiz einer Kollegin',h:'„Am Dienstag sind 6 Packungen Kaffee aus dem Regal gefallen, die Siegel waren aufgerissen. Ich habe sie entsorgt, aber nichts ausgebucht.“'}],
+ fr:[
+ {q:'Wie hoch ist der Soll-Bestand, wenn der heutige Wareneingang gebucht ist?',t:'num',a:92,unit:'Packungen',need:'A und C',e:'80 + 12 = 92 Packungen.'},
+ {q:'Wie groß ist der Fehlbestand (Soll − Ist)?',t:'num',a:6,unit:'Packungen',need:'A, B und C',e:'92 − 86 = 6 Packungen.'},
+ {q:'Was ist die wahrscheinlichste Ursache?',t:'mc',o:['Bruch, der nicht ausgebucht wurde (Buchungsfehler)','Ladendiebstahl','Falschlieferung','Zählfehler bei der Inventur'],a:0,need:'D',e:'Die Kollegin hat 6 Packungen entsorgt, aber nicht ausgebucht – genau die Differenz.'},
+ {q:'Wie hoch ist der Wert des Fehlbestands zum Einkaufspreis?',t:'num',a:19.2,unit:'€',need:'C und D',e:'6 · 3,20 € = 19,20 €.'},
+ {q:'Was ist zu tun?',t:'mc',o:['Bestand in der Warenwirtschaft um 6 Packungen korrigieren (Ausbuchung wegen Bruch)','6 Packungen nachbestellen und nichts buchen','Eine Anzeige gegen die Kollegin erstatten','Den Ist-Bestand einfach auf 92 erhöhen'],a:0,need:'A bis D',e:'Der Bruch wird nachträglich ausgebucht, so stimmen Soll und Ist wieder überein. Den Ist-Bestand darf man nie „anpassen“.'}]},
+{id:'rechnung',icon:'🧾',titel:'Die falsche Rechnung',lf:'LF 3/LF 6 · Rechnung prüfen',story:'Die Buchhaltung bittet euch, eine Rechnung zu prüfen. Der Chef hat den Verdacht, dass etwas nicht stimmt. Findet den Fehler und berechnet den richtigen Überweisungsbetrag!',
+ clues:[
+ {k:'A',t:'Angebot des Lieferanten',h:'Tischlampen, 12,50 € netto je Stück<br><b>Mengenrabatt: 10 % ab 40 Stück</b><br>Zahlung innerhalb von 10 Tagen: 2 % Skonto (vom Rechnungsbetrag brutto)<br>Umsatzsteuer: 19 %'},
+ {k:'B',t:'Unsere Bestellung (2. Dezember)',h:'Wir bestellen 40 Stück Tischlampen zu den Bedingungen Ihres Angebots.'},
+ {k:'C',t:'Rechnung (3. Dezember)',h:'40 Stück Tischlampen · 12,50 € = 500,00 € netto<br>+ 19 % Umsatzsteuer = 95,00 €<br>Rechnungsbetrag: <b>595,00 €</b>'},
+ {k:'D',t:'Notiz Buchhaltung',h:'Wir würden die Rechnung am <b>9. Dezember</b> überweisen.'}],
+ fr:[
+ {q:'Welcher Fehler steckt in der Rechnung?',t:'mc',o:['Der Mengenrabatt fehlt','Die Umsatzsteuer ist zu hoch','Es wurden zu viele Lampen berechnet','Der Stückpreis ist falsch'],a:0,need:'A und C',e:'Ab 40 Stück gibt es 10 % Rabatt – er wurde nicht abgezogen.'},
+ {q:'Wie hoch ist der Rabatt in Euro?',t:'num',a:50,unit:'€',need:'A und C',e:'10 % von 500,00 € = 50,00 €.'},
+ {q:'Wie hoch ist der richtige Bruttobetrag (nach Rabatt, mit 19 % Umsatzsteuer)?',t:'num',a:535.5,unit:'€',need:'A und C',e:'Netto 450,00 € · 1,19 = 535,50 €.'},
+ {q:'Darf Skonto abgezogen werden?',t:'mc',o:['Ja – Zahlung am 9.12. liegt innerhalb von 10 Tagen nach der Rechnung vom 3.12.','Nein – Skonto gibt es nie','Nur wenn der Chef zustimmt','Nein – die Frist ist schon abgelaufen'],a:0,need:'A, C und D',e:'Vom 3. bis 9. Dezember sind es 6 Tage – die Skontofrist (10 Tage) ist eingehalten.'},
+ {q:'Wie viel müsst ihr überweisen (Bruttobetrag minus 2 % Skonto)?',t:'num',a:524.79,unit:'€',need:'A, C und D',e:'535,50 € · 0,98 = 524,79 € (Skonto 10,71 €).'}]}];
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'🕵️ Rätsel-Regal',intro:'Jede Person hat geheime Belege. Nur wer redet und kombiniert, löst den Fall!',min:2,max:4,teams:true,regeln:REGELN,
+ optionen:[{id:'fall',label:'Welcher Fall?',def:'pesto',werte:FAELLE.map(function(f){return [f.id,f.icon+' '+f.titel];})}]},start);
+function start(pl,o){var F=FAELLE.filter(function(f){return f.id===o.fall;})[0];G={pl:pl,F:F,q:0,sterne:0,att:0,show:0};
+ G.own=F.clues.map(function(_,i){return i%pl.length;});
+ app.innerHTML='<div class="fall popin"><div style="opacity:.8;font-weight:700">'+F.lf+'</div><h2>'+F.icon+' '+NSP.esc(F.titel)+'</h2><p style="font-size:1.2rem">'+F.story+'</p><p>Ihr seid <b>'+pl.length+' Personen</b> und bekommt <b>'+F.clues.length+' Belege</b>. Jede Person sieht nur ihre eigenen.</p><button class="btn gold" id="go">🔎 Belege verteilen</button></div>';
+ document.getElementById('go').onclick=function(){G.vp=0;verteile();};}
+function verteile(){
+ if(G.vp>=G.pl.length)return fragen();
+ var p=G.pl[G.vp];NSP.cover(p,'Nur du darfst hinschauen! Merke dir, was auf deinen Belegen steht.',function(){showClues(G.vp,function(){G.vp++;verteile();},'Gelesen – weitergeben');},'Meine Belege anzeigen');}
+function cluesOf(i){return G.F.clues.filter(function(c,k){return G.own[k]===i;});}
+function showClues(i,cb,btn){var cs=cluesOf(i),p=G.pl[i];
+ var h='<div class="card popin"><h2 style="margin:0">'+p.av+' '+NSP.esc(p.name)+': deine geheimen Belege</h2>'+(cs.length?cs.map(function(c){return '<div class="beleg"><h4>Beleg '+c.k+' · '+NSP.esc(c.t)+'</h4>'+c.h+'</div>';}).join(''):'<p>Du hast keinen eigenen Beleg – du bist <b>Chef-Detektiv</b>: Stelle gute Fragen an die anderen!</p>')+'<p style="color:var(--mut)">Nicht vorlesen und nicht zeigen – erzähle in eigenen Worten.</p><button class="btn ok" id="gl">'+btn+'</button></div>';
+ app.innerHTML=h;document.getElementById('gl').onclick=cb;}
+function fragen(){
+ if(G.q>=G.F.fr.length)return fin();
+ var f=G.F.fr[G.q];G.att=G.att||0;G.tipp=false;
+ var h='<div class="seats">'+G.pl.map(function(p,i){return '<button class="seat pc'+i+'" data-i="'+i+'">'+p.av+' '+NSP.esc(p.name)+'<br><small>Belege ansehen 🔍</small></button>';}).join('')+'</div><div style="text-align:right;font-weight:800">⭐ '+G.sterne+' / '+G.F.fr.length*3+'</div>'+
+ '<div class="fr popin"><div style="color:var(--mut);font-weight:700">Frage '+(G.q+1)+' von '+G.F.fr.length+'</div><h3>'+NSP.esc(f.q)+'</h3>';
+ if(f.t==='mc'){var idx=NSP.shuffle(f.o.map(function(_,k){return k;}));h+='<div class="opts">'+idx.map(function(k){return '<button class="btn grey optb" data-k="'+k+'" style="text-align:left">'+NSP.esc(f.o[k])+'</button>';}).join('')+'</div>';}
+ else h+='<div class="num row"><input id="ant" inputmode="decimal" placeholder="Antwort" autocomplete="off"> <b>'+f.unit+'</b> <button class="btn ok" id="pr">Prüfen</button></div>';
+ h+='<div style="margin-top:10px"><button class="btn gold" id="tp" style="font-size:.95rem;padding:8px 14px">💡 Tipp</button> <span id="tt"></span></div></div>';
+ app.innerHTML=h;
+ app.querySelectorAll('.seat').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;NSP.cover(G.pl[i],'Deine Belege noch einmal ansehen?',function(){showClues(i,function(){fragen2(f);},'Zurück zur Frage');},'Anzeigen');};});
+ document.getElementById('tp').onclick=function(){document.getElementById('tt').innerHTML='<span class="tipp">Hilfreich: Beleg <b>'+f.need+'</b></span>';};
+ if(f.t==='mc')app.querySelectorAll('.optb').forEach(function(b){b.onclick=function(){antwort(+b.dataset.k===f.a,f,b);};});
+ else{var a=document.getElementById('ant');a.focus();a.onkeydown=function(e){if(e.key==='Enter')document.getElementById('pr').click();};document.getElementById('pr').onclick=function(){var v=parseFloat(String(a.value).replace(',','.'));if(isNaN(v)){a.focus();return;}antwort(Math.abs(v-f.a)<0.011,f);};}
+}
+function fragen2(f){fragenRe();}
+function fragenRe(){var keep=G.att;fragen();G.att=keep;}
+function antwort(ok,f,btn){
+ if(ok){var st=G.att===0?3:G.att===1?2:1;G.sterne+=st;G.att=0;NSP.snd.ok();NSP.modal('<h3>✅ Richtig! '+'⭐'.repeat(st)+'</h3><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(f.e)+'</p>',[{t:G.q+1>=G.F.fr.length?'Zum Ergebnis ▶':'Nächste Frage ▶',cls:'ok',f:function(){G.q++;fragen();}}]);}
+ else{G.att++;NSP.stat(String(f.q).slice(0,110),false);NSP.snd.fail();if(btn){btn.disabled=true;btn.className='btn bad optb';}
+  if(G.att>=3){var st2=0;NSP.modal('<h3>🔎 Nicht gelöst</h3><p><b>Lösung:</b> '+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE',{minimumFractionDigits:2}).replace(',00','')+' '+f.unit)+'</p><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(f.e)+'</p>',[{t:'Weiter ▶',cls:'ok',f:function(){G.att=0;G.q++;fragen();}}]);}
+  else NSP.toast('❌ Leider nicht. Sprecht nochmal über eure Belege! (Versuch '+G.att+' von 3)');}}
+function fin(){var max=G.F.fr.length*3,p=G.sterne/max,t=p>=.85?'🏆 Meisterdetektive!':p>=.6?'👍 Gute Arbeit!':p>=.35?'🙂 Geschafft – beim nächsten Mal noch besser reden!':'🔍 Übt weiter – miteinander sprechen hilft!';
+ NSP.snd.fanfare();NSP.confetti(2500);
+ app.innerHTML='<div class="card popin" style="text-align:center"><h2 style="font-size:2rem;margin:0">'+t+'</h2><div class="stars">'+'⭐'.repeat(Math.round(G.sterne/3))+'</div><p style="font-size:1.3rem"><b>'+G.sterne+'</b> von '+max+' Sternen</p>'+
+ '<div style="text-align:left;background:#f1f5f9;border-radius:14px;padding:12px 16px"><b>Fall gelöst – die Geschichte in Kurzform:</b><ul>'+G.F.fr.map(function(f){return '<li>'+NSP.esc(f.q)+' → <b>'+(f.t==='mc'?NSP.esc(f.o[f.a]):f.a.toLocaleString('de-DE')+' '+f.unit)+'</b></li>';}).join('')+'</ul></div><div id="kto"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn ok" onclick="location.reload()">🔁 Anderer Fall</button></div></div>';var _k=document.getElementById('kto');NSP.kontoAnteil(_k,p,'Team');var _st=NSP.statHtml();if(_st)_k.insertAdjacentHTML('beforebegin',_st);}
+</script></body></html>

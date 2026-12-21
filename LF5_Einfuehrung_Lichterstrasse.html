@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><script src="tafel_aus.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LF 5 · Die Lichterstraße</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:linear-gradient(#050a1f,#1b1440 70%,#2a1630);color:#fff8ec;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+.schirm{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:18px;overflow:auto}
+.aus{display:none!important}
+h1{font-size:clamp(34px,7vw,88px);color:#ffd166;text-shadow:0 0 26px #ffd16690}
+p.u{font-size:clamp(18px,2.4vw,30px);max-width:900px}
+button,select{font:inherit;font-size:20px;border-radius:14px;border:2px solid #ffd166;background:#1b1440;color:#fff8ec;padding:10px 20px;cursor:pointer}
+button.gross{background:#ffd166;color:#241600;font-weight:800;font-size:30px;padding:16px 40px}
+#spiel{position:fixed;inset:0;display:flex;flex-direction:column}
+#strasse{flex:0 0 46%;position:relative;overflow:hidden;border-bottom:14px solid #4a3d63}
+#reihe{position:absolute;bottom:0;left:0;height:100%;display:flex;align-items:flex-end;transition:transform 1.4s ease-in-out;direction:ltr}
+.haus{width:var(--w);height:92%;margin:0 10px;background:#241c3d;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:10px;filter:brightness(.45);transition:filter 1s}
+.haus.an{filter:none}
+.schild{font-weight:800;font-size:clamp(20px,3vw,34px);color:#777;letter-spacing:2px}
+.an .schild{color:var(--f);text-shadow:0 0 14px var(--f)}
+.fenster{width:88%;flex:1;max-height:68%;border:6px solid #554a75;border-radius:10px;background:#15102a;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,11vh,120px);transition:background 1s,box-shadow 1s}
+.an .fenster{background:radial-gradient(#fff6d8,#ffcf6b);box-shadow:0 0 50px var(--f)}
+#text{flex:1;min-height:0;overflow:auto;padding:12px 5%;text-align:center;display:flex;flex-direction:column;justify-content:safe center;gap:14px}
+#text h2{font-size:calc(clamp(24px,min(4.4vw,6.4vh),80px)*var(--z,1));color:#ffd166}
+#text p{font-size:calc(clamp(19px,min(3vw,4.4vh),54px)*var(--z,1));line-height:1.4}
+#leiste{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}
+#leiste button{font-size:17px;padding:6px 14px}
+#balken{height:6px;background:#ffd166;width:0}
+#qrbild{position:fixed;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+#qrbild img{width:min(80vw,70vh);background:#fff;border-radius:12px}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+<link rel="stylesheet" href="intro_tafel.css">
+</head>
+<body>
+<div class="schirm" id="start">
+  <p class="u" id="s0"></p><h1 id="s1"></h1><p class="u" id="s2"></p>
+  <select id="sprache" aria-label="Sprache / Language">
+    <option value="de">Deutsch</option><option value="vi">Tiếng Việt</option><option value="tr">Türkçe</option><option value="ar">العربية</option>
+    <option value="uk">Українська</option><option value="es">Español</option><option value="pt">Português</option>
+  </select>
+  <button class="gross" id="los"></button>
+  <button id="qr">📱 QR-Code</button>
+</div>
+<div id="spiel" class="aus">
+  <div id="strasse"><div id="reihe"></div></div>
+  <div id="balken"></div>
+  <div id="text"></div>
+  <div id="leiste"><button id="zurueck">⏮</button><button id="pause">⏯</button><button id="weiter">⏭</button><button id="ton">🔊</button><button id="voll">⛶</button><button id="neu">↺</button></div>
+</div>
+<div id="qrbild" class="aus"><img src="LF5_QR_Intro.png" alt="QR-Code zum Intro"></div>
+<script>
+/* je Sprache: klein, titel, hinweis, knopf, dann 8 x [Überschrift, Text] */
+const T={
+de:["Verkäufer/innen · Lernfeld 5","Die Lichterstraße","Ton an – und dann geht das Licht an!","▶ Start",
+"Lernfeld 5: Werben und den Verkauf fördern","Abends in der Stadt. Dein Laden ist dunkel. Alle gehen vorbei. Mach das Licht an!",
+"Werbung","Welche Werbearten gibt es? Gute Werbung ist klar, wahr, wirksam und wirtschaftlich.",
+"Der Werbeplan","Was, für wen, wann, wo und für wie viel Geld? Danach prüfst du: Hat es sich gelohnt?",
+"Verkaufsförderung","Verkostung, Vorführung, Gewinnspiel, Kundenkarte: So kommen Kunden gern wieder.",
+"Fair werben","Nicht alles ist erlaubt. Das Gesetz (UWG) verbietet Werbung, die täuscht.",
+"Verpackung und Zustellung","Die Verpackung schützt, informiert und wirbt. Die Ware kommt sicher zum Kunden.",
+"Teamarbeit","Eine Aktion schafft niemand allein. Ihr plant sie zusammen.",
+"Dein Laden leuchtet!","Welche Werbung ist dir zuletzt aufgefallen? Erzähle!"],
+vi:["Nhân viên bán hàng · Lĩnh vực học tập 5","Con phố ánh đèn","Bật âm thanh – rồi đèn sẽ sáng!","▶ Bắt đầu",
+"Lĩnh vực 5: Quảng cáo và thúc đẩy bán hàng","Buổi tối trong thành phố. Cửa hàng của bạn tối om. Ai cũng đi qua. Hãy bật đèn lên!",
+"Quảng cáo","Có những loại quảng cáo nào? Quảng cáo tốt phải rõ ràng, trung thực, hiệu quả và tiết kiệm.",
+"Kế hoạch quảng cáo","Quảng cáo gì, cho ai, khi nào, ở đâu, tốn bao nhiêu? Sau đó bạn kiểm tra: có đáng không?",
+"Thúc đẩy bán hàng","Dùng thử, trình diễn, trò chơi trúng thưởng, thẻ khách hàng: để khách thích quay lại.",
+"Quảng cáo công bằng","Không phải điều gì cũng được phép. Luật (UWG) cấm quảng cáo gây hiểu lầm.",
+"Bao bì và giao hàng","Bao bì bảo vệ, cung cấp thông tin và quảng cáo. Hàng đến tay khách an toàn.",
+"Làm việc nhóm","Không ai tự làm được cả một chương trình. Các bạn cùng nhau lên kế hoạch.",
+"Cửa hàng của bạn đã sáng!","Gần đây bạn chú ý đến quảng cáo nào? Hãy kể!"],
+tr:["Satış elemanları · Öğrenme alanı 5","Işıklar Caddesi","Sesi aç – sonra ışıklar yanacak!","▶ Başla",
+"Öğrenme alanı 5: Reklam yapmak ve satışı desteklemek","Şehirde akşam. Dükkânın karanlık. Herkes önünden geçip gidiyor. Işığı yak!",
+"Reklam","Hangi reklam türleri var? İyi reklam açık, doğru, etkili ve ekonomiktir.",
+"Reklam planı","Ne, kimin için, ne zaman, nerede ve kaç paraya? Sonra kontrol edersin: Buna değdi mi?",
+"Satış geliştirme","Tadım, tanıtım gösterisi, çekiliş, müşteri kartı: Müşteriler böylece severek geri gelir.",
+"Dürüst reklam","Her şey serbest değildir. Yasa (UWG) yanıltıcı reklamı yasaklar.",
+"Ambalaj ve teslimat","Ambalaj korur, bilgi verir ve reklam yapar. Ürün müşteriye güvenle ulaşır.",
+"Ekip çalışması","Bir kampanyayı kimse tek başına yapamaz. Onu birlikte planlarsınız.",
+"Dükkânın ışıl ışıl!","En son hangi reklam dikkatini çekti? Anlat!"],
+ar:["موظفو البيع · مجال التعلم 5","شارع الأضواء","شغّل الصوت، ثم ستضيء الأنوار!","▶ ابدأ",
+"مجال التعلم 5: الإعلان وتنشيط المبيعات","مساء في المدينة. متجرك مظلم. الجميع يمرّون دون توقف. أشعل الضوء!",
+"الإعلان","ما أنواع الإعلان؟ الإعلان الجيد واضح وصادق وفعّال واقتصادي.",
+"خطة الإعلان","ماذا، ولمن، ومتى، وأين، وبكم؟ ثم تتحقق: هل كان الأمر مجديًا؟",
+"تنشيط المبيعات","التذوّق، العرض العملي، المسابقة، بطاقة الزبون: هكذا يعود الزبائن بسرور.",
+"الإعلان النزيه","ليس كل شيء مسموحًا. القانون (UWG) يمنع الإعلان المضلل.",
+"التغليف والتوصيل","الغلاف يحمي ويُعلِم ويُعلن. وتصل السلعة إلى الزبون بأمان.",
+"العمل الجماعي","لا أحد ينجز حملة وحده. تخططون لها معًا.",
+"متجرك يتلألأ!","ما آخر إعلان لفت انتباهك؟ احكِ لنا!"],
+uk:["Продавці · Навчальне поле 5","Вулиця вогнів","Увімкни звук – і засвітиться світло!","▶ Старт",
+"Навчальне поле 5: Реклама та стимулювання продажу","Вечір у місті. У твоєму магазині темно. Усі проходять повз. Увімкни світло!",
+"Реклама","Які є види реклами? Добра реклама зрозуміла, правдива, дієва та економна.",
+"План реклами","Що, для кого, коли, де і за скільки? Потім ти перевіряєш: чи було воно того варте?",
+"Стимулювання продажу","Дегустація, демонстрація, розіграш, картка клієнта: так клієнти охоче повертаються.",
+"Чесна реклама","Дозволено не все. Закон (UWG) забороняє рекламу, що вводить в оману.",
+"Упаковка та доставка","Упаковка захищає, інформує та рекламує. Товар безпечно потрапляє до клієнта.",
+"Командна робота","Акцію ніхто не зробить сам. Ви плануєте її разом.",
+"Твій магазин сяє!","Яку рекламу ти помітив останньою? Розкажи!"],
+es:["Vendedores · Campo de aprendizaje 5","La calle de las luces","Activa el sonido y ¡se encenderá la luz!","▶ Empezar",
+"Campo 5: Hacer publicidad y promover las ventas","Es de noche en la ciudad. Tu tienda está a oscuras. Todos pasan de largo. ¡Enciende la luz!",
+"Publicidad","¿Qué tipos de publicidad hay? La buena publicidad es clara, veraz, eficaz y económica.",
+"El plan de publicidad","¿Qué, para quién, cuándo, dónde y por cuánto? Después compruebas: ¿ha valido la pena?",
+"Promoción de ventas","Degustación, demostración, sorteo, tarjeta de cliente: así los clientes vuelven con gusto.",
+"Publicidad justa","No todo está permitido. La ley (UWG) prohíbe la publicidad engañosa.",
+"Envase y entrega","El envase protege, informa y anuncia. La mercancía llega segura al cliente.",
+"Trabajo en equipo","Nadie hace una campaña solo. La planificáis juntos.",
+"¡Tu tienda brilla!","¿Qué anuncio te ha llamado la atención últimamente? ¡Cuéntalo!"],
+pt:["Vendedores · Campo de aprendizagem 5","A rua das luzes","Liga o som e a luz vai acender!","▶ Começar",
+"Campo 5: Fazer publicidade e promover as vendas","É noite na cidade. A tua loja está às escuras. Todos passam sem parar. Acende a luz!",
+"Publicidade","Que tipos de publicidade existem? A boa publicidade é clara, verdadeira, eficaz e económica.",
+"O plano de publicidade","O quê, para quem, quando, onde e por quanto? Depois verificas: valeu a pena?",
+"Promoção de vendas","Degustação, demonstração, sorteio, cartão de cliente: assim os clientes voltam com gosto.",
+"Publicidade leal","Nem tudo é permitido. A lei (UWG) proíbe publicidade enganosa.",
+"Embalagem e entrega","A embalagem protege, informa e publicita. A mercadoria chega em segurança ao cliente.",
+"Trabalho em equipa","Ninguém faz uma campanha sozinho. Planeiam-na em conjunto.",
+"A tua loja brilha!","Que publicidade te chamou a atenção ultimamente? Conta!"]};
+const HAUS=[['🌙','LF 5','#ffd166'],['📣','1','#ff6fb5'],['🗓️','2','#5ff2d6'],['🎁','3','#b9a0ff'],['⚖️','4','#7ee081'],['📦','5','#ffa45c'],['🤝','6','#6fc3ff'],['✨','★','#ffd166']];
+const DAUER=10;
+const $=id=>document.getElementById(id);
+let sp='de',nr=0,zeit=0,pause=false,laeuft=false;
+function breite(){return Math.min(innerWidth*.6,Math.max(420,innerWidth*.32))}
+function texte(){
+  const t=T[sp];document.documentElement.lang=sp;
+  $('start').dir=$('text').dir=sp==='ar'?'rtl':'ltr';
+  ['s0','s1','s2','los'].forEach((i,k)=>$(i).textContent=t[k]);
+}
+function zeige(){
+  nr=Math.max(0,Math.min(HAUS.length-1,nr));zeit=0;
+  const w=breite();
+  document.querySelectorAll('.haus').forEach((h,i)=>h.classList.toggle('an',i<=nr&&(nr===7||i===nr)));
+  $('reihe').style.transform=`translateX(${innerWidth/2-(nr*(w+20)+10+w/2)}px)`;
+  $('text').innerHTML=`<h2>${T[sp][4+nr*2]}</h2><p>${T[sp][5+nr*2]}</p>`;
+}
+function bauen(){
+  document.documentElement.style.setProperty('--w',breite()+'px');
+  $('reihe').innerHTML=HAUS.map(([e,s,f])=>`<div class="haus" style="--f:${f}"><div class="schild">${s}</div><div class="fenster">${e}</div></div>`).join('');
+}
+/* Eigener Beat, im Browser erzeugt (keine Audiodatei) */
+let ac,laut,uhr,takt=0,naechst=0,stumm=false;
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function note(n,w,d,art,p,ziel){
+  const o=ac.createOscillator(),a=ac.createGain();o.type=art;o.frequency.setValueAtTime(hz(n),w);
+  if(ziel!==undefined)o.frequency.exponentialRampToValueAtTime(hz(ziel),w+d);
+  a.gain.setValueAtTime(0,w);a.gain.linearRampToValueAtTime(p,w+.01);a.gain.exponentialRampToValueAtTime(.001,w+d);
+  o.connect(a).connect(laut);o.start(w);o.stop(w+d+.05);
+}
+const BASS=[45,41,48,43],CHORD=[[57,60,64],[57,60,65],[55,60,64],[55,59,62]],LINIE=[76,0,0,72,0,74,0,0,69,0,72,0,0,0,67,0];
+function plane(){
+  while(naechst<ac.currentTime+.3){
+    const i=takt%8,b=(takt/8|0)%4;
+    if(i%2===0)note(40,naechst,.18,'sine',.45,24);
+    if(i%4===2)note(96,naechst,.05,'square',.03);
+    if(i===0||i===3||i===6)note(BASS[b],naechst,.3,'sawtooth',.07);
+    if(i===1||i===5)CHORD[b].forEach(n=>note(n,naechst,.22,'triangle',.07));
+    const m=LINIE[takt%16];if(m&&takt>=16)note(m,naechst,.45,'triangle',.12);
+    takt++;naechst+=.25;
+  }
+}
+function musik(){
+  if(!ac){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;ac=new K();laut=ac.createGain();laut.connect(ac.destination)}
+  clearInterval(uhr);ac.resume();laut.gain.value=stumm?0:.7;takt=0;naechst=ac.currentTime+.1;uhr=setInterval(plane,100);
+}
+function halt(){pause=!pause;if(ac)pause?ac.suspend():ac.resume()}
+setInterval(()=>{
+  if(!laeuft||pause)return;zeit+=.1;
+  $('balken').style.width=Math.min(100,(nr+zeit/DAUER)/HAUS.length*100)+'%';
+  if(zeit>=DAUER){if(nr<HAUS.length-1){nr++;zeige()}else{laeuft=false;clearInterval(uhr)}}
+},100);
+function blaettern(d){nr+=d;if(!laeuft){laeuft=true;musik()}if(pause)halt();zeige()}
+$('los').onclick=()=>{$('start').classList.add('aus');$('spiel').classList.remove('aus');bauen();nr=0;pause=false;laeuft=true;musik();zeige()};
+$('sprache').onchange=e=>{sp=e.target.value;texte()};
+$('pause').onclick=halt;$('weiter').onclick=()=>blaettern(1);$('zurueck').onclick=()=>blaettern(-1);
+$('neu').onclick=()=>{laeuft=false;clearInterval(uhr);$('spiel').classList.add('aus');$('start').classList.remove('aus')};
+$('ton').onclick=()=>{stumm=!stumm;if(laut)laut.gain.value=stumm?0:.7;$('ton').textContent=stumm?'🔇':'🔊'};
+$('qr').onclick=()=>$('qrbild').classList.remove('aus');$('qrbild').onclick=()=>$('qrbild').classList.add('aus');
+addEventListener('resize',()=>{if(!$('spiel').classList.contains('aus')){bauen();zeige()}});
+addEventListener('keydown',e=>{if(!laeuft)return;if(e.code==='Space'){e.preventDefault();e.target.blur?.();halt()}if(e.code==='ArrowRight')blaettern(1);if(e.code==='ArrowLeft')blaettern(-1)});
+const wahl=new URLSearchParams(location.search).get('lang');if(T[wahl]){sp=wahl;$('sprache').value=sp}
+texte();
+</script>
+<script src="intro_tafel.js"></script>
+</body>
+</html>

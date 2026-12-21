@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lager-Dobble – LF 7 Lager und Bestand</title>
+<link rel="stylesheet" href="nsp.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
+<style>
+.karten{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.rund{position:relative;width:min(44vw,400px);aspect-ratio:1;border-radius:50%;background:#fff;border:6px solid #14213d;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.sym{position:absolute;transform:translate(-50%,-50%);width:31%;text-align:center;line-height:1.05;border:0;background:none;font:inherit;cursor:pointer;padding:2px;border-radius:12px}
+.sym .e{display:block;font-size:min(7vw,3rem);line-height:1.1}
+.sym .w{display:block;font-weight:800;font-size:min(2.4vw,.95rem);color:#14213d;word-break:break-word;hyphens:auto}
+.sym:disabled{cursor:default;opacity:1;color:inherit}
+.sym.gut{background:#bbf7d0;outline:4px solid var(--ok)}.sym.schlecht{background:#fecaca}
+.finden{display:grid;gap:10px;margin-top:8px}
+.fb{border:0;border-radius:18px;min-height:96px;background:var(--pc);color:#fff;font:inherit;font-weight:900;font-size:1.15rem;box-shadow:0 7px 0 rgba(0,0,0,.25);cursor:pointer}
+.fb:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.fb:disabled{filter:grayscale(.8);opacity:.5}.fb.an{outline:6px solid #14213d;filter:none;opacity:1}
+.erkl{background:#fff7e0;border:2px solid var(--gold);border-radius:16px;padding:12px 18px;margin-top:8px;font-size:1.15rem}
+.info{text-align:center;font-weight:800;min-height:1.7rem;margin:4px 0}
+.bar{height:10px;background:#dbe2ee;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:0}
+@media (max-width:700px){.rund{width:92vw}.sym .e{font-size:2.2rem}.sym .w{font-size:.75rem}}
+</style></head><body>
+<script src="nsp.js"></script>
+<script>NSP.kopf('👀 Lager-Dobble','LF 7 · Module 6–9 · Lager & Bestand');</script>
+<main><div id="app"></div></main>
+<script>
+var REGELN=['Zwei runde Karten liegen auf dem Tisch. <b>Genau ein Bild-Wort</b> kommt auf beiden Karten vor.',
+ 'Wer es zuerst entdeckt, drückt seine <b>„Gefunden!“-Taste</b>. Dann hat er <b>8 Sekunden</b> Zeit, das Wort auf einer Karte anzutippen.',
+ 'Richtig: <b>+1 Punkt</b> und die Erklärung des Begriffs wird gezeigt. Falsch: <b>−1 Punkt</b>, die anderen dürfen weiter suchen.',
+ 'Nach 15 Runden gewinnt, wer die meisten Punkte hat.',
+ 'Tipp: Lies das Wort <b>und</b> schau auf das Bild – so merkst du dir die Fachbegriffe schneller.',
+ 'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Lager-Dobble',REGELN);};
+/* 31 Begriffe (Ordnung 5: 31 Karten mit je 6 Symbolen, je zwei Karten haben genau ein gemeinsames Symbol) */
+var T=[["📦", "Wareneingang", "Die Annahme der gelieferten Ware im Lager."], ["🔍", "Warenprüfung", "Beim Wareneingang prüfen: Menge, Art, Qualität und Beschädigungen."], ["📄", "Lieferschein", "Papier, das der Lieferant mitschickt: Was wurde geliefert, wie viel?"], ["⚠️", "Mängelrüge", "Schriftliche Beschwerde beim Lieferanten über mangelhafte Ware."], ["📍", "Lagerort", "Der feste Platz einer Ware im Lager (z. B. Regal 3, Fach B)."], ["🗂️", "Lagerfachkarte", "Karte am Regalfach mit Zu- und Abgängen und dem aktuellen Bestand."], ["🔻", "Mindestbestand", "Der Vorrat, der immer da sein muss, damit man nicht ausverkauft ist."], ["🔔", "Meldebestand", "Bei diesem Bestand wird neu bestellt."], ["🔺", "Höchstbestand", "Mehr als diese Menge soll nicht gelagert werden (Lagerkosten!)."], ["🛟", "Eiserner Bestand", "Reserve für Notfälle, wird nur im Ausnahmefall angetastet."], ["📋", "Inventur", "Zählen, messen und wiegen aller Waren zu einem Stichtag."], ["🧮", "Inventurdifferenz", "Unterschied zwischen Buchbestand (Soll) und gezähltem Bestand (Ist)."], ["⬅️", "FIFO", "First in – first out: Die älteste Ware wird zuerst verkauft."], ["⏳", "Mindesthaltbarkeitsdatum", "Bis zu diesem Datum behält Ware ihre Eigenschaften (ungeöffnet)."], ["🟫", "Palette", "Holzplatte zum Stapeln und Transportieren von Waren."], ["🚜", "Gabelstapler", "Fahrzeug zum Heben und Transportieren von Paletten."], ["🛒", "Hubwagen", "Handwagen zum Bewegen von Paletten über kurze Wege."], ["🔲", "Gitterbox", "Stapelbarer Metallbehälter für lose oder kleine Waren."], ["🏷️", "Barcode", "Streifencode, den der Scanner liest, um die Ware zu erkennen."], ["📡", "Scanner", "Lesegerät für Barcodes oder QR-Codes."], ["↩️", "Retoure", "Zurückgeschickte oder zurückgegebene Ware."], ["🧺", "Kommissionierung", "Waren für einen Auftrag aus dem Lager zusammenstellen."], ["📤", "Warenausgang", "Ware verlässt das Lager – Verkauf oder Auslieferung."], ["🔄", "Lagerumschlag", "Zeigt, wie oft der durchschnittliche Lagerbestand pro Jahr verkauft wird."], ["📆", "Lagerdauer", "Durchschnittliche Zeit, die Ware im Lager liegt."], ["💸", "Lagerkosten", "Alle Kosten durch das Lagern: Miete, Strom, Personal, Schwund."], ["📉", "Schwund", "Ware geht verloren durch Diebstahl, Bruch oder Verderb."], ["☣️", "Gefahrgut", "Gefährliche Stoffe, die besonders gekennzeichnet und gelagert werden müssen."], ["🧊", "Kühllager", "Lager für Ware, die kalt bleiben muss, z. B. Milch."], ["🧱", "Lagerordnung", "Regeln für Sauberkeit, Sicherheit und Ordnung im Lager."], ["🪜", "Regalzone", "Bereiche im Regal, z. B. Greifzone für schnell gesuchte Ware."]];
+/* projektive Ebene der Ordnung 5 */
+var LINES=(function(){var L=[],a,b,x,y,c,l;
+ for(a=0;a<5;a++)for(b=0;b<5;b++){l=[];for(x=0;x<5;x++)l.push(5*x+((a*x+b)%5));l.push(25+a);L.push(l);}
+ for(c=0;c<5;c++){l=[];for(y=0;y<5;y++)l.push(5*c+y);l.push(30);L.push(l);}
+ L.push([25,26,27,28,29,30]);return L;})();
+var app=document.getElementById('app'),G;
+NSP.setup(app,{titel:'👀 Lager-Dobble',intro:'Zwei Lager-Karten, ein gemeinsamer Fachbegriff: Wer ihn zuerst findet, bekommt den Punkt.',min:2,max:4,regeln:REGELN,
+ optionen:[{id:'zeit',label:'Zeit zum Antippen',def:8,werte:[[12,'12 s'],[8,'8 s'],[5,'5 s']]}]},start);
+function start(pl,o){G={pl:pl,r:0,n:15,zeit:+o.zeit,cur:-1,lock:{},gem:0,offen:false,used:{}};
+ var h='<div id="sb"></div><div class="info" id="info"></div><div class="bar"><i id="zb"></i></div><div class="karten" id="kk"></div><div id="er"></div><div class="finden" style="grid-template-columns:repeat('+pl.length+',minmax(0,1fr))">';
+ pl.forEach(function(p,i){h+='<button class="fb pc'+i+'" id="f'+i+'">'+p.av+' '+NSP.esc(p.name)+'<br><small>Gefunden! ('+'AFJL'[i]+')</small></button>';});
+ app.innerHTML=h+'</div>';
+ pl.forEach(function(p,i){document.getElementById('f'+i).addEventListener('pointerdown',function(e){e.preventDefault();melde(i);});});
+ document.addEventListener('keydown',function(e){var i='afjl'.indexOf(e.key.toLowerCase());if(i>-1&&i<G.pl.length)melde(i);});
+ runde();}
+function sb(){document.getElementById('sb').innerHTML=NSP.board(G.pl,G.cur);}
+function pos(n){var r=[],k;if(n===6){var a0=Math.random()*Math.PI*2;for(k=0;k<6;k++){var a=a0+k*Math.PI/3;r.push([50+33*Math.cos(a),50+33*Math.sin(a)]);}}return r;}
+function karteHtml(idx,k){var P=pos(6),order=NSP.shuffle(LINES[idx].slice());
+ return '<div class="rund">'+order.map(function(s,j){return '<button class="sym" data-s="'+s+'" data-k="'+k+'" style="left:'+P[j][0]+'%;top:'+P[j][1]+'%;transform:translate(-50%,-50%) rotate('+(NSP.rnd(40)-20)+'deg)" disabled><span class="e">'+T[s][0]+'</span><span class="w">'+NSP.esc(T[s][1])+'</span></button>';}).join('')+'</div>';}
+function runde(){
+ if(G.r>=G.n)return fin();G.r++;G.cur=-1;G.lock={};G.offen=true;
+ var a,b,sh;do{a=NSP.rnd(31);b=NSP.rnd(31);}while(a===b||G.used[a+'-'+b]||G.used[b+'-'+a]);G.used[a+'-'+b]=1;
+ sh=LINES[a].filter(function(s){return LINES[b].indexOf(s)>-1;})[0];G.sh=sh;
+ document.getElementById('kk').innerHTML=karteHtml(a,0)+karteHtml(b,1);document.getElementById('er').innerHTML='';
+ document.getElementById('info').textContent='Runde '+G.r+' von '+G.n+' – welches Wort steht auf beiden Karten?';
+ for(var i=0;i<G.pl.length;i++){var f=document.getElementById('f'+i);f.disabled=false;f.classList.remove('an');}
+ sb();}
+function setSym(on){document.querySelectorAll('.sym').forEach(function(s){s.disabled=!on;});}
+function melde(i){
+ if(G.over||!G.offen||G.cur!==-1||G.lock[i])return;
+ G.cur=i;NSP.snd.klingel();for(var k=0;k<G.pl.length;k++){var f=document.getElementById('f'+k);f.disabled=true;f.classList.toggle('an',k===i);}
+ setSym(true);sb();document.getElementById('info').innerHTML='👉 '+NSP.esc(G.pl[i].name)+', tippe das gemeinsame Wort an!';
+ var bar=document.getElementById('zb');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition='width '+G.zeit+'s linear';bar.style.width='0%';
+ clearTimeout(G.t);G.t=setTimeout(function(){falsch(null);},G.zeit*1000);}
+document.addEventListener('click',function(e){var b=e.target.closest('.sym');if(!b||b.disabled||G.cur<0||!G.offen)return;
+ clearTimeout(G.t);var s=+b.dataset.s;if(s===G.sh)richtig();else{b.classList.add('schlecht');falsch(b);}});
+function falsch(b){var i=G.cur;G.pl[i].score-=1;G.lock[i]=1;NSP.snd.fail();setSym(false);G.cur=-1;
+ var rest=G.pl.some(function(p,k){return !G.lock[k];});
+ document.getElementById('info').innerHTML='❌ '+NSP.esc(G.pl[i].name)+' lag daneben (−1).'+(rest?' Die anderen suchen weiter!':'');
+ for(var k=0;k<G.pl.length;k++)document.getElementById('f'+k).classList.remove('an');
+ if(rest){for(var k2=0;k2<G.pl.length;k2++)document.getElementById('f'+k2).disabled=!!G.lock[k2];sb();}
+ else{G.offen=false;aufloesen(false);}}
+function richtig(){var i=G.cur;G.pl[i].score+=1;NSP.snd.ok();G.offen=false;setSym(false);aufloesen(true);document.getElementById('info').innerHTML='✅ '+NSP.esc(G.pl[i].name)+' hat es gefunden! +1';}
+function aufloesen(ok){var t=T[G.sh];sb();
+ document.querySelectorAll('.sym').forEach(function(s){if(+s.dataset.s===G.sh)s.classList.add('gut');});
+ document.getElementById('er').innerHTML='<div class="erkl popin"><b style="font-size:1.4rem">'+t[0]+' '+NSP.esc(t[1])+'</b> – '+NSP.esc(t[2])+'<div style="margin-top:10px"><button class="btn" id="w">'+(G.r>=G.n?'Zur Auswertung ▶':'Nächste Runde ▶')+'</button></div></div>';
+ document.getElementById('w').onclick=runde;for(var k=0;k<G.pl.length;k++)document.getElementById('f'+k).disabled=true;}
+function fin(){G.over=true;NSP.ende(app,G.pl,{einheit:' P.'});}
+</script><script>NSP.druckBtn(function(){NSP.druck(document.title.replace(/^[^A-Za-z]+/,''),LINES.map(function(l,idx){var P=pos(6);return '<div class="rund" style="position:relative;aspect-ratio:1;border:4px solid #14213d;border-radius:50%">'+l.map(function(s,j){return '<div style="position:absolute;left:'+P[j][0]+'%;top:'+P[j][1]+'%;transform:translate(-50%,-50%);width:34%;text-align:center;font-size:11px;line-height:1.05"><div style="font-size:22px">'+T[s][0]+'</div><b>'+NSP.esc(T[s][1])+'</b></div>';}).join('')+'</div>';}),'',3);});</script></body></html>

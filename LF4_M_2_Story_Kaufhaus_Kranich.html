@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kaufhaus Kranich – Mission „Alle Sinne an!“ · LF 4 Modul 2</title>
@@ -2101,7 +2102,7 @@ function tafelApp(){
   const net=new Net(onMsg,c=>{conn=c;renderHead();pub();});
   net.sub(T.code+"/in");
   const players=()=>Object.entries(T.pl);
-  const joinUrl=()=>location.origin+location.pathname+"?s="+T.code+(LOCAL?"&bc=1":"");
+  const joinUrl=()=>location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"");
   const ranking=()=>players().sort((a,b)=>b[1].pts-a[1].pts||a[1].n.localeCompare(b[1].n));
   function teamStats(){const a=[];for(let i=0;i<T.nt;i++)a.push({i,n:0,sum:0,avg:0});
     for(const [,p] of players())if(p.tm>=0&&p.tm<T.nt){a[p.tm].n++;a[p.tm].sum+=p.pts;}
@@ -2412,6 +2413,7 @@ function phoneApp(){
       if(sel!==undefined)s+=`<div class="fb ok"><b>${u("asent")}</b><div style="margin-top:6px">${L(ph===4?CAT[sel].t:it.o[sel])}</div></div>`;
       else s+=(ph===4?[0,1,2,3,4]:q.ord.slice(0,4)).map(optHTML).join("");}
     else{const sol=q.sol,ok=sel===sol;
+window.PKK&&PKK.urteil('q'+q.id,ok?1:0);
       s+=`<div class="fb ${sel===undefined?"":ok?"ok":"bad"}">${sel===undefined?"":`<b>${u(ok?"right":"wrong")}</b>`}<div class="lbl">${u("sol")}</div><b>${L(ph===4?CAT[sol].t:it.o[sol])}</b>
         ${ph===4?`<div class="lbl" style="margin-top:8px">${u("better")}</div>${L(it.b)}`:""}</div><p>${u("look")}</p>`;}
     return s;}
@@ -2454,6 +2456,7 @@ function phoneApp(){
       else if(S.ph===4||S.ph===5)s+=quiz(S.ph);
       else if(S.ph===7)s+=finale();
       else{const pos=S.rk?S.rk.indexOf(me.pid)+1:0,tp=S.tr?S.tr.indexOf(m[1])+1:0;
+STAIR.forEach((x,i)=>{window.PKK&&PKK.urteil('s2-'+i,me.as[2][i]==="012"?1:0);});CHAIN.forEach((x,i)=>{const a=me.as[3][i]||"";window.PKK&&PKK.urteil('s3v-'+i,a[0]==="0"?1:0);window.PKK&&PKK.urteil('s3n-'+i,a[1]==="0"?1:0);});SORT.forEach((x,i)=>{window.PKK&&PKK.urteil('s6-'+i,me.as[6][i]!==undefined&&+me.as[6][i]===x.k?1:0);});window.PKK&&PKK.fertig();
         s+=`<div class="pcard" style="text-align:center"><h2>${u("res")}</h2><div class="bigpts">${m[0]} ${h(U.pts[0])}</div>${pos?`<div class="pq">${h(U.place[0])} ${pos}</div>`:""}
           ${tp?`<div style="margin-top:8px">${temb(m[1],22)} ${h(U.tplace[0])} ${tp}</div>`:""}</div>
           <div class="pcard" style="text-align:center"><div class="lbl">${u("code")}</div>${codeStrip()}<div class="pq" style="margin-top:10px">${u("merk")}</div></div>

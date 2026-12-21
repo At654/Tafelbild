@@ -1152,6 +1152,7 @@ function listRows(arr,fn,act){
  if(!arr.length)return '<p class="small">Noch keine Einträge.</p>';
  return `<table class="tbl"><tbody>${arr.map(x=>`<tr><td>${fn(x)}</td><td style="text-align:right"><button class="btn sm danger" data-act="${act}" data-id="${esc(x.id)}">Löschen</button></td></tr>`).join('')}</tbody></table>`;
 }
+const spieleLink=()=>new URL('s/',location.href.split(/[?#]/)[0]).href;
 const studentLink=k=>location.origin+location.pathname+'?mode=schueler&klasse='+encodeURIComponent(k);
 /* Schüler-Links kürzen (is.gd, sonst v.gd); bei Fehler/offline/lokal bleibt der lange Link. Ergebnis wird je Link gemerkt. */
 const shortKey=u=>'sp_short:'+u.length+':'+u.slice(-40);
@@ -1311,7 +1312,9 @@ if(ui.adminSec==='fehl'){
   <div class="card"><h2>Hover-Übersetzung in der Schüleransicht</h2><p class="small">Welche Sprachen sehen die Schüler einer Klasse, wenn sie auf Modulnamen, Themen und Klassenbuch-Einträge zeigen (am Handy: antippen)? Die Texte stehen in der Datei <code>stundenplan_uebersetzungen.js</code> (neben der <code>index.html</code>; derzeit Lernfelder 1–5). Die Übersetzungen sind maschinell erstellt – bitte vor dem Einsatz gegenlesen lassen.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th>Klasse</th>${TRLANGS.map(l=>`<th>${TR_INFO[l][0]} ${esc(TR_INFO[l][1])}</th>`).join('')}</tr></thead><tbody>${KLASSEN.map(k=>`<tr><td>${esc(k.id)}</td>${TRLANGS.map(l=>`<td><input type="checkbox" data-hl="${esc(k.id)}|${l}" ${((S.hoverLangs||{})[k.id]||[]).includes(l)?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="card"><h2>Schüler-Links</h2><p class="small">Die Schüleransicht liest die Datei <code>stundenplan_backup.json</code> aus dem GitHub-Repository (neben der <code>index.html</code>). Nach Planänderungen: „Planungsdaten exportieren“ und die Datei im Repository ersetzen. Schüler können dort Einträge mit einem Klick kopieren; Admin, Ampel und Notizen sind ausgeblendet.</p>
-  ${KLASSEN.map(k=>`<div class="row"><span style="min-width:80px">${esc(k.id)}</span><input type="text" readonly data-slink="${esc(k.id)}" style="flex:1;min-width:220px" value="${esc(studentShort(k.id))}"><button class="btn sm" data-act="copyLink" data-k="${esc(k.id)}">Link kopieren</button></div>`).join('')}</div>`;
+  ${KLASSEN.map(k=>`<div class="row"><span style="min-width:80px">${esc(k.id)}</span><input type="text" readonly data-slink="${esc(k.id)}" style="flex:1;min-width:220px" value="${esc(studentShort(k.id))}"><button class="btn sm" data-act="copyLink" data-k="${esc(k.id)}">Link kopieren</button></div>`).join('')}
+  <div class="row"><span style="min-width:80px">Spiele</span><input type="text" readonly value="${esc(spieleLink())}" style="flex:1;min-width:220px"><button class="btn sm" data-act="copySpiele">Link kopieren</button></div>
+  <p class="small">„Spiele“: Kurzlink für Schülerinnen und Schüler von außen – Lernspiele, Escape Rooms, Live-Einstiege, Trainer, Lern-Apps, Quiz, Klassenspiele, Prüfungsvorbereitung und Tools (ohne Lehrerteile). Neue Spiele erscheinen 7 Tage lang oben mit „NEU“.</p></div>`;
  }
  return h;
 }
@@ -1357,7 +1360,7 @@ function renderModal(){
  ${STUDENT||o.status!=='unterricht'?'':`<button class="btn c-gy" data-act="tplan" data-id="${esc(o.id)}">🖥️ Tagesplan</button>`}<button class="btn ghost" data-act="mClose">Schließen</button></div>${STUDENT?'':`<div style="margin-top:12px">${plan}</div>`}</div>`;
 }
 function renderFoot(){
- document.getElementById('foot').innerHTML=STUDENT?'':`<div class="card"><button class="btn pri" data-act="export">Planungsdaten exportieren</button><button class="btn pri" data-act="import">Planungsdaten importieren</button><button class="btn danger" data-act="reset">Alles zurücksetzen</button><label style="display:inline-flex;gap:6px;align-items:center;margin-left:auto;font-size:14px;cursor:pointer"><input type="checkbox" id="tzSwitch" onchange="try{localStorage.setItem('tafelleiste:aus',this.checked?'0':'1')}catch(e){}" ${(()=>{try{return localStorage.getItem('tafelleiste:aus')==='1'?'':'checked'}catch(e){return 'checked'}})()}> Tafel-Leiste (Größe/Tafel-Modus) in Apps anzeigen</label>
+ document.getElementById('foot').innerHTML=STUDENT?'':`<div class="card"><button class="btn pri" data-act="export">Planungsdaten exportieren</button><button class="btn pri" data-act="import">Planungsdaten importieren</button><button class="btn danger" data-act="reset">Alles zurücksetzen</button><label style="display:inline-flex;gap:6px;align-items:center;margin-left:auto;font-size:14px;cursor:pointer"><input type="checkbox" id="tzSwitch" onchange="try{localStorage.setItem('tafelleiste:aus',this.checked?'0':'1')}catch(e){}" ${(()=>{try{return localStorage.getItem('tafelleiste:aus')==='1'?'':'checked'}catch(e){return 'checked'}})()}> Tafel-Modus (A−/A+) in Apps und Dokumenten anzeigen</label>
  <span class="small">Alle Änderungen werden automatisch im Browser (LocalStorage) gespeichert. Für Geräte-Wechsel und die Schüleransicht: <code>stundenplan_backup.json</code> exportieren und ins Repository legen.</span></div>`;
 }
 function fillOpts(sel,opts){const old=sel.value;sel.innerHTML=opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');if(opts.some(o=>String(o[0])===old))sel.value=old;}
@@ -1486,6 +1489,7 @@ document.addEventListener('click',e=>{
   case 'matDel':{matEnsure(t.dataset.key).links.splice(+t.dataset.i,1);save();renderAll();break;}
   case 'copyChain':{const from=val('cpFrom'),to=ui.adminKlasse;if(from===to||typOf(from)!==typOf(to)){toast('Bitte eine andere Klasse desselben Typs wählen',true);break;}if(!confirm(`Stoffpläne von ${from} nach ${to} übernehmen? Bestehende Einstellungen von ${to} werden überschrieben.`))break;FAECHER[typOf(to)].forEach(f=>{state.chains[to+'|'+f]=JSON.parse(JSON.stringify(state.chains[from+'|'+f]));});save();refresh();toast('Übernommen');break;}
   case 'smark':{const u=t.dataset.u,d=smAll()['U|'+u];if(d)smDialog(u);else{smSet(u,todayStr());renderAll();}break;}
+  case 'copySpiele':copyText(spieleLink());break;
   case 'copyLink':shortUrl(studentLink(t.dataset.k)).then(copyText);break;
   case 'kvMenu':ui.kvMenu=!ui.kvMenu;kvLangFab();break;
   case 'kvLang':KV_LANG=t.dataset.v;try{localStorage.setItem(KV_LANGKEY,KV_LANG);}catch(e){}ui.kvMenu=false;renderAll();break;

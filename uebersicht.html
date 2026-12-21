@@ -65,6 +65,8 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .hero h2{margin:2px 0 6px;font-size:21px}
 .hero p{margin:0}
 .mods{display:grid;gap:8px;margin:10px 0}
+.mat.mat.gruen{background:#dcfce7;border-color:#16a34a}
+@media(prefers-color-scheme:dark){.mat.mat.gruen{background:#14532d}}
 .mod{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 10px;box-shadow:var(--sh);border:2px solid transparent}
 .mod:hover{border-color:var(--pri)}
 .mod.isdone{background:var(--okbg)}
@@ -163,6 +165,8 @@ a.chip:hover{background:var(--pri);color:var(--priink)}
 <body>
 <div id="app"></div>
 <script src="spielmodus.js"></script>
+<script src="s/neu.js" charset="utf-8"></script>
+<script src="spiele_neu.js" charset="utf-8"></script>
 <script src="uebersicht_daten.js" charset="utf-8"></script>
 <script src="uebersicht_mehrsprachig.js" charset="utf-8"></script>
 <script src="uebersicht_tr.js" charset="utf-8"></script>
@@ -280,7 +284,7 @@ stuApply();
 if(STU)D.groups=D.groups.filter(function(g){return !g.lehrer&&g.id!=='SPIELE'&&g.id!=='PRUEF';});
 var ONLY=(params.get('only')||'').split(',').filter(Boolean);
 D.groups=D.groups.filter(function(g){return ONLY.length?ONLY.indexOf(g.id)>-1:!g.tab;});
-D.groups.forEach(function(g,i){g.h=HUES[i%HUES.length];G[g.id]=g;g.sections.forEach(function(s){S[g.id+'/'+s.id]=s;s.g=g;});});
+D.groups.forEach(function(g,i){g.h=g.gruen?140:HUES[i%HUES.length];G[g.id]=g;g.sections.forEach(function(s){S[g.id+'/'+s.id]=s;s.g=g;});});
 var mkey=function(g,s,m){return g.id+'|'+s.id+'|'+m.id;};
 /* ---------- Lehreransicht: was wurde in welcher Klasse schon bearbeitet (mit Datum) ----------
    V26/2: alle Lernfelder · V26/1: LF 1, 4, 5 · V26/4: WiSo und Wahlpflicht.
@@ -432,7 +436,8 @@ function langChips(m){
 function matRow(m,icon,title,sub){
   var mu=isMulti(m),sm=spielModus(m);
   var badges=(sm?'<span class="pill" title="'+SM_BADGE[sm][1]+'">'+SM_BADGE[sm][0]+'</span>':'')+(newish(m.mt)?'<span class="pill new">'+esc(t('isNew'))+'</span>':'')+langChips(m)+'<span class="pill">'+(m.t==='pdf'?'PDF':m.t==='ppt'?'PPT':m.t==='doc'?'Word':esc(t('web')))+'</span>';
-  return '<a class="mat '+(mu?'mu':'de')+(sm==='team'?' tm':sm==='both'?' both':'')+((m.c==='selbsttest'||/selbsttest/i.test(m.u||''))?' st':'')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
+  var neu=spielIstNeu(m.u,m.c); /* neu = grün; die blaue Team-Färbung kommt danach wieder */
+  return '<a class="mat '+(mu?'mu':'de')+(neu?' gruen':sm==='team'?' tm':sm==='both'?' both':'')+((m.c==='selbsttest'||/selbsttest/i.test(m.u||''))?' st':'')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
 }
 var ML_NAMES={tr:'Türkçe',vi:'Tiếng Việt',ar:'العربية',ti:'ትግርኛ',ru:'Русский',es:'Español',pt:'Português'};
 function mlLinks(m){ /* Sprach-Buttons TR · VI · AR zu den mehrsprachigen Fassungen (Daten: uebersicht_mehrsprachig.js) */
@@ -596,13 +601,19 @@ function route(){
   return viewHome();
 }
 var lastHash=null;
+/* Schalter für den Tafel-Modus in allen Apps und Dokumenten auf diesem Gerät (nicht in der Schüleransicht) */
+function tafelSchalter(){
+  if(STU)return '';
+  var an=true;try{an=localStorage.getItem('tafelleiste:aus')!=='1';}catch(e){}
+  return '<label style="display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" '+(an?'checked ':'')+'onchange="try{localStorage.setItem(\'tafelleiste:aus\',this.checked?\'0\':\'1\')}catch(e){}"> 📺 Tafel-Modus in Apps und Dokumenten anzeigen</label>';
+}
 function render(keepScroll){
   var focusQ=document.activeElement&&document.activeElement.id==='q';
   var pos=document.activeElement&&document.activeElement.selectionStart;
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   EV_GID='';
   var body=q.trim().length>=2?viewSearch():route();
-  app.innerHTML=top()+'<main>'+body+'</main><div class="foot"><span>'+(lang!=='de'?'🌐 '+esc(t('mt')):'')+'</span><span>'+esc(D.built||'')+'</span></div>';
+  app.innerHTML=top()+'<main>'+body+'</main><div class="foot"><span>'+(lang!=='de'?'🌐 '+esc(t('mt')):'')+'</span><span>'+esc(D.built||'')+'</span>'+tafelSchalter()+'</div>';
   if(focusQ){var el=document.getElementById('q');if(el){el.focus();try{el.setSelectionRange(pos,pos);}catch(e){}}}
   if(!keepScroll&&lastHash!==location.hash){window.scrollTo(0,0);}
   lastHash=location.hash;
