@@ -65,6 +65,8 @@ h1{font-size:clamp(2rem,4.2vw,4rem);line-height:1.1;margin:.05em 0 .1em;letter-s
 .offb[aria-pressed=true]{background:var(--acc);border:3px solid var(--acc);color:#fff}
 .offb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .auf li.nok{border-color:var(--acc)}
+.auf li.spiel{background:#dcfce7;border-color:#16a34a}
+@media(prefers-color-scheme:dark){.auf li.spiel{background:#14532d}}
 .auf li.done{border-color:var(--ok)}.auf li.done .lab{opacity:.6}.auf li.done .qr{opacity:.45}
 .prog{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;font-size:clamp(1rem,1.6vw,1.5rem);font-weight:700}
 .prog .pb{flex:1;min-width:140px;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -240,7 +242,8 @@ window.TPD={D:{},add(pid,o){Object.keys(o).forEach(c=>this.D[pid+'.'+c]=o[c]);}}
 function loadPart(pid){return new Promise(res=>{if(TPD['_'+pid])return res();TPD['_'+pid]=1;const s=document.createElement('script');s.src='tagesplan_daten/'+encodeURIComponent(pid)+'.js';s.charset='utf-8';s.onload=s.onerror=()=>res();document.head.appendChild(s);});}
 const loadJs=src=>new Promise(res=>{if(document.querySelector('script[data-lj="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.dataset.lj=src;s.charset='utf-8';s.onload=s.onerror=()=>res();document.head.appendChild(s);});
 async function loadKp(){
- await Promise.all([loadJs('tagesplan_seiten.js'),loadJs('tagesplan_begleitkarten.js')]);
+ await Promise.all([loadJs('tagesplan_seiten.js'),loadJs('tagesplan_begleitkarten.js'),loadJs('spiele_neu.js'),loadJs('uebersicht_daten.js')]);
+ merkeSpiele();
  const ok=a=>(a||[]).filter(k=>/^[A-Za-z0-9-]+\.[A-Za-z0-9]+$/.test(k)),mods=ok(PLAN.m),rm=ok(PLAN.rm);
  await Promise.all([...new Set(mods.concat(rm).map(k=>k.split('.')[0]))].map(loadPart));
  KP=mods.map(k=>({k,d:TPD.D[k]})).filter(x=>x.d);RKP=rm.map(k=>({k,d:TPD.D[k]})).filter(x=>x.d);
@@ -397,6 +400,10 @@ function bkBlock(label,seen){ /* nur Link + QR-Code zur Begleitkarte (dieses Kap
  });
  return box.children.length?box:null;
 }
+/* Spiele in den Aufträgen grün: laut Übersicht (c = lernspiel) oder Spiele-Ordner/Lern-App */
+const SPIELE=new Set();
+function merkeSpiele(){if(!window.UEB||!window.spielPfad)return;const walk=o=>{if(!o||typeof o!=='object')return;if(o.c==='lernspiel'&&typeof o.u==='string')SPIELE.add(spielPfad(o.u));Object.values(o).forEach(walk);};walk(window.UEB.groups);}
+function spielLink(u){return !!window.istSpiel&&(SPIELE.has(spielPfad(u))||window.istSpiel(u));}
 function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'open' | 'plan' | 'rep' */
  items=items.filter(it=>!/handreichung/i.test(String(it[0]||'')+' '+String(it[1]||''))); /* Lehrerhandreichungen nie auf der Schüler-/Smartboard-Seite */
  const open=kind==='open';
@@ -407,6 +414,7 @@ function itemsBlock(s,items,kind){ /* Aufträge mit QR-Code und Haken; kind 'ope
   const tS=tState(),bkSeen=new Set();
   ents.forEach(({it,i:idx,g,t:gt})=>{
    const li=document.createElement('li'),u=safeUrl(it[1]);
+   if(!g&&u&&spielLink(it[1]))li.classList.add('spiel');
    if(g){
     li.className='grp'+(gt==='sol'?' sol':'');const m=el('div','gmain'),t=el('div','gt',UI.de[gt==='sol'?'sol':'ws']);t.appendChild(el('small',null,UI.de[gt==='sol'?'solOne':'wsOne']));
     if(LANG!=='de'&&UI[LANG]&&UI[LANG].ws){const k1=gt==='sol'?'sol':'ws',k2=gt==='sol'?'solOne':'wsOne',t2=el('div','gt2',UI[LANG][k1]+' · '+UI[LANG][k2]);t2.dir=RTL[LANG]?'rtl':'ltr';t.appendChild(t2);}

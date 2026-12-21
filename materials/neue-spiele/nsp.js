@@ -190,7 +190,8 @@ function tools(){var d=document.createElement('div');d.id='tzLeiste';d.className
   else if(b.id==='tzAus')st.aus=!st.aus;
   zoom();};
  document.body.appendChild(d);zoom();}
-window.addEventListener('DOMContentLoaded',tools);
+var tzAusgeschaltet=false;try{tzAusgeschaltet=localStorage.getItem('tafelleiste:aus')==='1';}catch(e){}
+if(!tzAusgeschaltet)window.addEventListener('DOMContentLoaded',tools);
 
 /* ---------- Vorlesen: Tipp auf eine Übersetzung liest sie vor ---------- */
 var VL={vi:'vi-VN',ar:'ar-SA',tr:'tr-TR',es:'es-ES',pt:'pt-PT',ru:'ru-RU'};

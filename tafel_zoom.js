@@ -4,7 +4,7 @@
    blendet Elemente mit class="nur-schueler" aus. Die Leiste liegt unten rechts und wird nicht mitgezoomt.
    Auf Schüler-Handys (Beitritts-Link mit ?s=…) erscheint die Leiste nicht.
    Zugeklappt ist sie nur ein kleiner "Aa"-Knopf; mit × lässt sie sich wieder zuklappen.
-   Ganz ausschalten: Schalter im Stundenplan (Fußzeile), speichert localStorage 'tafelleiste:aus'='1'. */
+   Ganz ausschalten: Schalter in Übersicht oder Stundenplan (Fußzeile), speichert localStorage 'tafelleiste:aus'='1'. */
 (function(){
   if(window.__tzBar)return;
   if(/[?&]s=/.test(location.search))return;
