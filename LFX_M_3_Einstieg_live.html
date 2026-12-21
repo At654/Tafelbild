@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LF X Modul 3 – Einstieg live: Fair oder Falle?</title>
@@ -1433,7 +1434,7 @@ function board(){
     h("div",{class:"leit"},"Mit dem Handy mitmachen"),h("div",{class:"frage"},CFG.name),h("p",null,"QR-Code scannen – oder Adresse öffnen und Code eingeben:"),h("div",{class:"code"},S.code),
     h("p",{class:"url",id:"urlQ"}),h("p",null,h("b",{id:"pplQ"},"0")," Handys verbunden"),h("button",{class:"send",onclick:()=>{$("qr").hidden=true;}},"Los geht’s"))));
   root.append(top,main,ov);
-  function joinUrl(){if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(BR?"&broker="+encodeURIComponent(BR):"");return "";}
+  function joinUrl(){if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):"");return "";}
   $("urlQ").textContent=joinUrl()||"Die Datei läuft lokal: Für den QR-Code die Datei auf GitHub Pages hochladen – oder ohne Handys spielen (Stimmen an der Tafel antippen).";
   drawQR($("qrc"),joinUrl());
   function pub(){if(net)net.pub(S.code+"/state",{t:"state",rid:S.rid,cur:S.cur,rev:S.rev,lv:S.lv,ts:Date.now()},true);}
@@ -1513,7 +1514,7 @@ function board(){
 function phone(code){
   const root=$("app");let cid=store("lfxlive:cid",undefined,true);if(!cid){cid="c"+rnd(9);store("lfxlive:cid",cid,true);}
   let name=store("lfxlive:name",undefined,true)||"";
-  const st={rid:null,cur:-2,rev:false,lv:null,t0:0,sc:null};let sent=store("lfxlive:sent:"+CFG.id,undefined,true)||{};let R=rounds(null);
+  const st={rid:null,cur:-2,rev:false,lv:null,t0:0,sc:null};let sent=store("lfxlive:sent:"+CFG.id,undefined,true)||{};let R=rounds(null);PKK.runden({anzahl:()=>R.length,stand:()=>({rid:st.rid,cur:st.cur,rev:st.rev}),antwort:i=>sent[st.rid+":"+i],wert:(i,v)=>{const r=R[i];if(!r)return null;if(r.typ==="lesen")return r.fragen.filter((f,k)=>v&&v[k]===f.ok).length/r.fragen.length;return r.ok==null?null:(v===r.ok?1:0);}});
   let net;
   function shell(){root.innerHTML="";root.append(h("div",{class:"top"},h("span",{class:"chip"},CFG.chip),h("span",{class:"name"},CFG.name),h("span",{class:"spacer"}),h("span",{class:"stat",id:"netst"},h("span",{class:"dot"+(net&&net.count().up?" up":""),id:"netdot"}),"")));
     const m=h("main",{class:"phone",id:"pm"});root.append(m);return m;}
@@ -1562,7 +1563,7 @@ function start(){
   const inp=h("input",{type:"text",maxlength:6,placeholder:"Code, z. B. K7QD",autocomplete:"off"});
   root.append(h("div",{class:"start"},h("div",{class:"leit"},CFG.chip),h("h1",{class:"frage"},CFG.name),h("p",null,CFG.intro),
     h("div",{class:"card"},h("div",{class:"leit"},"Lehrkraft"),h("p",null,"Am Beamer starten: Die Tafel zeigt QR-Code, Fragen und Ergebnisse."),h("button",{class:"send",onclick:board},"Tafel starten")),
-    h("div",{class:"card"},h("div",{class:"leit"},"Azubi"),bi("Code von der Tafel eingeben:"),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(BR?"&broker="+encodeURIComponent(BR):""));phone(c);}}},"Mitmachen")),
+    h("div",{class:"card"},h("div",{class:"leit"},"Azubi"),bi("Code von der Tafel eingeben:"),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):""));phone(c);}}},"Mitmachen")),
     h("p",{class:"hint"},"Keine Anmeldung, keine echten Namen. Die Antworten laufen anonym über einen öffentlichen Nachrichtendienst und sind nach der Stunde weg.")));
 }
 start();

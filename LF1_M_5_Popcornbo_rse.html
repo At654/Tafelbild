@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Popcorn-Börse</title>
@@ -1693,9 +1694,9 @@ function tafelApp(){
   /* ---------- Kopfzeile ---------- */
   function joinUrl(){
     const extra=(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"")+(LOCAL?"&bc=1":"");
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+extra;
     if(T.url){const u=T.url.trim();return u+(u.includes("?")?"&":"?")+"s="+T.code+extra;}
-    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+extra;return "";}
+    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+(window.PKK?PKK.q():"")+extra;return "";}
   function drawQR(canvas,text){
     const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
     if(!text||typeof QRLib==="undefined"){ctx.fillStyle="#999";ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.fillText("keine Adresse",canvas.width/2,canvas.height/2);return;}
@@ -1903,6 +1904,7 @@ function phoneApp(){
   const KEY="popcorn_p_"+roomCode+(params.get("t")||"");
   let me=store(KEY)||{};if(!me.pid){me.pid=rnd(8);store(KEY,me);}
   let S=null,lastKey="",pending=null,qEnd=0,rEnd=0,qSel={},ySel={},pSel={},wSel={},draft={b:"",pr:null},conn={up:0};
+  let pkPh=null;PKK.runden({anzahl:QUIZ.length,stand:()=>{if(!S)return null;if(S.qOpen)pkPh=S.ph;return {rid:roomCode,cur:S.q,rev:!S.qOpen,schluss:S.q>=0&&pkPh!==null&&S.ph!==pkPh};},antwort:i=>qSel[i],wert:(i,v)=>v===QUIZ[i].k?1:0});
   const net=new Net((t,p)=>{if(t===NS+roomCode+"/st"&&p&&typeof p==="object")onState(p);},c=>{conn=c;if(c.up)hello();});
   net.sub(roomCode+"/st");
   const send=o=>{o.p=me.pid;net.pub(roomCode+"/in",o,false);};

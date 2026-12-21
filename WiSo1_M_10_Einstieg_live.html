@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WiSo · Wer redet mit?</title>
@@ -1705,7 +1706,7 @@ function board(){
     h("div",{class:"leit"},"Mit dem Handy mitmachen"),h("div",{class:"frage"},CFG.name),h("p",null,"QR-Code scannen – oder die Adresse öffnen und diesen Code eingeben:"),h("div",{class:"code",id:"codeQ"},S.code),
     h("p",{class:"url",id:"urlQ"}),h("p",{class:"stat"},h("b",{id:"pplQ"},"0")," Handys verbunden"),h("button",{class:"btn prim",onclick:()=>{$("qr").hidden=true;}},"Los geht’s"))));
   root.append(top,h("div",{class:"stripe"}),main,ov);
-  function joinUrl(){if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(BR?"&broker="+encodeURIComponent(BR):"");return "";}
+  function joinUrl(){if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+S.code+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):"");return "";}
   $("urlQ").textContent=joinUrl()||"Diese Datei läuft gerade lokal. Für den QR-Code die Datei auf GitHub Pages hochladen – oder den Ein-Gerät-Modus nutzen.";
   drawQR($("qrc"),joinUrl());
   function pub(){if(net)net.pub(S.code+"/state",{t:"state",rid:S.rid,cur:S.cur,rev:S.rev,ts:Date.now()},true);}
@@ -1803,7 +1804,7 @@ function verdEl(r,v){const o=mRes(r,v);if(!o.st)return null;const e=document.cre
  e.innerHTML=s;return e;}
 function phone(code){
   const root=$("app");root.innerHTML="";const cidKey="lf7live:cid";let cid=store(cidKey,undefined,true);if(!cid){cid="c"+rnd(9);store(cidKey,cid,true);}
-  const st={rid:null,cur:-1,rev:false};const sent=store("lf7live:sent:"+CFG.id,undefined,true)||{};PSENT=sent;PST=st;
+  const st={rid:null,cur:-1,rev:false};const sent=store("lf7live:sent:"+CFG.id,undefined,true)||{};PSENT=sent;PST=st;PKK.runden({anzahl:CFG.runden.length,stand:()=>({rid:st.rid,cur:st.cur,rev:st.rev}),antwort:i=>sent[st.rid+":"+i],wert:(i,v)=>PKK.mres(CFG.runden[i],v)});
   const top=h("div",{class:"top"},h("span",{class:"chip"},"WiSo · M"+CFG.modul),h("span",{class:"name",style:"font-size:22px"},CFG.name),h("span",{class:"spacer"}),h("span",{class:"stat",id:"netst"},h("span",{class:"dot",id:"netdot"}),"verbinde …"));
   const main=h("main",{class:"phone",id:"pm"},h("div",{class:"wait"},h("div",{class:"big"},"Gleich geht’s los"),h("p",null,"Warte, bis die Lehrkraft startet.")));
   root.append(top,h("div",{class:"stripe"}),main);
@@ -1831,7 +1832,7 @@ function start(){
   const inp=h("input",{type:"text",id:"codeIn",maxlength:6,placeholder:"Code, z. B. K7QD",autocomplete:"off"});
   root.append(h("div",{class:"stripe"}),h("div",{class:"start"},h("div",{class:"leit"},"WiSo 1. Ausbildungsjahr · Modul "+CFG.modul+" · Einstieg"),h("h1",{class:"frage"},CFG.name),h("p",{class:"sub"},CFG.intro),
     h("div",{class:"card"},h("div",{class:"leit"},"Lehrkraft"),h("p",null,"Am Beamer starten. Die Tafel zeigt den QR-Code und die Antworten der Klasse."),h("button",{class:"btn prim",onclick:board},"Tafel starten")),
-    h("div",{class:"card"},h("div",{class:"leit"},"Azubi"),h("p",null,"Code von der Tafel eingeben:"),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(BR?"&broker="+encodeURIComponent(BR):""));params.set("s",c);phone(c);}}},"Mitmachen")),
+    h("div",{class:"card"},h("div",{class:"leit"},"Azubi"),h("p",null,"Code von der Tafel eingeben:"),inp,h("button",{class:"send",onclick:()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length>=4){history.replaceState(null,"","?s="+c+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):""));params.set("s",c);phone(c);}}},"Mitmachen")),
     h("p",{class:"hint"},"Keine Anmeldung, keine Namen. Die Antworten laufen anonym über einen öffentlichen Nachrichtendienst und sind nach der Stunde weg.")));
 }
 start();

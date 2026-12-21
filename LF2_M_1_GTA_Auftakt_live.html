@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
@@ -1814,9 +1815,9 @@ function startTafel(){
       if(l<=0)reveal();else musicSync();}},250);
 
   function joinUrl(){
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+ST.code+(LOCAL?"&bc=1":"");
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+ST.code+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"");
     if(ST.url){const u=ST.url.trim();return u+(u.includes("?")?"&":"?")+"s="+ST.code+(LOCAL?"&bc=1":"");}
-    if(LOCAL)return location.href.split("?")[0]+"?s="+ST.code+"&bc=1";return "";}
+    if(LOCAL)return location.href.split("?")[0]+"?s="+ST.code+(window.PKK?PKK.q():"")+"&bc=1";return "";}
   function langCounts(){const c={};LK.forEach(k=>c[k]=0);for(const p in ST.players)c[ST.players[p].lang]=(c[ST.players[p].lang]||0)+1;return c;}
   function renderHead(){
     const c=langCounts(),s=cur();
@@ -1906,6 +1907,7 @@ function startHandy(){
   let pid=lsGet(KP+"pid"+SK);if(!PIDRE.test(pid||"")){pid=rnd(8);lsSet(KP+"pid"+SK,pid);}
   const S={lang:lsGet(KP+"lang"+SK),tr:lsGet(KP+"tr"+SK)!==false,name:lsGet(KP+"name"+SK)||"",i:0,rev:false,end:0,dur:20000,got:false,pl:[],ak:{},sc:{},qp:{},my:{}};
   if(S.lang&&!LK.includes(S.lang))S.lang=null;
+  PKK.runden({anzahl:STEPS.length,stand:()=>({rid:"x",cur:S.i,rev:S.rev}),antwort:i=>S.my[i],wert:(i,v)=>{const c=corrOf(STEPS[i]);return c<0?null:(v===c?1:0);}});
   let conn={up:0,all:0},lastKey="";
   const net=new Net((t,p)=>{
     if(t===NS+code+"/st"&&p&&typeof p==="object"&&typeof p.i==="number"){

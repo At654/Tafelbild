@@ -105,6 +105,8 @@ NSP.rl=function(regeln,tr,lang){return regeln.map(function(r,i){return r+((tr&&l
 /* ================= Erweiterungen: Punktekonto, Tafel/Zoom, Vorlesen, Fehlerstatistik, Spielstand, Druck ================= */
 (function(){
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co',SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H',SPIEL_MAX=2;
+/* Schalter der Lehrkraft („🏅 Buchen“) und Punkteschlüssel */
+(function(){var me=document.currentScript,s=document.createElement('script');s.src=me.src.replace(/materials\/neue-spiele\/nsp\.js.*$/,'punkte_konto.js');document.head.appendChild(s);})();
 NSP.lang='de';
 /* Sprache merken, sobald im Setup gewählt */
 var _setup=NSP.setup;
@@ -132,7 +134,7 @@ function fmt(x){return String(x).replace('.',',');}
 function spielTitel(){var d=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'');return d.replace(/_/g,' ').slice(0,110);}
 /* entries: [{name, pts, team}] – pts = vorgeschlagene Punkte (0,5 … 2) */
 NSP.konto=function(card,entries){
- if(!entries.length||!card)return;
+ if(!entries.length||!card||!window.PKK||!window.PKK.an())return;
  var saved='';try{saved=localStorage.getItem('pkCode')||'';}catch(e){}
  var h='<div class="konto nur-schueler"><h3>🏅 '+NSP.esc(X(0))+'</h3>';
  entries.forEach(function(e,i){
@@ -155,14 +157,14 @@ NSP.konto=function(card,entries){
     if(bad){btn.disabled=false;msg.className='km err';msg.textContent=(res.indexOf('netz')>-1?X(6):X(5));}
     else{msg.className='km ok';msg.textContent=ok?('✅ '+X(3)+' +'+fmt(e.pts)+' '+X(8)):('ℹ️ '+X(4));try{localStorage.setItem('pkCode',codes[0]);}catch(_){}}
     return;}
-   fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:codes[k],p_titel:spielTitel(),p_kategorie:'spiel',p_punkte:e.pts,p_max:SPIEL_MAX})})
+   fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:codes[k],p_titel:spielTitel(),p_kategorie:'spiel',p_punkte:e.pts,p_max:e.max||SPIEL_MAX})})
    .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(r){res.push(r);nxt(k+1);}).catch(function(){res.push('netz');nxt(k+1);});
   })(0);
  };
 };
 /* Rang → Punkte (1. = 2, 2. = 1,5, 3. = 1, danach 0,5; Mindestens 0,5 fürs Mitspielen) */
 NSP.rangPunkte=function(pl){return pl.filter(function(p){return !p.bot;}).map(function(p){var r=pl.filter(function(q){return q.score>p.score;}).length;return {name:p.name,pts:Math.max(.5,SPIEL_MAX-.5*r),team:!!NSP.teamModus};});};
-NSP.kontoAnteil=function(card,anteil,name){var pts=anteil>=.85?SPIEL_MAX:Math.max(.5,Math.round(anteil*SPIEL_MAX*2)/2);NSP.konto(card,[{name:name||'Team',pts:pts,team:true}]);};
+NSP.kontoAnteil=function(card,anteil,name){if(!window.PKK)return;NSP.konto(card,[{name:name||'Team',pts:window.PKK.punkte(anteil),max:3,team:true}]);};
 
 /* Rangliste um Fehlerstatistik + Punktekonto ergänzen */
 var _ende=NSP.ende;
