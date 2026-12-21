@@ -66,6 +66,7 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .hero p{margin:0}
 .mods{display:grid;gap:8px;margin:10px 0}
 .tile.gruen,.mod.gruen,.hero.gruen{background:#dcfce7;border-color:#16a34a}
+.mat.gruen{background:#dcfce7;border-color:#16a34a}
 .tile.gruen{border-top-color:#16a34a}
 @media(prefers-color-scheme:dark){.tile.gruen,.mod.gruen{background:#14532d}}
 .mod{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 10px;box-shadow:var(--sh);border:2px solid transparent}
@@ -435,7 +436,7 @@ function langChips(m){
 function matRow(m,icon,title,sub){
   var mu=isMulti(m),sm=spielModus(m);
   var badges=(sm?'<span class="pill" title="'+SM_BADGE[sm][1]+'">'+SM_BADGE[sm][0]+'</span>':'')+(newish(m.mt)?'<span class="pill new">'+esc(t('isNew'))+'</span>':'')+langChips(m)+'<span class="pill">'+(m.t==='pdf'?'PDF':m.t==='ppt'?'PPT':m.t==='doc'?'Word':esc(t('web')))+'</span>';
-  return '<a class="mat '+(mu?'mu':'de')+(sm==='team'?' tm':sm==='both'?' both':'')+((m.c==='selbsttest'||/selbsttest/i.test(m.u||''))?' st':'')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
+  return '<a class="mat '+(mu?'mu':'de')+(m.gruen?' gruen':'')+(sm==='team'?' tm':sm==='both'?' both':'')+((m.c==='selbsttest'||/selbsttest/i.test(m.u||''))?' st':'')+'" href="'+evUrl(m.u)+'" target="_blank" rel="noopener"><span class="mi" aria-hidden="true">'+icon+'</span><span class="mt"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="mb">'+badges+'</span></a>';
 }
 var ML_NAMES={tr:'Türkçe',vi:'Tiếng Việt',ar:'العربية',ti:'ትግርኛ',ru:'Русский',es:'Español',pt:'Português'};
 function mlLinks(m){ /* Sprach-Buttons TR · VI · AR zu den mehrsprachigen Fassungen (Daten: uebersicht_mehrsprachig.js) */
@@ -498,7 +499,7 @@ function modCard(g,s,m){
   var cats={};m.mats.forEach(function(x){cats[x.c]=(cats[x.c]||0)+1;});
   var icons=CATS.filter(function(c){return cats[c];}).map(function(c){return '<span title="'+esc(t('c_'+c))+'">'+CI[c]+'</span>';}).join('');
   var orig=lang!=='de'&&tr(m.title)!==m.title?'':'';
-  return '<div class="mod'+(dn?' isdone':'')+(g.gruen?' gruen':'')+'" style="--h:'+g.h+'"><a class="main" href="#/m/'+g.id+'/'+s.id+'/'+m.id+'"><span class="ml">'+esc(m.label)+'</span><span class="mtt"><b>'+esc(tr(m.title))+'</b>'+(m.fit?'<span class="small fit">🎯 Passt zu: '+esc(m.fit)+'</span>':'')+'<span class="cats">'+(icons||'<span class="small">–</span>')+'</span></span></a>'+
+  return '<div class="mod'+(dn?' isdone':'')+((g.gruen||m.mats.some(function(x){return x.gruen;}))?' gruen':'')+'" style="--h:'+g.h+'"><a class="main" href="#/m/'+g.id+'/'+s.id+'/'+m.id+'"><span class="ml">'+esc(m.label)+'</span><span class="mtt"><b>'+esc(tr(m.title))+'</b>'+(m.fit?'<span class="small fit">🎯 Passt zu: '+esc(m.fit)+'</span>':'')+'<span class="cats">'+(icons||'<span class="small">–</span>')+'</span></span></a>'+
     klChips(g,s,m)+'<button class="sq" data-act="fav" data-k="'+esc(k)+'" aria-pressed="'+fv+'" aria-label="'+esc(t('fav'))+'">'+(fv?'⭐':'☆')+'</button>'+(klFor(g.id).length?'':
     '<button class="sq on'+(dn?'':'')+' chk" data-act="done" data-k="'+esc(k)+'" aria-pressed="'+dn+'" aria-label="'+esc(t('done'))+'" style="'+(dn?'':'')+'"><span class="box">'+(dn?'✓':'')+'</span></button>')+'</div>';
 }

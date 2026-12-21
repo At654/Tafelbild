@@ -1,5 +1,6 @@
-from _h import V
-v = V("Kassen-Klingel.html", "LF3_M15_Rabatt-Klingel.html")
+import pathlib
+from _h import V, sprachhilfe_regeln
+v = V("basis/Kassen-Klingel.html", "LF3_M15_Rabatt-Klingel.html")
 v.rep("<title>Kassen-Klingel (wie Halli Galli)</title>", "<title>Rabatt-Klingel – LF 3 Modul 15</title>")
 v.rep("NSP.kopf('🔔 Kassen-Klingel','LF 3 · Kasse · Mathe Rechnen mit Geld');", "NSP.kopf('🏷️ Rabatt-Klingel','LF 3 · Modul 15 · Rabatt, Skonto, Prozent');")
 v.rep("NSP.hilfe('Kassen-Klingel',REGELN)", "NSP.hilfe('Rabatt-Klingel',REGELN)")
@@ -24,4 +25,6 @@ v.rep("NSP.setup(app,{titel:'🔔 Kassen-Klingel',intro:'Wie bei Halli Galli –
       "NSP.setup(app,{titel:'🏷️ Rabatt-Klingel',intro:'Wie bei Halli Galli – nur mit Prozentrechnung! Klingle, sobald die Rabatte auf dem Tisch zusammen genau den Zielbetrag ergeben.'")
 v.rep("label:'Zielbetrag',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]", "label:'Zielbetrag (Summe der Rabatte)',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]")
 v.rep("Ziel: genau '+NSP.eur(G.ziel)+' auf dem Tisch</div>","Ziel: alle Rabatte zusammen genau '+NSP.eur(G.ziel)+'</div>")
+exec(open(pathlib.Path(__file__).parent/"tr"/"klingel_tr.py",encoding="utf-8").read())
+sprachhilfe_regeln(v, RAB, ["vi","ar","tr"], RAB_Z, "Ziel: alle Rabatte zusammen genau '+NSP.eur(G.ziel)+'</div>")
 v.save()

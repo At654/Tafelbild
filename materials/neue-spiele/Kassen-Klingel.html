@@ -39,25 +39,26 @@ var REGELN=['Reihum wird für jeden Spieler eine <b>Geld-Karte</b> aufgedeckt. S
  'Nach 40 aufgedeckten Karten ist das Spiel aus. Wer die meisten Punkte hat, gewinnt.',
  'Tipp für Einsteiger: Schalte die <b>Rechenhilfe</b> an, dann siehst du die laufende Summe.',
  'Tastatur: Spieler 1 = <b>A</b>, 2 = <b>F</b>, 3 = <b>J</b>, 4 = <b>L</b>.'];
-document.getElementById('hrg').onclick=function(){NSP.hilfe('Kassen-Klingel',REGELN);};
+var TRR={"vi": ["Lần lượt mỗi người chơi được lật một thẻ tiền. Luôn nhìn thấy thẻ trên cùng của mỗi người chơi (với 2 người chơi: hai thẻ trên cùng).", "Nếu tất cả các thẻ nhìn thấy cộng lại đúng bằng số tiền mục tiêu (ví dụ 10 €), hãy bấm chuông 🔔 càng nhanh càng tốt.", "Bấm chuông đúng: bạn nhận tất cả các thẻ nhìn thấy làm điểm.", "Bấm chuông sai (tổng không đúng): −2 điểm và chuông của bạn bị khóa 3 giây.", "Sau 40 thẻ được lật, trò chơi kết thúc. Ai nhiều điểm nhất sẽ thắng.", "Mẹo cho người mới: bật „hỗ trợ tính“ để thấy tổng đang chạy.", "Bàn phím: Người chơi 1 = A, 2 = F, 3 = J, 4 = L."], "ar": ["بالتناوب تُكشف بطاقة نقود لكل لاعب. تظهر دائمًا البطاقة العليا لكل لاعب (مع لاعبين اثنين: أعلى بطاقتين).", "إذا كان مجموع كل البطاقات الظاهرة يساوي المبلغ المطلوب بالضبط (مثلًا 10 يورو) فاضغط جرسك 🔔 بأسرع ما يمكن.", "ضغط صحيح: تحصل على كل البطاقات الظاهرة كنقاط.", "ضغط خاطئ (المجموع غير صحيح): −2 نقطة ويُقفل جرسك 3 ثوانٍ.", "بعد كشف 40 بطاقة تنتهي اللعبة. من لديه أكثر النقاط يفوز.", "نصيحة للمبتدئين: شغّل „مساعدة الحساب“ لترى المجموع الجاري.", "لوحة المفاتيح: اللاعب 1 = A، 2 = F، 3 = J، 4 = L."], "tr": ["Sırayla her oyuncu için bir para kartı açılır. Her oyuncunun en üstteki kartı görünür (2 oyuncuda en üstteki iki kart).", "Görünen tüm kartlar birlikte tam olarak hedef tutarı (örn. 10 €) ediyorsa, mümkün olduğunca hızlı zilini çal 🔔.", "Doğru çalarsan: görünen tüm kartları puan olarak alırsın.", "Yanlış çalarsan (toplam tutmuyor): −2 puan ve zilin 3 saniye kilitlenir.", "40 kart açıldıktan sonra oyun biter. En çok puanı olan kazanır.", "Yeni başlayanlar için ipucu: „Hesap yardımı“nı aç, böylece toplamı görürsün.", "Klavye: Oyuncu 1 = A, 2 = F, 3 = J, 4 = L."]};var TRZ={"vi": "Mục tiêu: đúng {X} trên bàn", "ar": "الهدف: {X} بالضبط على الطاولة", "tr": "Hedef: masada tam {X}"};
+document.getElementById('hrg').onclick=function(){NSP.hilfe('Kassen-Klingel',NSP.rl(REGELN,TRR,typeof G!=='undefined'&&G?G.lang:'de'));};
 var app=document.getElementById('app');
 var SETS={1000:[50,100,200,500],2000:[100,200,500,1000],5000:[200,500,1000,2000]}; /* ohne die Zielkarte selbst, damit immer addiert werden muss */
 var LAB=null; /* optional: {Wert in Cent:[Rechenaufgaben,...]} – Karten zeigen dann die Aufgabe statt des Betrags */
 var G;
 NSP.setup(app,{titel:'🔔 Kassen-Klingel',intro:'Wie bei Halli Galli – nur mit Geld! Klingle, sobald das Geld auf dem Tisch genau den Zielbetrag ergibt.',min:2,max:4,bots:true,defBots:[0,0,1,1],regeln:REGELN,
- optionen:[{id:'ziel',label:'Zielbetrag',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]},
+ optionen:[NSP.spr(["vi", "ar", "tr"]),{id:'ziel',label:'Zielbetrag',def:1000,werte:[[1000,'10 €'],[2000,'20 €'],[5000,'50 €']]},
   {id:'tempo',label:'Tempo',def:3000,werte:[[4500,'Langsam'],[3000,'Mittel'],[2000,'Schnell']]},
   {id:'hilfe',label:'Rechenhilfe (laufende Summe zeigen)',def:0,werte:[[0,'Aus'],[1,'An']]},
   {id:'comp',label:'Computer-Gegner',def:1500,werte:[[2600,'Gemütlich'],[1700,'Fit'],[1000,'Blitzschnell']]}]},start);
 function start(pl,o){
- G={pl:pl,ziel:+o.ziel,tempo:+o.tempo,hilfe:+o.hilfe,comp:+o.comp,top:pl.map(function(){return [];}),lab:pl.map(function(){return [];}),show:pl.length===2?2:1,cur:0,n:0,max:40,hit:false,lock:pl.map(function(){return 0;}),timer:null,pause:false,btimers:[]};
+ G={lang:o.sprache||'de',pl:pl,ziel:+o.ziel,tempo:+o.tempo,hilfe:+o.hilfe,comp:+o.comp,top:pl.map(function(){return [];}),lab:pl.map(function(){return [];}),show:pl.length===2?2:1,cur:0,n:0,max:40,hit:false,lock:pl.map(function(){return 0;}),timer:null,pause:false,btimers:[]};
  build();next(900);
 }
 function cardsHtml(v,l){if(l)return '<div class="geld rabk">'+l+'</div>';var e=v/100,cls;
  if(v<500){cls='geld muenze '+(v===50?'mu05':v===100?'mu1':'mu2');return '<div class="'+cls+'">'+(v===50?'50 ct':e+' €')+'</div>';}
  return '<div class="geld schein s'+e+'">'+e+' €</div>';}
 function build(){
- var n=G.pl.length,h='<div class="ziel">Ziel: genau '+NSP.eur(G.ziel)+' auf dem Tisch</div><div class="bar"><i id="bar"></i></div><div id="sb"></div>';
+ var n=G.pl.length,h='<div class="ziel">Ziel: genau '+NSP.eur(G.ziel)+' auf dem Tisch'+(TRZ[G.lang]?NSP.tl(TRZ[G.lang].replace('{X}',NSP.eur(G.ziel)),G.lang):'')+'</div><div class="bar"><i id="bar"></i></div><div id="sb"></div>';
  h+='<div class="tisch" style="grid-template-columns:repeat('+(n<=2?2:n===3?3:4)+',minmax(0,1fr))" id="tisch">';
  G.pl.forEach(function(p,i){h+='<div class="slot pc'+i+'" id="sl'+i+'"><small>'+p.av+' '+NSP.esc(p.name)+'</small><span style="color:#aab;font-size:2rem">🂠</span></div>';});
  h+='</div><div class="summe" id="sum"></div><div class="rw" id="rw"></div><div class="klingeln" style="grid-template-columns:repeat('+(n<=2?2:n===3?3:4)+',minmax(0,1fr))">';
