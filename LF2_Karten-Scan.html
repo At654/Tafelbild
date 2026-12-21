@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📷 LF 2 Karten-Scan</title>
+<link rel="stylesheet" href="kranich_kit.css">
+<style>video{width:100%;border-radius:12px;margin:12px 0}.opt{border:2px solid var(--line);border-radius:12px;padding:8px 14px}.opt.good,.tag.good,.bars .good{background:#e5f4ea;border-color:var(--ok)}.tag{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:3px}.tag.bad{background:#fbe9e7;border-color:var(--no)}.bars>div{display:flex;gap:8px;align-items:center}.bars i{display:block;height:16px;background:var(--acc);border-radius:4px}.btn{text-align:center}.pcard{position:relative;background:#fff;width:100%;max-width:560px;height:520px;margin:0 auto 12px;border:1px dashed #999;display:flex;align-items:center;justify-content:center;break-inside:avoid}.marker{width:380px}.marker svg{width:100%;height:auto;display:block}.pcard span{position:absolute;font-size:2.2rem;font-weight:800;color:#000}.lA{top:8px;left:50%;transform:translateX(-50%)}.lB{right:22px;top:50%;transform:translateY(-50%) rotate(90deg)}.lC{bottom:8px;left:50%;transform:translateX(-50%) rotate(180deg)}.lD{left:22px;top:50%;transform:translateY(-50%) rotate(-90deg)}.pcard small{position:absolute;left:8px;bottom:6px}@media print{@page{size:A4;margin:8mm}.pcard{height:138mm;max-width:none;margin:0}.marker{width:105mm}}</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header><h1>📷 LF 2 Karten-Scan</h1></header>
+<main id="app"></main>
+<script src="LF2_Klausurtrainer_Daten.js"></script>
+<script src="LF2_Snacks_Daten.js"></script>
+<script src="aruco.js"></script>
+<script src="kranich_kit.js"></script>
+<script>
+
+const {el,sub,store,shuffle,params,url}=KK,app=document.getElementById('app');
+const N=32,L='ABCD',detector=new AR.Detector({dictionaryName:'ARUCO_MIP_36h12',maxHammingDistance:5});
+let names=store('kk-scan-names')||[],qi=0,order=shuffle([0,1,2,3]),ans={},pending={},show=false,stream=null,timer=null;
+const video=el('video',{playsinline:true,muted:true}),canvas=el('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const who=i=>names[i]||'Nr. '+(i+1);
+/* Die Seite der Karte, die oben ist, zählt: A oben, B rechts, C unten, D links */
+function letter(c){const a=Math.atan2(c[1].y-c[0].y,c[1].x-c[0].x)*180/Math.PI;return L[((Math.round(-a/90)%4)+4)%4];}
+function read(img,sure){let changed=false;
+  for(const m of detector.detect(img)){if(m.id>=N)continue;const l=letter(m.corners);
+    /* erst zählen, wenn zweimal gleich gelesen (gegen Fehllesungen) */
+    if(!sure&&pending[m.id]!==l){pending[m.id]=l;continue;}if(ans[m.id]!==l){ans[m.id]=l;changed=true;}}
+  if(changed){if(navigator.vibrate)navigator.vibrate(30);result();}}
+function frame(src,w,h,sure){const k=Math.min(1,1600/w);canvas.width=w*k;canvas.height=h*k;ctx.drawImage(src,0,0,canvas.width,canvas.height);read(ctx.getImageData(0,0,canvas.width,canvas.height),sure);}
+async function camera(){
+  if(stream){stop();return draw();}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});}
+  catch(e){alert('Kamera nicht möglich: '+e.message+'\nBitte über die Internetadresse öffnen und die Kamera erlauben – oder „Foto auswerten“ nutzen.');return;}
+  video.srcObject=stream;video.muted=true;await video.play();pending={};draw();
+  timer=setInterval(()=>{if(video.videoWidth)frame(video,video.videoWidth,video.videoHeight,false);},250);}
+function stop(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
+function photo(file){const img=new Image();img.onload=()=>{frame(img,img.naturalWidth,img.naturalHeight,true);URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(file);}
+const q=()=>KV_DATA.MC[qi],opts=()=>order.filter(i=>i<q().o.length);
+function go(i){qi=(i+KV_DATA.MC.length)%KV_DATA.MC.length;order=shuffle([0,1,2,3]);ans={};pending={};show=false;draw();}
+const res=el('div',{class:'card'});
+function result(){res.textContent='';const ids=Object.keys(ans).map(Number),right=L[opts().indexOf(q().r)];
+  res.append(el('b',null,ids.length+' Antworten'),el('div',{class:'bars'},[...L].slice(0,q().o.length).map(l=>{const n=ids.filter(i=>ans[i]===l).length;return el('div',{class:show&&l===right?'good':''},el('span',null,l),el('i',{style:'width:'+(ids.length?n/ids.length*70:0)+'%'}),el('span',null,String(n)));})),
+    el('div',null,ids.map(i=>el('span',{class:'tag'+(show?(ans[i]===right?' good':' bad'):'')},who(i)+(show?' '+ans[i]:' ✓')))));}
+function cards(){
+  app.textContent='';
+  app.append(el('div',{class:'card noprint'},el('p',null,'Jede Person bekommt eine eigene Karte (2 pro A4-Blatt, möglichst auf festem Papier). Zum Antworten die Karte so halten, dass der gewählte Buchstabe oben ist. Nicht knicken, Finger nur an den weißen Rand.'),
+    el('div',{class:'row'},el('button',{class:'pri',onclick:()=>print()},'🖨 Drucken'),el('a',{class:'btn',href:url('')},'← Zur Abfrage'))));
+  for(let i=0;i<N;i++){const m=el('div',{class:'marker'});m.innerHTML=detector.dictionary.generateSVG(i);
+    app.append(el('div',{class:'pcard'},[...L].map(l=>el('span',{class:'l'+l},l)),m,el('small',null,'Karte '+(i+1)+(names[i]?' · '+names[i]:''))));}
+}
+function draw(){
+  if(params.has('karten'))return cards();
+  app.textContent='';
+  app.append(el('div',{class:'card'},el('div',{class:'mut'},'Frage '+(qi+1)+' von '+KV_DATA.MC.length),el('div',{class:'big'},q().q.de),sub(q().q),
+      el('div',{class:'opts'},opts().map((o,k)=>el('div',{class:'opt'+(show&&o===q().r?' good':'')},el('b',null,L[k]+'  '),q().o[o].de,sub(q().o[o])))),
+      el('div',{class:'row'},el('button',{onclick:()=>go(qi-1)},'←'),el('button',{onclick:()=>go(qi+1)},'Nächste →'),el('button',{onclick:()=>{show=!show;draw();}},show?'Lösung verbergen':'Lösung zeigen'),el('button',{onclick:()=>{ans={};pending={};result();}},'Antworten löschen'))),
+    el('div',{class:'row noprint'},el('button',{class:'pri',onclick:camera},stream?'⏹ Kamera aus':'📷 Kamera an'),el('label',{class:'btn'},'🖼 Foto auswerten',el('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{if(e.target.files[0])photo(e.target.files[0]);}})),el('a',{class:'btn',href:url('karten=1')},'Karten drucken')),
+    stream?video:'',res,
+    el('details',{class:'card'},el('summary',null,'Namen zu den Kartennummern (bleiben nur auf diesem Gerät)'),el('textarea',{rows:8,placeholder:'Eine Person pro Zeile: Zeile 1 = Karte 1',onchange:e=>{names=e.target.value.split('\n').map(x=>x.trim().slice(0,30));store('kk-scan-names',names);result();}},names.join('\n'))));
+  if(stream)video.play();result();
+}
+KK.langSelect(draw);draw();
+
+</script>
+</body>
+</html>
