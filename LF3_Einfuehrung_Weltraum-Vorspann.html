@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LF 3 · Mission Kasse</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -15,12 +15,12 @@ h1{font-size:clamp(34px,7vw,90px);color:#5ff2d6;text-shadow:0 0 24px #5ff2d680}
 p.unter{font-size:clamp(18px,2.4vw,30px)}
 button,select{font:inherit;font-size:20px;border-radius:14px;border:2px solid #5ff2d6;background:#171546;color:#eafcff;padding:10px 20px;cursor:pointer}
 button.gross{background:#ff6fb5;border-color:#ff6fb5;color:#1a0618;font-weight:800;font-size:30px;padding:16px 40px}
-#buehne{position:fixed;left:0;right:0;top:0;bottom:120px;overflow:hidden;display:none}
-#bon{position:absolute;left:50%;top:0;width:min(880px,92vw);background:#fffdf4;color:#161616;font-family:"Courier New",ui-monospace,monospace;font-weight:700;padding:34px 5% 50px;font-size:calc(clamp(19px,2.7vw,36px) * var(--z,1));line-height:1.45;text-align:center;will-change:transform;box-shadow:0 0 50px #5ff2d655}
+#buehne{position:fixed;left:0;right:0;top:0;bottom:calc(var(--lh,50px) + 70px);overflow:hidden;display:none}
+#bon{position:absolute;left:50%;top:0;width:min(1400px,92vw);background:#fffdf4;color:#161616;font-family:"Courier New",ui-monospace,monospace;font-weight:700;padding:34px 5% 50px;font-size:calc(clamp(19px,min(3vw,4.8vh),54px) * var(--z,1));line-height:1.45;text-align:center;will-change:transform;box-shadow:0 0 50px #5ff2d655}
 #bon h2{font-size:1.5em;line-height:1.2;margin:.2em 0}
 #bon h3{font-size:1.1em;margin:1.2em 0 .3em;border-top:3px dashed #777;padding-top:.8em}
 #bon .gr{font-size:2em}
-#kasse{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);width:min(940px,96vw);height:72px;border-radius:20px 20px 8px 8px;background:linear-gradient(#8a7dff,#3b2f9c);display:none;align-items:center;justify-content:center;gap:14px}
+#kasse{position:fixed;left:50%;bottom:calc(var(--lh,50px) + 8px);transform:translateX(-50%);width:min(1480px,96vw);height:72px;border-radius:20px 20px 8px 8px;background:linear-gradient(#8a7dff,#3b2f9c);display:none;align-items:center;justify-content:center;gap:14px}
 #kasse::before{content:"";position:absolute;top:-4px;left:4%;right:4%;height:10px;border-radius:6px;background:#08071a}
 #kasse i{width:16px;height:16px;border-radius:50%;background:#5ff2d6;box-shadow:0 0 12px #5ff2d6}
 #kasse i:nth-child(2){background:#ff6fb5;box-shadow:0 0 12px #ff6fb5}
@@ -29,6 +29,7 @@ button.gross{background:#ff6fb5;border-color:#ff6fb5;color:#1a0618;font-weight:8
 [dir=rtl]{font-family:system-ui,Arial,sans-serif!important}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
+<link rel="stylesheet" href="intro_tafel.css">
 </head>
 <body>
 <canvas id="himmel"></canvas>
@@ -50,7 +51,7 @@ button.gross{background:#ff6fb5;border-color:#ff6fb5;color:#1a0618;font-weight:8
 <div id="kasse"><i></i><i></i><i></i></div>
 <div id="leiste">
   <button id="pause">⏯</button><button id="langsam">🐢</button><button id="schnell">🐇</button>
-  <button id="kleiner">A−</button><button id="groesser">A+</button><button id="ton">🔊</button>
+  <button id="ton">🔊</button>
   <button id="voll">⛶</button><button id="zurueck">↺</button>
 </div>
 <div id="ende"><h1 id="e_titel"></h1><p class="unter" id="e_text"></p><button class="gross" id="nochmal"></button></div>
@@ -109,7 +110,7 @@ pt:["Vendedores · Campo de aprendizagem 3","Missão Caixa","Liga o som e começ
 "Missão iniciada!","O que já te aconteceu numa caixa? Conta!","↺ Outra vez"]};
 
 const $=id=>document.getElementById(id);
-let sp='de',y=0,tempo=1,laeuft=false,pause=false,zoom=1,alt=0;
+let sp='de',y=0,tempo=1,laeuft=false,pause=false,alt=0;
 const t=i=>T[sp][i];
 
 function texte(){
@@ -183,10 +184,7 @@ $('pause').onclick=halt;
 $('buehne').onclick=halt;
 $('langsam').onclick=()=>tempo=Math.max(.4,tempo-.2);
 $('schnell').onclick=()=>tempo=Math.min(3,tempo+.2);
-const zoomen=d=>{zoom=Math.min(1.8,Math.max(.6,zoom+d));$('bon').style.setProperty('--z',zoom)};
-$('kleiner').onclick=()=>zoomen(-.1);$('groesser').onclick=()=>zoomen(.1);
 $('ton').onclick=()=>{stumm=!stumm;if(laut)laut.gain.value=stumm?0:.8;$('ton').textContent=stumm?'🔇':'🔊'};
-$('voll').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
 $('zurueck').onclick=()=>{laeuft=false;clearInterval(uhr);sicht(false);$('start').classList.remove('aus')};
 addEventListener('keydown',e=>{if(e.code==='Space'&&laeuft){e.preventDefault();e.target.blur?.();halt()}});
 $('qr').onclick=()=>{$('qrbild').hidden=false;$('qrbild').style.display='flex'};
@@ -194,5 +192,6 @@ $('qrbild').onclick=()=>{$('qrbild').hidden=true;$('qrbild').style.display='none
 const wahl=new URLSearchParams(location.search).get('lang');if(T[wahl]){sp=wahl;$('sprache').value=sp}
 texte();requestAnimationFrame(bild);
 </script>
+<script src="intro_tafel.js"></script>
 </body>
 </html>
