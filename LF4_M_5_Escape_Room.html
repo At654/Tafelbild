@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Room – Das Möbelhaus Nordlicht | LF 4 Modul 5: Raumaufteilung und Laufwege</title>
+<style>
+:root{--bg1:#061629;--bg2:#14497a;--ak:#ffd43b;--ak2:#ff9f1c;--ok:#3ddc84;--bad:#ff5d5d;--txt:#f4f7fb;--card:rgba(255,255,255,.08);--rand:rgba(255,255,255,.22)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--txt);background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg1));min-height:100vh;line-height:1.45;padding-bottom:50px}
+.top{position:sticky;top:0;z-index:20;background:rgba(8,12,24,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--rand);padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;flex:1 1 220px;letter-spacing:.3px}
+.top h1 small{display:block;font-weight:400;opacity:.7;font-size:12px}
+.uhr{display:flex;align-items:center;gap:10px;flex:2 1 260px}
+#zeit{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:92px;text-align:center;padding:2px 10px;border-radius:10px;background:rgba(255,255,255,.1)}
+.leiste{flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+#balken{height:100%;width:100%;background:linear-gradient(90deg,var(--ok),#ffd43b 60%,var(--bad));background-size:300% 100%;background-position:0 0;border-radius:9px;transition:width .5s linear}
+.top.eng #zeit{background:var(--bad);color:#fff;animation:puls .7s infinite alternate}
+@keyframes puls{to{transform:scale(1.08)}}
+#strafe{position:fixed;top:70px;right:18px;z-index:60;background:var(--bad);color:#fff;font-weight:800;font-size:22px;padding:8px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s}
+#strafe.an{opacity:1;transform:translateY(8px)}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.story{background:var(--card);border:1px solid var(--rand);border-left:5px solid var(--ak);border-radius:12px;padding:12px 16px;font-size:16.5px}
+.story b{color:var(--ak)}
+.karte{margin:14px 0;border-radius:16px;overflow:hidden;border:1px solid var(--rand);box-shadow:0 12px 40px rgba(0,0,0,.45);position:relative;background:#000}
+.karte svg{display:block;width:100%;height:auto}
+.hot{cursor:pointer;outline:none}
+.hot .ring{fill:none;stroke:var(--ak);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 1.6s infinite}
+@keyframes ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.hot .kern{fill:var(--ak);stroke:#fff;stroke-width:3;transition:.25s}
+.hot:hover .kern,.hot:focus .kern{fill:#fff}
+.hot text.n{font:800 22px "Segoe UI",Arial,sans-serif;fill:#101828;text-anchor:middle;pointer-events:none}
+.hot text.lab{font:700 15px "Segoe UI",Arial,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:5px;pointer-events:none}
+.hot.fertig .kern{fill:var(--ok)}
+.hot.fertig .ring{display:none}
+.hot.fertig text.n{fill:#06210f;font-size:26px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.stat button{font:inherit;color:var(--txt);text-align:left;background:var(--card);border:2px solid var(--rand);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:56px;display:flex;gap:10px;align-items:center}
+.stat button:hover{border-color:var(--ak)}
+.stat button .b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ak);color:#101828;font-weight:800;display:grid;place-items:center;font-size:18px}
+.stat button.fertig{border-color:var(--ok);background:rgba(61,220,132,.13)}
+.stat button.fertig .b{background:var(--ok)}
+.stat button{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.stat button small{display:block;opacity:.75;font-size:12.5px}
+.tresor{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:2px solid var(--ak);border-radius:18px;padding:16px;margin-top:16px;text-align:center}
+.tresor h2{margin:0 0 4px;font-size:21px}
+.slots{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.slot{width:54px;height:68px;border-radius:10px;background:#0a0f1d;border:2px solid var(--rand);font-size:36px;font-weight:800;display:grid;place-items:center;color:var(--ak);font-variant-numeric:tabular-nums}
+.slot.f{border-color:var(--ak)}
+.fund{font-size:14px;opacity:.85;margin:4px 0 10px}
+.fund b{display:inline-block;min-width:26px;padding:2px 6px;border-radius:7px;background:var(--ok);color:#06210f;margin:0 2px}
+.pad{display:grid;grid-template-columns:repeat(3,78px);gap:8px;justify-content:center;margin:8px auto}
+.pad button{font:700 24px/1 inherit;height:58px;border-radius:12px;border:2px solid var(--rand);background:rgba(255,255,255,.1);color:var(--txt);cursor:pointer}
+.pad button:active{background:var(--ak);color:#101828}
+.pad .ok{background:var(--ak);color:#101828;border-color:var(--ak);font-size:17px}
+#tmsg{min-height:26px;font-weight:700;margin-top:6px}
+.schloss{transition:.4s}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* Aufgabenfenster */
+#modal{position:fixed;inset:0;z-index:40;background:rgba(3,6,14,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:70px 10px 30px}
+#modal.auf{display:flex}
+.fenster{background:#101a30;border:2px solid var(--ak);border-radius:18px;max-width:720px;width:100%;padding:18px 20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.fenster h2{margin:0 0 6px;font-size:22px;color:var(--ak)}
+.fenster .intro{opacity:.9;margin-bottom:10px}
+.aufg{background:var(--card);border-radius:12px;padding:12px 14px;margin:12px 0;border:2px solid transparent}
+.aufg.ok{border-color:var(--ok)}
+.aufg.nein{border-color:var(--bad)}
+.aufg p.q{margin:0 0 8px;font-weight:700}
+.aufg label{display:flex;gap:10px;align-items:center;padding:9px 10px;margin:5px 0;border-radius:10px;border:1px solid var(--rand);cursor:pointer;min-height:46px;background:rgba(255,255,255,.04)}
+.aufg label:hover{border-color:var(--ak)}
+.aufg input[type=radio],.aufg input[type=checkbox]{width:22px;height:22px;accent-color:var(--ak);flex:none}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.zeile span{flex:1 1 180px;font-weight:600}
+select{font:inherit;font-size:16px;color:#fff;background:#0a0f1d;border:2px solid var(--rand);border-radius:10px;padding:9px;min-height:44px;max-width:100%;flex:1 1 220px}
+.knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;min-height:46px;background:var(--ak);color:#101828}
+.btn.sek{background:transparent;color:var(--txt);border:2px solid var(--rand)}
+.tipp{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,212,59,.15);border:1px dashed #ffd43b}
+#smsg{font-weight:700;margin-top:10px;min-height:24px}
+/* Ende */
+#ende{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(3,6,14,.9);padding:16px;overflow:auto}
+#ende.auf{display:grid}
+.endk{max-width:560px;width:100%;text-align:center;background:#101a30;border:3px solid var(--ak);border-radius:22px;padding:24px}
+.endk h2{font-size:30px;margin:6px 0}
+.sterne{font-size:46px;letter-spacing:6px;color:#ffd43b}
+.konf{position:fixed;top:-20px;width:10px;height:16px;z-index:90;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.fuss{text-align:center;opacity:.55;font-size:12px;margin-top:22px}
+@media(max-width:560px){#zeit{font-size:24px}.pad{grid-template-columns:repeat(3,70px)}.slot{width:46px;height:58px;font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head><body>
+<div class="top" id="top">
+  <h1>Escape Room · Möbelhaus Nordlicht<small>Lernfeld 4 · Waren präsentieren · Modul 5: Raumaufteilung und Laufwege</small></h1>
+  <div class="uhr"><span id="zeit">--:--</span><div class="leiste"><div id="balken"></div></div></div>
+</div>
+<div id="strafe">−20 s</div>
+<main>
+  <div class="story"><b>Samstag, 7:30 Uhr – Eröffnung in 20 Minuten!</b> Das neue Möbelhaus Nordlicht öffnet gleich. Doch der Chef hat die Lagertür mit dem Zahlencode gesichert – und ist im Stau. Seine Zettel mit dem Code hat er im Laden versteckt: an <b>fünf Stellen im Grundriss</b>. Tippt auf die gelben Punkte, löst die Aufgaben und sammelt <b>5 Ziffern</b>. Die Reihenfolge ist die der Stationen 1 bis 5. Die Uhr startet mit eurer ersten Station. <b>Ihr habt 20 Minuten!</b></div>
+  <div class="karte"><svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grundriss des Möbelhauses Nordlicht">
+<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2c5a8c" stroke-width=".6" opacity=".55"/></pattern>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a4a"/><stop offset="1" stop-color="#061629"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs>
+<rect width="800" height="460" fill="url(#bg)"/><rect width="800" height="460" fill="url(#g)"/>
+<rect x="38" y="28" width="724" height="404" rx="6" fill="#0d3357" fill-opacity=".55" stroke="#cfe6ff" stroke-width="5"/>
+<rect x="340" y="426" width="120" height="12" fill="#061629"/><path d="M340 432H460" stroke="#ffd43b" stroke-width="5" stroke-dasharray="10 6"/>
+<text x="400" y="452" fill="#ffd43b" font-size="14" font-weight="700" text-anchor="middle" font-family="Segoe UI,Arial">▲ EINGANG</text>
+<!-- Wandregale -->
+<g fill="#2f6aa3" stroke="#9dc3e6" stroke-width="2"><rect x="56" y="40" width="688" height="22" rx="3"/><rect x="48" y="80" width="22" height="230" rx="3"/><rect x="730" y="80" width="22" height="200" rx="3"/></g>
+<text x="400" y="56" fill="#dcecff" font-size="12" text-anchor="middle" font-family="Segoe UI,Arial">Wandregale (hoch)</text>
+<!-- Arena: Warenträger steigen nach aussen an -->
+<g stroke="#9dc3e6" stroke-width="2"><rect x="150" y="105" width="150" height="26" rx="3" fill="#3a78b5"/><rect x="170" y="140" width="110" height="20" rx="3" fill="#4d8fd0"/>
+<rect x="500" y="105" width="150" height="26" rx="3" fill="#3a78b5"/><rect x="520" y="140" width="110" height="20" rx="3" fill="#4d8fd0"/>
+<rect x="150" y="215" width="130" height="30" rx="3" fill="#3a78b5"/><rect x="520" y="215" width="130" height="30" rx="3" fill="#3a78b5"/>
+<rect x="110" y="270" width="90" height="26" rx="3" fill="#4d8fd0"/><rect x="600" y="270" width="90" height="26" rx="3" fill="#4d8fd0"/>
+<rect x="260" y="270" width="80" height="24" rx="3" fill="#4d8fd0"/><rect x="460" y="270" width="80" height="24" rx="3" fill="#4d8fd0"/></g>
+<!-- Faszinationspunkt -->
+<circle cx="400" cy="185" r="40" fill="#143f6b" stroke="url(#gold)" stroke-width="4" stroke-dasharray="3 6"/>
+<path d="M400 150l9 22 24 2-18 16 6 24-21-13-21 13 6-24-18-16 24-2z" fill="url(#gold)"/>
+<text x="400" y="244" fill="#ffe27a" font-size="13" font-weight="700" text-anchor="middle" font-family="Segoe UI,Arial">Faszinationspunkt</text>
+<!-- Kasse + Ruhezone -->
+<rect x="620" y="378" width="120" height="40" rx="6" fill="#1b7f5a" stroke="#8ff0c5" stroke-width="2"/><text x="680" y="403" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" font-family="Segoe UI,Arial">Kasse</text>
+<rect x="60" y="330" width="160" height="40" rx="8" fill="#7a4fb5" fill-opacity=".8" stroke="#d4b6ff" stroke-width="2"/>
+<!-- Laufweg Loop -->
+<path d="M400 420 V330 H110 V95 H690 V330 H500 V420" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="12 9" opacity=".85"/>
+<g fill="#ffd43b"><path d="M110 250l-8 12h16z"/><path d="M400 95l-12-8v16z" transform="translate(120 0)"/><path d="M690 200l8-12h-16z" transform="rotate(180 690 200)"/><path d="M300 330l12-8v16z" transform="rotate(180 300 330)"/></g>
+<g class="hot" data-i="0" tabindex="0" role="button" aria-label="Station 1: Eingang"><circle class="ring" cx="330" cy="378" r="24"/><circle class="kern" cx="330" cy="378" r="24"/><text class="n" x="330" y="386">1</text><text class="lab" x="330" y="424">Eingang</text></g><g class="hot" data-i="1" tabindex="0" role="button" aria-label="Station 2: Mitte"><circle class="ring" cx="400" cy="300" r="24"/><circle class="kern" cx="400" cy="300" r="24"/><text class="n" x="400" y="308">2</text><text class="lab" x="400" y="346">Mitte</text></g><g class="hot" data-i="2" tabindex="0" role="button" aria-label="Station 3: Regale"><circle class="ring" cx="230" cy="175" r="24"/><circle class="kern" cx="230" cy="175" r="24"/><text class="n" x="230" y="183">3</text><text class="lab" x="230" y="221">Regale</text></g><g class="hot" data-i="3" tabindex="0" role="button" aria-label="Station 4: Blickfang"><circle class="ring" cx="560" cy="175" r="24"/><circle class="kern" cx="560" cy="175" r="24"/><text class="n" x="560" y="183">4</text><text class="lab" x="560" y="221">Blickfang</text></g><g class="hot" data-i="4" tabindex="0" role="button" aria-label="Station 5: Sofa-Ecke"><circle class="ring" cx="140" cy="338" r="24"/><circle class="kern" cx="140" cy="338" r="24"/><text class="n" x="140" y="346">5</text><text class="lab" x="140" y="384">Sofa-Ecke</text></g></svg></div>
+  <div class="stat" id="stat"></div>
+  <div class="tresor" id="tresor">
+    <h2>🔒 Die Lagertür</h2>
+    <div class="fund" id="fund"></div>
+    <div class="slots" id="slots"></div>
+    <div class="pad" id="pad"></div>
+    <div id="tmsg"></div>
+  </div>
+  <div class="fuss">Fehlversuch = −20 s · Tipp = −45 s · falscher Code = −30 s · Lehrkraft: Adresse mit <code>?min=10</code> ändert die Zeit.</div>
+</main>
+<div id="modal"><div class="fenster" id="fenster"></div></div>
+<div id="ende"><div class="endk" id="endk"></div></div>
+<script>
+"use strict";
+var DATA={"minuten": 20, "siegTitel": "Geschafft – das Möbelhaus ist eröffnet!", "siegText": "Die Tür springt auf, die Kunden strömen herein – und dank guter Raumaufteilung finden sie alles.", "verlorenText": "Die Kunden stehen vor verschlossener Tür. Aber: Jede Station, die ihr gelöst habt, bleibt Lernstoff. Auf ein Neues!", "stationen": [{"name": "Eingang: Flächen", "kurz": "Kunden-, Waren- und übrige Fläche", "ziffer": "4", "intro": "Am Eingang hängt der Flächenplan. Ordnet zu, welche Fläche gemeint ist.", "tipp": "Kundenfläche = alles, wo der Kunde geht. Warenfläche = wo die Ware steht. Übrige Verkaufsfläche = Service.", "aufg": [{"t": "match", "q": "Zu welcher Fläche gehört das?", "rows": [["Laufwege, Ein- und Ausgänge, Treppen", "Kundenfläche"], ["Regale und Warenträger mit Ware", "Warenfläche"], ["Kassen, Anprobe und Ruhezonen", "übrige Verkaufsfläche"]], "opts": ["Kundenfläche", "Warenfläche", "übrige Verkaufsfläche"]}, {"t": "luecke", "q": "Zu welcher Fläche gehören die Laufwege?", "o": ["Kundenfläche", "Warenfläche", "übrige Verkaufsfläche", "Lagerfläche"], "r": 0}]}, {"name": "Mitte: Wegeführung", "kurz": "Kreuz, Stern, Koje, Loop", "ziffer": "1", "intro": "Auf dem Boden kleben Pfeile. Welches Prinzip steckt dahinter?", "tipp": "Zwangsumlauf = der Kunde kann nicht abweichen. Loop = Rundweg, kein Stück doppelt.", "aufg": [{"t": "match", "q": "Ordnet die Begriffe den Erklärungen zu.", "rows": [["Kreuzprinzip", "Gänge kreuzen sich rechtwinklig"], ["Sternprinzip", "Wege führen von einem Mittelpunkt weg"], ["Kojenprinzip", "viele Nischen mit engem Kontakt zur Ware"], ["Loop", "Rundweg durch den ganzen Laden"]]}, {"t": "mc", "q": "Bei welcher Wegeführung kann der Kunde nicht vom Weg abweichen?", "o": ["Zwangsumlauf", "Loop", "Kreuzprinzip", "Sternprinzip"], "r": 0}]}, {"name": "Regale: Warenträger", "kurz": "Höhe, Gänge, Arenaprinzip", "ziffer": "7", "intro": "Der Azubi hat die Regale umgestellt. Passt das so?", "tipp": "Niedrig in der Mitte, damit man den ganzen Laden sieht. Arena = wie ein Stadion.", "aufg": [{"t": "mc", "q": "Wie hoch sollten Warenträger in der Ladenmitte höchstens sein?", "o": ["etwa 1,00 m", "etwa 1,50 m", "etwa 2,20 m", "so hoch wie möglich"], "r": 1}, {"t": "mc", "q": "Beim Arenaprinzip …", "o": ["sind alle Regale gleich hoch", "steigen die Warenträger nach außen an", "stehen die höchsten Regale in der Mitte", "gibt es keine Wandregale"], "r": 1}, {"t": "luecke", "q": "Bei der Anordnung der Warenträger achtet man auf ___ Gänge ohne Barrieren.", "o": ["breite", "schmale", "dunkle", "enge"], "r": 0}]}, {"name": "Stern: Faszinationspunkt", "kurz": "Blickfang, der Wege unterbricht", "ziffer": "2", "intro": "In der Mitte glänzt die große Deko mit Ware.", "tipp": "Das Wort sagt es schon: Kunden sind fasziniert und gehen tiefer in den Laden.", "aufg": [{"t": "mc", "q": "Was ist ein Faszinationspunkt?", "o": ["Dekoration mit Ware, die lange Wege unterbricht und Blicke anzieht", "ein Notausgang", "die Kasse", "ein Lager"], "r": 0}, {"t": "mc", "q": "Ein Möbelhaus führt Kunden mit Pfeilen am Boden durch alle Abteilungen, Abkürzungen gibt es nicht. Welche Wegeführung ist das?", "o": ["Zwangsumlauf", "Kreuzprinzip", "Sternprinzip", "Kojenprinzip"], "r": 0}]}, {"name": "Sofa-Ecke: Barrierefrei", "kurz": "Hilfen für ältere Kunden", "ziffer": "9", "intro": "Frau Petersen (82) möchte in Ruhe einkaufen. Was hilft ihr?", "tipp": "Denkt an Sitzen, Lesen und Platz zum Gehen.", "aufg": [{"t": "multi", "q": "Welche zwei Maßnahmen helfen älteren Kunden?", "o": ["Sitzmöglichkeiten", "größere Preisschilder", "engere Gänge", "Waren nur in der Reckzone", "lautere Musik"], "r": [0, 1]}, {"t": "luecke", "q": "Ziel einer guten Raumaufteilung ist ein flüssiger ___.", "o": ["Kundenstrom", "Lagerbestand", "Rabatt", "Nachtdienst"], "r": 0}]}]};
+var GESAMT=(parseInt((location.search.match(/min=(\d+)/)||[])[1],10)||DATA.minuten)*60;
+var rest=GESAMT, laeuft=false, vorbei=false, fehl=0, tipps=0, timer=null;
+var geloest=[], offen=-1;
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function mische(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(s){s=Math.max(0,s);return ("0"+Math.floor(s/60)).slice(-2)+":"+("0"+(s%60)).slice(-2)}
+function anzeige(){
+  $("zeit").textContent=fmt(rest);
+  var p=Math.max(0,rest/GESAMT);
+  $("balken").style.width=(p*100)+"%";
+  $("balken").style.backgroundPosition=((1-p)*100)+"% 0";
+  $("top").classList.toggle("eng",rest<=60);
+}
+function strafe(sek,text){
+  rest-=sek; anzeige();
+  var e=$("strafe"); e.textContent=text||("−"+sek+" s"); e.classList.add("an");
+  setTimeout(function(){e.classList.remove("an")},1100);
+  if(rest<=0)ende(false);
+}
+function starten(){
+  if(laeuft||vorbei)return; laeuft=true;
+  timer=setInterval(function(){rest--;anzeige();if(rest<=0)ende(false)},1000);
+}
+/* Karte + Stationen */
+function baue(){
+  var st=$("stat"),h="";
+  DATA.stationen.forEach(function(s,i){
+    h+='<button type="button" data-i="'+i+'" id="sb'+i+'"><span class="b">'+(i+1)+'</span><span><b>'+esc(s.name)+'</b><small>'+esc(s.kurz)+'</small></span></button>';
+  });
+  st.innerHTML=h;
+  st.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){oeffne(+b.dataset.i)})});
+  document.querySelectorAll(".hot").forEach(function(g){
+    var f=function(){oeffne(+g.dataset.i)};
+    g.addEventListener("click",f);
+    g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}});
+  });
+  var sl="";for(var i=0;i<DATA.stationen.length;i++)sl+='<div class="slot" id="sl'+i+'">?</div>';
+  $("slots").innerHTML=sl;
+  var pd="";[1,2,3,4,5,6,7,8,9].forEach(function(n){pd+='<button type="button" data-z="'+n+'">'+n+'</button>'});
+  pd+='<button type="button" data-z="C">⌫</button><button type="button" data-z="0">0</button><button type="button" class="ok" data-z="OK">Öffnen</button>';
+  $("pad").innerHTML=pd;
+  eingabe="";
+  $("pad").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){taste(b.dataset.z)})});
+  zeigeFund();
+}
+var eingabe="";
+function zeigeFund(){
+  var t="";
+  geloest.forEach(function(g,i){if(g)t+="Station "+(i+1)+": <b>"+DATA.stationen[i].ziffer+"</b> "});
+  $("fund").innerHTML=t?("Gefundene Ziffern – "+t):"Löst die Stationen auf der Karte. Jede Station verrät eine Ziffer des Codes.";
+  for(var i=0;i<DATA.stationen.length;i++){
+    var s=$("sl"+i); s.textContent=eingabe[i]||"?"; s.classList.toggle("f",!!eingabe[i]);
+  }
+}
+function taste(z){
+  if(vorbei)return; starten();
+  var n=DATA.stationen.length;
+  if(z==="C"){eingabe=eingabe.slice(0,-1)}
+  else if(z==="OK"){
+    if(eingabe.length<n){$("tmsg").textContent="Der Code hat "+n+" Ziffern.";return}
+    if(eingabe===DATA.stationen.map(function(s){return s.ziffer}).join("")){ende(true)}
+    else{$("tmsg").style.color="var(--bad)";$("tmsg").textContent="Falscher Code! Stimmt die Reihenfolge der Stationen?";
+      $("slots").classList.remove("shake");void $("slots").offsetWidth;$("slots").classList.add("shake");
+      eingabe="";strafe(30);}
+  }
+  else if(eingabe.length<n){eingabe+=z}
+  zeigeFund();
+}
+/* Aufgabenfenster */
+function oeffne(i){
+  if(vorbei)return; starten(); offen=i;
+  var s=DATA.stationen[i];
+  var h='<h2>Station '+(i+1)+' · '+esc(s.name)+'</h2><div class="intro">'+esc(s.intro)+'</div>';
+  if(geloest[i]){
+    h+='<div class="aufg ok"><b>✔ Gelöst.</b> Die Ziffer dieser Station: <span style="font-size:28px;color:var(--ok);font-weight:800">'+s.ziffer+'</span></div>';
+    h+='<div class="knoepfe"><button class="btn sek" id="zu">Schließen</button></div>';
+  }else{
+    s.aufg.forEach(function(a,k){h+=aufgabeHtml(a,k)});
+    h+='<div id="smsg"></div><div class="tipp" id="tipp">💡 '+esc(s.tipp)+'</div>';
+    h+='<div class="knoepfe"><button class="btn" id="pruef">Prüfen</button><button class="btn sek" id="tipb">Tipp (−45 s)</button><button class="btn sek" id="zu">Zurück zur Karte</button></div>';
+  }
+  $("fenster").innerHTML=h; $("modal").classList.add("auf");
+  $("zu").addEventListener("click",zu);
+  if(!geloest[i]){
+    $("pruef").addEventListener("click",pruefen);
+    $("tipb").addEventListener("click",function(){
+      if($("tipp").style.display!=="block"){tipps++;strafe(45)}
+      $("tipp").style.display="block";
+    });
+  }
+}
+function zu(){$("modal").classList.remove("auf");offen=-1}
+function aufgabeHtml(a,k){
+  var h='<div class="aufg" id="a'+k+'"><p class="q">'+esc(a.q)+'</p>';
+  if(a.t==="mc"||a.t==="luecke"){
+    mische(a.o).forEach(function(o){h+='<label><input type="radio" name="a'+k+'" value="'+esc(o)+'"> '+esc(o)+'</label>'});
+  }else if(a.t==="multi"){
+    h+='<small style="opacity:.75">Mehrere Antworten sind richtig.</small>';
+    mische(a.o).forEach(function(o){h+='<label><input type="checkbox" name="a'+k+'" value="'+esc(o)+'"> '+esc(o)+'</label>'});
+  }else if(a.t==="match"){
+    var opts=mische(a.opts||a.rows.map(function(r){return r[1]}));
+    a.rows.forEach(function(r,j){
+      h+='<div class="zeile"><span>'+esc(r[0])+'</span><select name="a'+k+'_'+j+'"><option value="">– wählen –</option>';
+      opts.forEach(function(o){h+='<option value="'+esc(o)+'">'+esc(o)+'</option>'});
+      h+='</select></div>';
+    });
+  }
+  return h+'</div>';
+}
+function pruefen(){
+  var s=DATA.stationen[offen],alle=true;
+  s.aufg.forEach(function(a,k){
+    var ok=false,box=$("a"+k);
+    if(a.t==="mc"||a.t==="luecke"){var c=document.querySelector('input[name="a'+k+'"]:checked');ok=!!c&&c.value===a.o[a.r]}
+    else if(a.t==="multi"){
+      var ch=[].slice.call(document.querySelectorAll('input[name="a'+k+'"]:checked')).map(function(x){return x.value}).sort();
+      var rr=a.r.map(function(i){return a.o[i]}).sort();ok=ch.join("|")===rr.join("|");
+    }else if(a.t==="match"){
+      ok=a.rows.every(function(r,j){return document.querySelector('select[name="a'+k+'_'+j+'"]').value===r[1]});
+    }
+    box.classList.remove("ok","nein");box.classList.add(ok?"ok":"nein");
+    if(!ok)alle=false;
+  });
+  var m=$("smsg");
+  if(alle){
+    geloest[offen]=true;
+    $("sb"+offen).classList.add("fertig");
+    var g=document.querySelector('.hot[data-i="'+offen+'"]');g.classList.add("fertig");g.querySelector("text.n").textContent=s.ziffer;
+    m.style.color="var(--ok)";m.textContent="✔ Richtig! Ziffer gefunden: "+s.ziffer;
+    zeigeFund();
+    setTimeout(function(){zu();var n=geloest.filter(Boolean).length;if(n===DATA.stationen.length){$("tmsg").style.color="var(--ok)";$("tmsg").textContent="Alle Ziffern gefunden – gebt den Code ein!";$("tresor").scrollIntoView({behavior:"smooth",block:"center"})}},1100);
+  }else{
+    fehl++;m.style.color="var(--bad)";m.textContent="Noch nicht alles richtig – rot markierte Aufgaben prüfen. −20 s";
+    $("fenster").classList.remove("shake");void $("fenster").offsetWidth;$("fenster").classList.add("shake");
+    strafe(20);
+  }
+}
+/* Ende */
+function ende(sieg){
+  if(vorbei)return; vorbei=true; clearInterval(timer); zu();
+  var e=$("endk"),h;
+  if(sieg){
+    var p=rest/GESAMT,st=p>=.5?3:(p>=.25?2:1);
+    h='<div style="font-size:64px">🔓</div><h2>'+esc(DATA.siegTitel)+'</h2><div class="sterne">'+"★".repeat(st)+'<span style="opacity:.25">'+"★".repeat(3-st)+'</span></div>'+
+      '<p>'+esc(DATA.siegText)+'</p><p><b>Übrige Zeit: '+fmt(rest)+'</b><br>Fehlversuche: '+fehl+' · Tipps: '+tipps+'</p>'+
+      '<p style="opacity:.8;font-size:14px">Zeigt dieses Bild eurer Lehrerin. Gruppenname:</p><input id="gn" style="font-size:18px;padding:8px;border-radius:8px;border:2px solid var(--rand);background:#0a0f1d;color:#fff;width:80%" placeholder="Gruppenname">';
+    konfetti();
+  }else{
+    h='<div style="font-size:64px">⏰</div><h2>Die Zeit ist abgelaufen!</h2><p>'+esc(DATA.verlorenText)+'</p><p>Gelöste Stationen: '+geloest.filter(Boolean).length+' von '+DATA.stationen.length+'</p>';
+  }
+  h+='<div class="knoepfe" style="justify-content:center"><button class="btn" onclick="location.reload()">Noch einmal spielen</button></div>';
+  e.innerHTML=h; $("ende").classList.add("auf");
+}
+function konfetti(){
+  var f=["#ff6b6b","#ffd43b","#51cf66","#339af0","#cc5de8","#ff922b"];
+  for(var i=0;i<80;i++){var c=document.createElement("i");c.className="konf";c.style.left=Math.random()*100+"%";c.style.background=f[i%f.length];
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=(Math.random()*.8)+"s";document.body.appendChild(c);
+    setTimeout(function(x){return function(){x.remove()}}(c),6000)}
+}
+baue();anzeige();
+</script>
+</body></html>
