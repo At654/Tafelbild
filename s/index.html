@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lernspiele und Übungen</title>
+<style>
+:root{--ink:#14213d;--muted:#5b6475;--line:#dbe2ee;--bg:#f2f5fb;--card:#fff;--ac:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.4}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+header h1{margin:0 0 4px;font-size:1.5rem}
+header p{margin:0;opacity:.9;font-size:.95rem}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 60px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+#q{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:.9rem;font-weight:600;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;min-height:40px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+h2{font-size:1.15rem;margin:22px 0 4px;scroll-margin-top:110px}
+.hint{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.grp{margin:12px 0 4px;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.list{display:grid;gap:8px}
+a.it{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none;min-height:56px}
+a.it:active{background:#e8efff}
+a.it .ic{font-size:1.5rem;flex:none}
+a.it .tx{min-width:0;flex:1}
+a.it .t{font-weight:600;overflow-wrap:anywhere}
+a.it .m{font-size:.82rem;color:var(--muted);margin-top:2px}
+a.it .go{flex:none;color:var(--ac);font-weight:700;font-size:1.3rem}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+footer{margin-top:30px;font-size:.8rem;color:var(--muted);text-align:center}
+</style>
+<link rel="stylesheet" href="../ipad_touch.css">
+</head><body>
+<header><div class="wrap" style="padding-bottom:0"><h1>🎮 Lernspiele und Übungen</h1>
+<p>Spiele, Escape Rooms, Trainer und Quiz – tippe auf ein Spiel, es öffnet sich direkt.</p></div></header>
+<div class="wrap">
+ <div class="bar"><input id="q" type="search" placeholder="Suchen, z. B. Kasse, Escape, Prozent …" autocomplete="off">
+  <div class="chips" id="chips"></div></div>
+ <main id="out"><p class="empty">Wird geladen …</p></main>
+ <footer>Tipp: Speichere diese Seite als Lesezeichen oder auf dem Home-Bildschirm.</footer>
+</div>
+<script src="../uebersicht_daten.js"></script>
+<script>
+/* Kurzlink für Schülerinnen und Schüler von außen: …/Tafelbild/s
+   Liest die Materialübersicht (uebersicht_daten.js) und zeigt nur Spiele, Escape Rooms, Live-Einstiege, Trainer, Lern-Apps,
+   Quiz, Klassenspiele, Prüfungsvorbereitung (ohne Lehrkraft-Teile) und nützliche Tools. Neue Materialien erscheinen automatisch.
+   Fachlageristen (Gruppe FACH): nur Lernspiele und Live-Einstiege. */
+(function(){
+var D=window.UEB,out=document.getElementById('out');
+if(!D){out.innerHTML='<p class="empty">Die Übersicht konnte nicht geladen werden.</p>';return;}
+var GN={LF1:'LF 1',LF2:'LF 2',LF3:'LF 3',LF4:'LF 4',LF5:'LF 5',LF6:'LF 6',LF7:'LF 7',LF8:'LF 8',LF9:'LF 9',LF10:'LF 10',WPF:'Wahlpflicht',WISO:'WiSo',ENG:'Englisch',FACH:'Fachlager'};
+var NUETZ_OK=['N1','N2','N4','N5','N6','N7','N9','N10']; /* Notenrechner, Berichtsheft, Quiz-Arena, Lern-Apps, Rätsel, Klingel-Kasse, Würfel, Azubi-Start */
+var SEC=[
+ {id:'spiele',ic:'🎲',n:'Lernspiele',h:'Spiele zu den Lernfeldern – allein oder mit Freunden.'},
+ {id:'escape',ic:'🔐',n:'Escape Rooms',h:'Rätsel lösen und den Raum verlassen.'},
+ {id:'live',ic:'🚀',n:'Live-Einstiege',h:'Digitale Einstiege zu den Modulen.'},
+ {id:'trainer',ic:'🏋️',n:'Klausurtrainer und Trainer',h:'Üben für Klausur und Prüfung.'},
+ {id:'app',ic:'📱',n:'Lern-Apps',h:'Kleine Übungen in deinem Tempo.'},
+ {id:'quiz',ic:'🏆',n:'Kahoot-Quiz (Quiz-Arena)',h:'Live-Quiz. Zum Spielen braucht ihr eine Person, die das Quiz startet; die anderen scannen den QR-Code oder geben den Code ein.'},
+ {id:'klasse',ic:'🃏',n:'Klassenspiele',h:'Spiele für mehrere Personen.'},
+ {id:'pruef',ic:'📝',n:'Prüfungsvorbereitung',h:'Üben für die Zwischen- und Abschlussprüfung.'},
+ {id:'tools',ic:'🧰',n:'Tools – Nützliches',h:'Praktische Helfer für Ausbildung und Schule.'}
+];
+var items=[],seen={};
+function url(u){u=u.replace(/&tafel=1/,'').replace(/\?tafel=1&/,'?').replace(/\?tafel=1$/,'');
+  return '../'+u.replace(/[^\x00-\x7f]/g,function(c){return encodeURIComponent(c);}).replace(/ /g,'%20');}
+function add(sec,g,x,mod){
+  if(x.t!=='web'||!x.u)return;
+  var k=sec+'|'+x.u;if(seen[k])return;seen[k]=1;
+  items.push({sec:sec,g:g,u:url(x.u),l:x.label,lang:x.lang||[],mod:mod||''});
+}
+D.groups.forEach(function(g){
+  var fach=g.id==='FACH';
+  g.sections.forEach(function(s){
+    s.modules.forEach(function(m){
+      var mod=(m.label&&!/[^\x00-\x7f]/.test(m.label)?m.label+' · ':'')+m.title;
+      if(g.id==='SPIELE'){(m.mats||[]).forEach(function(x){add('klasse',g.id,x,'');});return;}
+      if(g.id==='PRUEF'){(m.mats||[]).forEach(function(x){if(x.c!=='lhr')add('pruef',g.id,x,'');});return;}
+      if(g.id==='NUETZ'){if(NUETZ_OK.indexOf(m.id)>-1&&s.id==='NUETZ')(m.mats||[]).forEach(function(x){add('tools',g.id,x,'');});return;}
+      if(g.id==='FACHG')return;
+      (m.mats||[]).forEach(function(x){
+        var u=x.u||'';
+        if(x.c==='lernspiel')add(/escape/i.test(x.label+u)?'escape':'spiele',g.id,x,mod);
+        else if(x.c==='einstieg')add('live',g.id,x,mod);
+        else if(fach)return;
+        else if(/KLA-Lern-Apps/.test(u))add('app',g.id,x,mod);
+        else if(/KLA-Quiz-Arena/.test(u))add('quiz',g.id,x,mod);
+      });
+    });
+    if(fach)return;
+    (s.extras||[]).forEach(function(x){
+      if(x.kind==='escape')add('escape',g.id,x,'');
+      else if(x.kind==='spiel')add(/escape/i.test(x.label+x.u)?'escape':'spiele',g.id,x,'');
+      else if(x.kind==='trainer')add('trainer',g.id,x,'');
+    });
+  });
+});
+var curSec='',curG='',q='';
+var chips=document.getElementById('chips');
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function buildChips(){
+  var h='<button class="chip on" data-s="">Alles</button>';
+  SEC.forEach(function(s){if(items.some(function(i){return i.sec===s.id;}))h+='<button class="chip" data-s="'+s.id+'">'+s.ic+' '+esc(s.n)+'</button>';});
+  chips.innerHTML=h;
+}
+chips.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;curSec=b.getAttribute('data-s');
+  Array.prototype.forEach.call(chips.children,function(c){c.classList.toggle('on',c===b);});render();window.scrollTo(0,0);});
+document.getElementById('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();render();});
+function gOrder(id){var o=Object.keys(GN);var i=o.indexOf(id);return i<0?99:i;}
+function render(){
+  var h='',any=false;
+  SEC.forEach(function(s){
+    if(curSec&&curSec!==s.id)return;
+    var list=items.filter(function(i){return i.sec===s.id&&(!q||(i.l+' '+i.mod+' '+(GN[i.g]||'')).toLowerCase().indexOf(q)>-1);});
+    if(!list.length)return;any=true;
+    h+='<h2>'+s.ic+' '+esc(s.n)+'</h2><p class="hint">'+esc(s.h)+'</p>';
+    var byG={};list.forEach(function(i){(byG[i.g]=byG[i.g]||[]).push(i);});
+    Object.keys(byG).sort(function(a,b){return gOrder(a)-gOrder(b);}).forEach(function(g){
+      if(GN[g])h+='<div class="grp">'+esc(GN[g])+'</div>';
+      h+='<div class="list">'+byG[g].map(function(i){
+        var m=[];if(i.mod)m.push(i.mod);if(i.lang.length&&!/ · /.test(i.l))m.push(i.lang.map(function(l){return l.toUpperCase();}).join(' · '));
+        return '<a class="it" href="'+i.u+'" target="_blank" rel="noopener"><span class="ic">'+s.ic+'</span><span class="tx"><span class="t">'+esc(i.l)+'</span>'+(m.length?'<div class="m">'+esc(m.join(' · '))+'</div>':'')+'</span><span class="go">›</span></a>';
+      }).join('')+'</div>';
+    });
+  });
+  out.innerHTML=any?h:'<p class="empty">Nichts gefunden.</p>';
+}
+buildChips();render();
+})();
+</script>
+</body></html>
