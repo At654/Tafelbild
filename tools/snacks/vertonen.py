@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Vertont die deutschen Texte der Kranich-Häppchen mit der Piper-Stimme "Thorsten" (CC0).
-Ergebnis: audio/snacks/<kennung>.mp3 und snacks_audio.js (Text -> Kennung). Vorhandene Dateien bleiben.
+Ergebnis: audio/snacks/<kennung>.mp3 und snacks/<fach>_audio.js (Text -> Kennung). Vorhandene Dateien bleiben.
 Braucht:  pip install piper-tts  und ffmpeg. Stimme (entpackt) aus
   https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-thorsten-high.tar.bz2
 Aufruf im Repo-Ordner:  python3 tools/snacks/vertonen.py <Ordner der Stimme>   (nach bauen.py)"""
@@ -10,19 +10,21 @@ from piper import PiperVoice, SynthesisConfig
 R = pathlib.Path(__file__).resolve().parent.parent.parent
 ZIEL = R / 'audio' / 'snacks'
 JS = r"""
-global.window=global;const fs=require('fs'),vm=require('vm'),out=new Set();
+const fs=require('fs'),vm=require('vm'),out={};
 const src=fs.readFileSync('snacks.js','utf8');
 /* Oberflächentexte, die als Sprechblase erscheinen */
-for(const m of src.matchAll(/^ (hallo|tipp|richtig|falsch|nochmal|kunde|eigen|vergleich|nochEinmal|fertig):txt\('([^¦]*)¦/gm))out.add(m[2]);
-out.add('So klingt das');
-for(const lf of [1,2]){
- for(const f of ['_Klausurtrainer_Daten.js','_Snacks_Daten.js'])vm.runInThisContext('(function(){'+fs.readFileSync('LF'+lf+f,'utf8')+'})()');
- const {TERMS,MC,PH}=window.KV_DATA,{DIA}=window.SNACK;
- TERMS.forEach(t=>{out.add(t.t.de);out.add(t.d.de);});PH.forEach(p=>out.add(p.ex.de));
- MC.forEach(q=>{out.add(q.q.de);out.add(q.e.de);out.add(q.o[q.r].de);});
- Object.values(DIA).forEach(d=>{out.add(d.k.de);d.a.forEach(a=>out.add(a.r.de));});
+const ui=[...src.matchAll(/^ (hallo|tipp|richtig|falsch|nochmal|kunde|eigen|vergleich|nochEinmal|fertig|situation):txt\('([^¦]*)¦/gm)].map(m=>m[2]);
+for(const f of fs.readdirSync('snacks').filter(f=>f.endsWith('_daten.js'))){
+ const window={};vm.runInNewContext(fs.readFileSync('snacks/'+f,'utf8'),{window});
+ const set=new Set(ui);
+ for(const m of Object.values(window.SNACK.M)){
+  m.info.forEach(i=>{set.add(i.t.de);set.add(i.d.de);});
+  [...m.fragen,...(m.sit||[])].forEach(q=>{set.add(q.q.de);set.add(q.e.de);set.add(q.o[q.r].de);if(q.s)set.add(q.s.de);});
+  if(m.dia){set.add(m.dia.k.de);m.dia.a.forEach(a=>set.add(a.r.de));}
+ }
+ set.delete('');out[window.SNACK.fach]=[...set];
 }
-process.stdout.write(JSON.stringify([...out]));
+process.stdout.write(JSON.stringify(out));
 """
 def sprechbar(t):
     """Zeichen ersetzen, die die Stimme sonst falsch oder gar nicht liest."""
@@ -34,23 +36,24 @@ def main():
     ordner = pathlib.Path(sys.argv[1])
     modell = next(ordner.glob('*.onnx'))
     stimme = PiperVoice.load(str(modell), config_path=str(modell) + '.json')
-    texte = json.loads(subprocess.check_output(['node', '-e', JS], cwd=R))
+    faecher = json.loads(subprocess.check_output(['node', '-e', JS], cwd=R))
     ZIEL.mkdir(parents=True, exist_ok=True)
-    karte = {}
+    kennung = lambda t: hashlib.sha1(sprechbar(t).encode()).hexdigest()[:12]
+    offen = {kennung(t): sprechbar(t) for texte in faecher.values() for t in texte}
+    neu = [(k, t) for k, t in offen.items() if not (ZIEL / f'{k}.mp3').exists()]
+    print(len(offen), 'Aufnahmen,', len(neu), 'neu', flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         wav = str(pathlib.Path(tmp) / 'a.wav')
-        for t in texte:
-            k = karte[t] = hashlib.sha1(sprechbar(t).encode()).hexdigest()[:12]
-            mp3 = ZIEL / f'{k}.mp3'
-            if mp3.exists():
-                continue
+        for i, (k, t) in enumerate(neu):
             with wave.open(wav, 'wb') as w:
-                stimme.synthesize_wav(sprechbar(t), w, syn_config=SynthesisConfig(length_scale=1.15))
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', '40k', str(mp3)], check=True)
+                stimme.synthesize_wav(t, w, syn_config=SynthesisConfig(length_scale=1.15))
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', '32k', str(ZIEL / f'{k}.mp3')], check=True)
+            if i % 500 == 0: print(i, flush=True)
     for alt in ZIEL.glob('*.mp3'):
-        if alt.stem not in karte.values():
+        if alt.stem not in offen:
             alt.unlink()
-    (R / 'snacks_audio.js').write_text('/* erzeugt von tools/snacks/vertonen.py */\nwindow.SNACK_AUDIO=' + json.dumps(karte, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
-    print(len(karte), 'Texte,', len(set(karte.values())), 'Dateien')
+    for fach, texte in faecher.items():
+        (R / 'snacks' / f'{fach}_audio.js').write_text('/* erzeugt von tools/snacks/vertonen.py */\nwindow.SNACK_AUDIO=' + json.dumps({t: kennung(t) for t in texte}, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+    print('fertig')
 
 main()

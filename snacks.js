@@ -1,33 +1,85 @@
-/* Kranich-Häppchen: Lernen im Chat-Format. Genutzt von LF1_Snacks.html und LF2_Snacks.html. */
+/* Kranich-Häppchen: Lernen im Chat-Format. Genutzt von allen *_Snacks.html; Daten in snacks/. */
 (function(){'use strict';
-const chat=document.getElementById('chat'), LF=document.body.dataset.lf;
-/* Modultitel aus der Übersicht (fehlt sie, steht nur die Nummer da) */
-const lf2=window.UEB&&window.UEB.groups.find(g=>g.id==='LF'+LF);
-const namen={};if(lf2)lf2.sections.forEach(s=>s.modules.forEach(x=>{namen[x.id]=x.title;}));
-const name=m=>'Modul '+m+(namen['M'+m]?': '+namen['M'+m]:'');
-if(!window.KV_DATA||!window.SNACK){chat.textContent='⚠️ Die Datendateien fehlen.';return;}
-const {TERMS,MC,PH}=window.KV_DATA, {T,DIA,W,MT,MQ}=window.SNACK;
-/* Modulnummern ergänzen, wo die Klausurtrainer-Daten sie nicht haben (LF 1) */
-TERMS.forEach(t=>{if(MT)t.m=MT[t.i];});MC.forEach(q=>{if(MQ){q.m=MQ[q.i];q.profi=q.i>100;}});PH.forEach(p=>{if(p.m===undefined)p.m=p.id;});
-const SPR=['de','vi','ar','tr','es','pt','uk'];
+const chat=document.getElementById('chat');
+if(!window.SNACK){chat.textContent='⚠️ Die Datendatei fehlt.';return;}
+const {fach,sprachen,M,T,W}=window.SNACK;
+const name=m=>'Modul '+m+(M[m].titel?': '+M[m].titel:'');
+const SPR=['de','vi','ar','tr','es','pt','uk','ru'];
+const SPRNAME={de:'Deutsch',vi:'+ Tiếng Việt',ar:'+ العربية',tr:'+ Türkçe',es:'+ Español',pt:'+ Português',uk:'+ Українська',ru:'+ Русский'};
 /* Oberflächentexte in der Reihenfolge von SPR */
 const txt=s=>Object.fromEntries(s.split('¦').map((x,i)=>[SPR[i],x]));
 const UI={
- hallo:txt('Hallo! Ich bin Kim. Such dir ein Modul aus.¦Xin chào! Mình là Kim. Hãy chọn một bài.¦مرحبًا! أنا كيم. اختر وحدة.¦Merhaba! Ben Kim. Bir modül seç.¦¡Hola! Soy Kim. Elige un módulo.¦Olá! Sou Kim. Escolhe um módulo.¦Привіт! Я Кім. Обери модуль.'),
- tipp:txt('Unterstrichene Wörter kannst du antippen.¦Bạn có thể chạm vào các từ gạch chân.¦يمكنك لمس الكلمات المسطّرة.¦Altı çizili kelimelere dokunabilirsin.¦Puedes tocar las palabras subrayadas.¦Podes tocar nas palavras sublinhadas.¦Підкреслені слова можна торкнути.'),
- weiter:txt('Verstanden 👍¦Đã hiểu¦فهمت¦Anladım¦Entendido¦Percebi¦Зрозуміло'),
- richtig:txt('Richtig! ✅¦Đúng rồi!¦صحيح!¦Doğru!¦¡Correcto!¦Certo!¦Правильно!'),
- falsch:txt('Noch nicht. Richtig ist:¦Chưa đúng. Đáp án đúng là:¦ليس بعد. الإجابة الصحيحة:¦Henüz değil. Doğrusu:¦Todavía no. Lo correcto es:¦Ainda não. O certo é:¦Ще ні. Правильно:'),
- nochmal:txt('Diese Fragen üben wir jetzt noch einmal.¦Bây giờ mình luyện lại các câu này.¦سنتدرّب على هذه الأسئلة مرة أخرى.¦Bu soruları şimdi bir daha çalışalım.¦Vamos a repasar estas preguntas.¦Vamos treinar estas perguntas outra vez.¦Тепер повторимо ці запитання.'),
- kunde:txt('Jetzt kommt Kundschaft! Was machst oder sagst du?¦Có khách đến! Bạn làm gì hoặc nói gì?¦جاء زبون! ماذا تفعل أو تقول؟¦Müşteri geldi! Ne yaparsın, ne dersin?¦¡Llega un cliente! ¿Qué haces o dices?¦Chega um cliente! O que fazes ou dizes?¦Прийшов клієнт! Що ти зробиш або скажеш?'),
- eigen:txt('Schreib zuerst deine eigene Antwort auf Deutsch.¦Trước hết hãy tự viết câu trả lời bằng tiếng Đức.¦اكتب أولًا إجابتك بالألمانية.¦Önce kendi cevabını Almanca yaz.¦Primero escribe tu propia respuesta en alemán.¦Primeiro escreve a tua resposta em alemão.¦Спершу напиши власну відповідь німецькою.'),
- senden:txt('Abschicken ➤¦Gửi¦إرسال¦Gönder¦Enviar¦Enviar¦Надіслати'),
- vergleich:txt('Vergleiche mit deiner Antwort. Welche ist am besten?¦So với câu của bạn. Câu nào tốt nhất?¦قارن بإجابتك. أيها الأفضل؟¦Cevabınla karşılaştır. En iyisi hangisi?¦Compara con tu respuesta. ¿Cuál es la mejor?¦Compara com a tua resposta. Qual é a melhor?¦Порівняй зі своєю відповіддю. Яка найкраща?'),
- nochEinmal:txt('Probier es noch einmal.¦Thử lại nhé.¦حاول مرة أخرى.¦Bir daha dene.¦Inténtalo otra vez.¦Tenta outra vez.¦Спробуй ще раз.'),
- fertig:txt('Geschafft! Zeig diesen Bildschirm deiner Lehrerin.¦Xong rồi! Hãy cho cô giáo xem màn hình này.¦أحسنت! أرِ هذه الشاشة لمعلمتك.¦Başardın! Bu ekranı öğretmenine göster.¦¡Lo lograste! Enseña esta pantalla a tu profesora.¦Conseguiste! Mostra este ecrã à tua professora.¦Готово! Покажи цей екран учительці.')
+ hallo:txt('Hallo! Ich bin Kim. Such dir ein Modul aus.¦Xin chào! Mình là Kim. Hãy chọn một bài.¦مرحبًا! أنا كيم. اختر وحدة.¦Merhaba! Ben Kim. Bir modül seç.¦¡Hola! Soy Kim. Elige un módulo.¦Olá! Sou Kim. Escolhe um módulo.¦Привіт! Я Кім. Обери модуль.¦Привет! Я Ким. Выбери модуль.'),
+ tipp:txt('Unterstrichene Wörter kannst du antippen.¦Bạn có thể chạm vào các từ gạch chân.¦يمكنك لمس الكلمات المسطّرة.¦Altı çizili kelimelere dokunabilirsin.¦Puedes tocar las palabras subrayadas.¦Podes tocar nas palavras sublinhadas.¦Підкреслені слова можна торкнути.¦Подчёркнутые слова можно нажать.'),
+ weiter:txt('Verstanden 👍¦Đã hiểu¦فهمت¦Anladım¦Entendido¦Percebi¦Зрозуміло¦Понятно'),
+ richtig:txt('Richtig! ✅¦Đúng rồi!¦صحيح!¦Doğru!¦¡Correcto!¦Certo!¦Правильно!¦Правильно!'),
+ falsch:txt('Noch nicht. Richtig ist:¦Chưa đúng. Đáp án đúng là:¦ليس بعد. الإجابة الصحيحة:¦Henüz değil. Doğrusu:¦Todavía no. Lo correcto es:¦Ainda não. O certo é:¦Ще ні. Правильно:¦Пока нет. Правильно:'),
+ nochmal:txt('Diese Fragen üben wir jetzt noch einmal.¦Bây giờ mình luyện lại các câu này.¦سنتدرّب على هذه الأسئلة مرة أخرى.¦Bu soruları şimdi bir daha çalışalım.¦Vamos a repasar estas preguntas.¦Vamos treinar estas perguntas outra vez.¦Тепер повторимо ці запитання.¦Теперь повторим эти вопросы.'),
+ kunde:txt('Jetzt kommt Kundschaft! Was machst oder sagst du?¦Có khách đến! Bạn làm gì hoặc nói gì?¦جاء زبون! ماذا تفعل أو تقول؟¦Müşteri geldi! Ne yaparsın, ne dersin?¦¡Llega un cliente! ¿Qué haces o dices?¦Chega um cliente! O que fazes ou dizes?¦Прийшов клієнт! Що ти зробиш або скажеш?¦Пришёл клиент! Что ты сделаешь или скажешь?'),
+ eigen:txt('Schreib zuerst deine eigene Antwort auf Deutsch.¦Trước hết hãy tự viết câu trả lời bằng tiếng Đức.¦اكتب أولًا إجابتك بالألمانية.¦Önce kendi cevabını Almanca yaz.¦Primero escribe tu propia respuesta en alemán.¦Primeiro escreve a tua resposta em alemão.¦Спершу напиши власну відповідь німецькою.¦Сначала напиши свой ответ по-немецки.'),
+ senden:txt('Abschicken ➤¦Gửi¦إرسال¦Gönder¦Enviar¦Enviar¦Надіслати¦Отправить'),
+ vergleich:txt('Vergleiche mit deiner Antwort. Welche ist am besten?¦So với câu của bạn. Câu nào tốt nhất?¦قارن بإجابتك. أيها الأفضل؟¦Cevabınla karşılaştır. En iyisi hangisi?¦Compara con tu respuesta. ¿Cuál es la mejor?¦Compara com a tua resposta. Qual é a melhor?¦Порівняй зі своєю відповіддю. Яка найкраща?¦Сравни со своим ответом. Какой лучше?'),
+ nochEinmal:txt('Probier es noch einmal.¦Thử lại nhé.¦حاول مرة أخرى.¦Bir daha dene.¦Inténtalo otra vez.¦Tenta outra vez.¦Спробуй ще раз.¦Попробуй ещё раз.'),
+ fertig:txt('Geschafft! Zeig diesen Bildschirm deiner Lehrerin.¦Xong rồi! Hãy cho cô giáo xem màn hình này.¦أحسنت! أرِ هذه الشاشة لمعلمتك.¦Başardın! Bu ekranı öğretmenine göster.¦¡Lo lograste! Enseña esta pantalla a tu profesora.¦Conseguiste! Mostra este ecrã à tua professora.¦Готово! Покажи цей екран учительці.¦Готово! Покажи этот экран учительнице.')
+,
+ situation:txt('Jetzt kommt eine Situation aus dem Alltag.¦Bây giờ là một tình huống thực tế.¦والآن موقف من الحياة العملية.¦Şimdi günlük hayattan bir durum.¦Ahora viene una situación real.¦Agora vem uma situação real.¦Тепер ситуація з життя.¦Теперь ситуация из жизни.'),
+ code:txt('Dein Punktekonto-Code (dann werden Punkte automatisch gebucht)¦Mã tài khoản điểm của bạn (điểm sẽ tự động được ghi)¦رمز رصيد نقاطك (تُسجَّل النقاط تلقائيًا)¦Puan hesabı kodun (puanlar otomatik yazılır)¦Tu código de la cuenta de puntos (los puntos se anotan solos)¦O teu código da conta de pontos (os pontos são registados automaticamente)¦Твій код рахунку балів (бали запишуться самі)¦Твой код счёта баллов (баллы запишутся сами)'),
+ ok:txt('Code prüfen¦Kiểm tra mã¦تحقق من الرمز¦Kodu kontrol et¦Comprobar código¦Verificar código¦Перевірити код¦Проверить код'),
+ falschCode:txt('Code nicht gefunden.¦Không tìm thấy mã.¦لم يتم العثور على الرمز.¦Kod bulunamadı.¦Código no encontrado.¦Código não encontrado.¦Код не знайдено.¦Код не найден.'),
+ netz:txt('Keine Verbindung. Versuche es noch einmal.¦Không có kết nối. Hãy thử lại.¦لا يوجد اتصال. حاول مرة أخرى.¦Bağlantı yok. Tekrar dene.¦Sin conexión. Inténtalo de nuevo.¦Sem ligação. Tenta outra vez.¦Немає з’єднання. Спробуй ще раз.¦Нет соединения. Попробуй ещё раз.'),
+ gebucht:txt('Punkte im Punktekonto eingetragen.¦Đã ghi điểm vào tài khoản.¦تم تسجيل النقاط في رصيدك.¦Puanlar hesabına yazıldı.¦Puntos anotados en tu cuenta.¦Pontos registados na tua conta.¦Бали записано в рахунок.¦Баллы записаны в счёт.'),
+ vorhanden:txt('Deine Lehrerin hat hier schon Punkte eingetragen.¦Cô giáo đã ghi điểm cho phần này rồi.¦سجّلت معلّمتك نقاطًا هنا بالفعل.¦Öğretmenin burada zaten puan girmiş.¦Tu profesora ya ha anotado puntos aquí.¦A tua professora já registou pontos aqui.¦Вчителька вже записала тут бали.¦Учительница уже записала здесь баллы.')
 };
+/* ===== Punktekonto (dieselbe Datenbank wie punktekonto_buchen.js) ===== */
+const SB_URL='https://ujbeugydrnmgawdubmts.supabase.co', SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H', PUNKTE=2;
+function rpc(fn,daten){
+ return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(daten)}).then(r=>{if(!r.ok)throw 0;return r.json();});
+}
+const lager=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k)||localStorage.getItem(k);if(v===null){sessionStorage.removeItem(k);localStorage.removeItem(k);}else{sessionStorage.setItem(k,v);}}catch(e){return null;}};
+let konto=null;try{konto=JSON.parse(lager('snack_konto'));}catch(e){}
+function kontoFeld(danach){
+ const box=el('div','b konto');
+ if(konto){
+  box.append(el('span','','👤 '+konto.name+' · Punkte werden automatisch gebucht '));
+  const k=el('button','','Nicht du?');k.type='button';k.onclick=()=>{konto=null;lager('snack_konto',null);menue();};box.append(k);
+ }else{
+  fill(box,UI.code,'🏅 ');
+  const f=el('input'),k=el('button'),merken=el('label'),h=el('input'),msg=el('div');
+  f.maxLength=12;f.autocomplete='off';f.setAttribute('autocapitalize','characters');f.setAttribute('aria-label','Punktekonto-Code');f.placeholder='Code';
+  h.type='checkbox';merken.append(h,' Eigenes Handy: Code merken');fill(k,UI.ok);k.type='button';
+  const los=()=>{
+   const c=f.value.toUpperCase().replace(/[^A-Z0-9]/g,'');msg.textContent='';if(!c){f.focus();return;}
+   k.disabled=true;
+   rpc('pk_konto',{p_code:c}).then(r=>{
+    k.disabled=false;
+    if(!r){fill(msg,UI.falschCode,'⚠️ ');return;}
+    konto={code:c,name:r.kuerzel};lager('snack_konto',JSON.stringify(konto));
+    if(h.checked)try{localStorage.setItem('snack_konto',JSON.stringify(konto));}catch(e){}
+    if(danach){box.remove();danach();}else menue();
+   }).catch(()=>{k.disabled=false;msg.textContent='';fill(msg,UI.netz,'⚠️ ');});
+  };
+  k.onclick=los;f.onkeydown=e=>{if(e.key==='Enter')los();};
+  box.append(el('br'),f,k,merken,msg);
+ }
+ chat.append(box);
+}
+/* Punkte nach Anteil der beim ersten Versuch richtigen Antworten; ab 85 % volle Punktzahl */
+function buchen(m,anteil){
+ if(!konto){kontoFeld(()=>buchen(m,anteil));return;}   // Code erst am Ende eingeben geht auch
+ const pp=anteil>=0.85?PUNKTE:Math.round(anteil*PUNKTE*2)/2, box=el('div','b ok');zeig(box);
+ const los=()=>{
+  box.replaceChildren('🏅 …');
+  rpc('pk_auto_buchen',{p_code:konto.code,p_titel:(fach==='LFX'?'WPF-Datenschutz':fach)+' M'+m+' · Häppchen',p_kategorie:'spiel',p_punkte:pp,p_max:PUNKTE}).then(r=>{
+   box.replaceChildren();
+   if(r==='ok'){fill(box,UI.gebucht,'🏅 '+String(pp).replace('.',',')+' / '+PUNKTE+' · '+konto.name+' · ');}
+   else if(r==='vorhanden')fill(box,UI.vorhanden,'🏅 ');
+   else fill(box,UI.falschCode,'⚠️ ');
+  }).catch(()=>{box.replaceChildren();fill(box,UI.netz,'⚠️ ');const k=el('button','','🔁');k.type='button';k.onclick=los;box.append(k);});
+ };
+ los();
+}
 const merk=(k,v)=>{try{if(v===undefined)return localStorage.getItem('snack_'+k);localStorage.setItem('snack_'+k,v);}catch(e){return null;}};
-let lang=SPR.includes(merk('lang'))?merk('lang'):'de', profi=merk('profi')==='1', lauf=0;
+let lang=sprachen.includes(merk('lang'))?merk('lang'):'de', profi=merk('profi')==='1', lauf=0;
 const modul=parseInt(new URLSearchParams(location.search).get('m'),10);
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 const el=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(t!=null)e.textContent=t;return e;};
@@ -100,7 +152,7 @@ async function quiz(q){
  await pause();
  const ok=wahl===q.r;
  if(ok)blase(UI.richtig,'ok');else{blase(UI.falsch,'no');blase(q.o[q.r],'no');}
- if(q.e){await pause();blase(q.e,'','💡 ');}
+ if(q.e&&q.e.de){await pause();blase(q.e,'','💡 ');}
  return ok;
 }
 
@@ -123,15 +175,25 @@ async function gespraech(d){
  }
 }
 
+async function situationen(sit,d){
+ let richtig=0,eigen='';
+ blase(UI.situation,'','🛎️ ');szene(d);
+ for(const q of sit){
+  await pause();blase(q.s,'','📍 ');
+  if(profi&&!eigen){blase(q.q,'','❓ ');blase(UI.eigen,'','✍️ ');eigen=await freitext();await pause();blase(UI.vergleich);}
+  if(await quiz(q))richtig++;
+ }
+ return {richtig,eigen};
+}
 async function start(m){
  const nr=++lauf;
  chat.replaceChildren();balken(0);
  document.getElementById('titel').textContent=name(m)+(profi?' · ⭐ Profi':' · 🙂 Basis');
  history.replaceState(null,'','?m='+m);
- const d=DIA[m];
- const infos=TERMS.filter(t=>t.m===m);
- let fragen=mix(MC.filter(q=>q.m===m&&(profi||!q.profi)));if(!profi)fragen=fragen.slice(0,4);
- PH.filter(p=>p.m===m).forEach(p=>infos.push({ic:'🗣️',t:{de:'So klingt das',vi:'Ví dụ',ar:'مثال',tr:'Örnek',es:'Así suena',pt:'É assim que soa',uk:'Приклад'},d:p.ex}));
+ const d=M[m];
+ const infos=d.info;
+ let fragen=mix(d.fragen.filter(q=>profi||!q.profi));if(!profi)fragen=fragen.slice(0,4);
+ const sit=profi?d.sit||[]:(d.sit||[]).slice(0,1);
  blase(UI.tipp,'','👆 ');await pause();
  /* Häppchen: abwechselnd erklären und fragen */
  const schritte=[];
@@ -139,7 +201,7 @@ async function start(m){
  const alle=schritte.length+1;let punkte=0,fertig=0;const offen=[];
  for(const s of schritte){
   if(s.info){
-   blase(s.info.t,'',s.info.ic+' ');await pause();blase(s.info.d);
+   blase(s.info.t,'',(s.info.ic||'✨')+' ');await pause();blase(s.info.d);
    await frage([UI.weiter]);
   }else{
    if(await quiz(s.q))punkte++;else offen.push(s.q);
@@ -147,7 +209,14 @@ async function start(m){
   if(nr!==lauf)return;
   balken(++fertig/alle*100);await pause();
  }
- const g=await gespraech(d);if(nr!==lauf)return;
+ let zusatz='',eigen='',richtig=punkte,gesamt=fragen.length+1;
+ if(d.dia){
+  const g=await gespraech(d.dia);if(nr!==lauf)return;
+  if(g.erstes)richtig++;eigen=g.eigen;zusatz=' · Kundengespräch '+(g.erstes?'sofort richtig':'im zweiten Anlauf');
+ }else{
+  gesamt=fragen.length+sit.length;
+  if(sit.length){const g=await situationen(sit,d);if(nr!==lauf)return;richtig+=g.richtig;eigen=g.eigen;zusatz=' · Situationen '+g.richtig+' von '+sit.length;}
+ }
  balken(100);
  if(offen.length){
   await pause();blase(UI.nochmal,'','🔁 ');
@@ -155,8 +224,9 @@ async function start(m){
  }
  await pause();
  blase(UI.fertig,'ok','🎉 ');
- blase({de:name(m)+' ('+(profi?'Profi':'Basis')+'): '+punkte+' von '+fragen.length+' Fragen beim ersten Versuch richtig · Kundengespräch '+(g.erstes?'sofort richtig':'im zweiten Anlauf')+' · '+new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})},'ok');
- if(g.eigen)zeig(el('div','b ok','✍️ Meine Antwort: '+g.eigen));
+ blase({de:name(m)+' ('+(profi?'Profi':'Basis')+'): '+punkte+' von '+fragen.length+' Fragen beim ersten Versuch richtig'+zusatz+' · '+new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})},'ok');
+ if(eigen)zeig(el('div','b ok','✍️ Meine Antwort: '+eigen));
+ buchen(m,richtig/gesamt);
  const w=el('div','wahl'),k=el('button','', '⬅️ Anderes Modul');k.onclick=menue;w.append(k);zeig(w);
 }
 
@@ -168,12 +238,13 @@ function wahlreihe(liste,aktiv,setze){
 function menue(){
  lauf++;still();
  chat.replaceChildren();balken(0);document.getElementById('titel').textContent='Lernen wie im Chat';
- wahlreihe([['de','Deutsch'],['vi','+ Tiếng Việt'],['ar','+ العربية'],['tr','+ Türkçe'],['es','+ Español'],['pt','+ Português'],['uk','+ Українська']],lang,c=>{lang=c;merk('lang',c);});
+ wahlreihe(['de',...sprachen].map(c=>[c,SPRNAME[c]]),lang,c=>{lang=c;merk('lang',c);});
  wahlreihe([[false,'🙂 Basis'],[true,'⭐ Profi']],profi,c=>{profi=c;merk('profi',c?'1':'0');});
  blase(UI.hallo,'','👋 ');
+ kontoFeld();
  const l=el('div','liste');
- [...new Set(MC.map(q=>q.m))].sort((a,b)=>a-b).forEach(m=>{
-  const k=el('button');k.append(el('span','ico',DIA[m].ware),el('span','',name(m)));
+ Object.keys(M).map(Number).sort((a,b)=>a-b).forEach(m=>{
+  const k=el('button');k.append(el('span','ico',M[m].ware),el('span','',name(m)));
   if(m===modul)k.setAttribute('aria-pressed','true');k.onclick=()=>start(m);l.append(k);
  });
  chat.append(l);
