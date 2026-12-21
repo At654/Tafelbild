@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎬 LF 2 Stopp-Szene</title>
+<link rel="stylesheet" href="kranich_kit.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:12px 0}.grid button{text-align:left}.stage{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#cfe3ea 65%,#b59b77 65%);border-radius:16px;padding:20px 30px;margin:12px 0;font-size:4.5rem}.ware{font-size:3rem;align-self:flex-end}.bubble{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.bubble>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-width:80%}.bubble.me{flex-direction:row-reverse}.bubble.me>div{background:#e3f1f6}.face{font-size:2rem}</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header><h1>🎬 LF 2 Stopp-Szene</h1></header>
+<main id="app"></main>
+<script src="LF2_Klausurtrainer_Daten.js"></script>
+<script src="LF2_Snacks_Daten.js"></script>
+<script src="kranich_kit.js"></script>
+<script>
+
+const {el,sub,both,say,sayBtn,store,shuffle}=KK,app=document.getElementById('app');
+const DIA=SNACK.DIA,title=n=>KV_DATA.TERMS.find(t=>t.m===+n).t;
+let view='menu',m=1,step=0,order=[],picked=null,score=0,tried=false,video=null;
+function scene(n){view='scene';m=n;step=0;picked=null;tried=false;order=shuffle([0,1,2]);draw();say(DIA[m].k.de);}
+function bubble(who,o,me){return el('div',{class:'bubble'+(me?' me':'')},el('span',{class:'face'},who),el('div',null,o.de,sayBtn(o.de),sub(o)));}
+function draw(){
+  app.textContent='';
+  if(view==='menu'){
+    app.append(both('Schau die Szene. Sie stoppt, und du entscheidest.¦Hãy xem cảnh. Cảnh sẽ dừng lại và bạn quyết định.¦شاهد المشهد. سيتوقف وأنت تقرر.¦Mira la escena. Se detiene y tú decides.¦Vê a cena. Ela para e tu decides.¦Дивись сцену. Вона зупиняється, і вирішуєш ти.¦Sahneyi izle. Durduğunda kararı sen ver.'),
+      el('div',{class:'grid'},Object.keys(DIA).map(n=>el('button',{onclick:()=>scene(+n)},DIA[n].ware+' Szene '+n+': '+title(n).de,sub(title(n))))),
+      el('div',{class:'card'},el('b',null,'🎥 Eigenes Video'),el('p',{class:'mut'},'Wähle ein Video vom Gerät und setze Stopp-Fragen. Das Video bleibt auf diesem Gerät.'),el('input',{type:'file',accept:'video/*',onchange:e=>{if(e.target.files[0])openVideo(e.target.files[0]);}})));
+    return;
+  }
+  const back=el('button',{onclick:()=>{speechSynthesis&&speechSynthesis.cancel();view='menu';draw();}},'← Zurück');
+  if(view==='video'){app.append(back,video.node);return;}
+  const d=DIA[m];
+  app.append(back,el('div',{class:'stage'},el('div',{class:'actor'},d.wer),el('div',{class:'ware'},d.ware),el('div',{class:'actor'},'🧑‍💼')),bubble(d.wer,d.k));
+  if(step===0){app.append(el('div',{class:'row'},el('button',{class:'pri',onclick:()=>{step=1;draw();}},'⏸ Stopp – ich antworte')));return;}
+  if(picked===null){app.append(el('div',{class:'card'},el('b',null,'⏸ Was antwortest du?'),el('div',{class:'opts'},order.map(i=>el('button',{onclick:()=>{picked=i;if(!tried){tried=true;if(i===0)score++;}draw();say(d.a[i].r.de);}},d.a[i].t.de,sub(d.a[i].t))))));return;}
+  app.append(bubble('🧑‍💼',d.a[picked].t,true),bubble(d.wer,d.a[picked].r),
+    el('div',{class:'card'},el('div',{class:'big'},picked===0?'✅ Gut gemacht!':'❌ Das war nicht gut.'),el('div',{class:'row'},
+      picked===0?el('button',{class:'pri',onclick:()=>DIA[m+1]?scene(m+1):(view='menu',draw())},'Nächste Szene →'):el('button',{class:'pri',onclick:()=>{picked=null;draw();}},'Noch einmal'),
+      el('span',{class:'mut'},'Beim ersten Versuch richtig: '+score))));
+}
+/* Eigenes Video mit Stopp-Fragen */
+function openVideo(file){
+  const key='kk-video-'+file.name+'-'+file.size;let stops=store(key)||[],asked=new Set(),last=0;
+  const v=el('video',{src:URL.createObjectURL(file),controls:true,playsinline:true,style:'width:100%;border-radius:12px;background:#000'}),box=el('div'),list=el('div',{class:'card'});
+  v.onseeked=()=>{last=v.currentTime;for(const s of asked)if(s.t>last+.05)asked.delete(s);};
+  v.ontimeupdate=()=>{const t=v.currentTime;if(!v.paused)for(const s of stops)if(!asked.has(s)&&s.t>last&&s.t<=t&&t-last<2){asked.add(s);v.pause();ask(s);}last=t;};
+  function ask(s){box.textContent='';const opts=shuffle(s.o.map((text,i)=>({text,i})));
+    box.append(el('div',{class:'card'},el('b',null,'⏸ '+s.q),el('div',{class:'opts'},opts.map(o=>el('button',{onclick:e=>{e.target.className=o.i===0?'right':'wrong';if(o.i===0)setTimeout(()=>{box.textContent='';v.play();},900);}},o.text)))));}
+  function editor(){list.textContent='';const q=el('input',{type:'text',placeholder:'Frage'}),o=['Richtige Antwort','Falsche Antwort','Noch eine falsche Antwort'].map(p=>el('input',{type:'text',placeholder:p}));
+    list.append(el('b',null,'Stopp-Fragen (Lehrkraft)'),...stops.map((s,i)=>el('div',null,Math.floor(s.t/60)+':'+String(Math.floor(s.t%60)).padStart(2,'0')+' – '+s.q+' ',el('button',{class:'say',onclick:()=>{stops.splice(i,1);store(key,stops);editor();}},'🗑'))),
+      el('p',{class:'mut'},'Video an die Stelle bringen, pausieren, ausfüllen, speichern.'),q,...o,
+      el('div',{class:'row'},el('button',{class:'pri',onclick:()=>{const a=o.map(x=>x.value.trim()).filter(Boolean);if(!q.value.trim()||a.length<2||!o[0].value.trim()){alert('Bitte Frage, richtige und mindestens eine falsche Antwort eingeben.');return;}
+        const s={t:Math.max(.3,v.currentTime),q:q.value.trim(),o:a};stops.push(s);stops.sort((x,y)=>x.t-y.t);asked.add(s);store(key,stops);editor();}},'Stopp hier speichern')));}
+  editor();video={node:el('div',null,v,box,list)};view='video';draw();
+}
+KK.langSelect(draw);draw();
+
+</script>
+</body>
+</html>

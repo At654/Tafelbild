@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧩 LF 2 Satzbaukasten</title>
+<link rel="stylesheet" href="kranich_kit.css">
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}.grid button{text-align:left}.line{min-height:90px;display:flex;flex-wrap:wrap;gap:8px}.line.ok{border:2px solid var(--ok)}.line.no{border:2px solid var(--no)}.chip{background:#fff7e8;border-color:var(--acc2);color:var(--ink)}</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header><h1>🧩 LF 2 Satzbaukasten</h1></header>
+<main id="app"></main>
+<script src="LF2_Klausurtrainer_Daten.js"></script>
+<script src="LF2_Snacks_Daten.js"></script>
+<script src="kranich_kit.js"></script>
+<script>
+
+const {el,sub,both,say,sayBtn,store,shuffle}=KK,app=document.getElementById('app');
+const KEY='kk-satz-lf2';let done=store(KEY)||{},m=null,profi=false,built=[],pool=[],state='',hints=0;
+const DIA=SNACK.DIA,title=n=>KV_DATA.TERMS.find(t=>t.m===+n).t;
+const answer=()=>DIA[m].a[0].t.de;
+function pieces(s){const w=s.split(' ');if(profi)return w;const out=[];for(let i=0;i<w.length;i+=2)out.push(w.slice(i,i+2).join(' '));return out;}
+function open(n){m=n;built=[];state='';hints=0;pool=shuffle(pieces(answer()).map((t,i)=>({t,i})));draw();}
+function check(){state=built.map(p=>p.t).join(' ')===answer()?'ok':'no';if(state==='ok'){done[m+(profi?'p':'')]=1;store(KEY,done);say(answer());}draw();}
+function hint(){const want=pieces(answer());let k=0;while(k<built.length&&built[k].t===want[k])k++;pool.push(...built.splice(k));const j=pool.findIndex(p=>p.t===want[k]);if(j>=0)built.push(pool.splice(j,1)[0]);hints++;state='';draw();}
+function draw(){
+  app.textContent='';
+  if(m===null){
+    app.append(both('Ein Kunde spricht. Baue deine Antwort aus den Wortkärtchen.¦Khách hàng nói. Hãy ghép câu trả lời từ các thẻ từ.¦الزبون يتكلم. رتّب إجابتك من بطاقات الكلمات.¦Un cliente habla. Forma tu respuesta con las tarjetas de palabras.¦Um cliente fala. Monta a tua resposta com os cartões de palavras.¦Клієнт говорить. Склади свою відповідь із карток зі словами.¦Müşteri konuşuyor. Cevabını kelime kartlarından oluştur.'),
+      el('label',null,el('input',{type:'checkbox',checked:profi,onchange:e=>{profi=e.target.checked;draw();}}),' Profi: jedes Wort einzeln'),
+      el('div',{class:'grid'},Object.keys(DIA).map(n=>el('button',{onclick:()=>open(+n)},DIA[n].ware+' '+n+'. '+title(n).de+(done[n+(profi?'p':'')]?' ✅':''),sub(title(n))))));
+    return;
+  }
+  const d=DIA[m];
+  app.append(el('button',{onclick:()=>{m=null;draw();}},'← Alle Gespräche'),
+    el('div',{class:'card'},el('div',{class:'mut'},d.wer+' Kunde/Kundin'),el('div',{class:'big'},'„'+d.k.de+'“',sayBtn(d.k.de)),sub(d.k)),
+    both('Was antwortest du? Tippe die Kärtchen in der richtigen Reihenfolge an.¦Bạn trả lời thế nào? Chạm vào các thẻ theo đúng thứ tự.¦بماذا تجيب؟ اضغط على البطاقات بالترتيب الصحيح.¦¿Qué respondes? Toca las tarjetas en el orden correcto.¦O que respondes? Toca nos cartões pela ordem certa.¦Що ти відповіси? Торкайся карток у правильному порядку.¦Ne cevap verirsin? Kartlara doğru sırayla dokun.'),
+    sub(d.a[0].t)?el('div',{class:'card mut'},'Das sollst du sagen:',sub(d.a[0].t)):'',
+    el('div',{class:'card line '+state},built.map((p,i)=>el('button',{class:'chip',onclick:()=>{pool.push(built.splice(i,1)[0]);state='';draw();}},p.t))),
+    el('div',{class:'row'},pool.map((p,i)=>el('button',{class:'chip',onclick:()=>{built.push(pool.splice(i,1)[0]);draw();}},p.t))));
+  if(state==='ok'){const r=d.a[0].r;app.append(el('div',{class:'card'},el('div',{class:'big'},'✅ Richtig!'+(hints?'':' Ohne Hilfe!')),el('div',null,answer(),sayBtn(answer())),el('hr'),el('div',null,d.wer+' „'+r.de+'“',sayBtn(r.de)),sub(r),
+    el('div',{class:'row'},el('button',{class:'pri',onclick:()=>DIA[m+1]?open(m+1):(m=null,draw())},'Weiter →'))));return;}
+  if(state==='no')app.append(el('p',{style:'color:var(--no)'},'Noch nicht richtig. Tippe oben auf ein Kärtchen, um es zurückzulegen.'));
+  app.append(el('div',{class:'row'},el('button',{class:'pri',disabled:pool.length>0,onclick:check},'Prüfen'),el('button',{onclick:hint},'💡 Nächstes Kärtchen'),el('button',{onclick:()=>open(m)},'Von vorn')));
+}
+KK.langSelect(draw);draw();
+
+</script>
+</body>
+</html>
