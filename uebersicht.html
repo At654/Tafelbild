@@ -601,13 +601,19 @@ function route(){
   return viewHome();
 }
 var lastHash=null;
+/* Schalter für den Tafel-Modus in allen Apps und Dokumenten auf diesem Gerät (nicht in der Schüleransicht) */
+function tafelSchalter(){
+  if(STU)return '';
+  var an=true;try{an=localStorage.getItem('tafelleiste:aus')!=='1';}catch(e){}
+  return '<label style="display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" '+(an?'checked ':'')+'onchange="try{localStorage.setItem(\'tafelleiste:aus\',this.checked?\'0\':\'1\')}catch(e){}"> 📺 Tafel-Modus in Apps und Dokumenten anzeigen</label>';
+}
 function render(keepScroll){
   var focusQ=document.activeElement&&document.activeElement.id==='q';
   var pos=document.activeElement&&document.activeElement.selectionStart;
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   EV_GID='';
   var body=q.trim().length>=2?viewSearch():route();
-  app.innerHTML=top()+'<main>'+body+'</main><div class="foot"><span>'+(lang!=='de'?'🌐 '+esc(t('mt')):'')+'</span><span>'+esc(D.built||'')+'</span></div>';
+  app.innerHTML=top()+'<main>'+body+'</main><div class="foot"><span>'+(lang!=='de'?'🌐 '+esc(t('mt')):'')+'</span><span>'+esc(D.built||'')+'</span>'+tafelSchalter()+'</div>';
   if(focusQ){var el=document.getElementById('q');if(el){el.focus();try{el.setSelectionRange(pos,pos);}catch(e){}}}
   if(!keepScroll&&lastHash!==location.hash){window.scrollTo(0,0);}
   lastHash=location.hash;
