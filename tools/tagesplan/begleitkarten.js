@@ -11,6 +11,7 @@ for(let n=1;n<=10;n++){
  if(a.length)out['LF'+n]=a;
 }
 /* feste Zuordnung Modul → Kapitel, wo die Heftseiten allein nicht reichen (LF 8: Inventur-Module M1/M2 haben keine Begleitkarte) */
-const MOD={'LF8.M3':['k8-2'],'LF8.M4':['k8-4']};
+/* LF4.M4 (Verkaufsformen): Lernsituation 2 behandelt Laufwege und Verkaufszonen (M5/M6) – für M4 keine Begleitkarte */
+const MOD={'LF4.M4':[],'LF8.M3':['k8-2'],'LF8.M4':['k8-4']};
 fs.writeFileSync('tagesplan_begleitkarten.js','/* Kapitel der Begleitkarten mit Heftseiten (erzeugt mit tools/tagesplan/begleitkarten.js – nicht von Hand ändern). */\nwindow.TP_BK='+JSON.stringify(out)+';\nwindow.TP_BKMOD='+JSON.stringify(MOD)+';\n');
 console.log(Object.keys(out).map(k=>k+': '+out[k].length).join(', '));
