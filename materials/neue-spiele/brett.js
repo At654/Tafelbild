@@ -25,7 +25,7 @@ function start(pl,o){
 function cell(i){var f=G.f[i],h='<div class="bz'+(f.t==='z'?' ziel':'')+'" style="background:'+zone(i).farbe+'" id="c'+i+'"><span class="nr">'+(i)+'</span><span class="ic">'+(f.t==='s'?'🚩':f.t==='z'?'🏁':f.t==='e'?'⚡':C.kat[f.c].ic)+'</span><span class="pw" id="p'+i+'"></span></div>';return h;}
 function zone(i){var z=C.zonen[0];C.zonen.forEach(function(x){if(i/(G.N-1)>=x.ab)z=x;});return z;}
 function build(){
- var cols=8,rows=Math.ceil(G.N/cols),h='<div id="sb"></div><div class="zonen">'+C.zonen.map(function(z){return '<span style="background:'+z.farbe+'">'+z.name+'</span>';}).join('')+'</div><div class="brett" style="grid-template-columns:repeat('+cols+',1fr)">';
+ var cols=8,rows=Math.ceil(G.N/cols),h='<div id="sb"></div><div class="zonen">'+C.zonen.map(function(z){return '<span style="background:'+z.farbe+'">'+z.name+'</span>';}).join('')+'</div><div class="brett" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">';
  for(var r=0;r<rows;r++){var idx=[];for(var c=0;c<cols;c++){var k=r*cols+c;if(k<G.N)idx.push(k);}if(r%2)idx.reverse();
   idx.forEach(function(k){h+=cell(k);});
   for(var e=idx.length;e<cols;e++)h+='<div></div>';}

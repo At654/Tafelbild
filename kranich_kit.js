@@ -15,7 +15,12 @@ function sub(o){const t=tx(o);return t?el('span',{class:'sub',lang,dir:lang==='a
 /* kurze Anweisungen: "de¦vi¦ar¦es¦pt¦uk¦tr" */
 function ui(s){const a=s.split('¦');return {de:a[0],vi:a[1],ar:a[2],es:a[3],pt:a[4],uk:a[5],tr:a[6]};}
 function both(s,tag){const o=ui(s);return el(tag||'div',null,o.de,sub(o));}
-function say(text){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.88;speechSynthesis.speak(u);}
+/* Vorlesen: fertige Aufnahme der Stimme „Thorsten“ (snacks_audio.js), sonst die Stimme des Geräts */
+const player=new Audio();
+function stop(){player.pause();if(window.speechSynthesis)speechSynthesis.cancel();}
+function say(text){stop();const k=(window.SNACK_AUDIO||{})[text];
+  if(k){player.src='audio/snacks/'+k+'.mp3';player.play().catch(e=>{if(e.name!=='AbortError')speak(text);});}else speak(text);}
+function speak(text){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.88;speechSynthesis.speak(u);}
 function sayBtn(text){return el('button',{class:'say',type:'button','aria-label':'Vorlesen',title:'Vorlesen',onclick:e=>{e.stopPropagation();say(text);}},'🔊');}
 /* Sprachwahl in den Seitenkopf setzen; onChange zeichnet neu */
 function langSelect(onChange){const s=el('select',{'aria-label':'Sprache',onchange:()=>{lang=s.value;store('kk-lang',lang);onChange();}},
@@ -62,5 +67,5 @@ function net(ns,onMsg,onState){
     .map(a=>mqtt(a,cid,(t,p)=>{if(p.mid){if(seen.has(p.mid))return;seen.add(p.mid);if(seen.size>2000)seen.delete(seen.values().next().value);}onMsg(t.slice(ns.length+1),p);},onState));
   return {isUp:()=>list.some(l=>l.isUp()),sub:t=>list.forEach(l=>l.sub(ns+'/'+t)),pub(t,o,retain){const m=Object.assign({mid:rnd(12)},o);list.forEach(l=>l.pub(ns+'/'+t,m,retain));}};
 }
-window.KK={LANGS,params,store,el,tx,sub,ui,both,say,sayBtn,langSelect,shuffle,rnd,clean,url,qr,net,getLang:()=>lang};
+window.KK={LANGS,params,store,el,tx,sub,ui,both,say,stop,sayBtn,langSelect,shuffle,rnd,clean,url,qr,net,getLang:()=>lang};
 })();

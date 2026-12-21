@@ -119,6 +119,8 @@ for f in json.loads((H / 'fragen_es_pt_uk.json').read_text(encoding='utf-8')):
     for t in [f['q']] + f['o']:
         for lang in ('es', 'pt', 'uk'): T[lang][t['de']] = t[lang]
 schreibe('LF2', T, klausurtrainer_module(D, None, None, dialoge('dialoge.txt')))
+# Die LF2-Lern-Apps (kranich_kit.js) lesen diese Datei
+(R / 'LF2_Snacks_Daten.js').write_text('/* erzeugt von tools/snacks/bauen.py – nicht von Hand ändern */\nwindow.SNACK=' + json.dumps({'T': T, 'DIA': dialoge('dialoge.txt'), 'W': W}, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 
 # LF 1: es/pt/uk stehen schon in den Daten; die Daten kennen keine Modulnummer je Begriff/Frage
 D, T = daten('LF1'), {}

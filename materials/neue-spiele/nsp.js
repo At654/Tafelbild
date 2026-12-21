@@ -134,7 +134,7 @@ function spielTitel(){var d=decodeURIComponent(location.pathname.split('/').pop(
 NSP.konto=function(card,entries){
  if(!entries.length||!card)return;
  var saved='';try{saved=localStorage.getItem('pkCode')||'';}catch(e){}
- var h='<div class="konto"><h3>🏅 '+NSP.esc(X(0))+'</h3>';
+ var h='<div class="konto nur-schueler"><h3>🏅 '+NSP.esc(X(0))+'</h3>';
  entries.forEach(function(e,i){
   h+='<div class="krow" data-i="'+i+'"><div class="kn"><b>'+NSP.esc(e.name)+'</b> <span class="kp">+'+fmt(e.pts)+' '+X(8)+'</span></div><div class="kc">'+
    '<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+NSP.esc(X(1))+'" value="'+(entries.length===1?NSP.esc(saved):'')+'">'+
@@ -171,14 +171,27 @@ NSP.ende=function(host,pl,opt){_ende(host,pl,opt);var card=host.querySelector('.
  var kk=document.createElement('div');if(row)card.insertBefore(kk,row);else card.appendChild(kk);
  NSP.konto(kk,NSP.rangPunkte(pl));};
 
-/* ---------- Tafel-Modus / Zoom ---------- */
-var ZS=[1,1.15,1.3,1.5,1.75],zi=0;try{zi=Math.max(0,Math.min(ZS.length-1,+localStorage.getItem('nsp:zoom')||0));}catch(e){}
-function zoom(){document.documentElement.style.zoom=ZS[zi]===1?'':ZS[zi];try{localStorage.setItem('nsp:zoom',zi);}catch(e){}var t=document.getElementById('nspz');if(t)t.querySelector('[data-z="t"]').classList.toggle('on',zi>=3);}
-function tools(){var d=document.createElement('div');d.id='nspz';d.className='nsptools';
- d.innerHTML='<button data-z="-" aria-label="Kleiner" title="Kleiner">A−</button><button data-z="+" aria-label="Größer" title="Größer">A+</button><button data-z="t" aria-label="Tafel-Modus" title="Tafel-Modus (groß für Smartboard)">📺</button>';
- d.onclick=function(e){var b=e.target.closest('button');if(!b)return;var z=b.dataset.z;if(z==='-')zi=Math.max(0,zi-1);else if(z==='+')zi=Math.min(ZS.length-1,zi+1);else zi=zi>=3?0:3;zoom();};
+/* ---------- Tafel-Modus / Größensteuerung (CSS zoom auf Kopf + Inhalt, Leiste bleibt unten rechts unverzoomt) ---------- */
+var ZS=[60,75,90,100,110,125,150,175,200,250,300],ZK='nsp:tafel',st={z:100,t:false,aus:false};
+try{var _s=JSON.parse(localStorage.getItem(ZK)||'null');if(_s&&ZS.indexOf(_s.z)>-1)st={z:_s.z,t:!!_s.t,aus:!!_s.aus};}catch(e){}
+function zoom(){var r=document.documentElement,L=document.getElementById('tzLeiste');if(!L)return;
+ r.style.setProperty('--tz',st.z/100);r.classList.toggle('tafel',st.t);
+ L.querySelector('#tzWert').textContent=st.z+' %';var i=ZS.indexOf(st.z);
+ L.querySelector('#tzMinus').disabled=i<=0;L.querySelector('#tzPlus').disabled=i>=ZS.length-1;
+ var tb=L.querySelector('#tzTafel');tb.setAttribute('aria-pressed',String(st.t));tb.textContent=st.t?'Tafel-Modus beenden':'📺 Tafel-Modus';
+ L.querySelector('#tzVoll').hidden=!(st.t&&document.fullscreenEnabled);
+ L.classList.toggle('klein',st.aus);try{localStorage.setItem(ZK,JSON.stringify(st));}catch(e){}}
+function tools(){var d=document.createElement('div');d.id='tzLeiste';d.className='nsptools';d.setAttribute('role','toolbar');d.setAttribute('aria-label','Größe und Tafel-Modus');
+ d.innerHTML='<span class="tzg"><button id="tzMinus" type="button" aria-label="Kleiner">A−</button><span id="tzWert" aria-live="polite">100 %</span><button id="tzPlus" type="button" aria-label="Größer">A+</button><button id="tzTafel" type="button" aria-pressed="false">📺 Tafel-Modus</button><button id="tzVoll" type="button" hidden>Vollbild</button></span><button id="tzAus" type="button" aria-label="Größensteuerung ein/aus" title="Größensteuerung ein-/ausblenden">Aa</button>';
+ d.onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=ZS.indexOf(st.z);
+  if(b.id==='tzMinus'&&i>0)st.z=ZS[i-1];else if(b.id==='tzPlus'&&i<ZS.length-1)st.z=ZS[i+1];
+  else if(b.id==='tzTafel'){st.t=!st.t;st.z=st.t?150:100;if(!st.t&&document.fullscreenElement)document.exitFullscreen().catch(function(){});}
+  else if(b.id==='tzVoll'){var h=function(){b.textContent='Vollbild: F11';setTimeout(function(){b.textContent='Vollbild';},3000);};try{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(h);}catch(x){h();}}
+  else if(b.id==='tzAus')st.aus=!st.aus;
+  zoom();};
  document.body.appendChild(d);zoom();}
-window.addEventListener('DOMContentLoaded',tools);
+var tzAusgeschaltet=false;try{tzAusgeschaltet=localStorage.getItem('tafelleiste:aus')==='1';}catch(e){}
+if(!tzAusgeschaltet)window.addEventListener('DOMContentLoaded',tools);
 
 /* ---------- Vorlesen: Tipp auf eine Übersetzung liest sie vor ---------- */
 var VL={vi:'vi-VN',ar:'ar-SA',tr:'tr-TR',es:'es-ES',pt:'pt-PT',ru:'ru-RU'};
