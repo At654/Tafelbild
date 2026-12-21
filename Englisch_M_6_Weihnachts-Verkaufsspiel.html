@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Englisch · Termin 6 · Santa's Sales Market (Weihnachtsspiel)</title>
+<style>
+:root{--bg:#0f2a3d;--bg2:#163b55;--panel:#fffaf0;--ink:#2a1d17;--muted:#6b5a4e;--red:#c62f2f;--green:#1f7a4a;--gold:#f2b632;--line:#e4d6bd;--z:1;
+--disp:"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% -10%,var(--bg2),var(--bg) 70%) fixed;color:#fff;font-family:var(--body);font-size:calc(18px*var(--z));line-height:1.4}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:0;border-radius:12px;padding:.6em 1em;background:#fff;color:var(--ink);font-weight:700}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.red{background:var(--red);color:#fff}button.green{background:var(--green);color:#fff}button.gold{background:var(--gold)}
+button.ghost{background:rgba(255,255,255,.14);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1250px;margin:0 auto;padding:12px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+header.top h1{font-family:var(--disp);font-size:calc(30px*var(--z));margin:0;flex:1;min-width:260px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+header.top h1 small{display:block;font-size:.5em;font-weight:400;color:#cfe3f1;letter-spacing:.04em}
+.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{padding:.4em .8em}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:18px 20px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.card h2{font-family:var(--disp);margin:0 0 .3em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:600}
+input[type=text]{font:inherit;padding:.5em .7em;border-radius:10px;border:2px solid var(--line);width:100%;color:var(--ink)}
+input[type=checkbox]{width:1.2em;height:1.2em}
+/* Setup */
+.teams-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.tn{display:flex;gap:8px;align-items:center}.tn span{font-size:1.8em}
+/* Scoreboard */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.team{background:rgba(255,255,255,.1);border:3px solid transparent;border-radius:16px;padding:10px 12px;text-align:center;position:relative}
+.team.on{background:#fff;color:var(--ink);border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,182,50,.45);transform:translateY(-2px)}
+.team .em{font-size:2em;line-height:1}.team .nm{font-family:var(--disp);font-size:1.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .pt{font-family:var(--disp);font-size:2.2em;line-height:1}.team .pt small{font-size:.4em;font-weight:400;opacity:.7}
+.team .adj{display:flex;justify-content:center;gap:6px;margin-top:4px}.team .adj button{padding:.1em .6em;font-size:.9em;background:rgba(0,0,0,.12);color:inherit}
+.team .x2{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;border-radius:99px;padding:0 .5em;font-weight:800;font-size:.8em}
+.turn{font-family:var(--disp);font-size:1.3em;margin:4px 0 10px;text-align:center}
+.turn b{color:var(--gold)}
+/* Board */
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.st{background:rgba(255,255,255,.1);border-radius:16px;padding:10px;text-align:center}
+.st .ic{font-size:2.2em;line-height:1}.st .tt{font-family:var(--disp);font-size:1.05em}.st .ds{font-size:.75em;color:#cfe3f1;min-height:2.6em}
+.st button{display:block;width:100%;margin-top:6px;padding:.55em .3em}
+.st .l1{background:#d7f0dd;color:#14502f}.st .l2{background:#ffe9b3;color:#6a4700}.st .l3{background:#ffc9c4;color:#7a1713}
+.st button.done{opacity:.35;text-decoration:line-through}
+.wild{margin-top:12px;display:flex;justify-content:center}.wild button{font-size:1.1em;padding:.7em 1.4em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+@media(max-width:900px){.board{grid-template-columns:repeat(2,1fr)}}
+/* Card overlay */
+.ov{position:fixed;inset:0;background:rgba(5,15,25,.8);z-index:10;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.big{width:min(1000px,100%);margin:auto}
+.big .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.badge{border-radius:99px;padding:.15em .8em;font-weight:800;font-size:.85em;color:#fff;background:var(--green)}.badge.l2{background:#b97a00}.badge.l3{background:var(--red)}
+.big .rule{color:var(--muted);font-weight:600;margin:0 0 .4em}
+.prompt{font-family:var(--disp);font-size:clamp(28px,4.4vw,56px);line-height:1.15;margin:.2em 0 .3em;text-wrap:balance}
+.sub{font-size:1.1em;margin:0 0 .5em}
+.secret{display:inline-block;background:var(--ink);color:#fff;border-radius:14px;padding:.5em 1em;font-family:var(--disp);font-size:clamp(26px,3.6vw,46px);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;min-width:60%;text-align:center}
+.secret.hid{background:repeating-linear-gradient(45deg,#3b2a22 0 14px,#4b382e 14px 28px);color:#e8d9c4;font-size:1.1em;padding:1em}
+.forb{margin:.5em 0;display:flex;gap:8px;flex-wrap:wrap}.forb span{background:#ffd9d6;color:#8a1a14;border-radius:8px;padding:.2em .7em;font-weight:800;text-decoration:line-through}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.opts button{background:#fff;border:3px solid var(--line);text-align:left;font-size:1.1em}.opts button.right{background:#d7f0dd;border-color:var(--green)}
+.ans{border-left:8px solid var(--green);background:#e5f5e9;border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;font-size:1.15em}
+.tip{border-left:8px solid var(--gold);background:#fff2cc;border-radius:0 12px 12px 0;padding:8px 14px;margin:10px 0;font-size:.95em}
+.crit{display:grid;gap:8px;margin:10px 0}.crit label{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;font-size:1.05em}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.facts span{background:#fff;border:2px solid var(--line);border-radius:10px;padding:.2em .7em;font-weight:700}
+.timer{display:flex;gap:10px;align-items:center;margin:10px 0}
+.clock{font-family:var(--disp);font-size:2.6em;min-width:2.3em;text-align:center;background:var(--ink);color:#fff;border-radius:14px;padding:0 .3em}.clock.low{background:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.res{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;border-top:2px dashed var(--line);padding-top:14px}.res button{flex:1;min-width:150px;font-size:1.1em;padding:.8em}
+.wcard{text-align:center}.wcard .e{font-size:4em}
+.words{columns:2;gap:20px}.words p{margin:.2em 0;break-inside:avoid}.words b{color:var(--red)}
+.podium{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.pod{background:#fff;border-radius:14px 14px 0 0;padding:14px 18px;text-align:center;min-width:150px;color:var(--ink)}
+.pod.p1{background:var(--gold);padding-block:44px}.pod.p2{padding-block:28px}.pod .em{font-size:2.4em}.pod .n{font-family:var(--disp);font-size:1.3em}
+.merry{font-family:var(--disp);text-align:center;font-size:1.15em;line-height:1.8;color:#fff}
+.help li{margin:.3em 0}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+ <header class="top">
+  <h1>🎄 Santa's Sales Market<small>English for Retail Sales · Termin 6 · Presenting a product · Adjectives, feature &amp; benefit</small></h1>
+  <div class="tools">
+   <button class="ghost" onclick="openWords()">📖 Word bank</button>
+   <button class="ghost" onclick="openHelp()">ℹ️ Ablauf</button>
+   <button class="ghost" onclick="zoom(-.1)">A−</button><button class="ghost" onclick="zoom(.1)">A+</button>
+   <button class="ghost" id="snowBtn" onclick="toggleSnow()">❄️ Schnee</button>
+  </div>
+ </header>
+ <main id="main"></main>
+</div>
+<div id="ovl" class="ov" hidden></div>
+
+<script>
+/* ============ DATEN ============ */
+const ST={
+ opp:{ic:'🧊',n:'Snow Flip',d:'Opposites & adjectives'},
+ fb:{ic:'🔍',n:'Feature or Benefit?',d:'Merkmal oder Nutzen'},
+ sy:{ic:'🎁',n:'So you can …',d:'Feature + benefit'},
+ mime:{ic:'🎭',n:'Mime it!',d:'Pantomime – no sound!'},
+ expl:{ic:'🗣️',n:'Explain it!',d:'Explain – don\'t say the word'},
+ pitch:{ic:'🎤',n:'Sales Pitch',d:'Sell the gift to the customer'}
+};
+const WILD=[
+ {e:'⛄',t:'Double trouble!',x:'Your next card is worth DOUBLE points.',fx:'dbl'},
+ {e:'🎅',t:'Santa\'s gift',x:'Santa gives your team +2 points!',fx:'+2'},
+ {e:'🌍',t:'Merry Christmas!',x:'Say "Merry Christmas" in as many languages as your team knows (one from each person). 1 point for each language – max. 3!',fx:'lang'},
+ {e:'🦌',t:'Rudolph\'s rescue',x:'The team with the fewest points gets +1 point. (Same for you if you are last!)',fx:'last'},
+ {e:'🧝',t:'Elf challenge',x:'Name 3 adjectives for a Christmas tree – in 10 seconds! Right: +2 points.',fx:'ask2'},
+ {e:'🍪',t:'Cookie break',x:'Nothing happens. Take a cookie 🍪 (or a deep breath) and go on!',fx:'none'},
+ {e:'🎁',t:'Gift swap',x:'Take 1 point from the leading team and keep it. (Not possible if you are the leader.)',fx:'steal'}
+];
+const C=[]; // {id,t,l,mode,q,a,de,sec,...}
+let _id=0;
+function add(t,l,o){C.push(Object.assign({id:'c'+(_id++),t,l},o));}
+/* --- Snow Flip --- */
+[['light','heavy'],['cheap','expensive'],['smooth','rough'],['silent','noisy'],['delicious','horrible'],['warm','cold'],['new','old'],['soft','hard']]
+ .forEach(([w,o])=>add('opp',1,{mode:'say',q:'The opposite of “'+w+'” is …?',a:o,sec:15,de:'Gegenteil von „'+w+'“.'}));
+[['heavy','light','The suitcase is …'],['noisy','silent','The headphones are …'],['expensive','cheap','The gift is …'],['rough','smooth','The scarf is …'],['cold','hot','The chocolate is …'],['uncomfortable','comfortable','The jacket is …']]
+ .forEach(([w,o,s])=>add('opp',2,{mode:'say',q:'Say the opposite of “'+w+'” AND make a sentence about a product.',a:o+' – e.g. “'+s+' '+o+'.”',sec:25,de:'Gegenteil + ganzer Satz über ein Produkt.'}));
+[['a Christmas tree','green, tall, beautiful, colourful, fresh'],['hot chocolate','hot, sweet, delicious, brown, creamy'],['a snow globe','small, round, shiny, pretty, cheap'],['headphones','wireless, light, silent, black, expensive'],['a woollen scarf','soft, warm, long, red, comfortable']]
+ .forEach(([p,a])=>add('opp',3,{mode:'say',q:'Name 4 different adjectives for '+p+' – you have 20 seconds!',a:'Examples: '+a,sec:20,de:'Vier verschiedene Adjektive in 20 Sekunden.'}));
+/* --- Feature or Benefit? --- */
+[['It is waterproof.','F'],['You can wear it in the rain.','B'],['It is made of wool.','F'],['You stay warm all winter.','B'],['It has a big screen.','F'],['You can see everything clearly.','B'],['It comes in red, green and blue.','F'],['You find the right colour for everyone.','B']]
+ .forEach(([s,k])=>add('fb',1,{mode:'fb',q:s,a:k==='F'?'FEATURE (Merkmal) – what it HAS.':'BENEFIT (Nutzen) – what YOU get.',k,sec:15,de:'Feature = Merkmal (was es hat). Benefit = Nutzen (was du davon hast).'}));
+[['The scarf is made of wool.','you stay warm in winter / you don\'t freeze'],['The fairy lights are LED.','you save energy / they last for years'],['The mug has a lid.','your tea stays hot / you can carry it'],['The backpack has many pockets.','you can carry everything / you stay organised'],['The headphones are wireless.','you can move freely / you can listen anywhere'],['The jacket is waterproof.','you can wear it in the rain / you stay dry']]
+ .forEach(([s,a])=>add('fb',2,{mode:'say',q:s+'  → Say the BENEFIT: “… so you can …”',a:'Example: “…so '+a+'.”',sec:25,de:'Sage den Nutzen mit „so you can …“.'}));
+[['You can use it for 12 hours.','It has double walls / a strong battery.'],['You can wash it at 40 degrees.','It is made of cotton / It is machine washable.'],['You can read in the dark.','It has a small lamp / light.'],['You can hear nothing from outside.','It is silent / It has noise cancelling.'],['You can carry it in your pocket.','It is small and light.']]
+ .forEach(([s,a])=>add('fb',3,{mode:'say',q:s+'  → Which FEATURE gives this benefit? “It is … / It has …”',a:'Example: '+a,sec:30,de:'Rückwärts: Welches Merkmal steckt dahinter?'}));
+/* --- So you can … (MC / frei / Kunde) --- */
+[['The backpack is light, so you can …',['carry it all day','eat it for dinner','wash it in the sea'],0],['The thermos has double walls, so you can …',['keep drinks hot','play football','watch TV'],0],['The headphones are wireless, so you can …',['listen to music everywhere','cook pasta','write a letter'],0],['The jacket is waterproof, so you can …',['wear it in the rain','drink it','charge your phone'],0],['The candle is big, so you can …',['enjoy it for many hours','ride it','send it by email'],0],['The gloves are soft and warm, so you can …',['use your hands in the snow','listen to music','see in the dark'],0]]
+ .forEach(([q,o,a])=>add('sy',1,{mode:'mc',q,opts:o,a:o[a],sec:20,de:'Wähle den passenden Nutzen.'}));
+[['The thermos has double walls, so you can …','keep drinks hot for hours'],['The fairy lights are LED, so you can …','save energy / leave them on all night'],['The scarf is very long, so you can …','wear it in different ways'],['The mug is made of metal, so you can …','drop it – it won\'t break'],['The gloves have touchscreen fingertips, so you can …','use your phone outside']]
+ .forEach(([q,a])=>add('sy',2,{mode:'say',q,a:'Example: '+a,sec:25,de:'Beende den Satz frei.'}));
+[['a winter jacket','a nurse who walks to work every day','a student who takes the bus'],['a backpack','a school girl','a craftsman (Handwerker)'],['headphones','a gamer','a grandmother'],['a thermos','a taxi driver','a hiker (Wanderer)']]
+ .forEach(([p,c1,c2])=>add('sy',3,{mode:'say',q:p.charAt(0).toUpperCase()+p.slice(1)+': give a DIFFERENT benefit for 1) '+c1+'  2) '+c2+'. Use “so you can …”',a:'Think about what each person needs! Both sentences must be different.',sec:40,de:'Zwei verschiedene Nutzen für zwei verschiedene Kunden.'}));
+/* --- Mime it --- */
+['heavy','cold','noisy','silent','delicious','rough','smooth','expensive','light','colourful'].forEach(w=>add('mime',1,{mode:'mime',secret:w,q:'Mime an ADJECTIVE – no sound, no words!',a:'Team says: “It is '+w+'.”',sec:45,de:'Pantomime: Adjektiv darstellen. Team antwortet: „It is …“'}));
+['You can listen to music.','You can keep drinks hot.','You can wear it in the rain.','You can take photos.','You can carry it all day.','You can light a candle.','You can write a Christmas card.','You can sleep well.'].forEach(w=>add('mime',2,{mode:'mime',secret:w,q:'Mime the BENEFIT – no sound, no words!',a:'Team says a full sentence: “'+w+'”',sec:60,de:'Pantomime: Nutzen darstellen. Team antwortet mit „You can …“'}));
+[['an umbrella','You can stay dry in the rain.'],['headphones','You can listen to music.'],['a thermos','You can keep drinks hot.'],['gloves','You can keep your hands warm.'],['a camera','You can take photos.'],['a backpack','You can carry your things.']].forEach(([p,b])=>add('mime',3,{mode:'mime',secret:p+' + '+b,q:'Mime the PRODUCT and its BENEFIT – no sound!',a:'Team needs: “It is a …” and “You can …” (1 point each + bonus)',sec:75,de:'Erst das Produkt, dann den Nutzen darstellen.'}));
+/* --- Explain it --- */
+[['candle',['wax','fire']],['scarf',['neck','wool']],['mug',['cup','tea']],['gloves',['hands','winter']],['gingerbread',['cookie','Christmas']],['umbrella',['rain','open']],['backpack',['school','bag']],['hot chocolate',['drink','cocoa']]]
+ .forEach(([w,f])=>add('expl',1,{mode:'expl',secret:w,forb:f,q:'Explain the word. Don\'t say the word or the red words!',a:'Team guesses: “'+w+'”',sec:60,de:'Erkläre das Wort, ohne das Wort selbst und die roten Wörter zu sagen.'}));
+[['thermos',['hot','bottle','drink']],['fairy lights',['tree','electric','Christmas']],['winter jacket',['cold','coat','warm']],['snow globe',['snow','glass','shake']],['wrapping paper',['gift','present','wrap']],['headphones',['music','ears','listen']]]
+ .forEach(([w,f])=>add('expl',2,{mode:'expl',secret:w,forb:f,q:'Explain with ADJECTIVES and “You can …”. Not the word, not the red words!',a:'Team guesses: “'+w+'”',sec:60,de:'Nutze Adjektive und „You can …“ – ohne die roten Wörter.'}));
+[['snowman','It is white, cold, round and funny.'],['Christmas tree','It is green, tall, colourful and beautiful.'],['reindeer','It is brown, fast and has big antlers (Geweih).'],['gingerbread house','It is sweet, brown, small and delicious.'],['Santa Claus','It is old, red, friendly and funny.']]
+ .forEach(([w,a])=>add('expl',3,{mode:'expl',secret:w,forb:['no nouns!','no verbs!'],q:'Explain with ONLY adjectives: “It is …, … and …”. No nouns, no verbs!',a:'Team guesses: “'+w+'”  ·  Example: '+a,sec:45,de:'Nur Adjektive – keine Nomen, keine Verben!'}));
+/* --- Sales Pitch --- */
+const P=[
+ {e:'🧣',n:'Woollen scarf',f:['made of wool','soft & warm','red, green, blue'],pr:'€14.95',c:'a customer who wants a gift for her grandfather',ob:'It\'s too expensive!'},
+ {e:'☕',n:'Thermos mug',f:['double walls','metal','with lid'],pr:'€19.90',c:'a customer who walks to work every day',ob:'I already have a mug at home.'},
+ {e:'🎧',n:'Wireless headphones',f:['wireless','light','12 hours battery'],pr:'€39.99',c:'a teenager who loves music',ob:'It\'s too expensive!'},
+ {e:'🕯️',n:'Big Christmas candle',f:['big','smells of cinnamon','burns for 40 hours'],pr:'€7.50',c:'a mother who wants a cosy Christmas',ob:'Candles are dangerous.'},
+ {e:'🎒',n:'Light backpack',f:['waterproof','many pockets','only 400 g'],pr:'€49.00',c:'a student who goes to school by bike',ob:'It\'s too expensive!'},
+ {e:'🧤',n:'Touchscreen gloves',f:['soft','warm','touchscreen fingertips'],pr:'€12.99',c:'a taxi driver in winter',ob:'My old gloves are OK.'},
+ {e:'💡',n:'LED fairy lights',f:['LED','10 metres','warm white'],pr:'€9.95',c:'a family who decorates the tree',ob:'It\'s too expensive!'}
+];
+const CR={1:['Greet: “Welcome! Can I help you?”','Two adjectives (e.g. soft, warm)','“It has … / It is made of …”'],
+ 2:['Greet the customer','Two adjectives','“It has … / It is made of …”','“… so you can …” (a benefit!)'],
+ 3:['Greet the customer','Two adjectives','Feature + “so you can …”','Price: “It\'s … euros.”','Reaction to the objection: “I understand. However, …”']};
+P.slice(0,5).forEach(p=>add('pitch',1,{mode:'pitch',p,q:'Sell this product in 30 seconds!',sec:30,de:'Begrüße den Kunden, nenne 2 Adjektive und ein Merkmal.'}));
+P.slice(1,6).forEach(p=>add('pitch',2,{mode:'pitch',p,q:'Sell this product – with a benefit!',sec:40,de:'Zusätzlich: Nutzen mit „so you can …“.'}));
+P.slice(2).forEach(p=>add('pitch',3,{mode:'pitch',p,q:'Sell – and handle the objection!',sec:60,de:'Zusätzlich: Preis nennen und auf den Einwand reagieren.'}));
+
+const WORDS=[['light ↔ heavy','leicht ↔ schwer'],['cheap ↔ expensive','billig ↔ teuer'],['smooth ↔ rough','glatt ↔ rau'],['silent ↔ noisy','leise ↔ laut'],['delicious / fresh','lecker / frisch'],['colourful','bunt'],['waterproof','wasserdicht'],['It is made of …','Es ist aus … gemacht.'],['It comes in …','Es gibt es in … (Farben)'],['the feature','das Merkmal (was es hat)'],['the benefit','der Nutzen (was du davon hast)'],['It has …, so you can …','Es hat …, sodass du … kannst.'],['Welcome! Can I help you?','Willkommen! Kann ich helfen?'],['I understand. However, …','Ich verstehe. Allerdings …'],['May I show you an alternative?','Darf ich eine Alternative zeigen?']];
+const EMO=['🎅','🦌','⛄','🧝','🎄','🍪'];
+const COLORS=['Team Santa','Team Rudolph','Team Snowman','Team Elf','Team Tree','Team Cookie'];
+
+/* ============ ZUSTAND ============ */
+const KEY='xmasPitch2026';
+let S=load()||{ph:'setup',n:3,teams:[],names:COLORS.slice(),cur:0,used:[],hints:true,dbl:{},turns:0,zoom:1,snow:true};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stars=l=>'⭐'.repeat(l);
+
+/* ============ RENDER ============ */
+function render(){
+ document.documentElement.style.setProperty('--z',S.zoom);
+ const m=$('#main');
+ if(S.ph==='setup')m.innerHTML=setupHTML();
+ else if(S.ph==='play')m.innerHTML=playHTML();
+ else m.innerHTML=endHTML();
+ save();
+}
+function setupHTML(){
+ let t='';
+ for(let i=0;i<S.n;i++)t+=`<div class="tn"><span>${EMO[i]}</span><input type="text" value="${esc(S.names[i])}" onchange="S.names[${i}]=this.value||'Team ${i+1}';save()" aria-label="Team ${i+1}"></div>`;
+ return `<div class="card"><h2>🎅 Welcome to Santa's Sales Market!</h2>
+ <p class="sub">Ihr verkauft Weihnachtsgeschenke – und sammelt Punkte für euer Team. Wählt Station und Stufe: <b>⭐ leicht = 1 Punkt · ⭐⭐ mittel = 2 · ⭐⭐⭐ schwer = 3</b> (beim Sales Pitch gibt es einen Punkt pro erfüllter Aufgabe).</p>
+ <div class="row"><b>Anzahl Teams:</b>${[2,3,4,5,6].map(n=>`<button class="${S.n===n?'red':''}" onclick="S.n=${n};render()">${n}</button>`).join('')}
+ <label class="chk" style="margin-left:auto"><input type="checkbox" ${S.hints?'checked':''} onchange="S.hints=this.checked;save()"> Deutsch-Hilfen anzeigen</label></div>
+ <div class="teams-setup">${t}</div>
+ <div class="row"><button class="green" style="font-size:1.2em" onclick="startGame()">🎄 Spiel starten</button><button onclick="openHelp()">ℹ️ Ablauf &amp; Tipps für die Lehrkraft</button></div></div>`;
+}
+function startGame(){
+ S.teams=[];for(let i=0;i<S.n;i++)S.teams.push({n:S.names[i],e:EMO[i],p:0});
+ S.cur=0;S.used=[];S.dbl={};S.turns=0;S.ph='play';render();
+}
+function playHTML(){
+ const sc=S.teams.map((t,i)=>`<div class="team ${i===S.cur?'on':''}">${S.dbl[i]?'<span class="x2">×2</span>':''}<div class="em">${t.e}</div><div class="nm">${esc(t.n)}</div><div class="pt">${t.p}<small> pts</small></div>
+  <div class="adj"><button onclick="adj(${i},-1)" aria-label="minus">−</button><button onclick="adj(${i},1)" aria-label="plus">+</button><button onclick="S.cur=${i};render()" title="Team ist dran">▶</button></div></div>`).join('');
+ const stations=Object.keys(ST).map(k=>`<div class="st"><div class="ic">${ST[k].ic}</div><div class="tt">${ST[k].n}</div><div class="ds">${ST[k].d}</div>
+  ${[1,2,3].map(l=>{const left=C.filter(c=>c.t===k&&c.l===l&&!S.used.includes(c.id)).length;return `<button class="l${l} ${left?'':'done'}" onclick="draw('${k}',${l})">${stars(l)}</button>`}).join('')}</div>`).join('');
+ const t=S.teams[S.cur];
+ return `<div class="score">${sc}</div>
+ <div class="turn">${t.e} <b>${esc(t.n)}</b>, it's your turn! Choose a station and a level.</div>
+ <div class="board">${stations}</div>
+ <div class="wild"><button class="gold" onclick="wildcard()">🎅 Santa's Wildcard</button></div>
+ <div class="bar"><button class="ghost" onclick="S.cur=(S.cur+1)%S.teams.length;render()">⏭ Team überspringen</button><button class="ghost" onclick="if(confirm('Spiel beenden und Siegerehrung zeigen?')){S.ph='end';render()}">🏆 Spiel beenden</button><button class="ghost" onclick="if(confirm('Alles zurücksetzen?')){S.ph='setup';render()}">↺ Neu starten</button></div>`;
+}
+function adj(i,d){S.teams[i].p=Math.max(0,S.teams[i].p+d);render()}
+function nextTeam(){S.cur=(S.cur+1)%S.teams.length;S.turns++}
+
+/* ============ KARTEN ============ */
+let card=null,clockT=null,left=0,revealed=false;
+function draw(k,l){
+ let pool=C.filter(c=>c.t===k&&c.l===l&&!S.used.includes(c.id));
+ if(!pool.length){S.used=S.used.filter(id=>{const c=C.find(x=>x.id===id);return !(c.t===k&&c.l===l)});pool=C.filter(c=>c.t===k&&c.l===l)}
+ card=pool[Math.floor(Math.random()*pool.length)];
+ S.used.push(card.id);save();
+ revealed=false;left=card.sec;showCard();
+}
+function showCard(){
+ const c=card,t=S.teams[S.cur],o=$('#ovl');
+ let body='';
+ if(c.mode==='mime'||c.mode==='expl'){
+  body+=`<p class="sub">🙈 <b>Nur die Darstellerin / der Darsteller</b> schaut hin – Finger auf die Karte halten:</p>
+  <div class="secret hid" id="sec" data-w="${esc(c.secret)}">👆 Halten zum Ansehen</div>`;
+  if(c.forb)body+=`<div class="forb">${c.forb.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`;
+  body+=`<p class="prompt" style="font-size:clamp(22px,3vw,34px)">${esc(c.q)}</p>`;
+ }else if(c.mode==='pitch'){
+  const p=c.p;
+  body+=`<p class="prompt">${p.e} ${esc(p.n)}</p><div class="facts">${p.f.map(x=>`<span>${esc(x)}</span>`).join('')}<span>💶 ${esc(p.pr)}</span></div>
+  <p class="sub">👤 Customer: ${esc(p.c)}${c.l===3?`<br>💬 Customer says: <b>“${esc(p.ob)}”</b>`:''}</p>
+  <p class="rule">Die anderen Teams hören zu und haken ab:</p><div class="crit">${CR[c.l].map((x,i)=>`<label><input type="checkbox" class="cb" onchange="critCount()"> ${esc(x)}</label>`).join('')}</div>`;
+ }else{
+  body+=`<p class="prompt">${esc(c.q)}</p>`;
+  if(c.mode==='mc')body+=`<div class="opts">${c.opts.map(o=>`<button data-o="${esc(o)}" onclick="pick(this)">${esc(o)}</button>`).join('')}</div>`;
+  if(c.mode==='fb')body+=`<div class="opts"><button data-k="F" onclick="pickfb(this)">🧱 Feature (Merkmal)</button><button data-k="B" onclick="pickfb(this)">🎁 Benefit (Nutzen)</button></div>`;
+ }
+ const timer=`<div class="timer"><div class="clock" id="clk">${fmt(left)}</div><button class="green" onclick="startClock()">▶ Start</button><button class="ghost" style="color:var(--ink);background:#eee" onclick="stopClock()">⏸</button><button class="ghost" style="color:var(--ink);background:#eee" onclick="left=card.sec;stopClock();upd()">↺</button></div>`;
+ const max=c.mode==='pitch'?CR[c.l].length:c.l;
+ o.innerHTML=`<div class="big card">
+  <div class="hd"><span style="font-size:2em">${ST[c.t].ic}</span><b style="font-family:var(--disp);font-size:1.3em">${ST[c.t].n}</b><span class="badge l${c.l}">${stars(c.l)}</span><span class="grow"></span><span><b>${t.e} ${esc(t.n)}</b></span></div>
+  ${S.dbl[S.cur]?'<p class="ans" style="border-color:var(--red);background:#ffe3e0">⛄ ×2 – this card counts DOUBLE!</p>':''}
+  ${body}
+  ${S.hints&&c.de?`<div class="tip">🇩🇪 ${esc(c.de)}</div>`:''}
+  ${timer}
+  <div id="ansBox" ${revealed?'':'hidden'}>${c.a?`<div class="ans"><b>✔ Answer:</b> ${esc(c.a)}</div>`:''}</div>
+  <div class="row">${c.a&&c.mode!=='pitch'?`<button class="gold" onclick="reveal()">👁 Show answer</button>`:''}<button class="ghost" style="color:var(--ink);background:#eee" onclick="redraw()">🔄 Other card</button></div>
+  <div class="res">
+   ${c.mode==='pitch'?`<button class="green" id="pitchBtn" onclick="award(0,true)">✅ Give points (0/${max})</button>`:
+   `<button class="green" onclick="award(${c.l})">✅ Correct · +${c.l*(S.dbl[S.cur]?2:1)}</button>${c.l>1?`<button class="gold" onclick="award(${c.l===3?2:1})">🤏 Almost · +${(c.l===3?2:1)*(S.dbl[S.cur]?2:1)}</button>`:''}`}
+   <button class="red" onclick="award(0)">❌ Not this time</button>
+  </div></div>`;
+ o.hidden=false;o.scrollTop=0;
+ const sec=$('#sec');
+ if(sec){const show=e=>{e.preventDefault();sec.classList.remove('hid');sec.textContent=sec.dataset.w},hide=()=>{sec.classList.add('hid');sec.textContent='👆 Halten zum Ansehen'};
+  ['pointerdown'].forEach(ev=>sec.addEventListener(ev,show));['pointerup','pointerleave','pointercancel'].forEach(ev=>sec.addEventListener(ev,hide));sec.addEventListener('contextmenu',e=>e.preventDefault());}
+}
+function critCount(){const n=document.querySelectorAll('.cb:checked').length,max=CR[card.l].length,m=S.dbl[S.cur]?2:1;const b=$('#pitchBtn');if(b){b.textContent=`✅ Give points (${n}/${max}) · +${n*m}`}}
+function reveal(){revealed=true;$('#ansBox').hidden=false}
+function pick(b){document.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.o===card.a)x.classList.add('right')});reveal()}
+function pickfb(b){document.querySelectorAll('.opts button').forEach(x=>{if(x.dataset.k===card.k)x.classList.add('right')});reveal()}
+function redraw(){S.used=S.used.filter(i=>i!==card.id);stopClock();draw(card.t,card.l)}
+function award(base,pitch){
+ let pts=base;
+ if(pitch)pts=document.querySelectorAll('.cb:checked').length;
+ if(S.dbl[S.cur]){pts*=2;delete S.dbl[S.cur]}
+ S.teams[S.cur].p+=pts;
+ stopClock();$('#ovl').hidden=true;card=null;
+ flash(`${S.teams[S.cur].e} ${S.teams[S.cur].n}: +${pts}`);
+ nextTeam();render();
+}
+function fmt(s){return String(Math.floor(s/60))+':'+String(s%60).padStart(2,'0')}
+function upd(){const c=$('#clk');if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=5&&left>0&&clockT!==null)}}
+function startClock(){if(clockT)return;if(left<=0)left=card.sec;clockT=setInterval(()=>{left--;upd();if(left<=0){stopClock();beep();const c=$('#clk');if(c){c.textContent='0:00';c.classList.add('low')}}},1000);upd()}
+function stopClock(){if(clockT){clearInterval(clockT);clockT=null}upd()}
+let ac;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=d?660:880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.22)})}catch(e){}}
+function flash(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-family:var(--disp);font-size:2em;padding:.4em 1em;border-radius:16px;z-index:30;box-shadow:0 6px 0 rgba(0,0,0,.3)';document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+
+/* ============ WILDCARD ============ */
+function wildcard(){
+ const w=WILD[Math.floor(Math.random()*WILD.length)],t=S.teams[S.cur],o=$('#ovl');
+ o.innerHTML=`<div class="big card wcard" style="max-width:700px"><div class="e">${w.e}</div><h2>${w.t}</h2><p class="prompt" style="font-size:clamp(20px,2.6vw,30px)">${esc(w.x)}</p><p><b>${t.e} ${esc(t.n)}</b></p>
+ <div class="res" style="justify-content:center">${w.fx==='lang'?[1,2,3].map(n=>`<button class="green" onclick="wfx('+${n}')">+${n}</button>`).join('')+`<button class="red" onclick="wfx('none')">0</button>`
+ :w.fx==='ask2'?`<button class="green" onclick="wfx('+2')">✅ +2</button><button class="red" onclick="wfx('none')">❌ 0</button>`
+ :`<button class="green" onclick="wfx('${w.fx}')">OK!</button>`}</div></div>`;
+ o.hidden=false;
+}
+function wfx(fx){
+ const i=S.cur,T=S.teams;
+ if(fx==='dbl')S.dbl[i]=1;
+ else if(/^\+\d/.test(fx))T[i].p+=parseInt(fx);
+ else if(fx==='last'){const min=Math.min(...T.map(t=>t.p));T.forEach(t=>{if(t.p===min)t.p++})}
+ else if(fx==='steal'){const max=Math.max(...T.map(t=>t.p));const j=T.findIndex(t=>t.p===max);if(j!==i&&max>0){T[j].p--;T[i].p++}}
+ $('#ovl').hidden=true;nextTeam();render();
+}
+
+/* ============ HILFE / WORTSCHATZ ============ */
+function openWords(){
+ $('#ovl').innerHTML=`<div class="big card"><div class="hd"><h2 class="grow">📖 Word bank</h2><button class="red" onclick="closeOv()">✕ Close</button></div><div class="words">${WORDS.map(w=>`<p><b>${esc(w[0])}</b><br><small>${esc(w[1])}</small></p>`).join('')}</div></div>`;$('#ovl').hidden=false;
+}
+function openHelp(){
+ $('#ovl').innerHTML=`<div class="big card help"><div class="hd"><h2 class="grow">ℹ️ Ablauf (ca. 35–40 Minuten)</h2><button class="red" onclick="closeOv()">✕ Close</button></div>
+ <ol>
+ <li><b>Teams bilden</b> (3–6 Teams à 3–5 Personen), Teamnamen anpassen, „Spiel starten“.</li>
+ <li><b>Ein Team ist dran:</b> Es wählt eine Station und eine Stufe (⭐ leicht · ⭐⭐ mittel · ⭐⭐⭐ schwer). Mehr Sterne = mehr Punkte, aber schwerer. Stärkere Schüler wählen ⭐⭐⭐, schwächere ⭐ – alle punkten.</li>
+ <li><b>Du entscheidest</b> am Ende mit ✅ / 🤏 / ❌ (Lehrkraft = Schiedsrichterin). Beim Sales Pitch haken die <i>anderen Teams</i> die Kriterien ab – so hören alle zu.</li>
+ <li><b>Mime it! / Explain it!:</b> Das Wort sieht nur die Darstellerin / der Darsteller: Finger auf die dunkle Karte halten (loslassen = wieder verdeckt). Tipp: Bildschirm am Beamer kurz einfrieren/auf „Standbild“ oder die Darsteller einzeln zum Pult holen. Darsteller wechseln reihum!</li>
+ <li><b>Timer:</b> Start-Knopf je Karte, am Ende piept es. Wer’s ohne Zeitdruck möchte, startet ihn einfach nicht.</li>
+ <li><b>Santa's Wildcard</b> (z. B. alle 3–4 Runden): Überraschung – Doppelpunkte, Geschenke, „Merry Christmas“ in der Herkunftssprache der Schüler (+1 pro Sprache).</li>
+ <li><b>Ende:</b> „Spiel beenden“ → Siegerehrung. Der Spielstand bleibt auch nach Neuladen der Seite erhalten.</li>
+ </ol>
+ <p><b>Differenzierung:</b> Word bank (oben) jederzeit öffnen · Deutsch-Hilfen an/aus · Karten-Wechsel („Other card“) bei Blockade · bei Gleichstand: Sales-Pitch-Stechen ⭐⭐⭐.</p>
+ <p><b>Lernziele Termin 6:</b> Produkte mit Adjektiven beschreiben · Merkmal (feature) und Nutzen (benefit) unterscheiden · „It has …, so you can …“ benutzen.</p></div>`;$('#ovl').hidden=false;
+}
+function closeOv(){$('#ovl').hidden=true}
+
+/* ============ ENDE ============ */
+function endHTML(){
+ const r=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.p-a.p);
+ const pod=(t,cl)=>t?`<div class="pod ${cl}"><div class="em">${t.e}</div><div class="n">${esc(t.n)}</div><div style="font-size:2em;font-family:var(--disp)">${t.p}</div></div>`:'';
+ return `<div class="card" style="text-align:center"><h2>🏆 Merry Christmas – and the winner is …</h2>
+ <div class="podium">${pod(r[1],'p2')}${pod(r[0],'p1')}${pod(r[2],'')}</div>
+ ${r.slice(3).map(t=>`<p>${t.e} ${esc(t.n)} – ${t.p}</p>`).join('')}
+ <p class="sub">Great job! You are all excellent sales assistants. 🎁</p>
+ <div class="row" style="justify-content:center"><button class="green" onclick="S.ph='play';render()">↩ Weiterspielen</button><button class="red" onclick="S.ph='setup';render()">↺ Neues Spiel</button></div></div>
+ <p class="merry">🎄 Merry Christmas! · Frohe Weihnachten! · Feliz Navidad! · Feliz Natal! · Giáng sinh vui vẻ! · عيد ميلاد مجيد · Веселого Різдва!</p>`;
+}
+
+/* ============ GRÖSSE & SCHNEE ============ */
+function zoom(d){S.zoom=Math.min(1.6,Math.max(.8,Math.round((S.zoom+d)*10)/10));render()}
+const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[];
+function sizeSnow(){cv.width=innerWidth;cv.height=innerHeight}
+function initSnow(){sizeSnow();flakes=Array.from({length:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*3,v:.4+Math.random()*1.2,d:Math.random()*6}))}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);if(S.snow){cx.fillStyle='rgba(255,255,255,.8)';flakes.forEach(f=>{f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.5;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()})}requestAnimationFrame(tick)}
+function toggleSnow(){S.snow=!S.snow;save()}
+addEventListener('resize',sizeSnow);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)S.snow=false;
+initSnow();tick();render();
+</script>
+</body>
+</html>
