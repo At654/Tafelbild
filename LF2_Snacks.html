@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kranich-Häppchen · LF 2</title>
+<style>
+:root{--blau:#1d4e89;--hell:#eef3f9;--gruen:#1f7a44;--rot:#b3342b}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,sans-serif;background:var(--hell);color:#1a1f27}
+header{position:sticky;top:0;z-index:2;background:var(--blau);color:#fff;padding:10px 14px}
+header b{display:block}
+#bar{height:6px;background:#ffffff40;border-radius:3px;margin-top:6px}
+#bar i{display:block;height:100%;width:0;background:#ffd34d;border-radius:3px;transition:width .3s}
+main{max-width:680px;margin:0 auto;padding:14px 12px 90px;display:flex;flex-direction:column;gap:10px}
+.b{background:#fff;border-radius:16px 16px 16px 4px;padding:11px 14px;max-width:90%;align-self:flex-start;box-shadow:0 1px 3px #0002}
+.ich{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--blau);color:#fff}
+.ok{border-left:6px solid var(--gruen)}.no{border-left:6px solid var(--rot)}
+.tr{display:block;margin-top:4px;font-size:.88em;opacity:.75}
+.tr[dir=rtl]{text-align:right}
+.wahl{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+button{font:inherit;cursor:pointer;border:2px solid var(--blau);background:#fff;color:var(--blau);border-radius:14px;padding:10px 16px;min-height:46px;text-align:left}
+.wahl button{max-width:90%}
+.lesen{border:0;background:none;padding:0 0 0 6px;min-height:0}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.liste button,.sprachen button{text-align:center;overflow-wrap:anywhere}
+.sprachen{display:flex;gap:8px;flex-wrap:wrap}
+button[aria-pressed=true]{background:var(--blau);color:#fff}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header><b>🐦 Kranich-Häppchen · LF 2</b><span id="titel">Lernen wie im Chat</span><div id="bar"><i></i></div></header>
+<main id="chat" aria-live="polite"></main>
+<script src="uebersicht_daten.js" charset="utf-8"></script>
+<script src="LF2_Klausurtrainer_Daten.js" charset="utf-8"></script>
+<script>
+(function(){'use strict';
+const chat=document.getElementById('chat');
+/* Modultitel aus der Übersicht (fehlt sie, steht nur die Nummer da) */
+const lf2=window.UEB&&window.UEB.groups.find(g=>g.id==='LF2');
+const namen={};if(lf2)lf2.sections.forEach(s=>s.modules.forEach(x=>{namen[x.id]=x.title;}));
+const name=m=>'Modul '+m+(namen['M'+m]?': '+namen['M'+m]:'');
+if(!window.KV_DATA){chat.textContent='⚠️ LF2_Klausurtrainer_Daten.js fehlt.';return;}
+const {TERMS,MC,PH}=window.KV_DATA;
+const UI={
+ hallo:{de:'Hallo! Ich bin Kim. Such dir ein Modul aus.',vi:'Xin chào! Mình là Kim. Hãy chọn một bài.',ar:'مرحبًا! أنا كيم. اختر وحدة.'},
+ weiter:{de:'Verstanden 👍',vi:'Đã hiểu',ar:'فهمت'},
+ richtig:{de:'Richtig! ✅',vi:'Đúng rồi!',ar:'صحيح!'},
+ falsch:{de:'Noch nicht. Richtig ist:',vi:'Chưa đúng. Đáp án đúng là:',ar:'ليس بعد. الإجابة الصحيحة:'},
+ nochmal:{de:'Diese Fragen üben wir jetzt noch einmal.',vi:'Bây giờ mình luyện lại các câu này.',ar:'سنتدرّب على هذه الأسئلة مرة أخرى.'},
+ fertig:{de:'Geschafft! Zeig diesen Bildschirm deiner Lehrerin.',vi:'Xong rồi! Hãy cho cô giáo xem màn hình này.',ar:'أحسنت! أرِ هذه الشاشة لمعلمتك.'}
+};
+let lang='de',lauf=0;
+const modul=parseInt(new URLSearchParams(location.search).get('m'),10);
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+/* Text auf Deutsch, darunter die gewählte Sprache */
+function fill(box,t,vor){
+ box.append((vor||'')+t.de);
+ if(lang!=='de'&&t[lang]){const s=el('span','tr',t[lang]);s.lang=lang;if(lang==='ar')s.dir='rtl';box.append(s);}
+}
+function zeig(e){chat.append(e);e.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function blase(t,cls,vor){
+ const b=el('div','b '+(cls||''));fill(b,t,vor);
+ if('speechSynthesis' in window&&cls!=='ich'){
+  const l=el('button','lesen','🔊');l.setAttribute('aria-label','Vorlesen');
+  l.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.de);u.lang='de-DE';u.rate=.85;speechSynthesis.speak(u);};
+  b.append(l);
+ }
+ zeig(b);
+}
+function frage(optionen){
+ return new Promise(res=>{
+  const w=el('div','wahl');
+  optionen.forEach((t,i)=>{const k=el('button');fill(k,t);k.onclick=()=>{w.remove();blase(t,'ich');res(i);};w.append(k);});
+  zeig(w);
+ });
+}
+const pause=()=>new Promise(r=>setTimeout(r,450));
+const balken=p=>{document.querySelector('#bar i').style.width=p+'%';};
+
+async function quiz(q){
+ const reihe=mix(q.o.map((_,i)=>i));
+ blase(q.q,'',(q.ic||'❓')+' ');
+ const wahl=reihe[await frage(reihe.map(i=>q.o[i]))];
+ await pause();
+ const ok=wahl===q.r;
+ if(ok)blase(UI.richtig,'ok');else{blase(UI.falsch,'no');blase(q.o[q.r],'no');}
+ if(q.e){await pause();blase(q.e,'','💡 ');}
+ return ok;
+}
+
+async function start(m){
+ const nr=++lauf;
+ chat.replaceChildren();balken(0);
+ document.getElementById('titel').textContent=name(m);
+ history.replaceState(null,'','?m='+m);
+ const infos=TERMS.filter(t=>t.m===m), fragen=mix(MC.filter(q=>q.m===m)).slice(0,6);
+ PH.filter(p=>p.m===m).forEach(p=>infos.push({ic:'🗣️',t:{de:'So klingt das',vi:'Ví dụ',ar:'مثال'},d:p.ex}));
+ /* Häppchen: abwechselnd erklären und fragen */
+ const schritte=[];
+ for(let i=0;i<Math.max(infos.length,fragen.length);i++){if(infos[i])schritte.push({info:infos[i]});if(fragen[i])schritte.push({q:fragen[i]});}
+ let punkte=0,fertig=0;const offen=[];
+ for(const s of schritte){
+  if(s.info){
+   blase(s.info.t,'',s.info.ic+' ');await pause();blase(s.info.d);
+   await frage([UI.weiter]);
+  }else{
+   if(await quiz(s.q))punkte++;else offen.push(s.q);
+  }
+  if(nr!==lauf)return;
+  balken(++fertig/schritte.length*100);await pause();
+ }
+ if(offen.length){
+  blase(UI.nochmal,'','🔁 ');
+  while(offen.length){await pause();const q=offen.shift();if(!await quiz(q))offen.push(q);}
+ }
+ await pause();
+ blase(UI.fertig,'ok','🎉 ');
+ const z=punkte+' von '+fragen.length+' beim ersten Versuch richtig · '+new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+ blase({de:'Modul '+m+': '+z},'ok');
+ const w=el('div','wahl'),k=el('button','', '⬅️ Anderes Modul');k.onclick=menue;w.append(k);zeig(w);
+}
+
+function menue(){
+ lauf++;
+ chat.replaceChildren();balken(0);document.getElementById('titel').textContent='Lernen wie im Chat';
+ const s=el('div','sprachen');
+ [['de','Deutsch'],['vi','+ Tiếng Việt'],['ar','+ العربية']].forEach(([c,n])=>{
+  const k=el('button','',n);k.setAttribute('aria-pressed',c===lang);k.onclick=()=>{lang=c;menue();};s.append(k);
+ });
+ chat.append(s);blase(UI.hallo,'','👋 ');
+ const l=el('div','liste');
+ [...new Set(MC.map(q=>q.m))].sort((a,b)=>a-b).forEach(m=>{
+  const k=el('button','',name(m));if(m===modul)k.setAttribute('aria-pressed','true');k.onclick=()=>start(m);l.append(k);
+ });
+ chat.append(l);
+ window.scrollTo(0,0);
+}
+menue();
+})();
+</script>
+<script src="qr_button.js"></script>
+</body>
+</html>
