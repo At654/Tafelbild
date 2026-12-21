@@ -1,7 +1,14 @@
 /* Zeugnispunkte und Note je Lernfeld – gemeinsam genutzt von Punktekonto/index.html (Schüler) und Lehreransicht/punktekonto.html.
-   Gewichtung: Klausuren 50 %, Fachgespräch 20 %, Lerneinsatz (alles übrige) 30 %. Note nach dem Schlüssel unten. */
+   Gewichtung bisher: Klausuren 50 %, Fachgespräch 20 %, Lerneinsatz (alles übrige) 30 %.
+   Neue Regel (V26/1 ab LF5, V26/2 ab LF3): 40 % / 20 % / 40 %, je Modul 4 × 5 Punkte, Arbeitshaltung 50. Note nach dem Schlüssel unten. */
 (function(g){
   var GEW={klausur:50,fg:20,le:30};
+  var GEW_NEU={klausur:40,fg:20,le:40};
+  var NEU_AB={'V26/1':5,'V26/2':3};                    /* neue Regel ab diesem Lernfeld */
+  var MODULE={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10};
+  function neu(klasse,lf){var m=String(lf).match(/^LF(\d+)$/);return !!(m&&NEU_AB[klasse]&&Number(m[1])>=NEU_AB[klasse]);}
+  function gewVon(klasse,lf){return neu(klasse,lf)?GEW_NEU:GEW;}
+  function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*20+50:(LE_MAX[lf]||170);}
   var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
   var KL_FEST={LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */
   var LE_MAX={LF2:200};                                /* Lerneinsatz (Teil I) laut Papier-Punktekonto, sonst 170 P */
@@ -19,10 +26,31 @@
     for(var k in sp)p+=Math.min(SPIEL_JE_MODUL,sp[k]);
     return p;
   }
+  var MODUL_RE=/(?:^|[^A-Za-z0-9])(?:Modul|M|C)[ _]?(\d+)(?![0-9])/;
+  var BEREICH={arbeitsblatt:'ab',selbsttest:'st',aufgabe:'an',situation:'an',praesentation:'an',spiel:'sp'};
+  /* neue Regel: je Modul Arbeitsblatt+Arbeitsheft, Selbsttest, Anwenden (anteilig auf 5) und Spiele (höchstens 5); Arbeitshaltung höchstens 20 + 30 */
+  function leSummeNeu(liste){
+    var p=0,ah=0,b={};
+    function mx(e){return Number(e.max_punkte!=null?e.max_punkte:e.max)||0;}
+    liste.forEach(function(e){
+      var w=Number(e.punkte)||0;
+      if(e.kategorie==='arbeitshaltung'){
+        var teil=/anwesen|pünktlich/i.test(e.titel)?20:30;
+        ah+=mx(e)>0?Math.min(1,w/mx(e))*teil:Math.min(teil,w);return;
+      }
+      var m=String(e.titel||'').match(MODUL_RE),a=BEREICH[e.kategorie];
+      if(!m||!a){p+=w;return;}
+      var x=b[m[1]+a]||(b[m[1]+a]={a:a,p:0,m:0,ohne:false});
+      x.p+=w;x.m+=mx(e);if(!(mx(e)>0))x.ohne=true;
+    });
+    for(var k in b){var x=b[k];p+=(x.a==='sp'||x.ohne)?Math.min(5,x.p):Math.min(1,x.p/x.m)*5;}
+    return p+Math.min(50,ah);
+  }
   /* einst: {LF6:2,...} (Einstellungen der Klasse) */
   function klausurAnzahl(lf,einst){if(KL_FEST[lf])return KL_FEST[lf];var n=einst&&Number(einst[lf]);return n===2?2:1;}
   /* entries: Einträge einer Person (alle Lernfelder); max = max_punkte oder max */
-  function berechne(entries,lf,n){
+  function berechne(entries,lf,n,klasse){
+    var gew=gewVon(klasse,lf);
     var en=entries.filter(function(e){return lfVon(e.titel)===lf;}),kp=[];
     function mx(e){return e.max_punkte!=null?Number(e.max_punkte):(e.max!=null?Number(e.max):0);}
     for(var i=1;i<=n;i++){var k=en.filter(function(e){return e.kategorie==='klausur'&&e.titel===lf+' · Klausur '+i;})[0];
@@ -31,15 +59,15 @@
     var klP=da.length?da.reduce(function(a,b){return a+b;},0)/da.length:null,klVoll=da.length===n;
     var fgp=0,fgm=0;en.forEach(function(e){if(e.kategorie==='fachgespraech'){fgp+=Number(e.punkte);fgm+=mx(e);}});
     var fgP=fgm>0?Math.min(100,fgp/fgm*100):null;
-    var max=LE_MAX[lf]||170,lep=0,lan=0;
-    var lel=en.filter(function(e){return e.kategorie!=='klausur'&&e.kategorie!=='fachgespraech';});lep=leSumme(lel);lan=lel.length;
+    var max=leMax(klasse,lf),lep=0,lan=0;
+    var lel=en.filter(function(e){return e.kategorie!=='klausur'&&e.kategorie!=='fachgespraech';});lep=neu(klasse,lf)?leSummeNeu(lel):leSumme(lel);lan=lel.length;
     var leP=lan?Math.min(100,lep/max*100):null;
     var sw=0,sg=0;
-    if(klP!==null){sw+=GEW.klausur;sg+=GEW.klausur*klP;}
-    if(fgP!==null){sw+=GEW.fg;sg+=GEW.fg*fgP;}
-    if(leP!==null){sw+=GEW.le;sg+=GEW.le*leP;}
+    if(klP!==null){sw+=gew.klausur;sg+=gew.klausur*klP;}
+    if(fgP!==null){sw+=gew.fg;sg+=gew.fg*fgP;}
+    if(leP!==null){sw+=gew.le;sg+=gew.le*leP;}
     var ges=sw?r1(sg/sw):null;
-    return {kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
+    return {gew:gew,neu:neu(klasse,lf),kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
   }
-  g.PKNote={SPIEL_JE_MODUL:SPIEL_JE_MODUL,leSumme:leSumme,GEW:GEW,NOTEN:NOTEN,KL_FEST:KL_FEST,LE_MAX:LE_MAX,noteVon:noteVon,lfVon:lfVon,r1:r1,klausurAnzahl:klausurAnzahl,berechne:berechne};
+  g.PKNote={neu:neu,gewVon:gewVon,leMax:leMax,SPIEL_JE_MODUL:SPIEL_JE_MODUL,leSumme:leSumme,GEW:GEW,NOTEN:NOTEN,KL_FEST:KL_FEST,LE_MAX:LE_MAX,noteVon:noteVon,lfVon:lfVon,r1:r1,klausurAnzahl:klausurAnzahl,berechne:berechne};
 })(window);
