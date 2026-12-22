@@ -1,5 +1,10 @@
-"""Zeichen der drei Varianten (vereinfacht selbst gezeichnet, viewBox 100x100).
+"""Zeichen der vier Varianten (ISO 7010 und Pflegesymbole original, Rest vereinfacht gezeichnet, viewBox 100x100).
 Je Zeichen: (Name, SVG, Bedeutung, Namen [VI,PT,AR,ES,UK], Bedeutungen [VI,PT,AR,ES,UK])."""
+
+import base64, pathlib
+def original(name,x=0,w=100):
+    d=base64.b64encode((pathlib.Path(__file__).parent/"originale"/(name+".svg")).read_bytes()).decode()
+    return f'<image x="{x}" y="{x}" width="{w}" height="{w}" href="data:image/svg+xml;base64,{d}"/>'
 
 def text(x,y,s,size,fill="#000",extra=""):
     return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" {extra}>{s}</text>'
@@ -145,4 +150,33 @@ C=[
 ]
 C[8]=("Vorsichtig tragen",)+C[8][1:]
 
-VARIANTEN=[("umwelt","Umwelt und Siegel",A),("sicherheit","Sicherheit im Lager",B),("pflege","Pflege und Verpackung",C)]
+# ---------- Originalzeichen einsetzen ----------
+def neu(z,bilder): 
+    for i,b in bilder.items(): z[i]=(z[i][0],b)+z[i][2:]
+neu(B,{i:original(n) for i,n in enumerate(["p002","p022","w001","w011","w014","m009","m008","e001","f001"])})
+neu(C,{i:kachel(f,original(n,8,84)) for i,(n,f) in enumerate([("wash-30","#bfe1ff"),("bleach","#e6d6ff"),("iron-low","#ffd0b0"),("tumble-dry-low","#fff0a0"),("dry-clean-pce","#c8f0c0")])})
+
+# ---------- D: Rettungszeichen ----------
+def rettung(name,code,satz,namen,saetze): return (name,original(code),satz,namen,saetze)
+D=[
+rettung("Erste Hilfe","e003","Hier gibt es Erste Hilfe (Verbandkasten).",["Sơ cứu","Primeiros socorros","الإسعافات الأولية","Primeros auxilios","Перша допомога"],
+ ["Ở đây có đồ sơ cứu.","Aqui há primeiros socorros.","هنا توجد الإسعافات الأولية.","Aquí hay primeros auxilios.","Тут є перша допомога."]),
+rettung("Notausgang","e001","Hier geht es nach draußen.",["Lối thoát hiểm","Saída de emergência","مخرج الطوارئ","Salida de emergencia","Аварійний вихід"],
+ ["Lối ra ngoài khi khẩn cấp.","Saída para o exterior.","من هنا الخروج.","Por aquí se sale.","Тут вихід назовні."]),
+rettung("Sammelstelle","e007","Hier treffen sich alle nach der Räumung.",["Điểm tập trung","Ponto de encontro","نقطة التجمع","Punto de reunión","Місце збору"],
+ ["Mọi người tập trung ở đây sau khi sơ tán.","Todos se juntam aqui depois da evacuação.","يتجمع الجميع هنا بعد الإخلاء.","Aquí se reúnen todos tras la evacuación.","Тут усі збираються після евакуації."]),
+rettung("Notruftelefon","e004","Telefon für den Notruf.",["Điện thoại khẩn cấp","Telefone de emergência","هاتف الطوارئ","Teléfono de emergencia","Аварійний телефон"],
+ ["Điện thoại để gọi cấp cứu.","Telefone para pedir socorro.","هاتف لطلب النجدة.","Teléfono para pedir ayuda.","Телефон для екстреного виклику."]),
+rettung("Defibrillator (AED)","e010","Gerät bei Herzstillstand.",["Máy khử rung tim","Desfibrilhador","جهاز إزالة الرجفان","Desfibrilador","Дефібрилятор"],
+ ["Máy dùng khi tim ngừng đập.","Aparelho para paragem cardíaca.","جهاز لحالة توقف القلب.","Aparato para una parada cardíaca.","Прилад при зупинці серця."]),
+rettung("Augenspüleinrichtung","e011","Hier die Augen ausspülen.",["Chỗ rửa mắt","Lava-olhos","غسول العين","Lavaojos","Пристрій для промивання очей"],
+ ["Rửa mắt ở đây.","Lavar os olhos aqui.","اغسل عينيك هنا.","Aquí se lavan los ojos.","Тут промивають очі."]),
+rettung("Notdusche","e012","Dusche, wenn Gefahrstoffe auf der Haut sind.",["Vòi tắm khẩn cấp","Chuveiro de emergência","دش الطوارئ","Ducha de emergencia","Аварійний душ"],
+ ["Tắm ngay khi hóa chất dính lên da.","Duche se houver químicos na pele.","استحم إذا وصلت مواد خطرة إلى الجلد.","Ducha si hay productos químicos en la piel.","Душ, якщо на шкірі небезпечні речовини."]),
+rettung("Krankentrage","e013","Hier liegt eine Trage für Verletzte.",["Cáng cứu thương","Maca","نقالة","Camilla","Ноші"],
+ ["Có cáng cho người bị thương.","Há uma maca para feridos.","هنا نقالة للمصابين.","Aquí hay una camilla para heridos.","Тут ноші для поранених."]),
+rettung("Arzt","e009","Hier gibt es ärztliche Hilfe.",["Bác sĩ","Médico","طبيب","Médico","Лікар"],
+ ["Ở đây có bác sĩ giúp.","Aqui há ajuda médica.","هنا توجد مساعدة طبية.","Aquí hay ayuda médica.","Тут є лікарська допомога."]),
+]
+
+VARIANTEN=[("umwelt","Umwelt und Siegel",A),("sicherheit","Sicherheit im Lager",B),("pflege","Pflege und Verpackung",C),("rettung","Rettungszeichen",D)]

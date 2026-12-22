@@ -69,7 +69,7 @@ function info(v,vorne){$('info').innerHTML=(vorne||'')+(v?'<b>'+esc(Z[v-1].n)+fr
 
 function zeichne(){
   const m=st.m;
-  $('vars').innerHTML=ALLE.map((v,i)=>'<button data-var="'+i+'"'+(i===st.v?' class="on"':'')+'>'+'ABC'[i]+' · '+v.titel+'</button>').join('');
+  $('vars').innerHTML=ALLE.map((v,i)=>'<button data-var="'+i+'"'+(i===st.v?' class="on"':'')+'>'+'ABCD'[i]+' · '+v.titel+'</button>').join('');
   document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===st.s));
   $('spiel').hidden=m===2;$('stufen').hidden=m===2;$('mem').hidden=$('membar').hidden=m!==2;
