@@ -1,7 +1,7 @@
-// LF 2 in Ruhe lernen – installierbar und ohne Internet nutzbar
-const V="lf2ruhe-v1";
+// LF 2 für Lukas – installierbar und ohne Internet nutzbar
+const V="lf2ruhe-v2";
 self.window=self;importScripts("LF2_In_Ruhe_Audio.js");
-const CORE=["LF2_In_Ruhe_lernen.html","LF2_In_Ruhe_Daten.js","LF2_In_Ruhe_Audio.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","../../ipad_touch.css","../../punkte_konto.js"];
+const CORE=["LF2_In_Ruhe_lernen.html","LF2_In_Ruhe_Daten.js","LF2_In_Ruhe_Audio.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","../../ipad_touch.css"];
 const TON=Object.values(self.INRUHE_AUDIO).map(k=>"audio/"+k+".mp3");
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>c.addAll(TON).catch(()=>{}))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("lf2ruhe-")&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
