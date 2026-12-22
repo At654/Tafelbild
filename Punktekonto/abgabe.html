@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Arbeit hochladen</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hochladen">
+<meta name="theme-color" content="#13275a">
+<link rel="apple-touch-icon" href="abgabe-icon-180.png">
+<link rel="manifest" href="abgabe.webmanifest">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#f7f8fb}
@@ -28,25 +34,51 @@ input,select{width:100%;font:inherit;padding:12px;border:1px solid #9aa6c4;borde
 .zeile{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #d6dcea;padding:8px 0}
 .zeile small{display:block;color:#5b6478}
 a{color:#2a5bd7;font-weight:700}
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.wahl label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;min-height:110px;padding:12px;border:2px dashed #13275a;border-radius:14px;background:#eef2fc;color:#13275a;text-align:center;cursor:pointer}
+.wahl label b{font-size:40px;line-height:1}
+.wahl input{position:absolute;width:1px;height:1px;opacity:0}
+.wahl label:focus-within{outline:3px solid #2a5bd7}
+#vor figure{position:relative;margin:0}
+#vor img{width:130px;height:130px}
+#vor button{position:absolute;top:-8px;right:-8px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#b3261e;color:#fff;font:700 20px system-ui,sans-serif;cursor:pointer}
+#tipp{background:#fff7d6;border-color:#d9a400}
+.zwei{display:grid;gap:0 14px}
+@media (min-width:600px){ body{font-size:20px} .felder{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} .btn{font-size:21px;padding:18px} }
+@media (min-width:900px){ main{max-width:1100px} .zwei{grid-template-columns:3fr 2fr;align-items:start} }
+header{padding-top:max(12px,env(safe-area-inset-top))}
+main{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 </style>
+<link rel="stylesheet" href="../ipad_touch.css">
 </head>
 <body>
 <header><h1 id="t0"></h1><div id="sp"></div></header>
 <main>
+  <div class="karte" id="tipp" hidden></div>
+  <div class="zwei">
   <form class="karte" id="f">
     <label for="code" id="t1"></label><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <label for="lf" id="t2"></label><select id="lf"></select>
-    <label for="mod" id="t3"></label><select id="mod"></select>
+    <div class="felder">
+      <div><label for="lf" id="t2"></label><select id="lf"></select></div>
+      <div><label for="mod" id="t3"></label><select id="mod"></select></div>
+    </div>
     <label for="art" id="t4"></label><select id="art"><option value="arbeitsblatt"></option><option value="arbeitsheft"></option></select>
-    <label for="bild" id="t5"></label><input id="bild" type="file" accept="image/*" multiple>
+    <label id="t5"></label>
+    <div class="wahl">
+      <label><b aria-hidden="true">📷</b><span id="kam"></span><input class="bild" id="kamera" type="file" accept="image/*" capture="environment"></label>
+      <label><b aria-hidden="true">🖼️</b><span id="gal"></span><input class="bild" id="galerie" type="file" accept="image/*" multiple></label>
+    </div>
     <p class="hinweis" id="t6"></p>
     <div id="vor"></div>
     <button class="btn" type="submit" id="senden"></button>
     <div id="msg" role="status"></div>
     <p id="loes" hidden><a id="loesa" target="_blank" rel="noopener"></a></p>
   </form>
-  <div class="karte"><b id="t7"></b><div id="liste" class="hinweis"></div></div>
-  <p><a href="index.html" id="t8"></a></p>
+  <div>
+    <div class="karte"><b id="t7"></b><div id="liste" class="hinweis"></div></div>
+    <p><a href="index.html" id="t8"></a></p>
+  </div>
+  </div>
 </main>
 <script>
 (function(){
@@ -54,17 +86,17 @@ a{color:#2a5bd7;font-weight:700}
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 var MODULE={LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10};
-var K=['titel','code','lf','mod','art','foto','fotoh','abgaben','zurueck','ab','ah','senden','warten','pruefen','offen','bewertet','nochmal','punkte','keinfoto','keincode','code_f','vorh','voll','netz','loes','leer'];
+var K=['titel','code','lf','mod','art','foto','fotoh','abgaben','zurueck','ab','ah','senden','warten','pruefen','offen','bewertet','nochmal','punkte','keinfoto','keincode','code_f','vorh','voll','netz','loes','leer','kam','gal','home'];
 var TX={
-de:['Arbeit hochladen','Dein Code','Lernfeld','Modul','Was lädst du hoch?','Fotos oder Screenshots (höchstens 6)','Fotografiere gerade und hell. Kein Name auf dem Foto!','Meine Abgaben','Zu meinem Punktekonto','Arbeitsblatt','Arbeitsheft-Seiten','Abgeben','Wird gesendet …','Wird geprüft … Bitte warten.','Abgegeben. Deine Lehrerin prüft es.','Geschafft!','Bitte noch einmal','Punkte','Bitte zuerst ein Foto wählen.','Bitte deinen Code eingeben.','Code nicht gefunden.','Das hast du schon abgegeben.','Du hast zu viele offene Abgaben. Frag deine Lehrerin.','Keine Verbindung. Versuche es noch einmal.','Musterlösung ansehen','Noch nichts abgegeben.'],
-en:['Upload your work','Your code','Learning field','Module','What are you uploading?','Photos or screenshots (6 at most)','Take straight, bright photos. No name on the photo!','My uploads','To my points account','Worksheet','Workbook pages','Submit','Sending …','Checking … please wait.','Submitted. Your teacher will check it.','Done!','Please try again','points','Please choose a photo first.','Please enter your code.','Code not found.','You have already submitted this.','Too many open uploads. Ask your teacher.','No connection. Please try again.','See model solution','Nothing submitted yet.'],
-ar:['ارفع عملك','رمزك','مجال التعلّم','الوحدة','ماذا سترفع؟','صور أو لقطات شاشة (6 كحد أقصى)','صوّر بشكل مستقيم ومضيء. لا تكتب اسمك في الصورة!','ما رفعته','إلى رصيد نقاطي','ورقة العمل','صفحات دفتر التمارين','إرسال','جارٍ الإرسال …','جارٍ الفحص … انتظر من فضلك.','تم الإرسال. ستفحصه معلّمتك.','أحسنت!','حاول مرة أخرى','نقاط','اختر صورة أولًا.','أدخل رمزك.','لم يتم العثور على الرمز.','لقد أرسلت هذا من قبل.','لديك إرسالات كثيرة مفتوحة. اسأل معلّمتك.','لا يوجد اتصال. حاول مرة أخرى.','عرض الحل النموذجي','لم ترسل شيئًا بعد.'],
-vi:['Tải bài lên','Mã của bạn','Lĩnh vực học tập','Mô-đun','Bạn tải gì lên?','Ảnh chụp hoặc ảnh màn hình (tối đa 6)','Chụp thẳng và đủ sáng. Không để tên trên ảnh!','Bài đã nộp','Đến tài khoản điểm','Phiếu bài tập','Trang sách bài tập','Nộp','Đang gửi …','Đang chấm … vui lòng chờ.','Đã nộp. Cô giáo sẽ kiểm tra.','Xong rồi!','Hãy làm lại','điểm','Hãy chọn ảnh trước.','Hãy nhập mã của bạn.','Không tìm thấy mã.','Bạn đã nộp bài này rồi.','Quá nhiều bài chưa chấm. Hãy hỏi cô giáo.','Không có kết nối. Hãy thử lại.','Xem đáp án mẫu','Chưa nộp gì.'],
-pt:['Enviar trabalho','O teu código','Área de aprendizagem','Módulo','O que vais enviar?','Fotos ou capturas de ecrã (no máximo 6)','Fotografa direito e com luz. Sem nome na foto!','Os meus envios','Para a minha conta de pontos','Ficha de trabalho','Páginas do caderno de exercícios','Enviar','A enviar …','A verificar … aguarda.','Enviado. A tua professora vai verificar.','Conseguiste!','Tenta outra vez','pontos','Escolhe primeiro uma foto.','Escreve o teu código.','Código não encontrado.','Já enviaste isto.','Demasiados envios em aberto. Pergunta à tua professora.','Sem ligação. Tenta outra vez.','Ver a solução','Ainda não enviaste nada.'],
-es:['Subir trabajo','Tu código','Área de aprendizaje','Módulo','¿Qué vas a subir?','Fotos o capturas de pantalla (máximo 6)','Haz las fotos rectas y con luz. ¡Sin nombre en la foto!','Mis entregas','A mi cuenta de puntos','Ficha de trabajo','Páginas del cuaderno de ejercicios','Entregar','Enviando …','Corrigiendo … espera, por favor.','Entregado. Tu profesora lo revisará.','¡Conseguido!','Inténtalo otra vez','puntos','Elige primero una foto.','Escribe tu código.','Código no encontrado.','Ya has entregado esto.','Demasiadas entregas pendientes. Pregunta a tu profesora.','Sin conexión. Inténtalo de nuevo.','Ver la solución','Todavía no has entregado nada.'],
-uk:['Завантажити роботу','Твій код','Навчальне поле','Модуль','Що ти завантажуєш?','Фото або знімки екрана (не більше 6)','Фотографуй рівно та при світлі. Без імені на фото!','Мої роботи','До мого рахунку балів','Робочий аркуш','Сторінки робочого зошита','Здати','Надсилання …','Перевірка … зачекай.','Здано. Вчителька перевірить.','Готово!','Спробуй ще раз','балів','Спочатку вибери фото.','Введи свій код.','Код не знайдено.','Ти вже це здав(ла).','Забагато неперевірених робіт. Запитай вчительку.','Немає з’єднання. Спробуй ще раз.','Переглянути зразок розв’язку','Ще нічого не здано.'],
-ru:['Загрузить работу','Твой код','Учебное поле','Модуль','Что ты загружаешь?','Фото или снимки экрана (не больше 6)','Фотографируй ровно и при свете. Без имени на фото!','Мои работы','К моему счёту баллов','Рабочий лист','Страницы рабочей тетради','Сдать','Отправка …','Проверка … подожди.','Сдано. Учительница проверит.','Готово!','Попробуй ещё раз','баллов','Сначала выбери фото.','Введи свой код.','Код не найден.','Ты уже это сдал(а).','Слишком много непроверенных работ. Спроси учительницу.','Нет соединения. Попробуй ещё раз.','Посмотреть образец решения','Пока ничего не сдано.'],
-tr:['Çalışmanı yükle','Kodun','Öğrenme alanı','Modül','Ne yüklüyorsun?','Fotoğraf veya ekran görüntüsü (en fazla 6)','Düz ve aydınlık çek. Fotoğrafta ad olmasın!','Yüklemelerim','Puan hesabıma','Çalışma kâğıdı','Alıştırma kitabı sayfaları','Teslim et','Gönderiliyor …','Kontrol ediliyor … lütfen bekle.','Teslim edildi. Öğretmenin kontrol edecek.','Başardın!','Lütfen tekrar dene','puan','Önce bir fotoğraf seç.','Kodunu yaz.','Kod bulunamadı.','Bunu zaten teslim ettin.','Çok fazla açık teslim var. Öğretmenine sor.','Bağlantı yok. Tekrar dene.','Örnek çözümü gör','Henüz bir şey yüklemedin.']
+de:['Arbeit hochladen','Dein Code','Lernfeld','Modul','Was lädst du hoch?','Fotos oder Screenshots (höchstens 6)','Fotografiere gerade und hell. Kein Name auf dem Foto!','Meine Abgaben','Zu meinem Punktekonto','Arbeitsblatt','Arbeitsheft-Seiten','Abgeben','Wird gesendet …','Wird geprüft … Bitte warten.','Abgegeben. Deine Lehrerin prüft es.','Geschafft!','Bitte noch einmal','Punkte','Bitte zuerst ein Foto wählen.','Bitte deinen Code eingeben.','Code nicht gefunden.','Das hast du schon abgegeben.','Du hast zu viele offene Abgaben. Frag deine Lehrerin.','Keine Verbindung. Versuche es noch einmal.','Musterlösung ansehen','Noch nichts abgegeben.','Foto machen','Screenshot oder Bild wählen','Als Symbol aufs iPad: in Safari auf „Teilen“ (Quadrat mit Pfeil) tippen, dann „Zum Home-Bildschirm“.'],
+en:['Upload your work','Your code','Learning field','Module','What are you uploading?','Photos or screenshots (6 at most)','Take straight, bright photos. No name on the photo!','My uploads','To my points account','Worksheet','Workbook pages','Submit','Sending …','Checking … please wait.','Submitted. Your teacher will check it.','Done!','Please try again','points','Please choose a photo first.','Please enter your code.','Code not found.','You have already submitted this.','Too many open uploads. Ask your teacher.','No connection. Please try again.','See model solution','Nothing submitted yet.','Take a photo','Choose screenshot or picture','Add an icon to your iPad: in Safari tap “Share” (square with arrow), then “Add to Home Screen”.'],
+ar:['ارفع عملك','رمزك','مجال التعلّم','الوحدة','ماذا سترفع؟','صور أو لقطات شاشة (6 كحد أقصى)','صوّر بشكل مستقيم ومضيء. لا تكتب اسمك في الصورة!','ما رفعته','إلى رصيد نقاطي','ورقة العمل','صفحات دفتر التمارين','إرسال','جارٍ الإرسال …','جارٍ الفحص … انتظر من فضلك.','تم الإرسال. ستفحصه معلّمتك.','أحسنت!','حاول مرة أخرى','نقاط','اختر صورة أولًا.','أدخل رمزك.','لم يتم العثور على الرمز.','لقد أرسلت هذا من قبل.','لديك إرسالات كثيرة مفتوحة. اسأل معلّمتك.','لا يوجد اتصال. حاول مرة أخرى.','عرض الحل النموذجي','لم ترسل شيئًا بعد.','التقط صورة','اختر لقطة شاشة أو صورة','لإضافة أيقونة على الآيباد: في Safari اضغط «مشاركة» (مربع مع سهم)، ثم «إضافة إلى الشاشة الرئيسية».'],
+vi:['Tải bài lên','Mã của bạn','Lĩnh vực học tập','Mô-đun','Bạn tải gì lên?','Ảnh chụp hoặc ảnh màn hình (tối đa 6)','Chụp thẳng và đủ sáng. Không để tên trên ảnh!','Bài đã nộp','Đến tài khoản điểm','Phiếu bài tập','Trang sách bài tập','Nộp','Đang gửi …','Đang chấm … vui lòng chờ.','Đã nộp. Cô giáo sẽ kiểm tra.','Xong rồi!','Hãy làm lại','điểm','Hãy chọn ảnh trước.','Hãy nhập mã của bạn.','Không tìm thấy mã.','Bạn đã nộp bài này rồi.','Quá nhiều bài chưa chấm. Hãy hỏi cô giáo.','Không có kết nối. Hãy thử lại.','Xem đáp án mẫu','Chưa nộp gì.','Chụp ảnh','Chọn ảnh màn hình hoặc ảnh','Thêm biểu tượng vào iPad: trong Safari chạm “Chia sẻ” (hình vuông có mũi tên), rồi “Thêm vào MH chính”.'],
+pt:['Enviar trabalho','O teu código','Área de aprendizagem','Módulo','O que vais enviar?','Fotos ou capturas de ecrã (no máximo 6)','Fotografa direito e com luz. Sem nome na foto!','Os meus envios','Para a minha conta de pontos','Ficha de trabalho','Páginas do caderno de exercícios','Enviar','A enviar …','A verificar … aguarda.','Enviado. A tua professora vai verificar.','Conseguiste!','Tenta outra vez','pontos','Escolhe primeiro uma foto.','Escreve o teu código.','Código não encontrado.','Já enviaste isto.','Demasiados envios em aberto. Pergunta à tua professora.','Sem ligação. Tenta outra vez.','Ver a solução','Ainda não enviaste nada.','Tirar foto','Escolher captura ou imagem','Ícone no iPad: no Safari toca em “Partilhar” (quadrado com seta) e depois em “Adicionar ao ecrã principal”.'],
+es:['Subir trabajo','Tu código','Área de aprendizaje','Módulo','¿Qué vas a subir?','Fotos o capturas de pantalla (máximo 6)','Haz las fotos rectas y con luz. ¡Sin nombre en la foto!','Mis entregas','A mi cuenta de puntos','Ficha de trabajo','Páginas del cuaderno de ejercicios','Entregar','Enviando …','Corrigiendo … espera, por favor.','Entregado. Tu profesora lo revisará.','¡Conseguido!','Inténtalo otra vez','puntos','Elige primero una foto.','Escribe tu código.','Código no encontrado.','Ya has entregado esto.','Demasiadas entregas pendientes. Pregunta a tu profesora.','Sin conexión. Inténtalo de nuevo.','Ver la solución','Todavía no has entregado nada.','Hacer foto','Elegir captura o imagen','Icono en el iPad: en Safari toca «Compartir» (cuadrado con flecha) y luego «Añadir a pantalla de inicio».'],
+uk:['Завантажити роботу','Твій код','Навчальне поле','Модуль','Що ти завантажуєш?','Фото або знімки екрана (не більше 6)','Фотографуй рівно та при світлі. Без імені на фото!','Мої роботи','До мого рахунку балів','Робочий аркуш','Сторінки робочого зошита','Здати','Надсилання …','Перевірка … зачекай.','Здано. Вчителька перевірить.','Готово!','Спробуй ще раз','балів','Спочатку вибери фото.','Введи свій код.','Код не знайдено.','Ти вже це здав(ла).','Забагато неперевірених робіт. Запитай вчительку.','Немає з’єднання. Спробуй ще раз.','Переглянути зразок розв’язку','Ще нічого не здано.','Зробити фото','Вибрати знімок екрана або фото','Значок на iPad: у Safari натисни «Поділитися» (квадрат зі стрілкою), потім «На початковий екран».'],
+ru:['Загрузить работу','Твой код','Учебное поле','Модуль','Что ты загружаешь?','Фото или снимки экрана (не больше 6)','Фотографируй ровно и при свете. Без имени на фото!','Мои работы','К моему счёту баллов','Рабочий лист','Страницы рабочей тетради','Сдать','Отправка …','Проверка … подожди.','Сдано. Учительница проверит.','Готово!','Попробуй ещё раз','баллов','Сначала выбери фото.','Введи свой код.','Код не найден.','Ты уже это сдал(а).','Слишком много непроверенных работ. Спроси учительницу.','Нет соединения. Попробуй ещё раз.','Посмотреть образец решения','Пока ничего не сдано.','Сделать фото','Выбрать снимок экрана или фото','Значок на iPad: в Safari нажми «Поделиться» (квадрат со стрелкой), затем «На экран Домой».'],
+tr:['Çalışmanı yükle','Kodun','Öğrenme alanı','Modül','Ne yüklüyorsun?','Fotoğraf veya ekran görüntüsü (en fazla 6)','Düz ve aydınlık çek. Fotoğrafta ad olmasın!','Yüklemelerim','Puan hesabıma','Çalışma kâğıdı','Alıştırma kitabı sayfaları','Teslim et','Gönderiliyor …','Kontrol ediliyor … lütfen bekle.','Teslim edildi. Öğretmenin kontrol edecek.','Başardın!','Lütfen tekrar dene','puan','Önce bir fotoğraf seç.','Kodunu yaz.','Kod bulunamadı.','Bunu zaten teslim ettin.','Çok fazla açık teslim var. Öğretmenine sor.','Bağlantı yok. Tekrar dene.','Örnek çözümü gör','Henüz bir şey yüklemedin.','Fotoğraf çek','Ekran görüntüsü veya resim seç','iPad’e simge: Safari’de “Paylaş”a (oklu kare) dokun, sonra “Ana Ekrana Ekle”.']
 };
 var $=function(i){return document.getElementById(i);};
 var lang='de',bilder=[],laedt=false;
@@ -81,6 +113,11 @@ function texte(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.title=t('titel');
   ['titel','code','lf','mod','art','foto','fotoh','abgaben','zurueck'].forEach(function(k,i){$('t'+i).textContent=t(k);});
+  $('kam').textContent=t('kam');$('gal').textContent=t('gal');
+  /* Tipp nur auf iPad/iPhone und nicht, wenn die Seite schon als Symbol geöffnet ist */
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var symbol=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  $('tipp').textContent='📲 '+t('home');$('tipp').hidden=!ios||symbol;
   $('art').options[0].textContent=t('ab')+' (max. 3)';$('art').options[1].textContent=t('ah')+' (max. 2)';
   $('senden').textContent=t('senden');$('loesa').textContent=t('loes');
   $('sp').innerHTML=Object.keys(TX).map(function(l){return '<button type="button" data-l="'+l+'" aria-pressed="'+(l===lang)+'">'+l.toUpperCase()+'</button>';}).join('');
@@ -126,13 +163,22 @@ $('sp').addEventListener('click',function(e){
 $('lf').innerHTML=Object.keys(MODULE).map(function(l){return '<option>'+l+'</option>';}).join('');
 $('lf').onchange=module;
 $('code').onchange=liste;
-$('bild').onchange=function(){
-  bilder=[];$('vor').innerHTML='';meld('');$('loes').hidden=true;laedt=true;
-  Promise.all(Array.prototype.slice.call(this.files,0,6).map(klein)).then(function(r){
-    bilder=r;laedt=false;
-    $('vor').innerHTML=r.map(function(d){return '<img alt="" src="data:image/jpeg;base64,'+d+'">';}).join('');
-  }).catch(function(){laedt=false;meld(t('keinfoto'),'err');});
-};
+/* Fotos sammeln: jedes neue Foto kommt dazu (höchstens 6), mit × wieder entfernen */
+function vorschau(){
+  $('vor').innerHTML=bilder.map(function(d,i){return '<figure><img alt="" src="data:image/jpeg;base64,'+d+'"><button type="button" data-weg="'+i+'" aria-label="×">×</button></figure>';}).join('');
+}
+$('vor').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-weg]');if(!b||laedt)return;
+  bilder.splice(Number(b.dataset.weg),1);vorschau();
+});
+Array.prototype.forEach.call(document.querySelectorAll('input.bild'),function(el){
+  el.onchange=function(){
+    var dateien=Array.prototype.slice.call(el.files,0,6-bilder.length);
+    meld('');$('loes').hidden=true;laedt=true;
+    Promise.all(dateien.map(klein)).then(function(r){bilder=bilder.concat(r).slice(0,6);laedt=false;el.value='';vorschau();})
+      .catch(function(){laedt=false;el.value='';meld(t('keinfoto'),'err');});
+  };
+});
 $('f').addEventListener('submit',function(ev){
   ev.preventDefault();
   if(laedt)return;
@@ -141,7 +187,7 @@ $('f').addEventListener('submit',function(ev){
   if(!bilder.length){meld(t('keinfoto'),'err');return;}
   btn.disabled=true;$('loes').hidden=true;meld(t('warten'));
   function ende(txt,cls){btn.disabled=false;meld(txt,cls);liste();}
-  function fertig(){bilder=[];$('vor').innerHTML='';$('bild').value='';}
+  function fertig(){bilder=[];vorschau();}
   function offen(){fertig();ende(t('offen'),'ok');if(art==='arbeitsblatt')zeigeLoesung(lf,mod);}
   post('/rest/v1/rpc/pk_abgabe_senden',{p_code:c,p_lf:lf,p_modul:mod,p_art:art,p_bilder:bilder}).then(function(r){
     if(r.status==='code')return ende(t('code_f'),'err');
