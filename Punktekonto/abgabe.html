@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Arbeit hochladen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#f7f8fb}
+header{background:#13275a;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{margin:0;font-size:22px;flex:1;min-width:180px}
+#sp{display:flex;flex-wrap:wrap;gap:6px}
+#sp button{border:1px solid #fff6;background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:15px;font-weight:700;cursor:pointer;min-height:36px}
+#sp button[aria-pressed=true]{background:#fff;color:#13275a}
+main{max-width:720px;margin:0 auto;padding:16px}
+.karte{background:#fff;border:1px solid #d6dcea;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:12px;border:1px solid #9aa6c4;border-radius:10px;background:#fff}
+#code{font-size:26px;letter-spacing:.15em;text-transform:uppercase;text-align:center;font-weight:800}
+.btn{width:100%;margin-top:14px;background:#13275a;color:#fff;border:0;border-radius:10px;padding:14px;font:700 18px system-ui,Arial,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.55}
+#vor{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#vor img{width:96px;height:96px;object-fit:cover;border:1px solid #d6dcea;border-radius:8px}
+.hinweis{color:#5b6478;font-size:15px;margin:6px 0 0}
+#msg{font-weight:700;margin-top:12px;white-space:pre-line}
+#msg.ok{color:#1b7a3a}#msg.err{color:#b3261e}#msg.warn{color:#8a5200}
+.zeile{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #d6dcea;padding:8px 0}
+.zeile small{display:block;color:#5b6478}
+a{color:#2a5bd7;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1 id="t0"></h1><div id="sp"></div></header>
+<main>
+  <form class="karte" id="f">
+    <label for="code" id="t1"></label><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <label for="lf" id="t2"></label><select id="lf"></select>
+    <label for="mod" id="t3"></label><select id="mod"></select>
+    <label for="art" id="t4"></label><select id="art"><option value="arbeitsblatt"></option><option value="arbeitsheft"></option></select>
+    <label for="bild" id="t5"></label><input id="bild" type="file" accept="image/*" multiple>
+    <p class="hinweis" id="t6"></p>
+    <div id="vor"></div>
+    <button class="btn" type="submit" id="senden"></button>
+    <div id="msg" role="status"></div>
+    <p id="loes" hidden><a id="loesa" target="_blank" rel="noopener"></a></p>
+  </form>
+  <div class="karte"><b id="t7"></b><div id="liste" class="hinweis"></div></div>
+  <p><a href="index.html" id="t8"></a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
+var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+var MODULE={LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10};
+var K=['titel','code','lf','mod','art','foto','fotoh','abgaben','zurueck','ab','ah','senden','warten','pruefen','offen','bewertet','nochmal','punkte','keinfoto','keincode','code_f','vorh','voll','netz','loes','leer'];
+var TX={
+de:['Arbeit hochladen','Dein Code','Lernfeld','Modul','Was lädst du hoch?','Fotos oder Screenshots (höchstens 6)','Fotografiere gerade und hell. Kein Name auf dem Foto!','Meine Abgaben','Zu meinem Punktekonto','Arbeitsblatt','Arbeitsheft-Seiten','Abgeben','Wird gesendet …','Wird geprüft … Bitte warten.','Abgegeben. Deine Lehrerin prüft es.','Geschafft!','Bitte noch einmal','Punkte','Bitte zuerst ein Foto wählen.','Bitte deinen Code eingeben.','Code nicht gefunden.','Das hast du schon abgegeben.','Du hast zu viele offene Abgaben. Frag deine Lehrerin.','Keine Verbindung. Versuche es noch einmal.','Musterlösung ansehen','Noch nichts abgegeben.'],
+en:['Upload your work','Your code','Learning field','Module','What are you uploading?','Photos or screenshots (6 at most)','Take straight, bright photos. No name on the photo!','My uploads','To my points account','Worksheet','Workbook pages','Submit','Sending …','Checking … please wait.','Submitted. Your teacher will check it.','Done!','Please try again','points','Please choose a photo first.','Please enter your code.','Code not found.','You have already submitted this.','Too many open uploads. Ask your teacher.','No connection. Please try again.','See model solution','Nothing submitted yet.'],
+ar:['ارفع عملك','رمزك','مجال التعلّم','الوحدة','ماذا سترفع؟','صور أو لقطات شاشة (6 كحد أقصى)','صوّر بشكل مستقيم ومضيء. لا تكتب اسمك في الصورة!','ما رفعته','إلى رصيد نقاطي','ورقة العمل','صفحات دفتر التمارين','إرسال','جارٍ الإرسال …','جارٍ الفحص … انتظر من فضلك.','تم الإرسال. ستفحصه معلّمتك.','أحسنت!','حاول مرة أخرى','نقاط','اختر صورة أولًا.','أدخل رمزك.','لم يتم العثور على الرمز.','لقد أرسلت هذا من قبل.','لديك إرسالات كثيرة مفتوحة. اسأل معلّمتك.','لا يوجد اتصال. حاول مرة أخرى.','عرض الحل النموذجي','لم ترسل شيئًا بعد.'],
+vi:['Tải bài lên','Mã của bạn','Lĩnh vực học tập','Mô-đun','Bạn tải gì lên?','Ảnh chụp hoặc ảnh màn hình (tối đa 6)','Chụp thẳng và đủ sáng. Không để tên trên ảnh!','Bài đã nộp','Đến tài khoản điểm','Phiếu bài tập','Trang sách bài tập','Nộp','Đang gửi …','Đang chấm … vui lòng chờ.','Đã nộp. Cô giáo sẽ kiểm tra.','Xong rồi!','Hãy làm lại','điểm','Hãy chọn ảnh trước.','Hãy nhập mã của bạn.','Không tìm thấy mã.','Bạn đã nộp bài này rồi.','Quá nhiều bài chưa chấm. Hãy hỏi cô giáo.','Không có kết nối. Hãy thử lại.','Xem đáp án mẫu','Chưa nộp gì.'],
+pt:['Enviar trabalho','O teu código','Área de aprendizagem','Módulo','O que vais enviar?','Fotos ou capturas de ecrã (no máximo 6)','Fotografa direito e com luz. Sem nome na foto!','Os meus envios','Para a minha conta de pontos','Ficha de trabalho','Páginas do caderno de exercícios','Enviar','A enviar …','A verificar … aguarda.','Enviado. A tua professora vai verificar.','Conseguiste!','Tenta outra vez','pontos','Escolhe primeiro uma foto.','Escreve o teu código.','Código não encontrado.','Já enviaste isto.','Demasiados envios em aberto. Pergunta à tua professora.','Sem ligação. Tenta outra vez.','Ver a solução','Ainda não enviaste nada.'],
+es:['Subir trabajo','Tu código','Área de aprendizaje','Módulo','¿Qué vas a subir?','Fotos o capturas de pantalla (máximo 6)','Haz las fotos rectas y con luz. ¡Sin nombre en la foto!','Mis entregas','A mi cuenta de puntos','Ficha de trabajo','Páginas del cuaderno de ejercicios','Entregar','Enviando …','Corrigiendo … espera, por favor.','Entregado. Tu profesora lo revisará.','¡Conseguido!','Inténtalo otra vez','puntos','Elige primero una foto.','Escribe tu código.','Código no encontrado.','Ya has entregado esto.','Demasiadas entregas pendientes. Pregunta a tu profesora.','Sin conexión. Inténtalo de nuevo.','Ver la solución','Todavía no has entregado nada.'],
+uk:['Завантажити роботу','Твій код','Навчальне поле','Модуль','Що ти завантажуєш?','Фото або знімки екрана (не більше 6)','Фотографуй рівно та при світлі. Без імені на фото!','Мої роботи','До мого рахунку балів','Робочий аркуш','Сторінки робочого зошита','Здати','Надсилання …','Перевірка … зачекай.','Здано. Вчителька перевірить.','Готово!','Спробуй ще раз','балів','Спочатку вибери фото.','Введи свій код.','Код не знайдено.','Ти вже це здав(ла).','Забагато неперевірених робіт. Запитай вчительку.','Немає з’єднання. Спробуй ще раз.','Переглянути зразок розв’язку','Ще нічого не здано.'],
+ru:['Загрузить работу','Твой код','Учебное поле','Модуль','Что ты загружаешь?','Фото или снимки экрана (не больше 6)','Фотографируй ровно и при свете. Без имени на фото!','Мои работы','К моему счёту баллов','Рабочий лист','Страницы рабочей тетради','Сдать','Отправка …','Проверка … подожди.','Сдано. Учительница проверит.','Готово!','Попробуй ещё раз','баллов','Сначала выбери фото.','Введи свой код.','Код не найден.','Ты уже это сдал(а).','Слишком много непроверенных работ. Спроси учительницу.','Нет соединения. Попробуй ещё раз.','Посмотреть образец решения','Пока ничего не сдано.'],
+tr:['Çalışmanı yükle','Kodun','Öğrenme alanı','Modül','Ne yüklüyorsun?','Fotoğraf veya ekran görüntüsü (en fazla 6)','Düz ve aydınlık çek. Fotoğrafta ad olmasın!','Yüklemelerim','Puan hesabıma','Çalışma kâğıdı','Alıştırma kitabı sayfaları','Teslim et','Gönderiliyor …','Kontrol ediliyor … lütfen bekle.','Teslim edildi. Öğretmenin kontrol edecek.','Başardın!','Lütfen tekrar dene','puan','Önce bir fotoğraf seç.','Kodunu yaz.','Kod bulunamadı.','Bunu zaten teslim ettin.','Çok fazla açık teslim var. Öğretmenine sor.','Bağlantı yok. Tekrar dene.','Örnek çözümü gör','Henüz bir şey yüklemedin.']
+};
+var $=function(i){return document.getElementById(i);};
+var lang='de',bilder=[],laedt=false;
+try{var sl=localStorage.getItem('pkLang');if(sl&&TX[sl])lang=sl;var gc=localStorage.getItem('pkCode');if(gc)$('code').value=gc;}catch(e){}
+function t(k){return TX[lang][K.indexOf(k)];}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function code(){return $('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function meld(txt,cls){$('msg').textContent=txt;$('msg').className=cls||'';}
+function post(pfad,body){
+  return fetch(SB_URL+pfad,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+}
+function texte(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title=t('titel');
+  ['titel','code','lf','mod','art','foto','fotoh','abgaben','zurueck'].forEach(function(k,i){$('t'+i).textContent=t(k);});
+  $('art').options[0].textContent=t('ab')+' (max. 3)';$('art').options[1].textContent=t('ah')+' (max. 2)';
+  $('senden').textContent=t('senden');$('loesa').textContent=t('loes');
+  $('sp').innerHTML=Object.keys(TX).map(function(l){return '<button type="button" data-l="'+l+'" aria-pressed="'+(l===lang)+'">'+l.toUpperCase()+'</button>';}).join('');
+}
+function module(){
+  var n=MODULE[$('lf').value],h='';for(var i=1;i<=n;i++)h+='<option>'+i+'</option>';$('mod').innerHTML=h;
+}
+/* Foto verkleinern: längste Seite 1600 px, JPEG; Ergebnis ist reines Base64 */
+function klein(datei){
+  return new Promise(function(ok,nein){
+    var url=URL.createObjectURL(datei),img=new Image();
+    img.onload=function(){
+      var guete=0.75,seite=1600,daten;
+      do{
+        var f=Math.min(1,seite/Math.max(img.width,img.height)),c=document.createElement('canvas');
+        c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);
+        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+        daten=c.toDataURL('image/jpeg',guete).split(',')[1];seite-=250;guete-=0.05;
+      }while(daten.length>850000&&seite>600);
+      URL.revokeObjectURL(url);ok(daten);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);nein(new Error('bild'));};
+    img.src=url;
+  });
+}
+function liste(){
+  var c=code();if(!c){$('liste').textContent=t('leer');return;}
+  post('/rest/v1/rpc/pk_abgabe_liste',{p_code:c}).then(function(l){
+    $('liste').innerHTML=l.length?l.map(function(a){
+      var stand=a.status==='bewertet'?'✅ '+String(a.punkte).replace('.',',')+' '+esc(t('punkte')):a.status==='nochmal'?'↩ '+esc(t('nochmal')):'⏳';
+      return '<div class="zeile"><span>'+esc(a.lf)+' M'+esc(a.modul)+' · '+esc(t(a.art==='arbeitsheft'?'ah':'ab'))+(a.hinweis?'<small>'+esc(a.hinweis)+'</small>':'')+'</span><b>'+stand+'</b></div>';
+    }).join(''):esc(t('leer'));
+  }).catch(function(){$('liste').textContent=t('netz');});
+}
+function zeigeLoesung(lf,mod){
+  $('loesa').href='../'+lf+'_M_'+mod+'_Loesungen.pdf';$('loes').hidden=false;
+}
+$('sp').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-l]');if(!b)return;
+  lang=b.dataset.l;try{localStorage.setItem('pkLang',lang);}catch(x){}
+  texte();meld('');liste();
+});
+$('lf').innerHTML=Object.keys(MODULE).map(function(l){return '<option>'+l+'</option>';}).join('');
+$('lf').onchange=module;
+$('code').onchange=liste;
+$('bild').onchange=function(){
+  bilder=[];$('vor').innerHTML='';meld('');$('loes').hidden=true;laedt=true;
+  Promise.all(Array.prototype.slice.call(this.files,0,6).map(klein)).then(function(r){
+    bilder=r;laedt=false;
+    $('vor').innerHTML=r.map(function(d){return '<img alt="" src="data:image/jpeg;base64,'+d+'">';}).join('');
+  }).catch(function(){laedt=false;meld(t('keinfoto'),'err');});
+};
+$('f').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(laedt)return;
+  var c=code(),lf=$('lf').value,mod=Number($('mod').value),art=$('art').value,btn=$('senden');
+  if(!c){meld(t('keincode'),'err');return;}
+  if(!bilder.length){meld(t('keinfoto'),'err');return;}
+  btn.disabled=true;$('loes').hidden=true;meld(t('warten'));
+  function ende(txt,cls){btn.disabled=false;meld(txt,cls);liste();}
+  function fertig(){bilder=[];$('vor').innerHTML='';$('bild').value='';}
+  function offen(){fertig();ende(t('offen'),'ok');if(art==='arbeitsblatt')zeigeLoesung(lf,mod);}
+  post('/rest/v1/rpc/pk_abgabe_senden',{p_code:c,p_lf:lf,p_modul:mod,p_art:art,p_bilder:bilder}).then(function(r){
+    if(r.status==='code')return ende(t('code_f'),'err');
+    if(r.status==='vorhanden')return ende(t('vorh'),'warn');
+    if(r.status==='voll')return ende(t('voll'),'warn');
+    if(r.status!=='ok')return ende(t('netz'),'err');
+    try{localStorage.setItem('pkCode',c);}catch(e){}
+    if(!r.ki)return offen();
+    meld(t('pruefen'));
+    return post('/functions/v1/ab-pruefen',{code:c,id:r.id,lang:lang}).then(function(k){
+      if(k.status==='bewertet'){fertig();ende(t('bewertet')+' '+String(k.punkte).replace('.',',')+' / '+k.max+' '+t('punkte')+'\n'+(k.hinweis||''),'ok');zeigeLoesung(lf,mod);}
+      else if(k.status==='nochmal'){fertig();ende(t('nochmal')+'\n'+(k.hinweis||''),'warn');}
+      else offen();
+    }).catch(offen);   /* KI nicht erreichbar: Abgabe bleibt für die Lehrerin gespeichert */
+  }).catch(function(){ende(t('netz'),'err');});
+});
+texte();module();liste();
+})();
+</script>
+</body>
+</html>
