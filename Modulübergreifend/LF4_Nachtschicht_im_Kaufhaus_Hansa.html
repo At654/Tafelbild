@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="../punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8"><script src="../tafel_aus.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nachtschicht im Kaufhaus Hansa · LF 4</title>
@@ -1708,9 +1709,9 @@ function tafelApp(){
       Music.tempo(T.open&&r<=60);}},500);
 
   function joinUrl(){const extra=LOCAL?"&bc=1":"";
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+extra;
     if(T.url){const u=T.url.trim();return u+(u.includes("?")?"&":"?")+"s="+T.code+extra;}
-    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+extra;return "";}
+    if(LOCAL)return location.href.split("?")[0]+"?s="+T.code+(window.PKK?PKK.q():"")+extra;return "";}
   window.QR_URL=joinUrl; /* QR-Knopf (qr_button.js) zeigt den Beitritts-Link fürs Handy */
   function drawQR(canvas,text){if(!canvas)return;
     const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -1886,7 +1887,7 @@ function phoneApp(){
       wire(P);$("bJ").onclick=()=>{const n=clean($("nk").value,20);if(!n)return;me.nick=n;store(KEY,me);hello();lastKey="";render();};return;}
     if(!S||!m){P.innerHTML=top+`<p>Verbinde mit der Tafel …</p>`;wire(P);return;}
     if(S.ph===0){P.innerHTML=top+`<h2>${h(me.nick)}</h2><div class="box">${tr(UI.wait)}</div><div class="box" style="margin-top:10px">${tr(UI.rule)}</div>`;wire(P);return;}
-    if(S.ph>=2){P.innerHTML=top+`<h2>${h(me.nick)}</h2><div class="box" style="text-align:center"><div style="font-family:var(--display);font-size:2.6rem;font-weight:800">${wd("platz")} ${rk+1}</div><div class="score">${m[1]} ${wd("punkte")} · ${doneCount(m[2])} / ${ST.length} ${wd("raeume")}${m[3]?` · ${wd("entk")}`:""}</div></div><div class="box" style="margin-top:10px">${tr(UI.time)}</div>`;wire(P);return;}
+    if(S.ph>=2){setTimeout(function(){window.PKK&&PKK.zeige(P,Array.from(m[2]).reduce(function(a,c,i){return a+(i%3<2?(c==="2"?1:c==="3"?0.5:0):0)},0),ST.length*2)},60);P.innerHTML=top+`<h2>${h(me.nick)}</h2><div class="box" style="text-align:center"><div style="font-family:var(--display);font-size:2.6rem;font-weight:800">${wd("platz")} ${rk+1}</div><div class="score">${m[1]} ${wd("punkte")} · ${doneCount(m[2])} / ${ST.length} ${wd("raeume")}${m[3]?` · ${wd("entk")}`:""}</div></div><div class="box" style="margin-top:10px">${tr(UI.time)}</div>`;wire(P);return;}
     const stop=!S.open?`<div class="fb mid">${tr(S.rem>0?UI.pause:UI.time)}</div>`:"";
     const clock=S.open?`<div class="row" style="justify-content:space-between"><span class="muted">${doneCount(m[2])} / ${ST.length} ${wd("raeume")}</span><b id="prc" style="font-family:var(--display);font-size:1.3rem"></b></div>`:"";
     if(cur<0){P.innerHTML=top+clock+stop+`${doneCount(m[2])===ST.length?`<div class="fb ok">${tr(UI.all)}</div>`:`<p>${tr(UI.map,"b")}</p>`}<div id="note" class="muted"></div>

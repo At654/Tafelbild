@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Der Inventur-Krimi</title>
@@ -70,8 +71,8 @@ function zahl(s){s=String(s||"").replace(/[\s€%]/g,"");if(!s)return NaN;if(s.i
 const eq=(a,b,t)=>!isNaN(a)&&Math.abs(a-b)<=(t||0.01);
 let schritt=0,fallen=0;const NAMEN=["Fall","Hinweis 1","Hinweis 2","Hinweis 3","Hinweis 4","Täter"];
 function kopf(){$("schritte").innerHTML=NAMEN.map((n,i)=>'<span class="schritt'+(i===schritt?' jetzt':i<schritt?' fertig':'')+'">'+n+'</span>').join("");$("fallen").textContent=fallen+(fallen===1?" Falle":" Fallen")+" erwischt";}
-function falle(t){fallen++;kopf();$("rueck").innerHTML='<div class="falle"><b>Falle!</b> '+t+'</div>';}
-function weiter(t,next){$("rueck").innerHTML='<div class="gut"><b>Richtig.</b> '+t+'</div><button class="btn gelb" id="go">Weiter</button>';$("go").onclick=()=>{schritt=next;zeige();};$("go").focus();}
+function falle(t){if(window.PKK&&!/^Wähle/.test(t))PKK.urteil("s"+schritt,0);fallen++;kopf();$("rueck").innerHTML='<div class="falle"><b>Falle!</b> '+t+'</div>';}
+function weiter(t,next){window.PKK&&PKK.urteil("s"+schritt,1);$("rueck").innerHTML='<div class="gut"><b>Richtig.</b> '+t+'</div><button class="btn gelb" id="go">Weiter</button>';$("go").onclick=()=>{schritt=next;zeige();};$("go").focus();}
 const ST=[
  ()=>`<div class="nr">AKTE „MÖWE DELUXE“ · 20. JANUAR</div><h2>Schon wieder fehlen Socken</h2>
   <p>Nach der Inventurnacht hat Frau Petersen die teure Sorte <b>„Möwe Deluxe“</b> (Bezugspreis 7,50 €) noch einmal nachzählen lassen. Das Ergebnis passt nicht zum WWS. Malte schwört, er war es nicht. Dr. Korn will Zahlen sehen.</p>
@@ -127,7 +128,7 @@ const PRUEF={
   if(wahl!==2){const t={0:"Die Kamera zeigt nichts – und genau 6 Paar fehlen im Karton.",1:"Die Kasse hat 36 Verkäufe richtig gebucht.",3:"Socke ist unschuldig. Wie immer.",4:"Malte hat nichts gestohlen – aber er hat etwas versäumt. Lies die Notiz auf dem Karton."};return falle(t[wahl]);}
   ende();}
 };
-function ende(){schritt=6;kopf();document.querySelectorAll(".schritt").forEach(s=>s.className="schritt fertig");
+function ende(){window.PKK&&(PKK.urteil("s5",1),PKK.fertig(5));schritt=6;kopf();document.querySelectorAll(".schritt").forEach(s=>s.className="schritt fertig");
   $("akte").innerHTML='<div class="nr">FALL GELÖST</div><h2>Der Tresor ist offen: 6 – 45 – 3</h2><p><b>Täter:</b> Strumpf &amp; Co. hat 18 statt 24 Paar geliefert. Weil Malte den Wareneingang nicht nachgezählt hat, stand das Soll um 6 Paar zu hoch. Ursache: Lieferant – und ein organisatorischer Mangel im Laden.</p>'+
    '<p><b>Was Frau Petersen jetzt tut:</b> Strumpf &amp; Co. reklamieren, den Sollbestand im WWS korrigieren und Malte zeigen, wie man den Wareneingang prüft.</p>'+
    '<div class="eing"><label for="nm">Namen der Ermittler (für den Nachweis)</label><input type="text" id="nm" style="width:260px"></div><p>Fallen erwischt: <b>'+fallen+'</b> · Datum: <b>'+new Date().toLocaleDateString("de-DE")+'</b></p>'+

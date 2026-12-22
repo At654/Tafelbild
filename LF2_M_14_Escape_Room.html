@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head>
+<script src="punkte_konto.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escape Room – Spielwarenhaus Sternschnuppe | LF 2 Modul 14: Der Kaufabschluss</title>
 <style>
@@ -327,6 +328,7 @@ function pruefen(){
     }else if(a.t==="match"){
       ok=a.rows.every(function(r,j){return document.querySelector('select[name="a'+k+'_'+j+'"]').value===r[1]});
     }
+    window.PKK&&PKK.urteil(offen+'_'+k,ok?1:0);
     box.classList.remove("ok","nein");box.classList.add(ok?"ok":"nein");
     if(!ok)alle=false;
   });
@@ -347,7 +349,7 @@ function pruefen(){
 /* Ende */
 var ENDEBEREITS=false,ENDESIEG=false;
 function ende(sieg){
-  if(vorbei&&!ENDEBEREITS)return; vorbei=true; clearInterval(timer); zu();
+  if(vorbei&&!ENDEBEREITS)return; vorbei=true;window.PKK&&PKK.fertig(DATA.stationen.reduce(function(n,s){return n+s.aufg.length},0)); clearInterval(timer); zu();
   var e=$("endk"),h;
   var gn=$("gn")?$("gn").value:"";
   if(sieg){

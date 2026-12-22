@@ -64,7 +64,7 @@ P['LF2_QR-Rallye.html'] = [
 def anwenden(f, paare):
     p = ROOT / f
     s = p.read_text(encoding='utf-8')
-    if 'PKK.urteil' in s or 'PKK.fertig' in s:
+    if any(k in s for k in ('PKK.urteil', 'PKK.fertig', 'PKK.zeige', 'PKK.melde')):
         return True
     for alt, neu in paare:
         if s.count(alt) != 1 and not (f in ALLE and 'note' in alt and s.count(alt)):

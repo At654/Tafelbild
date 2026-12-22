@@ -16,7 +16,7 @@
   var MAX=3;
 
   var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'')||'index';
-  if(datei==='index'){var teile=decodeURIComponent(location.pathname).split('/').filter(Boolean);datei=teile.slice(-2).join(' ').replace(/\.html?$/i,'')||'index';}
+  if(datei==='index'){var teile=decodeURIComponent(location.pathname).split('/').filter(Boolean);if(/^index\.html?$/i.test(teile[teile.length-1]||''))teile.pop();datei=teile.slice(-1)[0]||'index';}
   var params;try{params=new URLSearchParams(location.search);}catch(e){params={get:function(){return null;},has:function(){return false;}};}
   var urlToken=params.get('pk');
   var handy=['s','r','room','code','join'].some(function(k){return params.has(k);});
