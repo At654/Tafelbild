@@ -15,7 +15,9 @@
   var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'');
   var mAB=datei.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_M_(\d+)_Digitales_Arbeitsblatt/);
   var ART,TITEL,MAX;
-  if(mAB){var mx=AB[mAB[1]+'|'+mAB[2]];if(!mx)return;ART='arbeitsblatt';TITEL=mAB[1]+' M'+mAB[2]+' · Arbeitsblatt';MAX=mx;}
+  if(mAB){
+    /* ab LF3 gibt jedes digitale Arbeitsblatt 3 Punkte; LF1, LF2, WiSo, WPF wie im Papier-Punktekonto */
+    var nr=mAB[1].match(/^LF(\d+)$/),mx=nr&&+nr[1]>=3?3:AB[mAB[1]+'|'+mAB[2]];if(!mx)return;ART='arbeitsblatt';TITEL=mAB[1]+' M'+mAB[2]+' · Arbeitsblatt';MAX=mx;}
   else if(/Selbsttest|Einstieg|Arbeitsblatt/i.test(datei)){return;}
   else{
     /* Lernspiele: Schalter der Lehrkraft und Punkteschlüssel stecken in punkte_konto.js */
@@ -54,8 +56,11 @@
   /* Ergebnis lesen: liefert Anteil 0..1 oder null, solange kein Ergebnis da ist */
   function ergebnis(){
     var el=document.getElementById('resP'),res=document.getElementById('result');
+    if(!el){   /* LF5: #results.on .score · LF6: #result .score („12 von 40 Punkte“) */
+      el=document.querySelector('#results.on .score, #result .score');res=el;
+    }
     if(!el||!res||res.style.display==='none')return null;
-    var m=(el.textContent||'').match(/([\d.,]+)\s*\/\s*([\d.,]+)/);if(!m)return null;
+    var m=(el.textContent||'').match(/([\d.,]+)\s*(?:\/|von|of)\s*([\d.,]+)/i);if(!m)return null;
     var p=parseFloat(m[1].replace(',','.')),mx=parseFloat(m[2].replace(',','.'));
     return mx>0?Math.max(0,Math.min(1,p/mx)):null;
   }

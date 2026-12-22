@@ -28,9 +28,9 @@
   }
   var MODUL_RE=/(?:^|[^A-Za-z0-9])(?:Modul|M|C)[ _]?(\d+)(?![0-9])/;
   var BEREICH={arbeitsblatt:'ab',selbsttest:'st',spiel:'sp'};
-  /* neue Regel: je Modul Arbeitsblatt+Arbeitsheft, Selbsttest (anteilig auf 5) und Spiele (höchstens 5); beantragte Punkte (Aufgaben u. a.) zählen zusätzlich; Arbeitshaltung höchstens 20 + 30 */
+  /* neue Regel: je Modul Arbeitsblatt (3) + Arbeitsheft (2), Selbsttest (anteilig auf 5) und Spiele (höchstens 5); beantragte Punkte (Aufgaben u. a.) zählen zusätzlich; Arbeitshaltung höchstens 20 + 30 */
   function leSummeNeu(liste){
-    var p=0,ah=0,b={};
+    var p=0,ah=0,b={},ab={};
     function mx(e){return Number(e.max_punkte!=null?e.max_punkte:e.max)||0;}
     liste.forEach(function(e){
       var w=Number(e.punkte)||0;
@@ -39,11 +39,17 @@
         ah+=mx(e)>0?Math.min(1,w/mx(e))*teil:Math.min(teil,w);return;
       }
       var m=String(e.titel||'').match(MODUL_RE),a=BEREICH[e.kategorie];
+      if(m&&a==='ab'){   /* je Modul Arbeitsblatt 3 und Arbeitsheft 2 Punkte */
+        var blatt=/arbeitsblatt/i.test(e.titel),heft=/arbeitsheft/i.test(e.titel),teilmax=heft&&!blatt?2:blatt&&heft?5:3;
+        var y=ab[m[1]]||(ab[m[1]]={});
+        y[teilmax]=(y[teilmax]||0)+(mx(e)>0?Math.min(1,w/mx(e))*teilmax:w);return;
+      }
       if(!m||!a){p+=w;return;}
       var x=b[m[1]+a]||(b[m[1]+a]={a:a,p:0,m:0,ohne:false});
       x.p+=w;x.m+=mx(e);if(!(mx(e)>0))x.ohne=true;
     });
     for(var k in b){var x=b[k];p+=(x.a==='sp'||x.ohne)?Math.min(5,x.p):Math.min(1,x.p/x.m)*5;}
+    for(var mo in ab){var z=0;for(var t in ab[mo])z+=Math.min(Number(t),ab[mo][t]);p+=Math.min(5,z);}
     return p+Math.min(50,ah);
   }
   /* einst: {LF6:2,...} (Einstellungen der Klasse) */
