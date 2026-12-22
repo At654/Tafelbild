@@ -20,7 +20,7 @@ SYM=[
   ["Tránh ẩm ướt","Proteger da humidade","يحفظ من البلل","Proteger de la humedad","Берегти від вологи"]),
  ("Erste Hilfe",'<rect x="12" y="12" width="76" height="76" rx="6" fill="#555"/><path d="M40 22 H60 V40 H78 V60 H60 V78 H40 V60 H22 V40 H40 Z" fill="#fff"/>',"Rettungszeichen (grün): Hier gibt es Hilfe.",
   ["Sơ cứu","Primeiros socorros","إسعافات أولية","Primeros auxilios","Перша допомога"]),
- ("Rauchen verboten",f'<circle cx="50" cy="50" r="39" fill="none" stroke="#000" stroke-width="9"/><rect x="24" y="52" width="40" height="10" fill="#000"/><rect x="68" y="52" width="8" height="10" fill="#000"/><path d="M62 46 c-12 -8 10 -10 0 -22" {S}/><path d="M22 22 L78 78" stroke="#000" stroke-width="9"/>',"Verbotszeichen (rot).",
+ ("Rauchen verboten",f'<circle cx="50" cy="50" r="39" fill="none" stroke="#000" stroke-width="9"/><rect x="24" y="52" width="40" height="10" fill="#000"/><rect x="68" y="52" width="8" height="10" fill="#000"/><path d="M62 46 c-12 -8 10 -10 0 -22" {S}/><path d="M22 22 L78 78" stroke="#000" stroke-width="9"/>',"Verbotszeichen (rot): Hier nicht rauchen.",
   ["Cấm hút thuốc","Proibido fumar","ممنوع التدخين","Prohibido fumar","Палити заборонено"]),
  ("Warnung",'<path d="M50 8 L94 86 H6 Z" fill="#ccc" stroke="#000" stroke-width="8" stroke-linejoin="round"/><rect x="45" y="34" width="10" height="28" fill="#000"/><circle cx="50" cy="73" r="6"/>',"Warnzeichen (gelb): Achtung, Gefahr!",
   ["Cảnh báo","Aviso de perigo","تحذير","Advertencia","Попередження"]),
@@ -83,6 +83,7 @@ table.w{{border-collapse:collapse;width:100%;font-size:10pt;margin-top:4mm}} .w 
 {blatt("Zeichen-Sudoku – Stufe 2 (für Profis)",mittel)}
 <section><h1>Wortliste: Zeichen in meiner Sprache</h1><table class="w"><tr><th>Zeichen</th><th>Deutsch</th><th>Tiếng Việt</th><th>Português</th><th>العربية</th><th>Español</th><th>Українська</th></tr>{words}</table></section>
 <section><h1>Lösungen (für die Lehrkraft)</h1><h2>Stufe 1</h2>{grid(l1,"lsg",leicht)}<h2>Stufe 2</h2>{grid(l2,"lsg",mittel)}</section>'''
-with sync_playwright() as pw:
-    b=pw.chromium.launch(); pg=b.new_page(); pg.set_content(html)
-    pg.pdf(path="materials/klassenspiele/Symbole_Sudoku.pdf",format="A4",print_background=True,prefer_css_page_size=True); b.close()
+if __name__=="__main__":
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(); pg=b.new_page(); pg.set_content(html)
+        pg.pdf(path="materials/klassenspiele/Symbole_Sudoku.pdf",format="A4",print_background=True,prefer_css_page_size=True); b.close()
