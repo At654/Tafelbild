@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Der Jahres-Kassenbon</title>
@@ -98,11 +99,12 @@ document.querySelectorAll(".knoepfe .btn").forEach(b=>b.onclick=()=>{
   if(b.dataset.k===z.k){
     const d=document.createElement("div");d.className="zeile "+z.k;d.innerHTML="<span>"+(z.k==="e"?"+ ":z.k==="a"?"− ":"× ")+z.t+"</span><span>"+fmt(z.b)+"</span>";$("zeilen").appendChild(d);
     if(z.k==="e")E+=z.b;else if(z.k==="a")A+=z.b;becken();
-    $("rueck").innerHTML="<b style='color:var(--gruen)'>Richtig.</b> "+z.x;i++;document.querySelectorAll(".knoepfe .btn").forEach(x=>x.disabled=true);setTimeout(zeige,1700);
+    $("rueck").innerHTML="<b style='color:var(--gruen)'>Richtig.</b> "+z.x;window.PKK&&PKK.urteil("z"+i,versuche?0:1);i++;document.querySelectorAll(".knoepfe .btn").forEach(x=>x.disabled=true);setTimeout(zeige,1700);
   }else{fehler++;versuche++;b.disabled=true;$("fehler").textContent=fehler+(fehler===1?" Fehler":" Fehler");
     $("rueck").innerHTML="<b style='color:var(--rot)'>Nicht ganz.</b> "+(z.k==="n"?"Denk nach: Gehört dieses Geld dem Laden – oder muss es zurück?":z.k==="e"?"Kommt durch diese Zeile Wert in den Laden hinein?":"Wird hier etwas verbraucht oder bezahlt?");}
 });
 function ende(){
+  window.PKK&&PKK.fertig(ZEILEN.length);
   $("aktuell").hidden=true;const e=$("ende");e.hidden=false;
   e.innerHTML='<h2>Das Jahr ist abgerechnet: '+(E>A?'Gewinn':'Verlust')+' '+fmt(Math.abs(E-A))+'</h2>'+
   '<div class="tabwrap"><table><thead><tr><th>S · Aufwendungen</th><th class="r">€</th><th>H · Erträge</th><th class="r">€</th></tr></thead><tbody>'+

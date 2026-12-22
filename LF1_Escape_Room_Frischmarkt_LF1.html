@@ -1,4 +1,5 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ipad_touch.css">
+<!doctype html><html lang="de"><head>
+<script src="punkte_konto.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ipad_touch.css">
 </head><body><title>Escape Room Frischmarkt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -559,7 +560,7 @@ function render(){
   if(view==="start") app.innerHTML = vStart();
   else if(view==="game") app.innerHTML = vPlan() + vStation() + vFootLinks();
   else if(view==="vault") app.innerHTML = vPlan() + vVault() + vFootLinks();
-  else if(view==="result") app.innerHTML = vResult();
+  else if(view==="result"){ app.innerHTML = vResult(); window.PKK&&PKK.fertig(STATIONS.reduce((n,s)=>n+(s.parts||[]).reduce((m,p)=>m+p.items.length,0),0)); }
   else if(view==="quizsetup") app.innerHTML = vQuizSetup();
   else if(view==="quiz") app.innerHTML = vQuiz();
   else if(view==="pin") app.innerHTML = vPin();
@@ -816,7 +817,7 @@ app.addEventListener("click", ev=>{
   else if(act==="check"){
     const st = STATIONS[S.current], ans = S.answers[st.id]||{};
     let right=0,total=0;
-    st.parts.forEach((p,pi)=>p.items.forEach((it,ii)=>{ total++; if(ans[`p${pi}i${ii}`]===it.a) right++; }));
+    st.parts.forEach((p,pi)=>p.items.forEach((it,ii)=>{ total++; window.PKK&&PKK.urteil(st.id+':'+pi+':'+ii,ans[`p${pi}i${ii}`]===it.a?1:0); if(ans[`p${pi}i${ii}`]===it.a) right++; }));
     if(right===total){ if(!S.solved.includes(st.id)) S.solved.push(st.id); lockMsg[st.id]=""; save(); render(); document.getElementById("station")?.scrollIntoView({behavior:"smooth"}); }
     else{
       S.attempts[st.id]=(S.attempts[st.id]||0)+1; save();

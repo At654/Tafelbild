@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="de"><head>
+<script src="punkte_konto.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escape Room LF 3 – Kassensturz</title>
 <style>
 :root{--blau:#1F4E79;--hell:#EAF1F8;--rosa:#E5B8B7;--gruen:#2E6B45;--rot:#C00000;--grau:#F2F2F2}
@@ -56,12 +57,12 @@ function zu(){document.getElementById('station').style.display='none';window.scr
 function tipp(i){const e=document.getElementById('tipp'+i);if(e.style.display!=='block'){e.style.display='block';strafe+=120;tipps++}}
 function pruefe(i){const s=ST[i];let ok=0;s.f.forEach((q,j)=>{let a;if(q[1]){const r=document.querySelector('input[name="r'+i+'_'+j+'"]:checked');a=r?parseInt(r.value):-1}
  else{a=parseFloat((document.getElementById('n'+i+'_'+j).value||'').replace(',','.'))}
- const r=(a===q[2]);document.getElementById('q'+i+'_'+j).className='q '+(r?'ok':'bad');if(r)ok++});
+ const r=(a===q[2]);window.PKK&&PKK.urteil(i+'_'+j,r?1:0);document.getElementById('q'+i+'_'+j).className='q '+(r?'ok':'bad');if(r)ok++});
  const m=document.getElementById('msg'+i);
  if(ok===s.f.length){gel[i]=true;m.innerHTML='✅ Alles richtig! Eure Ziffer für den Tresor: <span style="font-size:28px;color:#2E6B45">'+s.z+'</span>';grid()}
  else{m.textContent=ok+' von '+s.f.length+' richtig. Die roten Aufgaben noch einmal prüfen – schaut in euren Unterlagen nach.'}}
 function oeffnen(){const c=document.getElementById('code').value.trim();const m=document.getElementById('tmsg');
- if(c==='371945'){fertig=true;const used=45*60-rest();document.getElementById('zeit').textContent=fmt(used)+' Min. (inkl. Tipps)';document.getElementById('ntipps').textContent=tipps;
+ if(c==='371945'){fertig=true;window.PKK&&PKK.fertig(ST.reduce(function(n,s){return n+s.f.length},0));const used=45*60-rest();document.getElementById('zeit').textContent=fmt(used)+' Min. (inkl. Tipps)';document.getElementById('ntipps').textContent=tipps;
   document.getElementById('ende').style.display='block';m.textContent='';document.getElementById('ende').scrollIntoView({behavior:'smooth'})}
  else{m.textContent='❌ Der Tresor bleibt zu. Prüft eure Ziffern!';strafe+=30}}
 grid();

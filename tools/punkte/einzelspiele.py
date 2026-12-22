@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Ältere Einzelspiele an punkte_konto.js anschließen (je Datei, idempotent)."""
+import einzelstuecke as E
+from escaperooms import solo
+
+def zeige(el, r, n):
+    return 'setTimeout(function(){window.PKK&&PKK.zeige(%s,%s,%s)},60);' % (el, r, n)
+
+P = {}
+P['LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse.html'] = [
+    ('$("#report").innerHTML=h;', 'ALTwindow.PKK&&PKK.zeige($("#report"),S.log.reduce(function(a,l){return a+(l.ok?(l.partial?0.5:1):0)},0),n);')]
+P['LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse_mehrsprachig.html'] = P['LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse.html']
+P['LF5_Einstieg_-_Werbe-Check.html'] = [('function end(skip){\n', 'ALT if(!skip)' + zeige('app', 'st.hits', '11') + '\n')]
+P['LF8_M_4_Einstieg_Jahres-Kassenbon.html'] = [
+    ('x;i++;document.querySelectorAll', 'x;window.PKK&&PKK.urteil("z"+i,versuche?0:1);i++;document.querySelectorAll'),
+    ('function ende(){\n', 'ALT  window.PKK&&PKK.fertig(ZEILEN.length);\n')]
+P['LF8_Abschlussspiel_-_Der_Inventur-Krimi.html'] = [
+    ('function falle(t){', 'ALTif(window.PKK&&!/^Wähle/.test(t))PKK.urteil("s"+schritt,0);'),
+    ('function weiter(t,next){', 'ALTwindow.PKK&&PKK.urteil("s"+schritt,1);'),
+    ('function ende(){schritt=6;', 'function ende(){window.PKK&&(PKK.urteil("s5",1),PKK.fertig(5));schritt=6;')]
+for f in ('Fachlager_Prozent_DS5_Escape-Room-1_Lagerleiter.html', 'Fachlager_Prozent_DS8_Escape-Room-2_Inventur-Krimi.html'):
+    P[f] = [('if(!isNaN(v)&&Math.abs(v-E.riddles[k].a)<0.006){', "window.PKK&&!isNaN(v)&&PKK.urteil('r'+k,Math.abs(v-E.riddles[k].a)<0.006?1:0);ALT"),
+            ('if(st.final){clearInterval(tmr);', 'ALTwindow.PKK&&PKK.fertig(E.riddles.length);')]
+P['LF2 Einstiegsspiel - Dein erster Verkauf.html'] = [
+    ('function end(){\n', 'ALT  ' + zeige('stage.querySelector(".end")', 'pts()', 'MAX') + '\n')]
+for f in ('LF1_M_8_Story_Kaufhaus_Seestern.html', 'LF4_M_2_Story_Das_Raetsel_von_Seestern.html'):
+    P[f] = [('function rEnd(m){\n', 'ALT ' + zeige('m', 'score', 'MAX') + '\n')]
+P['LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag.html'] = [
+    ('function auswertung(){\n', 'ALT  ' + zeige("document.getElementById('app')", 'S.points', 'S.maxPoints') + '\n')]
+for f in ('LF3_Modul_1-10_-_Festival-Kasse_Deichbeat.html', 'LF3_Modul_1-10_-_Festival-Kasse_Deichbeat_mehrsprachig.html'):
+    P[f] = [('function finishGame(){', 'window.PKK&&PKK.melde(function(){return S&&S.step==="final"?{r:S.pts,n:S.max,ende:true}:null});\nALT')]
+P['LF9_Modul_1-9_-_Sturm_ueber_dem_Hafenstore.html'] = [
+    ('function renderEnd(){\n', 'ALT  ' + zeige('app()', 'G.pts', 'G.max') + '\n')]
+P['WiSo1_Mythos-Check_Ausbildung.html'] = [
+    ('const NAVK={', 'window.PKK&&PKK.melde(function(){const v=Object.values(parts());return {r:v.reduce((a,x)=>a+x[0],0),n:v.reduce((a,x)=>a+x[1],0),ende:v.every(x=>x[2])};});\nALT')]
+
+if __name__ == '__main__':
+    n = 0
+    for f, v in P.items():
+        solo(f)
+        n += bool(E.anwenden(f, v))
+    print(n, 'von', len(P), 'angeschlossen')
