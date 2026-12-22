@@ -1,4 +1,4 @@
-"""Baut materials/klassenspiele/Symbole_Sudoku.pdf (Prüfungszeichen als 9x9-Bildersudoku, drei Varianten). Aufruf im Repo-Stamm."""
+"""Baut materials/klassenspiele/Symbole_Sudoku.pdf (Prüfungszeichen als 9x9-Bildersudoku, vier Varianten). Aufruf im Repo-Stamm."""
 import random
 from playwright.sync_api import sync_playwright
 from daten import VARIANTEN
@@ -31,14 +31,14 @@ def puzzle(seed,clues):
     return p,full
 
 
-SAETZE=[(puzzle(7+10*k,46),puzzle(12+10*k,34)) for k in range(3)]
+SAETZE=[(puzzle(7+10*k,46),puzzle(12+10*k,34)) for k in range(len(VARIANTEN))]
 def svg(z,n): return f'<svg viewBox="0 0 100 100">{z[n-1][1]}</svg>'
 def grid(z,g,cls="",given=None):
     cells="".join(f'<td class="{"g" if given and given[i] else ""}">{svg(z,n) if n else ""}</td>'+("</tr><tr>" if i%9==8 else "") for i,n in enumerate(g))
     cols='<colgroup><col span="3"></colgroup>'*3
     return f'<table class="s {cls}">{cols}<tbody><tr>{cells}</tr></tbody></table>'
 def seiten(k):
-    _,titel,z=VARIANTEN[k]; (leicht,l1),(mittel,l2)=SAETZE[k]; v="ABC"[k]
+    _,titel,z=VARIANTEN[k]; (leicht,l1),(mittel,l2)=SAETZE[k]; v="ABCD"[k]
     legend='<div class="leg">'+"".join(f'<div>{svg(z,i+1)}<span><b>{i+1} {e[0]}</b><br>{e[2]}</span></div>' for i,e in enumerate(z))+'</div>'
     def blatt(stufe,p): return f'''<section><p class="name">Name: ______________________ &nbsp; Klasse: ________</p><h1>Zeichen-Sudoku {v}: {titel} – {stufe}</h1>
 <p class="auf">In jeder <b>Reihe</b>, jeder <b>Spalte</b> und jedem <b>3 × 3 Feld</b> kommt jedes Zeichen genau <b>einmal</b> vor.<br>Du kannst das Zeichen malen <u>oder</u> seine Nummer schreiben.</p>{grid(z,p)}{legend}</section>'''
@@ -60,7 +60,7 @@ table.s{{border-collapse:collapse;border:3px solid #000;margin:0 auto}} .s colgr
 .leg div{{display:flex;gap:2mm;align-items:center;border:1px solid #999;padding:1.5mm}} .leg svg{{width:11mm;height:11mm;flex:none}}
 table.w{{border-collapse:collapse;width:100%;font-size:10pt;margin-top:4mm}} .w td,.w th{{border:1px solid #777;padding:2mm;text-align:center}} .w svg{{width:13mm;height:13mm}}
 </style>
-{''.join(seiten(k) for k in range(3))}'''
+{''.join(seiten(k) for k in range(len(VARIANTEN)))}'''
 if __name__=="__main__":
     with sync_playwright() as pw:
         b=pw.chromium.launch(); pg=b.new_page(); pg.set_content(html)
