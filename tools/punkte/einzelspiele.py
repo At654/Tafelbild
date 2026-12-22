@@ -34,6 +34,12 @@ P['LF9_Modul_1-9_-_Sturm_ueber_dem_Hafenstore.html'] = [
 P['WiSo1_Mythos-Check_Ausbildung.html'] = [
     ('const NAVK={', 'window.PKK&&PKK.melde(function(){const v=Object.values(parts());return {r:v.reduce((a,x)=>a+x[0],0),n:v.reduce((a,x)=>a+x[1],0),ende:v.every(x=>x[2])};});\nALT')]
 
+P['LF4_Modul_3_-_Das_goldene_Schaufenster.html'] = [('function rEnd(m){\n', 'ALT ' + zeige('m', 'score', 'MAX') + '\n')]
+P['LF5_-_Countdown_Hafenstrasse.html'] = [('$("#bShop").onclick = renderStart;', 'ALT\n  window.PKK&&PKK.zeige(screen,Math.max(0,Math.min(pts.total,max)),max);')]
+P['LF6_-_Das_Phantom_der_Geeste.html'] = [('function chapterEnd(){\n', 'ALT  setTimeout(function(){window.PKK&&PKK.zeige(view(),Math.max(0,Math.min(R.pts,R.max)),R.max)},60);\n')]
+P['materials/prüfungsvorbereitung/Mission-ZP/index.html'] = [('const already=R.practice;\n',
+    'ALT setTimeout(function(){const b=RUN&&RUN.xp.boss>0;window.PKK&&PKK.zeige(document.querySelector(".card.center"),b?RUN.bright:RUN.xp.game+RUN.xp.check+RUN.xp.calc,b?RUN.bossQ.length:80)},60);\n')]
+
 if __name__ == '__main__':
     n = 0
     for f, v in P.items():
