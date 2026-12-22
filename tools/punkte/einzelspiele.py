@@ -40,9 +40,26 @@ P['LF6_-_Das_Phantom_der_Geeste.html'] = [('function chapterEnd(){\n', 'ALT  set
 P['materials/prüfungsvorbereitung/Mission-ZP/index.html'] = [('const already=R.practice;\n',
     'ALT setTimeout(function(){const b=RUN&&RUN.xp.boss>0;window.PKK&&PKK.zeige(document.querySelector(".card.center"),b?RUN.bright:RUN.xp.game+RUN.xp.check+RUN.xp.calc,b?RUN.bossQ.length:80)},60);\n')]
 
+# Live-Spiele mit eigenem Handy-Teil: Script-Tag mit data-pkk-live (kein solo())
+LIVE = {}
+LIVE['LF2_Kranich-Rallye_Live-Spiel.html'] = [
+    ('const ok=my&&my[1],bonus=R.bonus.includes(me.pid);\n', "ALT        window.PKK&&PKK.urteil('t'+S.turn,ok?1:0);\n"),
+    ('const w=S.rank[0];\n', 'ALT        window.PKK&&PKK.fertig(8);\n')]
+# Rallye: je Ort zwei Basisaufgaben zählen (1. Versuch 1, 2. Versuch 0,5), die Profi-Aufgabe nicht
+for f in ('Modulübergreifend/LF3_Kassen-Rallye_Bremerhaven.html', 'Modulübergreifend/LF4_Nachtschicht_im_Kaufhaus_Hansa.html'):
+    LIVE[f] = [('if(S.ph>=2){P.innerHTML=top+',
+        'if(S.ph>=2){setTimeout(function(){window.PKK&&PKK.zeige(P,Array.from(m[2]).reduce(function(a,c,i){return a+(i%3<2?(c==="2"?1:c==="3"?0.5:0):0)},0),ST.length*2)},60);P.innerHTML=top+')]
+
+# Klingel-Alarm (Reaktionsspiel): Anteil richtiger unter den eigenen Klingel-Versuchen, mindestens 5
+LIVE['LF4_Klingel-Alarm_Live-App.html'] = [
+    ('if(p.ev&&p.ev.n!==seenEv){seenEv=p.ev.n;', "ALTif(p.ev.id===me.id&&p.ev.k===\"wrong\")window.PKK&&PKK.urteil('f'+p.ev.n,0);"),
+    ('if(rk&&rk!==seenRv){seenRv=rk;\n', "ALT      if(p.rv.by===me.id)window.PKK&&PKK.urteil('r'+p.cid,1);\n"),
+    ('lastKey="";render();}\n  net=new Net(onMsg,c=>{});', 'if(p.ph==="end")window.PKK&&PKK.fertig(5);\n    ALT')]
+
 if __name__ == '__main__':
     n = 0
     for f, v in P.items():
         solo(f)
         n += bool(E.anwenden(f, v))
-    print(n, 'von', len(P), 'angeschlossen')
+    n += sum(bool(E.anwenden(f, v)) for f, v in LIVE.items())
+    print(n, 'von', len(P) + len(LIVE), 'angeschlossen')

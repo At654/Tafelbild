@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Klingel-Alarm im Kaufhaus Kranich – LF 4 Live-Spiel</title>
@@ -1712,7 +1713,7 @@ function tafelApp(){
   if(!T||!T.code||!T.P)T=fresh();
   store(KT,T);
   let net,conn={up:0,all:1},flash=null,flashT=0,lastKey="";
-  const joinUrl=()=>{const u=new URL(location.href);u.search="";u.hash="";return u.toString()+"?s="+T.code+(LOCAL?"&bc=1":"");};
+  const joinUrl=()=>{const u=new URL(location.href);u.search="";u.hash="";return u.toString()+"?s="+T.code+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"");};
   function drawQR(canvas,text){
     const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
     if(!text||typeof QRLib==="undefined")return;
@@ -1999,12 +2000,14 @@ function phoneApp(){
     if(topic!==NS+code+"/st"||!p||p.v!==1)return;
     if(S&&p.seq<lastSeq&&p.seq>3)return;lastSeq=p.seq;S=p;if(p.cs==="wait"||p.ph!=="play")rungCid=-1;
     const wasId=mine();
-    if(p.ev&&p.ev.n!==seenEv){seenEv=p.ev.n;if(p.ev.id===me.id)setToast(U("wrong")||"Falsch geklingelt: minus 1 Punkt","bad");}
+    if(p.ev&&p.ev.n!==seenEv){seenEv=p.ev.n;if(p.ev.id===me.id&&p.ev.k==="wrong")window.PKK&&PKK.urteil('f'+p.ev.n,0);if(p.ev.id===me.id)setToast(U("wrong")||"Falsch geklingelt: minus 1 Punkt","bad");}
     const rk=p.rv?p.cid+":"+(p.rv.by||"x"):"";
     if(rk&&rk!==seenRv){seenRv=rk;
+      if(p.rv.by===me.id)window.PKK&&PKK.urteil('r'+p.cid,1);
       if(p.rv.by===me.id)setToast(U("first")||"Du warst zuerst! Plus 3 Punkte","good");
       else if(p.rv.by){const w=p.pl.find(x=>x[0]===p.rv.by);if(rungCid===p.cid&&p.cs==="reveal")setToast((w?w[1]:"Jemand")+" "+(U("slower")||"war schneller"),"neutral",1800);}
       else if(p.rv.miss&&!toast)setToast(U("missed")||"Verpasst – niemand hat geklingelt","neutral",1800);}
+    if(p.ph==="end")window.PKK&&PKK.fertig(5);
     lastKey="";render();}
   net=new Net(onMsg,c=>{});
   net.sub(code+"/st");

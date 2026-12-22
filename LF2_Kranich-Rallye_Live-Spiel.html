@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js" data-pkk-live></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Kranich-Rallye – Der Weihnachtsstern (LF 2 Wiederholung)</title>
@@ -1740,7 +1741,7 @@ function tafelApp(){
   /* ---------- Darstellung ---------- */
   function joinUrl(){
     const extra=(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"")+(LOCAL?"&bc=1":"");
-    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+extra;
+    if(location.protocol.startsWith("http"))return location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+extra;
     if(T.url){const u=T.url.trim();return u+(u.includes("?")?"&":"?")+"s="+T.code+extra;}
     return "";}
   function drawQR(canvas,text){
@@ -2015,6 +2016,7 @@ function phoneApp(){
       const head=top+`<div class="row" style="justify-content:space-between;margin-bottom:8px">${teamBadge()}<div style="text-align:right"><b>${h(me.nick)}</b><br><span class="muted">${mine().sc} ${u("points")}</span></div></div>`;
       if(S.ph==="end"){
         const w=S.rank[0];
+        window.PKK&&PKK.fertig(8);
         P.innerHTML=head+`<div style="text-align:center"><h2>${u("final")}</h2><div class="bigok" style="color:${TEAMS[w].c}">${TEAMS[w].n}</div>${S.rank.map((tt,i)=>`<div class="bar" style="--tc:${TEAMS[tt].c};margin:8px 0"><b>${i+1}.</b><div class="tk"><i style="width:${100*S.teams[tt]/S.goal}%"></i></div><b>${S.teams[tt]}</b></div>`).join("")}</div>`;
       }else if(S.sub==="roll"&&isMe){
         P.innerHTML=head+`<h2 style="margin:.2em 0">${u("yourRoll")}</h2><div id="rollwrap"><canvas id="rollcv"></canvas><div class="hint">${u("swipe")}</div></div>`;
@@ -2035,6 +2037,7 @@ function phoneApp(){
       }else if(S.sub==="res"){
         const R=c.res,q=MC[c.qid],my=R.my[me.pid];
         const ok=my&&my[1],bonus=R.bonus.includes(me.pid);
+        window.PKK&&PKK.urteil('t'+S.turn,ok?1:0);
         P.innerHTML=head+`<div style="text-align:center;margin:6px 0"><div class="bigok" style="color:${my?(ok?"var(--ok)":"var(--bad)"):"var(--muted)"}">${my?(ok?u("right"):u("wrong")):u("none")}</div>
           ${bonus?`<p style="color:var(--gold2)"><b>${u("bonus")}</b></p>`:""}
           ${c.id===me.pid&&R.rOk?`<p style="color:var(--gold2)"><b>${u("rollerWin")} +${R.n}</b></p>`:""}</div>
