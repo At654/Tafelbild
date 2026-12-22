@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LF 2 in Ruhe lernen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LF 2 Ruhe">
+<meta name="theme-color" content="#13275a">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fbf8f1;color:#1d2540;font:19px/1.6 system-ui,Arial,sans-serif}
@@ -41,12 +46,19 @@ textarea{width:100%;font:inherit;padding:10px;border:2px solid #9aa6c4;border-ra
 .stufen div{border:2px solid #9aa6c4;border-radius:10px;padding:8px 12px;margin:6px 0;background:#eef1fa}
 .stufen div:nth-child(1){width:55%}.stufen div:nth-child(2){width:80%;background:#d5efdb;border-color:#1b7a3a;font-weight:700}
 .brot{border-radius:22px;padding:8px;text-align:center;font-weight:700;background:#e8b96b;margin:4px 0}.belag{background:#fff;border:3px dashed #c43d32;border-radius:8px}
+.heute{border:3px solid #1b7a3a;background:#eaf6ed;text-align:center}
+.gross{font-size:1.15em;width:100%;min-height:60px}
+a.wa{display:inline-block;background:#146c43;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none;min-height:48px}
+input[type=tel]{font:inherit;padding:8px;border:2px solid #9aa6c4;border-radius:10px;width:100%}
+.hilfe{background:#eef1fa;border-radius:8px;padding:8px 12px;margin-top:10px}
+audio{width:100%;margin-top:10px}
+@media (display-mode:standalone){#pkkSw{display:none!important}}
 .liste div{border-bottom:1px solid #dcd6c6;padding:8px 0}
 svg{width:100%;height:auto;max-width:520px;display:block;margin:auto}
 svg text{font:700 18px system-ui,Arial,sans-serif;fill:#13275a}
 @media print{header,.nur-bild,button{display:none!important}body{background:#fff;font-size:12pt}.karte{break-inside:avoid}}
 </style>
-<link rel="stylesheet" href="ipad_touch.css">
+<link rel="stylesheet" href="../../ipad_touch.css">
 </head>
 <body>
 <header>
@@ -57,12 +69,12 @@ svg text{font:700 18px system-ui,Arial,sans-serif;fill:#13275a}
 <main id="m"></main>
 <script src="LF2_In_Ruhe_Daten.js" charset="utf-8"></script>
 <script src="LF2_In_Ruhe_Audio.js" charset="utf-8"></script>
-<script src="punkte_konto.js" charset="utf-8"></script>
+<script src="../../punkte_konto.js" charset="utf-8"></script>
 <script>
 (function(){'use strict';
 const S=window.INRUHE,G=window.INRUHE_GESPRAECH,A=window.INRUHE_AUDIO||{},M=document.getElementById('m');
 const KEY='lf2inruhe';
-let st={f:{},a:{},q:{},spr:''};
+let st={f:{},a:{},q:{},spr:'',tag:'',wa:''};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
 const merken=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -70,7 +82,7 @@ function add(p,...k){k.forEach(x=>x&&p.appendChild(x));return p;}
 function knopf(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;}
 function karte(titel,cls){const k=el('section','karte'+(cls?' '+cls:''));if(titel)add(k,el('h2','',titel));add(M,k);return k;}
 let ton=null;
-function lauter(text){const k=A[text];if(!k)return null;const b=knopf('🔊',()=>{if(ton)ton.pause();ton=new Audio('audio/inruhe/'+k+'.mp3');ton.play();},'ton');b.setAttribute('aria-label','Vorlesen');return b;}
+function lauter(text){const k=A[text];if(!k)return null;const b=knopf('🔊',()=>{if(ton)ton.pause();ton=new Audio('audio/'+k+'.mp3');ton.play();},'ton');b.setAttribute('aria-label','Vorlesen');return b;}
 function merksatz(s,p){const d=el('div','',s.merk+' ');add(d,lauter(s.merk));if(st.spr){const u=el('span','uebers',s.u[st.spr]);u.lang=st.spr;if(st.spr==='ar')u.dir='rtl';add(d,u);}add(p,d);}
 
 /* ---------- Grafiken ---------- */
@@ -85,6 +97,55 @@ function grafik(g){
   if(g.art==='eisberg')d.innerHTML='<svg viewBox="0 0 420 300" role="img" aria-label="Eisberg: oben über dem Wasser die Sachebene, unten unter Wasser die Gefühle"><rect width="420" height="100" fill="#dff1fb"/><rect y="100" width="420" height="200" fill="#7fb8de"/><polygon points="210,20 265,100 155,100" fill="#fff" stroke="#13275a" stroke-width="2"/><polygon points="155,100 265,100 330,200 270,285 140,275 90,190" fill="#eaf6fd" stroke="#13275a" stroke-width="2"/><text x="10" y="40">🧠 sichtbar:</text><text x="10" y="62">Preis, Qualität</text><text x="210" y="80" text-anchor="middle">Sachebene</text><text x="210" y="160" text-anchor="middle">❤️ versteckt: Gefühle</text><text x="210" y="190" text-anchor="middle">Ansehen, Schönheit,</text><text x="210" y="212" text-anchor="middle">Spaß, Angst</text></svg>';
   return d;
 }
+
+/* ---------- Antwort sprechen (bleibt nur auf dem Gerät, wird nicht gespeichert) ---------- */
+let aufnahme=null;
+function stopp(){if(aufnahme&&aufnahme.state!=='inactive')aufnahme.stop();}
+function sprechKnopf(aus){
+  if(!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return null;
+  const b=knopf('🎤 Antwort sprechen',async()=>{
+    if(b.dataset.an){stopp();return;}
+    stopp();if(ton)ton.pause();b.disabled=true;
+    let strom;
+    try{strom=await navigator.mediaDevices.getUserMedia({audio:true});}
+    catch(e){b.disabled=false;aus.textContent='🎤 Das Mikrofon geht nicht. Erlaube das Mikrofon – oder schreibe deinen Satz.';return;}
+    if(!b.isConnected){strom.getTracks().forEach(x=>x.stop());return;}
+    const stuecke=[],r=new MediaRecorder(strom);aufnahme=r;
+    r.ondataavailable=e=>stuecke.push(e.data);
+    r.onstop=()=>{strom.getTracks().forEach(x=>x.stop());delete b.dataset.an;b.textContent='🎤 Noch mal sprechen';
+      const a=el('audio');a.controls=true;a.src=URL.createObjectURL(new Blob(stuecke,{type:r.mimeType}));
+      aus.textContent='';add(aus,el('div','','▶️ Hör dir deine Antwort an. Dann: „Lösung zeigen“ und vergleichen.'),a);};
+    r.start();b.disabled=false;b.dataset.an='1';b.textContent='⏹️ Fertig gesprochen';aus.textContent='🔴 Ich höre zu …';
+  });
+  return b;
+}
+
+/* ---------- WhatsApp an die Lehrerin ---------- */
+function frage(wozu){
+  const k=karte('🙋 Hast du eine Frage?');add(k,el('p','','Schick deiner Lehrerin eine WhatsApp. Fragen ist gut!'));
+  const a=el('a','wa','💬 WhatsApp schreiben');a.target='_blank';a.rel='noopener';
+  const setzen=()=>{const nr=(st.wa||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'49');
+    a.href='https://wa.me/'+nr+'?text='+encodeURIComponent('Hallo, ich habe eine Frage zu '+wozu+': ');};
+  setzen();add(k,a);
+  const d=el('details');add(d,el('summary','',st.wa?'Nummer ändern':'Nummer der Lehrerin speichern (einmal)'));
+  const i=el('input');i.type='tel';i.value=st.wa||'';i.placeholder='z. B. 0170 1234567';i.setAttribute('aria-label','Handynummer deiner Lehrerin');
+  i.oninput=()=>{st.wa=i.value;merken();setzen();};
+  add(d,i,el('small','','Ohne Nummer wählst du deine Lehrerin in WhatsApp selbst aus.'));add(k,d);
+}
+
+/* ---------- Als App aufs Handy ---------- */
+let angebot=null;
+const alsApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();angebot=e;if(jetzt===start)geh(start);});
+function installieren(){
+  if(alsApp())return;
+  const k=karte('📲 Als App auf dein Handy');
+  if(angebot)add(k,knopf('📲 App installieren',async()=>{angebot.prompt();await angebot.userChoice;angebot=null;geh(start);},'voll gross'));
+  add(k,el('p','','iPhone: in Safari öffnen → Teilen-Knopf (Kasten mit Pfeil) → „Zum Home-Bildschirm“.'),
+    el('p','','Android: in Chrome öffnen → Menü ⋮ → „App installieren“ oder „Zum Startbildschirm“.'),
+    el('p','','Wichtig: Zuerst installieren. Dann immer die App öffnen. So bleibt dein Fortschritt gespeichert.'));
+}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- Schreiben mit sofortiger Lösung ---------- */
 function schreiben(p,id,frage,loesung,worte,fertig){
@@ -103,18 +164,30 @@ function schreiben(p,id,frage,loesung,worte,fertig){
     [['ok','😀 Passt'],['naja','🤔 Noch mal üben']].forEach(([v,n])=>add(r,knopf(n,e=>{st.f[id]=v;merken();[...r.children].forEach(b=>b.classList.remove('voll'));e.currentTarget.classList.add('voll');if(fertig)fertig();},st.f[id]===v?'voll':'')));
     add(aus,r);
   };
-  add(box,t,add(el('div','reihe'),knopf('👀 Lösung zeigen',zeigen,'voll')),aus);add(p,box);
+  const hilfe=el('div'),gesprochen=el('div');let stufe=0;
+  const tipp=knopf('🆘 Ich brauche Hilfe',()=>{
+    const teile=loesung.replace(/^Zum Beispiel: /,'').replace(/[„“]/g,'').split(' ');stufe=Math.min(stufe+1,2);
+    hilfe.textContent='';add(hilfe,el('div','hilfe','So kannst du anfangen: „'+teile.slice(0,Math.min(stufe*3,teile.length-1)).join(' ')+' …“'));
+    if(stufe===1)tipp.textContent='🆘 Noch mehr Hilfe';else tipp.disabled=true;
+  });
+  const leiste=add(el('div','reihe'),knopf('👀 Lösung zeigen',zeigen,'voll'),tipp,sprechKnopf(gesprochen));
+  add(box,t,leiste,hilfe,gesprochen,aus);add(p,box);
 }
 
 /* ---------- Ansichten ---------- */
 const offen=s=>s.w.some((w,i)=>st.f['m'+s.n+'w'+i]==='naja')||s.q.some((q,i)=>st.q['m'+s.n+'q'+i]===0);
 const fertig=s=>st.f['m'+s.n]==='ok';
-function oben(){window.scrollTo(0,0);M.textContent='';if(ton)ton.pause();}
+function oben(){stopp();window.scrollTo(0,0);M.textContent='';if(ton)ton.pause();}
 let jetzt=start;
+const heute=()=>new Date().toLocaleDateString('de-DE');
 function geh(fn){jetzt=fn;oben();fn();}
 function start(){
   add(M,el('h1','','Hallo! Wir gehen Lernfeld 2 langsam durch. 🐢'));
-  const k=karte();add(k,el('p','','Du hast Zeit. Mach nur 1 oder 2 Stationen am Tag.'),el('p','','So geht es: 👀 lesen → ✍️ selbst schreiben → ✅ Lösung ansehen → ❓ 2 Fragen.'));
+  const nx=S.find(s=>!fertig(s)),h=karte('','heute');
+  if(!nx)add(h,el('h2','','🏆 Du hast alle 15 Stationen geschafft!'),knopf('🎭 Jetzt das ganze Gespräch üben',()=>geh(gespraech),'voll gross'));
+  else if(st.tag===heute())add(h,el('h2','','✅ Heute hast du schon gelernt. Super!'),el('p','','Du kannst jetzt Pause machen. Du darfst auch weitermachen.'),knopf('▶️ Weitermachen: '+nx.ic+' Station '+nx.n,()=>geh(()=>station(nx)),'gross'));
+  else add(h,el('h2','','📅 Deine Station für heute'),knopf('▶️ '+nx.ic+' Station '+nx.n+': '+nx.t,()=>geh(()=>station(nx)),'voll gross'));
+  const k=karte();add(k,el('p','','Du hast Zeit. Mach jeden Tag 1 Station.'),el('p','','So geht es: 👀 lesen → ✍️ selbst schreiben → ✅ Lösung ansehen → ❓ 2 Fragen.'));
   const n=S.filter(fertig).length;add(k,el('b','',n+' von '+S.length+' Stationen geschafft'));
   const pr=el('progress');pr.max=S.length;pr.value=n;pr.style.width='100%';add(k,pr);
   const w=S.filter(offen);
@@ -123,7 +196,8 @@ function start(){
   S.forEach(s=>{const b=knopf('',()=>geh(()=>station(s)));add(b,el('i','',s.ic),el('span','',s.n+'. '+s.t),el('i','',fertig(s)?'✅':offen(s)?'🔁':'▫️'));add(p,b);});
   add(M,p);
   add(M,add(el('div','reihe'),knopf('🎭 Ganzes Verkaufsgespräch schreiben',()=>geh(gespraech),'voll'),knopf('🎓 Prüfungs-Zettel',()=>geh(zettel)),
-    knopf('🗑️ Alles neu anfangen',()=>{if(confirm('Wirklich alles löschen?')){st={f:{},a:{},q:{},spr:st.spr};merken();geh(start);}})));
+    knopf('🗑️ Alles neu anfangen',()=>{if(confirm('Wirklich alles löschen?')){st={f:{},a:{},q:{},spr:st.spr,tag:'',wa:st.wa};merken();geh(start);}})));
+  frage('Lernfeld 2');installieren();
 }
 function station(s){
   add(M,el('h1','',s.ic+' Station '+s.n+': '+s.t));
@@ -145,8 +219,19 @@ function station(s){
     add(k,info);
   });
   const r=el('div','reihe');
-  add(r,knopf('✅ Station geschafft',()=>{st.f['m'+s.n]='ok';merken();const nx=S[s.n];geh(nx?()=>station(nx):gespraech);},'voll'),knopf('⬅️ Zurück zur Übersicht',()=>geh(start)));
+  add(r,knopf('✅ Station geschafft',()=>{st.f['m'+s.n]='ok';st.tag=heute();merken();geh(()=>pause(s));},'voll'),knopf('⬅️ Zurück zur Übersicht',()=>geh(start)));
   add(M,r);
+  frage('Lernfeld 2, Station '+s.n+' „'+s.t+'“');
+}
+function pause(s){
+  const nx=S.find(x=>x.n>s.n&&!fertig(x))||S.find(x=>!fertig(x));
+  const k=karte('','heute');
+  add(k,el('h1','','🎉 Station '+s.n+' geschafft!'),el('p','',nx?'Stark! Du kannst jetzt einen Tag Pause machen. ☕ Dein Kopf braucht Zeit zum Merken.':'Du hast alle Stationen geschafft. Du kannst stolz sein! 🏆'));
+  if(nx)add(k,el('p','','Nächstes Mal: '+nx.ic+' Station '+nx.n+': '+nx.t));
+  add(k,add(el('div','reihe'),
+    knopf('☕ Ich mache Pause',()=>geh(start),'voll gross'),
+    nx?knopf('▶️ Ich will weitermachen',()=>geh(()=>station(nx)),'gross'):knopf('🎭 Ganzes Verkaufsgespräch üben',()=>geh(gespraech),'gross')));
+  frage('Lernfeld 2, Station '+s.n+' „'+s.t+'“');
 }
 function gespraech(){
   add(M,el('h1','','🎭 Dein ganzes Verkaufsgespräch'));
@@ -157,6 +242,7 @@ function gespraech(){
   let n=0,r=0;S.forEach(s=>s.q.forEach((q,i)=>{n++;if(st.q['m'+s.n+'q'+i]===1)r++;}));
   add(b,el('p','',r+' von '+n+' richtig (erster Versuch oder verbessert).'));
   const pk=el('div');add(b,pk);if(window.PKK&&PKK.an()&&S.every(fertig))PKK.zeige(pk,r,n);
+  frage('Lernfeld 2, Verkaufsgespräch');
 }
 function zettel(){
   add(M,el('h1','','🎓 Prüfungs-Zettel LF 2'));
