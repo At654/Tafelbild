@@ -1,4 +1,4 @@
-"""Baut Symbole_Sudoku.pdf (Prüfungszeichen als 9x9-Bildersudoku). Aufruf im Repo-Stamm."""
+"""Baut materials/klassenspiele/Symbole_Sudoku.pdf (Prüfungszeichen als 9x9-Bildersudoku). Aufruf im Repo-Stamm."""
 import random
 from playwright.sync_api import sync_playwright
 
@@ -85,4 +85,4 @@ table.w{{border-collapse:collapse;width:100%;font-size:10pt;margin-top:4mm}} .w 
 <section><h1>Lösungen (für die Lehrkraft)</h1><h2>Stufe 1</h2>{grid(l1,"lsg",leicht)}<h2>Stufe 2</h2>{grid(l2,"lsg",mittel)}</section>'''
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(); pg.set_content(html)
-    pg.pdf(path="Symbole_Sudoku.pdf",format="A4",print_background=True,prefer_css_page_size=True); b.close()
+    pg.pdf(path="materials/klassenspiele/Symbole_Sudoku.pdf",format="A4",print_background=True,prefer_css_page_size=True); b.close()
