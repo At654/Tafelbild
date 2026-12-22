@@ -479,7 +479,7 @@ function top(){
     '<h1>'+esc(t('title'))+'<small>'+esc(t('sub'))+'</small></h1>'+
     '<label class="search"><span aria-hidden="true">🔍</span><input type="search" id="q" value="'+esc(q)+'" placeholder="'+esc(t('search'))+'" aria-label="'+esc(t('search'))+'" autocomplete="off"></label>'+
     '<select class="iconbtn" id="lang" aria-label="'+esc(t('lang'))+'">'+opts+'</select>'+
-    '<button class="iconbtn" data-act="qr" aria-label="'+esc(t('qr'))+'">▦</button></div></header>';
+    '<a class="iconbtn" href="s/" target="_blank" rel="noopener" title="Schülerseite (Link für die Klasse)" aria-label="Schülerseite">🎓</a><button class="iconbtn" data-act="qrs" title="QR-Code der Schülerseite" aria-label="QR-Code der Schülerseite">🎓▦</button><button class="iconbtn" data-act="qr" aria-label="'+esc(t('qr'))+'">▦</button></div></header>';
 }
 function viewHome(){
   var tiles=D.groups.map(function(g){
@@ -641,14 +641,15 @@ app.addEventListener('click',function(e){
   if(act==='done'){done[k]=!done[k];if(!done[k])delete done[k];store.set('ueb_done_v1',done);render(true);}
   else if(act==='fav'){favs[k]=!favs[k];if(!favs[k])delete favs[k];store.set('ueb_fav_v1',favs);render(true);}
   else if(act==='qr'){showQR();}
+  else if(act==='qrs'){showQR(new URL('s/',location.href).href,'🎓 Schülerseite');}
   else if(act==='kl'){var kl=a.getAttribute('data-kl');var mm=k.split('|'),sx=S[mm[0]+'/'+mm[1]],mo=sx&&sx.modules.filter(function(x){return x.id===mm[2];})[0];
     if(klGet(kl,k))klEdit(kl,k,a.getAttribute('data-lab')||((G[mm[0]].tag)+' · '+(mo?mo.label:'')));else{klSet(kl,k,heute());render(true);}}
 });
 
-function showQR(){
-  var url=location.href.split('#')[0].replace(/([?&])embed=1&?/,'$1').replace(/[?&]$/,'');
+function showQR(u,titel){
+  var url=u||location.href.split('#')[0].replace(/([?&])embed=1&?/,'$1').replace(/[?&]$/,'');
   var ov=document.createElement('div');ov.className='ov';
-  ov.innerHTML='<div class="box" role="dialog" aria-modal="true"><h2 style="margin-top:0">'+esc(t('qr'))+'</h2><canvas id="qrc" width="260" height="260"></canvas><p class="small">'+esc(t('qrText'))+'</p><p class="small" style="word-break:break-all">'+esc(url)+'</p><div class="chips" style="justify-content:center"><button class="iconbtn" id="qcp">'+esc(t('copyLink'))+'</button><button class="iconbtn" id="qcl">'+esc(t('close'))+'</button></div></div>';
+  ov.innerHTML='<div class="box" role="dialog" aria-modal="true"><h2 style="margin-top:0">'+esc(titel||t('qr'))+'</h2><canvas id="qrc" width="260" height="260"></canvas><p class="small">'+esc(titel?'Mit dem Handy oder iPad scannen – die Schülerseite mit allen Spielen und Materialien öffnet sich.':t('qrText'))+'</p><p class="small" style="word-break:break-all">'+esc(url)+'</p><div class="chips" style="justify-content:center"><button class="iconbtn" id="qcp">'+esc(t('copyLink'))+'</button><button class="iconbtn" id="qcl">'+esc(t('close'))+'</button></div></div>';
   document.body.appendChild(ov);
   var close=function(){ov.remove();};
   ov.addEventListener('click',function(e){if(e.target===ov)close();});
