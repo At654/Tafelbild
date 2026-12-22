@@ -1,4 +1,4 @@
-"""Zeichen der vier Varianten (ISO 7010 und Pflegesymbole original, Rest vereinfacht gezeichnet, viewBox 100x100).
+"""Zeichen der vier Varianten (Originaldateien in originale/, Rest vereinfacht gezeichnet, viewBox 100x100).
 Je Zeichen: (Name, SVG, Bedeutung, Namen [VI,PT,AR,ES,UK], Bedeutungen [VI,PT,AR,ES,UK])."""
 
 import base64, pathlib
@@ -155,6 +155,9 @@ def neu(z,bilder):
     for i,b in bilder.items(): z[i]=(z[i][0],b)+z[i][2:]
 neu(B,{i:original(n) for i,n in enumerate(["p002","p022","w001","w011","w014","m009","m008","e001","f001"])})
 neu(C,{i:kachel(f,original(n,8,84)) for i,(n,f) in enumerate([("wash-30","#bfe1ff"),("bleach","#e6d6ff"),("iron-low","#ffd0b0"),("tumble-dry-low","#fff0a0"),("dry-clean-pce","#c8f0c0")])})
+
+neu(A,{3:original("eu-bio",1,98),4:original("gruener-punkt",2,96),5:original("fairtrade",2,96),
+       6:original("gs",2,96),7:original("ce",12,76)})
 
 # ---------- D: Rettungszeichen ----------
 def rettung(name,code,satz,namen,saetze): return (name,original(code),satz,namen,saetze)
