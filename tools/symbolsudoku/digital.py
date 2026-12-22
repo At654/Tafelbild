@@ -1,21 +1,10 @@
 """Baut materials/klassenspiele/Symbole_Sudoku_digital.html (gleiche Rätsel wie das PDF). Aufruf im Repo-Stamm."""
 import json
-from bauen import SYM, leicht, l1, mittel, l2
+from bauen import SAETZE
+from daten import VARIANTEN
 
-# Bedeutung je Zeichen: VI, PT, AR, ES, UK (Reihenfolge wie SYM)
-M=[
-["Giặt tối đa ở 30 độ.","Lavar no máximo a 30 graus.","اغسل بدرجة ٣٠ كحد أقصى.","Lavar como máximo a 30 grados.","Прати максимум при 30 градусах."],
-["Được là (1 chấm: không quá nóng).","Pode passar a ferro (1 ponto: pouco quente).","يمكن الكي (نقطة واحدة: حرارة منخفضة).","Se puede planchar (1 punto: poco calor).","Можна прасувати (1 крапка: не гаряче)."],
-["Được cho vào máy sấy.","Pode ir à máquina de secar.","يمكن وضعه في المجفف.","Se puede meter en la secadora.","Можна сушити в сушильній машині."],
-["Màng PE-LD: tái chế riêng theo loại.","Película PE-LD: reciclar separada por material.","غلاف PE-LD: يعاد تدويره مفروزًا حسب النوع.","Lámina PE-LD: reciclar separada por material.","Плівка PE-LD: переробляти окремо."],
-["Cẩn thận, hàng dễ vỡ.","Cuidado, a mercadoria pode partir.","احذر، البضاعة قابلة للكسر.","Cuidado, la mercancía se puede romper.","Обережно, товар може розбитися."],
-["Kiện hàng phải được giữ khô.","A embalagem tem de ficar seca.","يجب أن يبقى الطرد جافًا.","El paquete debe mantenerse seco.","Посилка має залишатися сухою."],
-["Biển cứu hộ (xanh lá): ở đây có trợ giúp.","Sinal de emergência (verde): aqui há ajuda.","علامة إنقاذ (خضراء): هنا توجد المساعدة.","Señal de salvamento (verde): aquí hay ayuda.","Рятувальний знак (зелений): тут є допомога."],
-["Biển cấm (đỏ): không hút thuốc.","Sinal de proibição (vermelho): não fumar.","علامة منع (حمراء): ممنوع التدخين.","Señal de prohibición (roja): no fumar.","Заборонний знак (червоний): не палити."],
-["Biển cảnh báo (vàng): chú ý, nguy hiểm!","Sinal de aviso (amarelo): atenção, perigo!","علامة تحذير (صفراء): انتبه، خطر!","Señal de advertencia (amarilla): ¡atención, peligro!","Попереджувальний знак (жовтий): увага, небезпека!"],
-]
-data=[{"n":n,"e":e,"s":s,"t":[[a,b] for a,b in zip(t,M[i])]} for i,(n,s,e,t) in enumerate(SYM)]
-cfg=json.dumps({"z":data,"r":[[leicht,l1],[mittel,l2]]},ensure_ascii=False)
+cfg=json.dumps([{"id":i,"titel":t,"z":[{"n":e[0],"s":e[1],"e":e[2],"t":[list(x) for x in zip(e[3],e[4])]} for e in z],
+                 "r":[list(x) for x in SAETZE[k]]} for k,(i,t,z) in enumerate(VARIANTEN)],ensure_ascii=False)
 
 HTML=r'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,6 +39,7 @@ svg{width:100%;height:100%;pointer-events:none}
 <link rel="stylesheet" href="../../ipad_touch.css">
 </head><body><main>
 <h1>🔎 Zeichen-Sudoku</h1>
+<div class="bar" id="vars"></div>
 <div class="bar" id="modi"><button data-m="0">1 · Bilder</button><button data-m="1">2 · Bedeutung</button><button data-m="2">3 · Memory</button></div>
 <div class="bar"><span id="stufen"><button data-s="0">Stufe 1</button> <button data-s="1">Stufe 2</button></span>
 <select id="sprache" aria-label="Sprache"><option value="">Nur Deutsch</option><option value="0">Tiếng Việt</option><option value="1">Português</option><option value="2">العربية</option><option value="3">Español</option><option value="4">Українська</option></select></div>
@@ -62,20 +52,24 @@ svg{width:100%;height:100%;pointer-events:none}
 <div class="bar" id="membar" hidden><button id="mneu">↺ Neu mischen</button></div>
 </main><div id="ghost"></div>
 <script>
-const CFG=__CFG__, Z=CFG.z, $=id=>document.getElementById(id);
+const ALLE=__CFG__, $=id=>document.getElementById(id);
+let CFG,Z;
 const bild=v=>'<svg viewBox="0 0 100 100" role="img" aria-label="'+Z[v-1].n+'">'+Z[v-1].s+'</svg>';
-const KEY='zeichensudoku';
+const KEY='zeichensudoku2';
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-st=st||{m:0,s:0,l:'',g:[null,null],f:[[],[]]};
+st=st||{v:0,m:0,s:0,l:'',g:{},f:{}};
+const variante=()=>{CFG=ALLE[st.v];Z=CFG.z};variante();
+const nr=()=>st.v+'-'+st.s;
 let zelle=null,wahl=null,marken={},meldung=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const fest=()=>CFG.r[st.s][0], brett=()=>st.g[st.s]||(st.g[st.s]=fest().slice());
+const fest=()=>CFG.r[st.s][0], brett=()=>st.g[nr()]||(st.g[nr()]=fest().slice());
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function fremd(v,i){return st.l===''?'':'<br><span dir="auto" lang="'+['vi','pt','ar','es','uk'][st.l]+'">'+esc(Z[v-1].t[st.l][i])+'</span>'}
 function info(v,vorne){$('info').innerHTML=(vorne||'')+(v?'<b>'+esc(Z[v-1].n)+fremd(v,0)+'</b>'+esc(Z[v-1].e)+fremd(v,1):'')}
 
 function zeichne(){
   const m=st.m;
+  $('vars').innerHTML=ALLE.map((v,i)=>'<button data-var="'+i+'"'+(i===st.v?' class="on"':'')+'>'+'ABC'[i]+' · '+v.titel+'</button>').join('');
   document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===st.s));
   $('spiel').hidden=m===2;$('stufen').hidden=m===2;$('mem').hidden=$('membar').hidden=m!==2;
@@ -137,7 +131,7 @@ document.addEventListener('pointercancel',()=>{zug=null;$('ghost').style.display
 $('pal').addEventListener('keydown',e=>{if(e.key==='Enter'){const p=e.target.closest('.p');if(p)waehle(+p.dataset.v)}});
 
 $('pruef').onclick=()=>{
-  const g=brett(),lsg=CFG.r[st.s][1],f=st.f[st.s];let ok=0,no=0,leer=0;marken={};zelle=wahl=null;
+  const g=brett(),lsg=CFG.r[st.s][1],f=st.f[nr()]||(st.f[nr()]=[]);let ok=0,no=0,leer=0;marken={};zelle=wahl=null;
   g.forEach((v,i)=>{if(fest()[i])return;if(!v)leer++;else if(v===lsg[i]){ok++;marken[i]='ok'}else{no++;marken[i]='no';if(!f.includes(i))f.push(i)}});
   const fertig=!no&&!leer;
   if(fertig)meldung={r:Math.max(0,ok-f.length),n:ok,ende:true};
@@ -145,7 +139,7 @@ $('pruef').onclick=()=>{
   info(0,'<b>'+(fertig?'🎉 Super! Alles richtig. Spiele jetzt „3 · Memory“!':'✅ '+ok+' richtig · ❌ '+no+' falsch · ⬜ '+leer+' leer')+'</b>');
 };
 $('weg').onclick=()=>{if(zelle!==null){const i=zelle;zelle=null;setze(i,0)}else info(0,'Tippe zuerst auf dein Feld und dann auf „Löschen“. Oder schiebe das Zeichen aus dem Raster.')};
-$('neu').onclick=()=>{if(!confirm('Wirklich alles löschen?'))return;st.g[st.s]=null;marken={};zelle=wahl=null;save();zeichne();info(0)};
+$('neu').onclick=()=>{if(!confirm('Wirklich alles löschen?'))return;delete st.g[nr()];marken={};zelle=wahl=null;save();zeichne();info(0)};
 
 /* Memory */
 let karten=[],offen=[],paare=0,zuege=0;
@@ -169,6 +163,7 @@ $('mem').onclick=e=>{
 };
 $('mneu').onclick=()=>{mischen();info(0)};
 
+$('vars').onclick=e=>{const b=e.target.closest('[data-var]');if(!b)return;st.v=+b.dataset.var;variante();marken={};zelle=wahl=null;save();mischen();zeichne();info(0)};
 $('modi').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.m=+b.dataset.m;zelle=wahl=null;save();zeichne();info(0)};
 $('stufen').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;st.s=+b.dataset.s;marken={};zelle=wahl=null;save();zeichne();info(0)};
 $('sprache').value=st.l;
