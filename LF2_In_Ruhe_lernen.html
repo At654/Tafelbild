@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LF 2 in Ruhe lernen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf8f1;color:#1d2540;font:19px/1.6 system-ui,Arial,sans-serif}
+header{background:#13275a;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{flex:1;min-width:180px}
+header select{font-size:16px;padding:6px;border-radius:8px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:1.45em;line-height:1.25;margin:.5em 0}h2{font-size:1.15em;margin:0 0 .5em}
+.karte{background:#fff;border:1px solid #dcd6c6;border-radius:16px;padding:16px;margin:14px 0}
+.merk{background:#fff3b0;border-color:#d9a400;font-weight:700;font-size:1.1em}
+.pruef{background:#fdeceb;border:3px solid #c43d32}
+.uebers{display:block;font-weight:400;margin-top:6px;color:#3a4266}
+button{font:700 1em system-ui,Arial,sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid #13275a;background:#fff;color:#13275a;cursor:pointer}
+button.voll{background:#13275a;color:#fff}
+header button{border-color:#fff}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.satz{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.satz i{font-style:normal;font-size:1.8em;line-height:1.2;min-width:1.5em;text-align:center}
+.satz span{flex:1}
+.ton{min-height:40px;min-width:44px;padding:4px 8px;border-color:#c9c3b2}
+textarea{width:100%;font:inherit;padding:10px;border:2px solid #9aa6c4;border-radius:10px;min-height:90px}
+.loes{border-left:6px solid #1b7a3a;background:#eaf6ed;padding:10px 14px;margin-top:10px;border-radius:8px}
+.wort{display:inline-block;border-radius:999px;padding:0 10px;margin:3px;font-size:.85em;background:#fde3c8}
+.wort.ja{background:#bfe6c8}
+.q button{display:block;width:100%;text-align:left;margin:8px 0;font-weight:500}
+.q button.r{background:#bfe6c8;border-color:#1b7a3a}.q button.f{background:#f6c6c2;border-color:#c43d32}
+.plan button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0}
+.plan i{font-style:normal;font-size:1.6em}.plan span{flex:1}
+.spalten{display:flex;flex-wrap:wrap;gap:10px}
+.sp{flex:1 1 190px;border:2px solid #9aa6c4;border-radius:12px;overflow:hidden}
+.sp b{display:block;background:#e4e9f6;padding:8px 10px}.sp ul{margin:8px 0;padding-left:26px}
+.sp.gut{border-color:#1b7a3a}.sp.gut b{background:#d5efdb}.sp.schlecht{border-color:#c43d32}.sp.schlecht b{background:#f8d9d6}
+.kette div{border:2px solid #13275a;border-radius:12px;padding:8px 12px;text-align:center;font-weight:700;background:#eef1fa}
+.kette u{display:block;text-align:center;text-decoration:none;line-height:1.3}
+.stufen div{border:2px solid #9aa6c4;border-radius:10px;padding:8px 12px;margin:6px 0;background:#eef1fa}
+.stufen div:nth-child(1){width:55%}.stufen div:nth-child(2){width:80%;background:#d5efdb;border-color:#1b7a3a;font-weight:700}
+.brot{border-radius:22px;padding:8px;text-align:center;font-weight:700;background:#e8b96b;margin:4px 0}.belag{background:#fff;border:3px dashed #c43d32;border-radius:8px}
+.liste div{border-bottom:1px solid #dcd6c6;padding:8px 0}
+svg{width:100%;height:auto;max-width:520px;display:block;margin:auto}
+svg text{font:700 18px system-ui,Arial,sans-serif;fill:#13275a}
+@media print{header,.nur-bild,button{display:none!important}body{background:#fff;font-size:12pt}.karte{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header>
+<button id="heim" type="button">⬅️ Alle Stationen</button>
+<b>🐢 LF 2 in Ruhe lernen</b>
+<label>🌍 <select id="spr"><option value="">nur Deutsch</option><option value="vi">Tiếng Việt</option><option value="ar">العربية</option><option value="es">Español</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
+</header>
+<main id="m"></main>
+<script src="LF2_In_Ruhe_Daten.js" charset="utf-8"></script>
+<script src="LF2_In_Ruhe_Audio.js" charset="utf-8"></script>
+<script src="punkte_konto.js" charset="utf-8"></script>
+<script>
+(function(){'use strict';
+const S=window.INRUHE,G=window.INRUHE_GESPRAECH,A=window.INRUHE_AUDIO||{},M=document.getElementById('m');
+const KEY='lf2inruhe';
+let st={f:{},a:{},q:{},spr:''};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const merken=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function add(p,...k){k.forEach(x=>x&&p.appendChild(x));return p;}
+function knopf(text,fn,cls){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;}
+function karte(titel,cls){const k=el('section','karte'+(cls?' '+cls:''));if(titel)add(k,el('h2','',titel));add(M,k);return k;}
+let ton=null;
+function lauter(text){const k=A[text];if(!k)return null;const b=knopf('🔊',()=>{if(ton)ton.pause();ton=new Audio('audio/inruhe/'+k+'.mp3');ton.play();},'ton');b.setAttribute('aria-label','Vorlesen');return b;}
+function merksatz(s,p){const d=el('div','',s.merk+' ');add(d,lauter(s.merk));if(st.spr){const u=el('span','uebers',s.u[st.spr]);u.lang=st.spr;if(st.spr==='ar')u.dir='rtl';add(d,u);}add(p,d);}
+
+/* ---------- Grafiken ---------- */
+function grafik(g){
+  const d=el('div');
+  if(g.art==='spalten'){d.className='spalten';g.k.forEach(([t,l,c])=>{const ul=el('ul');l.forEach(x=>add(ul,el('li','',x)));add(d,add(el('div','sp '+c),el('b','',t),ul));});}
+  if(g.art==='weg'){d.className='kette';g.k.forEach((x,i)=>{if(i)add(d,el('u','','⬇️'));add(d,el('div','',x));});}
+  if(g.art==='stufen'){d.className='stufen';g.k.forEach(x=>add(d,el('div','',x)));}
+  if(g.art==='liste'){d.className='liste';g.k.forEach(([a,b])=>add(d,add(el('div'),el('b','',a),el('br'),document.createTextNode(b))));}
+  if(g.art==='sandwich'){[['brot','💡 Nutzen: „Die Jacke hält Sie warm.“'],['belag','💶 Preis: „Sie kostet 79 €.“'],['brot','💡 Nutzen: „Sie hält viele Jahre.“']].forEach(([c,t])=>add(d,el('div',c,t)));}
+  if(g.art==='zonen')d.innerHTML='<svg viewBox="0 0 420 300" role="img" aria-label="Vier Distanzzonen um den Kunden: intim bis 0,60 m, persönlich bis 1,50 m, gesellschaftlich bis 4 m, danach öffentlich"><rect width="420" height="300" rx="14" fill="#e4e9f6"/><circle cx="210" cy="160" r="135" fill="#d5efdb"/><circle cx="210" cy="160" r="92" fill="#fff3b0"/><circle cx="210" cy="160" r="50" fill="#f8d9d6"/><text x="12" y="22">öffentlich</text><text x="210" y="45" text-anchor="middle">gesellschaftlich bis 4 m ✅ Start</text><text x="210" y="88" text-anchor="middle">persönlich bis 1,50 m</text><text x="210" y="134" text-anchor="middle">intim ⛔ 0,60 m</text><text x="210" y="180" text-anchor="middle" style="font-size:30px">🧍</text></svg>';
+  if(g.art==='eisberg')d.innerHTML='<svg viewBox="0 0 420 300" role="img" aria-label="Eisberg: oben über dem Wasser die Sachebene, unten unter Wasser die Gefühle"><rect width="420" height="100" fill="#dff1fb"/><rect y="100" width="420" height="200" fill="#7fb8de"/><polygon points="210,20 265,100 155,100" fill="#fff" stroke="#13275a" stroke-width="2"/><polygon points="155,100 265,100 330,200 270,285 140,275 90,190" fill="#eaf6fd" stroke="#13275a" stroke-width="2"/><text x="10" y="40">🧠 sichtbar:</text><text x="10" y="62">Preis, Qualität</text><text x="210" y="80" text-anchor="middle">Sachebene</text><text x="210" y="160" text-anchor="middle">❤️ versteckt: Gefühle</text><text x="210" y="190" text-anchor="middle">Ansehen, Schönheit,</text><text x="210" y="212" text-anchor="middle">Spaß, Angst</text></svg>';
+  return d;
+}
+
+/* ---------- Schreiben mit sofortiger Lösung ---------- */
+function schreiben(p,id,frage,loesung,worte,fertig){
+  const box=el('div','karte');add(box,el('b','','✍️ '+frage));
+  const t=el('textarea');t.placeholder='Schreibe hier deinen Satz …';t.value=st.a[id]||'';t.setAttribute('aria-label',frage);
+  t.oninput=()=>{st.a[id]=t.value;merken();};
+  const aus=el('div');
+  const zeigen=()=>{
+    aus.textContent='';const l=el('div','loes');add(l,el('b','','✅ So kann die Lösung sein:'),el('div','',loesung),lauter(loesung));add(aus,l);
+    const txt=t.value.toLowerCase().replace(/ß/g,'ss');
+    if(!txt.trim()){add(aus,el('p','','Schreibe die Lösung jetzt selbst ab. So merkst du sie dir besser.'));return;}
+    const w=el('p','','Wichtige Wörter in deinem Satz: ');
+    worte.forEach(g=>{const teile=g.split('|');const treffer=teile.find(x=>txt.includes(x.toLowerCase().replace(/ß/g,'ss')));add(w,el('span','wort'+(treffer?' ja':''),(treffer?'✓ ':'○ ')+(treffer||teile[0]).trim()));});
+    add(aus,w,el('p','','Dein Satz kann auch anders richtig sein. Vergleiche selbst:'));
+    const r=el('div','reihe');
+    [['ok','😀 Passt'],['naja','🤔 Noch mal üben']].forEach(([v,n])=>add(r,knopf(n,e=>{st.f[id]=v;merken();[...r.children].forEach(b=>b.classList.remove('voll'));e.currentTarget.classList.add('voll');if(fertig)fertig();},st.f[id]===v?'voll':'')));
+    add(aus,r);
+  };
+  add(box,t,add(el('div','reihe'),knopf('👀 Lösung zeigen',zeigen,'voll')),aus);add(p,box);
+}
+
+/* ---------- Ansichten ---------- */
+const offen=s=>s.w.some((w,i)=>st.f['m'+s.n+'w'+i]==='naja')||s.q.some((q,i)=>st.q['m'+s.n+'q'+i]===0);
+const fertig=s=>st.f['m'+s.n]==='ok';
+function oben(){window.scrollTo(0,0);M.textContent='';if(ton)ton.pause();}
+let jetzt=start;
+function geh(fn){jetzt=fn;oben();fn();}
+function start(){
+  add(M,el('h1','','Hallo! Wir gehen Lernfeld 2 langsam durch. 🐢'));
+  const k=karte();add(k,el('p','','Du hast Zeit. Mach nur 1 oder 2 Stationen am Tag.'),el('p','','So geht es: 👀 lesen → ✍️ selbst schreiben → ✅ Lösung ansehen → ❓ 2 Fragen.'));
+  const n=S.filter(fertig).length;add(k,el('b','',n+' von '+S.length+' Stationen geschafft'));
+  const pr=el('progress');pr.max=S.length;pr.value=n;pr.style.width='100%';add(k,pr);
+  const w=S.filter(offen);
+  if(w.length){const x=karte('🔁 Noch mal üben');w.forEach(s=>add(x,add(el('div','reihe'),knopf(s.ic+' '+s.t,()=>geh(()=>station(s))))));}
+  const p=el('div','plan');
+  S.forEach(s=>{const b=knopf('',()=>geh(()=>station(s)));add(b,el('i','',s.ic),el('span','',s.n+'. '+s.t),el('i','',fertig(s)?'✅':offen(s)?'🔁':'▫️'));add(p,b);});
+  add(M,p);
+  add(M,add(el('div','reihe'),knopf('🎭 Ganzes Verkaufsgespräch schreiben',()=>geh(gespraech),'voll'),knopf('🎓 Prüfungs-Zettel',()=>geh(zettel)),
+    knopf('🗑️ Alles neu anfangen',()=>{if(confirm('Wirklich alles löschen?')){st={f:{},a:{},q:{},spr:st.spr};merken();geh(start);}})));
+}
+function station(s){
+  add(M,el('h1','',s.ic+' Station '+s.n+': '+s.t));
+  const mk=karte('⭐ Merke dir','merk');merksatz(s,mk);
+  const e=karte('👀 Einfach erklärt');
+  s.s.forEach(([ic,t])=>add(e,add(el('div','satz'),el('i','',ic),el('span','',t),lauter(t))));
+  add(karte('🖼️ Das Bild dazu','nur-bild'),grafik(s.g));
+  const pk=karte('🎓 Wichtig für die Prüfung','pruef');s.p.forEach(t=>add(pk,add(el('div','satz'),el('i','','❗'),el('span','',t),lauter(t))));
+  add(M,el('h2','','Jetzt du!'));
+  s.w.forEach((w,i)=>schreiben(M,'m'+s.n+'w'+i,w[0],w[1],w[2]));
+  s.q.forEach((q,i)=>{
+    const k=karte('❓ '+q[0],'q'),id='m'+s.n+'q'+i,info=el('p');
+    const antworten=q.slice(1),dreh=(s.n+i)%3;
+    antworten.slice(dreh).concat(antworten.slice(0,dreh)).forEach(a=>add(k,knopf(a,ev=>{
+      const richtig=a===q[1];[...k.querySelectorAll('button')].forEach(b=>b.classList.remove('r','f'));
+      ev.currentTarget.classList.add(richtig?'r':'f');info.textContent=richtig?'✅ Richtig!':'❌ Noch nicht. Schau oben nach und versuch es noch einmal.';
+      if(st.q[id]===undefined||richtig){st.q[id]=richtig?1:0;merken();}
+    })));
+    add(k,info);
+  });
+  const r=el('div','reihe');
+  add(r,knopf('✅ Station geschafft',()=>{st.f['m'+s.n]='ok';merken();const nx=S[s.n];geh(nx?()=>station(nx):gespraech);},'voll'),knopf('⬅️ Zurück zur Übersicht',()=>geh(start)));
+  add(M,r);
+}
+function gespraech(){
+  add(M,el('h1','','🎭 Dein ganzes Verkaufsgespräch'));
+  const k=karte();add(k,el('p','','Du arbeitest in einem Sportgeschäft. Herr Yilmaz sucht eine Regenjacke. Schreibe alle deine Sätze in wörtlicher Rede.'));
+  add(karte('🎓 Wichtig für die Prüfung','pruef'),el('p','','In der Prüfung schreibst du, was du zum Kunden sagst: ganze Sätze, mit „Sie“, freundlich und passend zur Situation.'));
+  G.forEach(([ph,frage,loes,worte],i)=>{add(M,el('h2','',ph));schreiben(M,'g'+i,frage,loes,worte);});
+  const b=karte();add(b,el('b','','🏅 Deine Fragen aus den Stationen'));
+  let n=0,r=0;S.forEach(s=>s.q.forEach((q,i)=>{n++;if(st.q['m'+s.n+'q'+i]===1)r++;}));
+  add(b,el('p','',r+' von '+n+' richtig (erster Versuch oder verbessert).'));
+  const pk=el('div');add(b,pk);if(window.PKK&&PKK.an()&&S.every(fertig))PKK.zeige(pk,r,n);
+}
+function zettel(){
+  add(M,el('h1','','🎓 Prüfungs-Zettel LF 2'));
+  add(M,add(el('div','reihe'),knopf('🖨️ Drucken',()=>window.print(),'voll')));
+  S.forEach(s=>{const k=karte(s.ic+' '+s.n+'. '+s.t);merksatz(s,k);const ul=el('ul');s.p.forEach(t=>add(ul,el('li','',t)));add(k,ul);});
+}
+const sel=document.getElementById('spr');sel.value=st.spr;
+sel.onchange=()=>{st.spr=sel.value;merken();const y=window.scrollY;geh(jetzt);window.scrollTo(0,y);};
+document.getElementById('heim').onclick=()=>geh(start);
+geh(start);
+})();
+</script>
+</body>
+</html>
