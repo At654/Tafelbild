@@ -1,13 +1,12 @@
 /* Zeugnispunkte und Note je Lernfeld – gemeinsam genutzt von Punktekonto/index.html (Schüler) und Lehreransicht/punktekonto.html.
-   Gewichtung bisher: Klausuren 50 %, Fachgespräch 20 %, Lerneinsatz (alles übrige) 30 %.
-   Neue Regel (V26/1 ab LF5, V26/2 ab LF3): 40 % / 20 % / 40 %, je Modul 3 × 5 Punkte, Arbeitshaltung 50. Note nach dem Schlüssel unten. */
+   Gewichtung für alle: Klausuren 40 %, Fachgespräch 20 %, Lerneinsatz (alles übrige) 40 %.
+   Neue Punkteregel (V26/1 ab LF5, V26/2 ab LF3): je Modul 3 × 5 Punkte, Arbeitshaltung 50. Note nach dem Schlüssel unten. */
 (function(g){
-  var GEW={klausur:50,fg:20,le:30};
-  var GEW_NEU={klausur:40,fg:20,le:40};
+  var GEW={klausur:40,fg:20,le:40};
   var NEU_AB={'V26/1':5,'V26/2':3};                    /* neue Regel ab diesem Lernfeld */
   var MODULE={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10};
   function neu(klasse,lf){var m=String(lf).match(/^LF(\d+)$/);return !!(m&&NEU_AB[klasse]&&Number(m[1])>=NEU_AB[klasse]);}
-  function gewVon(klasse,lf){return neu(klasse,lf)?GEW_NEU:GEW;}
+  function gewVon(){return GEW;}
   function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*15+50:(LE_MAX[lf]||170);}
   var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
   var KL_FEST={LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */

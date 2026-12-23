@@ -58,7 +58,7 @@ begin
   select * into alt from pk_abgaben where schueler_id = s.id and lf = p_lf and modul = p_modul and art = p_art;
   if found then
     if alt.status <> 'nochmal' then return json_build_object('status','vorhanden'); end if;
-    update pk_abgaben set bilder = p_bilder, status = 'offen', geprueft = false, geaendert = now() where id = alt.id;
+    update pk_abgaben set bilder = p_bilder, status = 'offen', geprueft = false, erstellt = now(), geaendert = now() where id = alt.id;
     aid := alt.id;
   else
     insert into pk_abgaben(schueler_id, lf, modul, art, bilder) values (s.id, p_lf, p_modul, p_art, p_bilder) returning id into aid;
@@ -72,7 +72,7 @@ end $$;
 -- Schüler: Stand der eigenen Abgaben (ohne Fotos)
 create or replace function pk_abgabe_liste(p_code text) returns json
 language sql security definer set search_path = public as $$
-  select coalesce(json_agg(json_build_object('lf',a.lf,'modul',a.modul,'art',a.art,'status',a.status,'punkte',a.punkte,'hinweis',a.hinweis)
+  select coalesce(json_agg(json_build_object('lf',a.lf,'modul',a.modul,'art',a.art,'status',a.status,'punkte',a.punkte,'hinweis',a.hinweis,'erstellt',a.erstellt)
                            order by a.geaendert desc), '[]'::json)
   from pk_abgaben a join pk_schueler s on s.id = a.schueler_id
   where s.code = upper(trim(p_code));
