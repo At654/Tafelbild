@@ -78,7 +78,7 @@ function frage(c,cb,opts){
  var m=NSP.modal('<h3>'+C.kat[c].ic+' '+C.kat[c].n+' – '+p.av+' '+NSP.esc(p.name)+(opts.risiko?' · ⚠️ Risiko-Frage':'')+'</h3><p style="font-size:1.25rem"><b>'+NSP.esc(q.q)+'</b></p><div id="op" style="display:grid;gap:8px">'+idx.map(function(k){return '<button class="btn grey optb" data-k="'+k+'" style="text-align:left;font-weight:700">'+NSP.esc(q.o[k])+'</button>';}).join('')+'</div>',[]);
  m.querySelectorAll('.optb').forEach(function(b){b.onclick=function(){var ok=(+b.dataset.k===q.a);m.querySelectorAll('.optb').forEach(function(x){x.disabled=true;if(+x.dataset.k===q.a)x.className='btn ok optb';});if(!ok)b.className='btn bad optb';reveal(ok,m);};});
  function reveal(ok,mm){
-  if(ok){G.pl[G.cur].score+=(opts.pts||2);NSP.snd.ok();}else{NSP.snd.fail();if(opts.risiko)G.pl[G.cur].score-=2;}
+  NSP.quiz(G.pl[G.cur],!!ok);if(ok){G.pl[G.cur].score+=(opts.pts||2);NSP.snd.ok();}else{NSP.snd.fail();if(opts.risiko)G.pl[G.cur].score-=2;}
   var html='<h3>'+(ok?'✅ Richtig! +'+(opts.pts||2):'❌ Leider falsch'+(opts.risiko?' (−2)':''))+'</h3><p style="font-size:1.15rem"><b>Antwort:</b> '+NSP.esc(q.o[q.a])+'</p><p style="background:#f1f5f9;border-radius:10px;padding:8px 12px">'+NSP.esc(q.e)+'</p>';
   if(mm)mm.remove();else document.querySelectorAll('.modal').forEach(function(x){x.remove();});
   NSP.modal(html,[{t:'Weiter ▶',cls:'ok',f:function(){pawns();cb(ok);}}]);if(p.bot)setTimeout(function(){var bt=document.querySelector('.modal button');if(bt)bt.click();},1800);

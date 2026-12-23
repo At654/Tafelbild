@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weihnachtsmarkt-Showdown – LF 2 Modul 14 Der Kaufabschluss</title>
@@ -249,6 +250,7 @@ let lang="de";try{const s=localStorage.getItem("wms_lang");if(s&&LANGS.some(l=>l
 let scale=1;try{scale=parseFloat(localStorage.getItem("wms_scale"))||1;}catch(e){}
 let soundOn=true;
 let S=null; // Spielzustand
+window.PKK&&PKK.teams(function(){return S&&S.phase==="end"?S.teams.map(t=>({name:t.name,r:t.r||0,n:t.n||0})):null});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const B=o=>esc(o.de)+(lang!=="de"?`<div class="tr" dir="${lang==="ar"?"rtl":"ltr"}">${esc(o[lang])}</div>`:"");
@@ -392,6 +394,7 @@ function answer(oi){
  const rs=S.rs;if(rs.status==="done")return;
  const active=rs.status==="steal"?rs.thief:rs.who;
  const ok=oi===0;
+ S.teams[active].n=(S.teams[active].n||0)+1;if(ok)S.teams[active].r=(S.teams[active].r||0)+1;
  if(ok){
   let pts=rs.status==="steal"?50:100;
   if(rs.status==="ask"&&S.teams[active].dbl){pts*=2;S.teams[active].dbl=false;}

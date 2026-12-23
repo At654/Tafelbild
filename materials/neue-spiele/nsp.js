@@ -104,7 +104,7 @@ NSP.rl=function(regeln,tr,lang){return regeln.map(function(r,i){return r+((tr&&l
 
 /* ================= Erweiterungen: Punktekonto, Tafel/Zoom, Vorlesen, Fehlerstatistik, Spielstand, Druck ================= */
 (function(){
-var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co',SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H',SPIEL_MAX=2;
+var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co',SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H',SPIEL_MAX=1;
 /* Schalter der Lehrkraft („🏅 Buchen“) und Punkteschlüssel */
 (function(){var me=document.currentScript,s=document.createElement('script');s.src=me.src.replace(/materials\/neue-spiele\/nsp\.js.*$/,'punkte_konto.js');document.head.appendChild(s);})();
 NSP.lang='de';
@@ -162,16 +162,19 @@ NSP.konto=function(card,entries){
   })(0);
  };
 };
-/* Rang → Punkte (1. = 2, 2. = 1,5, 3. = 1, danach 0,5; Mindestens 0,5 fürs Mitspielen) */
-NSP.rangPunkte=function(pl){return pl.filter(function(p){return !p.bot;}).map(function(p){var r=pl.filter(function(q){return q.score>p.score;}).length;return {name:p.name,pts:Math.max(.5,SPIEL_MAX-.5*r),team:!!NSP.teamModus};});};
-NSP.kontoAnteil=function(card,anteil,name){if(!window.PKK)return;NSP.konto(card,[{name:name||'Team',pts:window.PKK.punkte(anteil),max:3,team:true}]);};
+/* 1 Punkt ab 80 % richtigen Antworten. Spiele melden jede Antwort mit NSP.quiz(spieler, richtig). */
+NSP.quiz=function(p,ok){if(!p)return;p.qn=(p.qn||0)+1;if(ok)p.qr=(p.qr||0)+1;};
+var AB80='Ab 80 % richtigen Antworten gibt es 1 Punkt.';
+function hinweis(card,t){if(card&&window.PKK&&window.PKK.an())card.insertAdjacentHTML('beforeend','<div class="konto nur-schueler"><p>🏅 '+NSP.esc(t)+'</p></div>');}
+NSP.quizPunkte=function(pl){return pl.filter(function(p){return !p.bot&&p.qn>0&&p.qr/p.qn>=0.8-1e-9;}).map(function(p){return {name:p.name+' ('+p.qr+'/'+p.qn+' richtig)',pts:1,team:!!NSP.teamModus};});};
+NSP.kontoAnteil=function(card,anteil,name){if(!window.PKK)return;if(anteil>=0.8-1e-9)NSP.konto(card,[{name:name||'Team',pts:1,team:true}]);else hinweis(card,AB80);};
 
 /* Rangliste um Fehlerstatistik + Punktekonto ergänzen */
 var _ende=NSP.ende;
 NSP.ende=function(host,pl,opt){_ende(host,pl,opt);var card=host.querySelector('.card');if(!card)return;
  var row=card.querySelector('.row:last-child'),st=NSP.statHtml();if(st&&row)row.insertAdjacentHTML('beforebegin',st);
  var kk=document.createElement('div');if(row)card.insertBefore(kk,row);else card.appendChild(kk);
- NSP.konto(kk,NSP.rangPunkte(pl));};
+ if(pl.some(function(p){return !p.bot&&p.qn>0;})){var q=NSP.quizPunkte(pl);if(q.length)NSP.konto(kk,q);else hinweis(kk,AB80);}};
 
 /* ---------- Tafel-Modus / Größensteuerung (CSS zoom auf Kopf + Inhalt, Leiste bleibt unten rechts unverzoomt) ---------- */
 var ZS=[60,75,90,100,110,125,150,175,200,250,300],ZK='nsp:tafel',st={z:100,t:false,aus:false};

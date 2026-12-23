@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zahlen-Trainer LF 8</title>
@@ -176,7 +177,7 @@ function pruefe(){if(A.done)return;let alle=true,txt=[];
   A.felder.forEach((f,i)=>{const raw=$("f"+i).value,v=zahl(raw),ok=!isNaN(v)&&Math.abs(v-f.r)<=f.tol;if(!ok){alle=false;let ft="Rechenfehler – geh den Rechenweg Schritt für Schritt durch.";if(raw.trim()==="")ft="nicht ausgefüllt";
     (f.fallen||[]).forEach(fl=>{if(!isNaN(v)&&Math.abs(v-fl.w)<=(fl.tol==null?Math.max(f.tol,0.01):fl.tol))ft=fl.ft;});txt.push("<b>"+f.label+":</b> richtig wäre "+de(f.r,f.einheit==="%"?(String(f.r).split(".")[1]||"").length||0:2)+" "+f.einheit+" – <b>Fehlertyp:</b> "+ft);}});
   geschafft(alle,alle?"Richtig.":txt.join("<br>"));}
-function geschafft(ok,msg){A.done=true;const r=document.createElement("div");r.className="rueck "+(ok?"ok":"no");
+function geschafft(ok,msg){window.PKK&&(PKK.tipp(ok),PKK.serie(10));A.done=true;const r=document.createElement("div");r.className="rueck "+(ok?"ok":"no");
   r.innerHTML=msg+(A.weg?"<br><span style='color:#555'>Rechenweg: "+A.weg+"</span>":"");$("rueck").appendChild(r);
   if(ok){S.ok[S.runde]=(S.ok[S.runde]||0)+1;speichern();fortschritt();}
   if($("pruefen"))$("pruefen").disabled=true;$("weiter").hidden=false;$("weiter").focus();}

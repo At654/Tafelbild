@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Strukturlegen „Wirtschaftskreislauf“</title>
@@ -263,7 +264,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const F=DATA.felder,KA=DATA.karten;
-const S={ok:[],sel:null,fehler:0,pool:shuffle(KA.map((_,i)=>i))};
+const S={ok:[],sel:null,fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),pool:shuffle(KA.map((_,i)=>i))};
 function pct(f){return `left:${f.x/DATA.W*100}%;top:${f.y/DATA.H*100}%;width:${f.w/DATA.W*100}%;height:${f.h/DATA.H*100}%`;}
 function linien(){return `<svg class="ln" viewBox="0 0 ${DATA.W} ${DATA.H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>${['#2c5aa0','#c0392b','#555'].map((c,i)=>`<marker id="ar${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`
  +DATA.linien.map(l=>{const c=l.col||'#555';const mi=['#2c5aa0','#c0392b','#555'].indexOf(c);return `<polyline points="${l.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${l.sw||4}" ${l.pfeil?`marker-end="url(#ar${mi<0?2:mi})"`:''}/>`;}).join('')+'</svg>';}
@@ -281,7 +282,7 @@ function renderGame(){const fertig=S.ok.length===F.length;const rest=S.pool.filt
  $('#neu').onclick=()=>{S.ok=[];S.sel=null;S.fehler=0;S.pool=shuffle(S.pool);renderGame();};
  document.querySelectorAll('.pool .opt').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.k;renderGame();});
  document.querySelectorAll('.fld[data-f]').forEach(el=>el.onclick=()=>{if(S.sel==null)return;const f=F[+el.dataset.f];
-  if(f.k===S.sel){S.ok.push(S.sel);S.sel=null;renderGame();}else{S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(f.k===S.sel){S.ok.push(S.sel);S.sel=null;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){const loes=$('#ploes')?$('#ploes').checked:true;const hc=27*DATA.H/DATA.W;
  $('#print').innerHTML='<style>@page{size:A4 landscape;margin:0.8cm}</style><h3 style="margin:0 0 4px;font-size:12pt">'+esc(DATA.titel)+' – Legebogen</h3>'+board(()=>null,'board pbrd','height:'+hc.toFixed(2)+'cm')

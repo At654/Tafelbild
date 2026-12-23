@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lernkartei-Box (5 Fächer)</title>
@@ -332,7 +333,7 @@ function renderGame(){const K=SETS[ST.s].k;if(S.k==null||S.k>=K.length)S.k=naech
  ${S.auf?`<div class="wf"><button class="btn ok" id="ja">✔ Gewusst</button><button class="btn bad" id="nein">✘ Noch nicht</button></div>`:''}</div>`;
  $('#set').onchange=e=>{ST.s=+e.target.value;S.k=null;S.auf=false;sv();renderGame();};$('#rs').onclick=()=>{Object.keys(ST.f).filter(x=>x.indexOf(ST.s+':')===0).forEach(x=>delete ST.f[x]);sv();S.k=null;renderGame();};
  $('#kk').onclick=()=>{S.auf=true;renderGame();};
- const ja=$('#ja');if(ja){ja.onclick=()=>{ST.f[ST.s+':'+S.k]=Math.min(5,fach(S.k)+1);sv();S.k=null;S.auf=false;renderGame();};$('#nein').onclick=()=>{ST.f[ST.s+':'+S.k]=1;sv();S.k=null;S.auf=false;renderGame();};}
+ const ja=$('#ja');if(ja){ja.onclick=()=>{window.PKK&&(PKK.urteil('k'+ST.s+':'+S.k,1),PKK.serie(10));ST.f[ST.s+':'+S.k]=Math.min(5,fach(S.k)+1);sv();S.k=null;S.auf=false;renderGame();};$('#nein').onclick=()=>{window.PKK&&(PKK.urteil('k'+ST.s+':'+S.k,0),PKK.serie(10));ST.f[ST.s+':'+S.k]=1;sv();S.k=null;S.auf=false;renderGame();};}
 }
 function buildPrint(){const si=+($('#pset')?$('#pset').value:0)||0;const K=SETS[si].k;const seiten=[];for(let i=0;i<K.length;i+=12)seiten.push(K.slice(i,i+12).map((k,j)=>[k,i+j]));
  const box=`<svg viewBox="0 0 1700 1900" style="width:17cm;height:19cm" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#222" stroke-width="4">

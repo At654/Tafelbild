@@ -98,14 +98,14 @@ function ring(i){
  if(G.hit){
   G.pause=true;clearBots();clearTimeout(G.timer);
   var cards=[].concat.apply([],G.top),text=(LAB?[].concat.apply([],G.lab).map(function(l,k){return l+' ('+NSP.eur(cards[k])+')';}):cards.map(function(v){return v<100?'50 ct':(v/100)+' €';})).join(' + ')+' = '+NSP.eur(G.ziel);
-  G.pl[i].score+=cards.length;rw.className='rw ok';rw.innerHTML='✅ '+NSP.esc(G.pl[i].name)+' hat die Summe! '+text+' → +'+cards.length+' Punkte';NSP.snd.ok();
+  NSP.quiz(G.pl[i],true);G.pl[i].score+=cards.length;rw.className='rw ok';rw.innerHTML='✅ '+NSP.esc(G.pl[i].name)+' hat die Summe! '+text+' → +'+cards.length+' Punkte';NSP.snd.ok();
   G.hit=false;G.top=G.top.map(function(){return [];});G.lab=G.lab.map(function(){return [];});
   setTimeout(function(){G.pl.forEach(function(p,k){var s=document.getElementById('sl'+k);s.innerHTML='<small>'+p.av+' '+NSP.esc(p.name)+'</small><span style="color:#aab;font-size:2rem">🂠</span>';});
    document.getElementById('sum').innerHTML='';G.pause=false;sb();next(1200);},3200);
   G.cur=(i+1)%G.pl.length;
   sb();
  }else{
-  G.lock[i]=now+3000;kb.classList.add('shake');kb.disabled=true;setTimeout(function(){if(!G.pl[i].bot)kb.disabled=false;},3000);
+  NSP.quiz(G.pl[i],false);G.lock[i]=now+3000;kb.classList.add('shake');kb.disabled=true;setTimeout(function(){if(!G.pl[i].bot)kb.disabled=false;},3000);
   G.pl[i].score=Math.max(0,G.pl[i].score-2);rw.className='rw bad';rw.innerHTML='❌ '+NSP.esc(G.pl[i].name)+' hat zu früh geklingelt – die Summe ist '+NSP.eur(sum())+' (Ziel: '+NSP.eur(G.ziel)+') → −2';
   setTimeout(NSP.snd.fail,260);sb();
  }

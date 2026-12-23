@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zuordnung „Discounter oder Erlebnisgeschäft?“</title>
@@ -263,7 +264,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const K=DATA.kat,IT=DATA.items;
-const S={deck:shuffle(IT.map((_,i)=>i)),i:0,fehler:0,got:K.map(()=>[])};
+const S={deck:shuffle(IT.map((_,i)=>i)),i:0,fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),got:K.map(()=>[])};
 function renderGame(){const fertig=S.i>=S.deck.length;const it=fertig?null:IT[S.deck[S.i]];
  $('#game').innerHTML=`
  <div class="row"><span class="tag">${S.i} / ${IT.length} Karten</span><span>Fehler: <b id="fz">${S.fehler}</b></span><button class="btn grey" id="neu" style="margin-left:auto">↺ Neu mischen</button></div>
@@ -273,7 +274,7 @@ function renderGame(){const fertig=S.i>=S.deck.length;const it=fertig?null:IT[S.
  <div class="qgroups">${K.map((k,ki)=>`<div class="g" style="border-color:${k.col}"><b>${k.ic} ${esc(k.n.de)} (${S.got[ki].length})</b>${S.got[ki].map(j=>IT[j].ic+' '+esc(IT[j].t.de)).join('<br>')}</div>`).join('')}</div>`;
  $('#neu').onclick=()=>{S.deck=shuffle(S.deck);S.i=0;S.fehler=0;S.got=K.map(()=>[]);renderGame();};
  document.querySelectorAll('.qbtns button').forEach(b=>b.onclick=()=>{const j=S.deck[S.i];
-  if(+b.dataset.k===IT[j].k){S.got[IT[j].k].push(j);S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(+b.dataset.k===IT[j].k){S.got[IT[j].k].push(j);S.i++;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
  let h='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+'</h3><div class="pcards" style="grid-template-columns:repeat('+K.length+',1fr)">'

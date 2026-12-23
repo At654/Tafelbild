@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🗂️ LF 2 Karteikasten</title>
@@ -25,7 +26,7 @@ const box=c=>(st[c.i]||{b:1}).b;
 const today=()=>new Date().setHours(0,0,0,0);
 const due=c=>!st[c.i]||st[c.i].d<=today();
 function start(all){queue=shuffle(cards().filter(c=>all||due(c))).sort((a,b)=>box(a)-box(b)).slice(0,15);open=false;draw();}
-function rate(ok){const c=queue.shift(),b=ok?Math.min(5,box(c)+1):1;st[c.i]={b,d:today()+WAIT[b]*DAY};store(KEY,st);if(!ok)queue.splice(Math.min(3,queue.length),0,c);open=false;draw();}
+function rate(ok){const c=queue.shift(),b=ok?Math.min(5,box(c)+1):1;window.PKK&&(PKK.urteil('k'+c.i,ok?1:0),PKK.serie(10));st[c.i]={b,d:today()+WAIT[b]*DAY};store(KEY,st);if(!ok)queue.splice(Math.min(3,queue.length),0,c);open=false;draw();}
 function side(o){return el('div',null,el('div',{class:'big'},o.de,sayBtn(o.de)),sub(o));}
 function draw(){
   app.textContent='';
