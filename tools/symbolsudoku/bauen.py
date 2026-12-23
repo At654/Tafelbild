@@ -44,11 +44,11 @@ def seiten(k):
 <p class="auf">In jeder <b>Reihe</b>, jeder <b>Spalte</b> und jedem <b>3 × 3 Feld</b> kommt jedes Zeichen genau <b>einmal</b> vor.<br>Du kannst das Zeichen malen <u>oder</u> seine Nummer schreiben.</p>{grid(z,p)}{legend}</section>'''
     words="".join(f'<tr><td>{svg(z,i+1)}</td><td><b>{e[0]}</b></td>'+"".join(f'<td dir="auto">{w}</td>' for w in e[3])+'</tr>' for i,e in enumerate(z))
     return (blatt("Stufe 1",leicht)+blatt("Stufe 2",mittel)
-      +f'<section><h1>Wortliste {v}: {titel}</h1><table class="w"><tr><th>Zeichen</th><th>Deutsch</th><th>Tiếng Việt</th><th>Português</th><th>العربية</th><th>Español</th><th>Українська</th></tr>{words}</table></section>'
+      +f'<section class="wl"><h1>Wortliste {v}: {titel}</h1><table class="w"><tr><th>Zeichen</th><th>Deutsch</th><th>Tiếng Việt</th><th>Português</th><th>العربية</th><th>Español</th><th>Українська</th><th>Русский</th><th>Türkçe</th></tr>{words}</table></section>'
       +f'<section><h1>Lösungen {v}: {titel}</h1><h2>Stufe 1</h2>{grid(z,l1,"lsg",leicht)}<h2>Stufe 2</h2>{grid(z,l2,"lsg",mittel)}</section>')
 html=f'''<meta charset="utf-8"><style>
 @page{{size:A4;margin:10mm 12mm}} body{{font-family:Arial,sans-serif;margin:0;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-section{{break-after:page}} section:last-child{{break-after:auto}}
+@page quer{{size:A4 landscape;margin:8mm}} .wl{{page:quer}} section{{break-after:page}} section:last-child{{break-after:auto}}
 h1{{font-size:15pt;text-align:center;margin:1mm 0}} h2{{font-size:13pt;text-align:center;margin:3mm 0 1mm}}
 .name{{text-align:right;margin:0}} .auf{{text-align:center;margin:1mm 0 4mm;line-height:1.4}}
 table.s{{border-collapse:collapse;border:3px solid #000;margin:0 auto}} .s colgroup{{border:3px solid #000}}
@@ -58,7 +58,7 @@ table.s{{border-collapse:collapse;border:3px solid #000;margin:0 auto}} .s colgr
 .lsg td{{width:11mm;height:11mm}} .lsg svg{{width:9mm;height:9mm}} .lsg td.g{{background:#ddd}}
 .leg{{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm;margin-top:5mm;font-size:9pt}}
 .leg div{{display:flex;gap:2mm;align-items:center;border:1px solid #999;padding:1.5mm}} .leg svg{{width:11mm;height:11mm;flex:none}}
-table.w{{border-collapse:collapse;width:100%;font-size:10pt;margin-top:4mm}} .w td,.w th{{border:1px solid #777;padding:2mm;text-align:center}} .w svg{{width:13mm;height:13mm}}
+table.w{{border-collapse:collapse;width:99.6%;margin:3mm auto 0;font-size:9.5pt}} .w td,.w th{{border:1px solid #777;padding:1.2mm .8mm;text-align:center;overflow-wrap:break-word}} .w svg{{width:11mm;height:11mm}}
 </style>
 {''.join(seiten(k) for k in range(len(VARIANTEN)))}'''
 if __name__=="__main__":

@@ -52,7 +52,7 @@ svg{width:100%;height:100%;pointer-events:none}
 <div class="bar" id="vars"></div>
 <div class="bar" id="modi"><button data-m="0">1 · Bilder</button><button data-m="1">2 · Bedeutung</button><button data-m="2">3 · Memory</button></div>
 <div class="bar"><span id="stufen"><button data-s="0">Stufe 1</button> <button data-s="1">Stufe 2</button></span>
-<select id="sprache" aria-label="Sprache"><option value="">Nur Deutsch</option><option value="0">Tiếng Việt</option><option value="1">Português</option><option value="2">العربية</option><option value="3">Español</option><option value="4">Українська</option></select></div>
+<select id="sprache" aria-label="Sprache"><option value="">Nur Deutsch</option><option value="0">Tiếng Việt</option><option value="1">Português</option><option value="2">العربية</option><option value="3">Español</option><option value="4">Українська</option><option value="5">Русский</option><option value="6">Türkçe</option></select></div>
 <div id="hilfe"></div>
 <div id="info" aria-live="polite"></div>
 <div id="spiel"><div id="grid"></div>
@@ -74,7 +74,7 @@ let zelle=null,wahl=null,marken={},meldung=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const fest=()=>CFG.r[st.s][0], brett=()=>st.g[nr()]||(st.g[nr()]=fest().slice());
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function fremd(v,i){return st.l===''?'':'<br><span dir="auto" lang="'+['vi','pt','ar','es','uk'][st.l]+'">'+esc(Z[v-1].t[st.l][i])+'</span>'}
+function fremd(v,i){return st.l===''?'':'<br><span dir="auto" lang="'+['vi','pt','ar','es','uk','ru','tr'][st.l]+'">'+esc(Z[v-1].t[st.l][i])+'</span>'}
 function info(v,vorne){$('info').innerHTML=(vorne||'')+(v?'<b>'+esc(Z[v-1].n)+fremd(v,0)+'</b>'+esc(Z[v-1].e)+fremd(v,1):'')}
 
 function zeichne(){

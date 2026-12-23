@@ -1,7 +1,8 @@
 """Zeichen der vier Varianten (Originaldateien in originale/, Rest vereinfacht gezeichnet, viewBox 100x100).
-Je Zeichen: (Name, SVG, Bedeutung, Namen [VI,PT,AR,ES,UK], Bedeutungen [VI,PT,AR,ES,UK])."""
+Je Zeichen: (Name, SVG, Bedeutung, Namen [VI,PT,AR,ES,UK,RU,TR], Bedeutungen [VI,PT,AR,ES,UK,RU,TR])."""
 
 import base64, pathlib
+from ru_tr import RU_TR
 def original(name,x=0,w=100):
     d=base64.b64encode((pathlib.Path(__file__).parent/"originale"/(name+".svg")).read_bytes()).decode()
     return f'<image x="{x}" y="{x}" width="{w}" height="{w}" href="data:image/svg+xml;base64,{d}"/>'
@@ -183,3 +184,8 @@ rettung("Arzt","e009","Hier gibt es ärztliche Hilfe.",["Bác sĩ","Médico","ط
 ]
 
 VARIANTEN=[("umwelt","Umwelt und Siegel",A),("sicherheit","Sicherheit im Lager",B),("pflege","Pflege und Verpackung",C),("rettung","Rettungszeichen",D)]
+
+# Russisch und Türkisch anhängen
+for (_,_,z),neue in zip(VARIANTEN,RU_TR):
+    assert len(z)==len(neue)
+    z[:]=[(n,s,e,t+[ru,tr],b+[rub,trb]) for (n,s,e,t,b),(ru,rub,tr,trb) in zip(z,neue)]
