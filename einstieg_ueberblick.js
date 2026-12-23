@@ -31,6 +31,7 @@ var I={
  ear:p('M34 84q-6-12-12-24-8-48 30-48 30 2 28 32-2 16-14 24-8 8-8 18-4 14-24-2z',O)+p('M40 42q0-16 16-16 14 2 12 16-4 8-12 14M42 56q12 0 6 14'),
  tongue:p('M12 34q38 26 76 0',P)+p('M30 45v24q0 22 20 22t20-22V45q-20 10-40 0z',P)+p('M50 52v24'),
  nose:p('M46 10q0 34-22 58 0 16 18 14 8 12 18 0 18 2 16-14-12-10-12-22',"#FFC9A8")+p('M78 36q10 8 0 16t0 16M90 30q12 10 0 22t0 22'),
+ hand:p('M30 92q-6-14-18-30-4-10 5-11 6 0 13 11V22q0-7 7-7t7 7v24V12q0-7 7-7t7 7v34V18q0-7 7-7t7 7v32V32q0-7 7-7t7 7v32q0 18-10 28z','#FFC9A8'),
  tv:p('M36 8l14 18 16-18')+r(8,26,84,58,V,10)+r(18,36,48,38,C)+c(79,44,4,Y)+c(79,60,4,Y)+p('M28 84l-6 10M72 84l6 10'),
  web:c(50,50,40,C)+p('M10 50h80M50 10q-42 40 0 80M50 10q42 40 0 80M18 28q32 14 64 0M18 72q32-14 64 0'),
  bus:r(8,20,84,56,M,12)+r(16,30,20,20,W)+r(40,30,20,20,W)+r(64,30,20,20,W)+r(16,56,68,12,Y)+c(28,78,10,K)+c(72,78,10,K),
@@ -62,7 +63,7 @@ var CSS='#ueb{position:fixed;inset:0;z-index:2147483000;background:linear-gradie
 +'#ueb main{flex:1;overflow:auto;padding:1em 3vw;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.9em;text-align:center}'
 +'#ueb .t{display:block;line-height:1.22}#ueb .de{display:block;font-weight:800;font-size:1em;color:#1B1340;margin:0;line-height:1.22;text-align:center;opacity:1}#ueb .t{text-align:center}#ueb .x{display:block;font-size:.86em;font-weight:600;color:#7A1F86;margin-top:.15em}'
 +'#ueb .title .de{font-size:2em;font-weight:900}#ueb .h .de{font-size:1.25em;font-weight:900}'
-+'#ueb .grid{display:grid;gap:.9em;width:100%;max-width:1500px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}#ueb .n2{--n:2}#ueb .n3{--n:3}#ueb .n4{--n:4}#ueb .n6{--n:3}'
++'#ueb .grid{display:grid;gap:.9em;width:100%;max-width:1500px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}#ueb .n2{--n:2}#ueb .n3{--n:3}#ueb .n4{--n:4}#ueb .n5{--n:5}#ueb .n6{--n:3}'
 +'#ueb .vs,#ueb .sum{display:flex;gap:1em;align-items:stretch;justify-content:center;width:100%;max-width:1400px}#ueb .vs>.kc,#ueb .sum>.kc{flex:1}#ueb .plus{align-self:center;font-size:2.4em;font-weight:900;color:#FF3D81}'
 +'#ueb .kc{background:#fff;border:4px solid #1B1340;border-radius:22px;box-shadow:6px 6px 0 #1B1340;padding:.8em .6em;display:flex;flex-direction:column;align-items:center;gap:.4em;animation:uebin .45s var(--d) both}'
 +'#ueb .k0{border-top:14px solid #FF3D81}#ueb .k1{border-top:14px solid #27C3F2}#ueb .k2{border-top:14px solid #2FD493}#ueb .k3{border-top:14px solid #7B4DFF}'
