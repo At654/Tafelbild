@@ -84,13 +84,13 @@ K = [
  "Am Sonntag haben wir geschlossen.", "Chủ nhật chúng tôi đóng cửa.",
  "Was ist eine Drogerie?", "Drogerie là gì?"),
 ("Wörter mit Bildern", "Từ ngữ mang hình ảnh",
- "Im Buch steht: Manche Märkte liegen „auf der Grünen Wiese“. Stehen sie im Gras? (Lehrbuch S. 70, 84, 214–218, 266)",
+ "Im Buch steht: Manche Märkte liegen „auf der Grünen Wiese“. Stehen sie im Gras? (Lehrbuch S. 70, 84, 214–221, 266)",
  "Sách viết: một số chợ lớn nằm “trên bãi cỏ xanh”. Chúng có nằm trên cỏ không?",
- [("<b>„Grüne Wiese“</b>: Standort am Stadtrand.", "Nghĩa đen là “bãi cỏ xanh”: địa điểm ở <b>ngoại ô</b>."),
-  ("<b>Der rote Faden</b>: die klare Ordnung in einem Vortrag.", "Nghĩa đen là “sợi chỉ đỏ”: <b>mạch ý rõ ràng</b> của bài thuyết trình."),
-  ("<b>Renner</b>: Ware, die sich sehr gut verkauft. <b>Penner</b>: Ware, die sich schlecht verkauft. Achtung: Zu Menschen ist „Penner“ eine Beleidigung.", "<b>Renner</b>: hàng bán rất chạy. <b>Penner</b>: hàng bán chậm. Chú ý: gọi người là “Penner” là xúc phạm."),
-  ("<b>Bückzone</b>: das unterste Regal. Man muss sich bücken.", "<b>Bückzone</b>: tầng kệ thấp nhất, phải cúi xuống."),
-  ("<b>Lockvogel(angebot)</b>: sehr billiges Angebot, damit Kunden in den Laden kommen.", "Nghĩa đen là “chim mồi”: <b>món hàng rất rẻ để kéo khách</b> vào cửa hàng.")],
+ [("<b>„Grüne Wiese“</b>: Standort am Stadtrand. (Lehrbuch S. 70)", "Nghĩa đen là “bãi cỏ xanh”: địa điểm ở <b>ngoại ô</b>."),
+  ("<b>Der rote Faden</b>: die klare Ordnung in einem Vortrag. (Lehrbuch S. 84)", "Nghĩa đen là “sợi chỉ đỏ”: <b>mạch ý rõ ràng</b> của bài thuyết trình."),
+  ("<b>Renner</b>: Ware, die sich sehr gut verkauft. <b>Penner</b>: Ware, die sich schlecht verkauft. Achtung: Zu Menschen ist „Penner“ eine Beleidigung. (Lehrbuch S. 214–217)", "<b>Renner</b>: hàng bán rất chạy. <b>Penner</b>: hàng bán chậm. Chú ý: gọi người là “Penner” là xúc phạm."),
+  ("<b>Bückzone</b>: das unterste Regal. Man muss sich bücken. (Lehrbuch S. 218–221)", "<b>Bückzone</b>: tầng kệ thấp nhất, phải cúi xuống."),
+  ("<b>Lockvogel(angebot)</b>: sehr billiges Angebot, damit Kunden in den Laden kommen. (Lehrbuch S. 266)", "Nghĩa đen là “chim mồi”: <b>món hàng rất rẻ để kéo khách</b> vào cửa hàng.")],
  "Dieser Artikel ist ein Renner.", "Mặt hàng này bán rất chạy.",
  "Wähle ein Wort von oben und erkläre es auf Deutsch.", "Chọn một từ ở trên và giải thích bằng tiếng Đức."),
 ("Verkaufsoffener Sonntag", "Chủ nhật mở bán",
@@ -163,6 +163,6 @@ for n, (t, tv, s, sv, zeilen, satz, satzv, f, fv) in enumerate(K, 1):
 <div class="box"><b>Dein Satz im Betrieb:</b> „{satz}“<br>{vi('Nghĩa là: “' + satzv + '”')}</div>
 <div class="box"><b>Check:</b> {f}<br>{vi(fv)}<div class="z"></div><div class="z"></div></div></section>""")
 
-ziel = pathlib.Path(__file__).resolve().parents[2] / "Deutschland_verstehen_Karten.html"
+ziel = pathlib.Path(__file__).resolve().parents[2] / "materials" / "nützliches" / "Deutschland-verstehen" / "Deutschland_verstehen_Karten.html"
 ziel.write_text('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>Deutschland verstehen – Karten DE/VI</title><style>{CSS}</style></head><body>{"".join(seiten)}</body></html>', encoding="utf-8")

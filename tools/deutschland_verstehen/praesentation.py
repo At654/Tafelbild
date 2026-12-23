@@ -1,5 +1,6 @@
 """Baut Deutschland_verstehen_Tafel.html (Smartboard-Präsentation). Texte kommen aus bauen.py, Fotos von Unsplash (bilder/)."""
-import base64, json, pathlib
+import base64, json, pathlib, re, sys
+import ton
 
 hier = pathlib.Path(__file__).resolve().parent
 quelle = (hier / "bauen.py").read_text(encoding="utf-8")
@@ -33,12 +34,19 @@ for i, (k, z) in enumerate(zip(K, Z), 1):
     symbol, piktos, antworten, richtig = z
     piktos = piktos.split()
     assert len(piktos) == len(zeilen) == 5, (t, piktos)
-    s = s.split(" (Lehrbuch")[0].split(" (Arbeitsheft")[0]   # Seitenangaben gehören nicht an die Tafel
-    themen.append(dict(t=t, tv=tv, s=s, sv=sv, z=zeilen, satz=satz, satzv=satzv, f=f, fv=fv,
+    m = re.search(r" \(((?:Lehrbuch|Arbeitsheft) S\. [^)]*)\)$", s)
+    seite, s = (m[1], s[:m.start()]) if m else ("", s)
+    if i == 8: seite = "Arbeitsheft S. 35–37"
+    themen.append(dict(seite=seite, t=t, tv=tv, s=s, sv=sv, z=zeilen, satz=satz, satzv=satzv, f=f, fv=fv,
                        sym=symbol, p=piktos, a=antworten, r=richtig, bild="data:image/jpeg;base64," + bild))
 
 wurzel = hier.parents[1]
+texte = []
+for d in themen:
+    texte += [d["s"], d["satz"], d["f"]] + [z[0] for z in d["z"]] + [a[0] for a in d["a"]]
+audio = ton.vertonen(texte, sys.argv[1] if len(sys.argv) > 1 else None)
 html = (hier / "vorlage.html").read_text(encoding="utf-8")
 html = html.replace("/*TOUCH*/", (wurzel / "ipad_touch.css").read_text(encoding="utf-8"))
 html = html.replace("/*DATEN*/", json.dumps(themen, ensure_ascii=False).replace("</", "<\\/"))
-(wurzel / "Deutschland_verstehen_Tafel.html").write_text(html, encoding="utf-8")
+html = html.replace("/*TON*/", json.dumps(audio, ensure_ascii=False))
+(wurzel / "materials" / "nützliches" / "Deutschland-verstehen" / "index.html").write_text(html, encoding="utf-8")

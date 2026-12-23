@@ -42,7 +42,10 @@ main{position:absolute;left:0;top:130px;width:1920px;height:814px}
 .s3{display:flex;flex-direction:column;gap:30px;padding:34px 60px;height:100%}
 .sp{background:#fff;border-radius:40px;padding:34px 44px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;gap:36px;align-items:center;font-size:54px;font-weight:800;line-height:1.2}
 .sp>span{font-size:120px}.sp div{flex:1}.sp .vi{font-size:36px;margin-top:12px}
-.sp button{height:130px;width:150px;font-size:70px;background:#ffd166}
+.ton{height:110px;width:130px;font-size:60px;background:#ffd166;flex:none}
+.fr .ton{height:80px;width:100px;font-size:44px;vertical-align:middle}
+.zeile{display:flex;align-items:center;gap:30px}
+.seite{font-size:38px;background:#fff;border-radius:18px;padding:18px 28px;border:4px solid #f4772e}
 .sp.viet{background:#e3f0fb}
 /* 4 Check */
 .s4{display:flex;flex-direction:column;gap:26px;padding:30px 60px;height:100%}
@@ -68,7 +71,12 @@ try{sterne=new Set(JSON.parse(localStorage.getItem('dv_sterne')||'[]'))}catch(e)
 function vi(t){return '<span class="vi" lang="vi">'+t+'</span>'}
 function skala(){const f=Math.min(innerWidth/1920,innerHeight/1080);b.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`}
 addEventListener('resize',skala);skala();
-function sprich(text){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.85;speechSynthesis.speak(u)}
+const TON=/*TON*/;
+const spieler=new Audio();
+/* Aufnahmen der Stimme „Thorsten“ sind eingebettet */
+function sprich(text){spieler.pause();if(TON[text]){spieler.src=TON[text];spieler.play().catch(()=>{})}}
+function laut(was){return `<button class="ton" data-a="ton" data-w="${was}" aria-label="Vorlesen">🔊</button>`}
+function buch(t){return t.seite?`<div class="seite">📖 ${t.seite}</div>`:''}
 function kopf(titel){return `<header>${n<0?'':'<button data-a="home">🏠</button>'}<h1>${titel}</h1>
 <button data-a="vi">${document.body.classList.contains('ohnevi')?'🇻🇳 an':'🇻🇳 aus'}</button><button data-a="voll">⛶</button></header>`}
 function zeige(){
@@ -76,11 +84,11 @@ function zeige(){
   `<button class="k" data-a="thema" data-i="${i}" style="background-image:url(${t.bild});animation-delay:${i*40}ms"><b>${t.sym}</b><em>${sterne.has(i)?'⭐':''}</em><span>${t.t}${vi(t.tv)}</span></button>`).join('')+
   `<button class="k" data-a="neu" style="background:#f4772e"><b>⭐</b><span>${sterne.size} / ${T.length}<br>neu starten</span></button></main>`;return}
  const t=T[n];let m='';
- if(s==0)m=`<div class="s1"><div class="foto" style="background-image:url(${t.bild})"></div><div class="blase"><div class="gross">🤔</div><div>${t.s}${vi(t.sv)}</div></div></div>`;
+ if(s==0)m=`<div class="s1"><div class="foto" style="background-image:url(${t.bild})"></div><div class="blase"><div class="gross">🤔</div><div>${t.s}${vi(t.sv)}</div><div class="zeile">${laut('s')}${buch(t)}</div></div></div>`;
  if(s==1)m='<div class="s2">'+t.z.map((z,i)=>`<button class="c ${offen.has(i)?'auf':'zu'}" data-a="karte" data-i="${i}">${karte(i)}</button>`).join('')+'</div>';
- if(s==2)m=`<div class="s3"><div class="sp"><span>🗣️</span><div>„${t.satz}“${vi('“'+t.satzv+'”')}</div><button data-a="hoer">🔊</button></div>
+ if(s==2)m=`<div class="s3"><div class="sp"><span>🗣️</span><div>„${t.satz}“${vi('“'+t.satzv+'”')}</div>${laut('satz')}</div>
   <div class="sp viet"><span>🇻🇳</span><div>Und in Vietnam? Erzählt!${vi('Còn ở Việt Nam thì sao? Hãy kể nhé!')}</div></div></div>`;
- if(s==3){const g=gewaehlt[n];m=`<div class="s4"><div class="fr">❓ ${t.f}${vi(t.fv)}</div>`+t.a.map((a,i)=>
+ if(s==3){const g=gewaehlt[n];m=`<div class="s4"><div class="fr">❓ ${t.f} ${laut('f')}${vi(t.fv)}</div>`+t.a.map((a,i)=>
   `<button class="ant ${g!==undefined&&g===i?(i===t.r?'ja':'nein'):''}" data-a="antwort" data-i="${i}"><i>${g===i?(i===t.r?'✅':'❌'):'ABC'[i]}</i><div>${a[0]}${vi(a[1])}</div></button>`).join('')+'</div>'}
  b.innerHTML=kopf(t.sym+' '+t.t+vi(t.tv))+`<main>${m}</main><footer><button data-a="zurueck">⬅ Zurück</button>
  <div class="p">${[0,1,2,3].map(i=>`<i class="${i==s?'an':''}"></i>`).join('')}</div>
@@ -95,9 +103,9 @@ b.addEventListener('click',e=>{const k=e.target.closest('[data-a]');if(!k)return
  if(a=='thema')oeffne(i);else if(a=='home'){n=-1;zeige()}else if(a=='weiter')weiter();else if(a=='zurueck')zurueck();
  else if(a=='vi'){document.body.classList.toggle('ohnevi');k.textContent=document.body.classList.contains('ohnevi')?'🇻🇳 an':'🇻🇳 aus'}
  else if(a=='voll'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
- else if(a=='karte'){if(offen.has(i)){sprich(T[n].z[i][0].replace(/<\/?b>/g,''));return}offen.add(i);k.className='c auf';k.innerHTML=karte(i)}
- else if(a=='hoer')sprich(T[n].satz.replace('…',''));
- else if(a=='antwort'){gewaehlt[n]=i;const ok=i===T[n].r;if(ok){sterne.add(n);try{localStorage.setItem('dv_sterne',JSON.stringify([...sterne]))}catch(e){}}zeige();if(ok)konfetti()}
+ else if(a=='karte'){if(offen.has(i)){sprich(T[n].z[i][0]);return}offen.add(i);k.className='c auf';k.innerHTML=karte(i);sprich(T[n].z[i][0])}
+ else if(a=='ton')sprich(T[n][k.dataset.w]);
+ else if(a=='antwort'){sprich(T[n].a[i][0]);gewaehlt[n]=i;const ok=i===T[n].r;if(ok){sterne.add(n);try{localStorage.setItem('dv_sterne',JSON.stringify([...sterne]))}catch(e){}}zeige();if(ok)konfetti()}
  else if(a=='neu'){sterne.clear();try{localStorage.removeItem('dv_sterne')}catch(e){}zeige()}
 });
 addEventListener('keydown',e=>{if(n<0)return;if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();weiter()}if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();zurueck()}});
