@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wett-Quiz Ökonomisches Prinzip</title>
@@ -177,6 +178,8 @@ const ROUNDS = [
 /* ===================== STATE ===================== */
 const KEY="wettquiz_lf1m4_v1";
 let S = load() || fresh();
+window.PKK&&PKK.teams(function(){return S.screen==="end"?S.teams.map(t=>({name:t.name,r:t.r||0,n:t.n||0})):null});
+
 let tick=null;
 function fresh(){return {screen:"setup",teams:[],r:0,i:0,entries:{},revealed:false,bonus:{},time:null,history:[]};}
 function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
@@ -295,6 +298,7 @@ function reveal(){
 function doReveal(){
   const q=Q();
   S.teams.forEach((t,k)=>{const e=S.entries[k];
+    t.n=(t.n||0)+1;if(e.ans===q.c)t.r=(t.r||0)+1;
     if(e.ans===null){e.res=undefined;return;}
     e.res = e.ans===q.c? e.bet : -e.bet;
     t.chips=Math.max(0,t.chips+e.res);});

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kaufvertrags-Trainer</title>
@@ -271,6 +272,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     h += '<li>' + (okN ? '✓' : '✗') + ' Annahme: ' + (okN ? 'richtig.' : (wahl.annahme === -1 ? 'Es gibt hier eine Annahme.' : (FEHLER[cur.ev[wahl.annahme].k] || 'nicht richtig.'))) + '</li>';
     h += '<li>' + (okV ? '✓' : '✗') + ' Vertrag: ' + (okV ? 'richtig.' : 'Der Vertrag entsteht am Tag der Annahme.') + '</li></ul>';
     var alle = okA && okN && okV;
+    if (!cur.done) window.PKK&&(PKK.tipp(alle),PKK.serie(10));
     if (!cur.done) { st.v++; if (alle) { st.r++; var d = new Date(); st.ok.push({ t: cur.ware + ' – ' + cur.lief, d: d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) }); } save(); show(); liste(); }
     cur.done = true;
     var loes = '<p><b>Lösung:</b> Antrag = ' + (cur.antrag >= 0 ? cur.ev[cur.antrag].t.split(':')[0] + ' (' + fd(cur.ev[cur.antrag].d) + ')' : '–') + ' · Annahme = ' + (cur.annahme >= 0 ? cur.ev[cur.annahme].t.split(':')[0] + ' (' + fd(cur.ev[cur.annahme].d) + ')' : 'noch keine') + ' · Vertrag am <b>' + (cur.vertrag >= 0 ? fd(cur.ev[cur.vertrag].d) : '– (noch kein Vertrag)') + '</b></p><p>' + cur.erk + '</p>';

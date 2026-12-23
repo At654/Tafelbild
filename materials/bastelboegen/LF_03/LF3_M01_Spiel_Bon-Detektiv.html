@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bon-Detektiv – welche Zeile ist falsch?</title>
@@ -317,7 +318,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
  timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
-const BS=DATA.bons;const S={ok:{},fehler:0,info:{}};
+const BS=DATA.bons;const S={ok:{},fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),info:{}};
 function eur(c){return c==null?'':(c<0?'−':'')+(Math.abs(c)/100).toFixed(2).replace('.',',');}
 function bonHtml(b,bi,klick){return `<div class="bon ${S.ok[bi]?'done':''}"><div class="kopf"><b>MARKT AM DEICH</b><br>Bon ${bi+1} · 20.10.</div>
  ${b.z.map((z,zi)=>`<div class="z ${S.ok[bi]&&zi===b.f?'bad':''}" ${klick?`data-b="${bi}" data-z="${zi}"`:''}><span>${esc(z[0])}</span><span>${eur(z[1])}</span></div>`).join('')}
@@ -329,7 +330,7 @@ function renderGame(){const n=Object.keys(S.ok).length;
  <div class="bons" style="margin-top:10px">${BS.map((b,i)=>bonHtml(b,i,true)).join('')}</div>`;
  $('#neu').onclick=()=>{S.ok={};S.fehler=0;renderGame();};
  document.querySelectorAll('[data-z]').forEach(el=>el.onclick=()=>{const bi=+el.dataset.b,zi=+el.dataset.z;if(S.ok[bi])return;
-  if(zi===BS[bi].f){S.ok[bi]=1;renderGame();}else{S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');}});
+  if(zi===BS[bi].f){S.ok[bi]=1;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');}});
 }
 function buildPrint(){const sv=S.ok;S.ok={};
  let h='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – Welche Zeile ist falsch? (Ein Bon ist richtig.)</h3><div class="pbon">'+BS.map((b,i)=>bonHtml(b,i,false)).join('')+'</div>';

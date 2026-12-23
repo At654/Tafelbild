@@ -2,6 +2,7 @@
    Punkteschlüssel: über 80 % richtig = 2 Punkte, über 67 % = 1, darunter 0.
    Lange Spiele (Escape Rooms und Spiele im Ordner „Modulübergreifend“): über 90 % = 3, über 80 % = 2, über 67 % = 1.
    Bei diesen wählen die Schüler beim Buchen das Modul; das Spiel zählt trotzdem nur einmal.
+   Team- und Brettspiele, Trainer-Apps, Karteikasten, Lerntandem, übersetzte LF2-Einstiege: mindestens 80 % = 1 Punkt, sonst 0.
 
    Die Lehrkraft schaltet am Anfang ein, ob gebucht werden darf (Knopf „🏅 Buchen: AUS“ unten links, PIN).
    Standard ist AUS. „AN“ gilt nur am selben Tag: Der QR-Code bzw. Link für die Klasse bekommt dann &pk=… angehängt.
@@ -9,7 +10,11 @@
    Für Seiten: <script src="punkte_konto.js"></script> (im <head>, vor den Spiel-Skripten)
      PKK.q()              -> "&pk=…" für den Beitritts-Link (oder "")
      PKK.melde(fn)        -> fn() liefert {r: richtig, n: Aufgaben, ende: true/false}; am Ende erscheint „Punkte buchen“
-     PKK.zeige(el, r, n)  -> Buchungsfeld fest in ein Element setzen */
+     PKK.zeige(el, r, n)  -> Buchungsfeld fest in ein Element setzen
+     PKK.tipp(ok)         -> eine Antwort zählen · PKK.neu() bei neuer Runde
+     PKK.serie(n)         -> Übungs-Apps ohne Ende: Feld erscheint ab n Antworten, wenn mindestens 80 % richtig sind
+     PKK.sieg(zeichen)    -> Feld erscheint, sobald das Zeichen (z. B. „🎉“) im Element #game steht
+     PKK.teams(fn)        -> Team-Quiz an der Tafel: am Ende je Team ein Buchungsfeld, mehrere Codes nacheinander */
 (function(){
   if(window.PKK)return;
   var PIN='7319';   /* PIN der Lehrkraft zum Einschalten – hier ändern */
@@ -27,7 +32,9 @@
     'WiSo2_Module_7-11_-_Kutter_und_Korb','WiSo2_Module_1-6_-_Bremerhaven-Experiment'];
   var stamm=datei.replace(/_mehrsprachig$/,'');
   var lange=/Escape[-_ ]?Room/i.test(datei)||LANG_SPIELE.indexOf(stamm)>=0;
-  var MAX=lange?3:2;
+  var eins=/Trainer|Karteikasten|Lerntandem|^LF2.*Einstieg[ _]live[ _]uebersetzt|Legespiel|_Spiel_|Trimino|Lernkartei-Box|Ladenmacher|Loop_Prozentrechnung|Wett-Quiz|WiSo-Activity|Weihnachts|Raetselkalender|Sudoku/i.test(datei);
+  if(eins)lange=false;
+  var MAX=eins?1:lange?3:2;
   var ANZ={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10,WiSo1:12,WiSo2:11,'WPF-Methoden':8,'WPF-Grafiken':6,LFX:6};
   var mFach=datei.match(/^(LF\d+|LFX|WiSo\d|WPF-[A-Za-z]+)_/),FACH=mFach?mFach[1]:'';
   /* Module zur Auswahl (leer = keine Auswahl: kurzes Spiel, festes Modul oder kein Lernfeld) */
@@ -53,7 +60,7 @@
   function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
-  function punkte(a){return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
+  function punkte(a){if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
 
   /* ---------- Texte ---------- */
   var TX={
@@ -123,11 +130,11 @@
   }
 
   /* ---------- Buchungsfeld ---------- */
-  function feld(box,r,n){
+  function feld(box,r,n,team){
     var pp=punkte(n>0?r/n:0),rtl=sprache()==='ar',gespeichert='';
-    try{gespeichert=localStorage.getItem('pkCode')||'';}catch(e){}
+    try{if(!team)gespeichert=localStorage.getItem('pkCode')||'';}catch(e){}
     box.dir=rtl?'rtl':'ltr';
-    box.innerHTML='<b>🏅 '+esc(T(0))+'</b><div>'+Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %) → <strong>'+pp+' '+esc(T(8))+'</strong></div>'+
+    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %) → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
       '<div class="pr">'+(module.length?'<select aria-label="'+esc(T(10))+'"><option value="">'+esc(T(10))+'</option>'+module.map(function(m){return '<option value="'+m+'">M '+m+'</option>';}).join('')+'</select>':'')+'<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
     var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m'),sel=box.querySelector('select');
     function meld(t,c){msg.className='m '+(c||'');msg.textContent=t;}
@@ -143,17 +150,37 @@
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
           var m=ziel.match(/ M(\d+) · /);
+          if(team){btn.disabled=false;inp.value='';}
           if(modul&&(!m||m[1]!==modul))meld(T(11)+' '+(m?m[1]:'–')+'.','ok');else meld(T(3)+' '+pp+' / '+MAX,'ok');
         }
         else if(res==='vorhanden')meld(T(4));
         else{btn.disabled=false;meld(T(5),'err');}
       }).catch(function(){btn.disabled=false;meld(T(6),'err');});
     }
-    btn.onclick=los;inp.addEventListener('keydown',function(e){if(e.key==='Enter')los();});
+    btn.onclick=los;inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')los();});
   }
   function zeige(el,r,n){
     if(!an()||!el||!(n>0)||el.querySelector('.pkk'))return;
     stil();var d=document.createElement('div');d.className='pkk';el.appendChild(d);feld(d,r,n);
+  }
+
+  /* fn() liefert am Spielende [{name,r,n}], sonst null. Dann erscheint ein Fenster mit einem Code-Feld je Team. */
+  function teams(fn){
+    var box=null,zu='';
+    setInterval(function(){
+      var l=null;try{l=fn();}catch(e){}
+      if(!l||!l.length||!an()||!document.body){if(box){box.remove();box=null;}zu='';return;}
+      var sig=l.map(function(t){return t.name+':'+t.r+'/'+t.n;}).join('|');
+      if(box&&box.dataset.sig===sig)return;
+      if(!box&&zu===sig)return;
+      if(box)box.remove();
+      stil();box=document.createElement('div');box.id='pkkBar';box.className='pkk';box.dataset.sig=sig;
+      var gut=l.filter(function(t){return t.n>0&&punkte(t.r/t.n)>0;});
+      if(!gut.length){var h=document.createElement('b');h.textContent='🏅 '+(eins?'Punkte gibt es ab 80 % richtigen Antworten.':'Keine Punkte.');box.appendChild(h);}
+      gut.forEach(function(t){var d=document.createElement('div');d.style.marginBottom='8px';box.appendChild(d);feld(d,t.r,t.n,t.name);});
+      var z=document.createElement('button');z.type='button';z.className='zu';z.textContent=T(9);z.onclick=function(){zu=sig;box.remove();box=null;};box.appendChild(z);
+      document.body.appendChild(box);
+    },800);
   }
 
   /* ---------- Beobachten: Leiste am Spielende ---------- */
@@ -209,8 +236,12 @@
   var raum=params.get('s')||params.get('r')||'';var uKey='pkk:u:'+location.pathname+':'+(raum.length>=4?raum:heute()),um=null,uEnde=0,uDa=false;
   function uLaden(){if(um)return;try{um=JSON.parse(sessionStorage.getItem(uKey)||'null');}catch(e){}if(!um)um={};}
   function uMelde(){if(uDa)return;uDa=true;melde(function(){uLaden();var k=Object.keys(um),r=0;k.forEach(function(x){r+=um[x];});
-    var n=Math.max(k.length,uMin);return {r:Math.round(r*100)/100,n:n,ende:uEnde>0&&Date.now()-uEnde<2500};});}
-  var uMin=0;
+    var n=Math.max(k.length,uMin),g=uSieg&&document.getElementById('game');
+    return {r:Math.round(r*100)/100,n:n,ende:(uEnde>0&&Date.now()-uEnde<2500)||(uSerie>0&&k.length>=uSerie&&r/k.length>=0.8-1e-9)||!!(g&&g.textContent.indexOf(uSieg)>=0)};});}
+  var uMin=0,uSerie=0,uSieg='';
+  function tipp(ok){uLaden();uMelde();um['t'+Object.keys(um).length]=ok?1:0;try{sessionStorage.setItem(uKey,JSON.stringify(um));}catch(e){}}
+  function serie(min){uLaden();uSerie=min;uMelde();}
+  function sieg(z){uSieg=z;uMelde();}
   function urteil(id,w){uLaden();uMelde();if(!(id in um)){um[id]=Math.max(0,Math.min(1,+w||0));try{sessionStorage.setItem(uKey,JSON.stringify(um));}catch(e){}}}
   /* fertig() bei jedem Zeichnen der Endansicht aufrufen; danach bleibt die Leiste, bis neu() kommt */
   function fertig(min){uLaden();uMelde();uMin=min||0;uEnde=Infinity;}
@@ -243,7 +274,7 @@
       o.querySelector('[data-ok]').onclick=ok;inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});inp.focus();
       return;
     }
-    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0</p>';
+    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
     if(live)h+='<p>Jetzt das Spiel starten. Die Klasse muss den <b>QR-Code scannen</b>, dann erscheint am Ende „Punkte buchen“.</p>';
     else h+='<p>Diesen QR-Code bzw. Link an die Klasse geben – nur damit kann gebucht werden:</p><canvas width="600" height="600"></canvas><p class="u"></p>';
     h+='<button type="button" data-aus class="grau">Buchen ausschalten</button><button type="button" data-zu>Weiter</button>';
@@ -261,6 +292,6 @@
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,tipp:tipp,serie:serie,sieg:sieg,teams:teams,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();

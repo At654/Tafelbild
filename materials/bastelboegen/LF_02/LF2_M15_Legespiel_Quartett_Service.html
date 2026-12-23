@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quartett „Service und Verabschiedung“</title>
@@ -212,7 +213,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const G=DATA.gruppen;
-const S={deck:[],i:0,fehler:0,got:G.map(()=>[])};
+const S={deck:[],i:0,fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),got:G.map(()=>[])};
 function neu(){S.deck=shuffle([].concat(...G.map((g,gi)=>g.k.map((_,ki)=>[gi,ki]))));S.i=0;S.fehler=0;S.got=G.map(()=>[]);}
 neu();
 const BUCH='ABCDEFGH';
@@ -231,7 +232,7 @@ function renderGame(){
  <div class="qgroups">${G.map((g,gi)=>`<div class="g" style="border-color:${g.col}"><b>${g.ic} ${esc(g.n.de)} (${S.got[gi].length}/4)</b>${S.got[gi].map(ki=>'✓ '+esc(g.k[ki].t.de)).join('<br>')}</div>`).join('')}</div>`;
  $('#neu').onclick=()=>{neu();renderGame();};
  document.querySelectorAll('.qbtns button').forEach(b=>b.onclick=()=>{const [gi,ki]=S.deck[S.i];
-  if(+b.dataset.g===gi){S.got[gi].push(ki);S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(+b.dataset.g===gi){S.got[gi].push(ki);S.i++;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
  const nk=G.length*4;let h='<div class="pq'+(nk<=16?' c4':'')+'">';

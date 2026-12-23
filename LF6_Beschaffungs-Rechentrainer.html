@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beschaffungs-Rechentrainer</title>
@@ -298,6 +299,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     var v = parse($('antwort').value);
     if (v === null) { fb('hint', 'Keine Zahl erkannt', '<p>Gib dein Ergebnis als Zahl ein, zum Beispiel 27,69.</p>'); return; }
     versuche++;
+    if (versuche === 1 && !geloest) window.PKK&&(PKK.tipp(Math.abs(v - cur.loesung) <= cur.tol && tippStufe === 0),PKK.serie(10));
     if (Math.abs(v - cur.loesung) <= cur.tol) {
       if (!geloest) { st.v++; if (versuche === 1 && tippStufe === 0) { st.r++; st.s++; } else { st.s = 0; } var d = new Date(); st.ok.push({ t: cur.tag, l: (cur.unit === '€' ? eur(cur.loesung) : de(cur.loesung, cur.stellen) + ' ' + cur.unit), d: d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) }); saveSt(); showSt(); liste(); }
       geloest = true;

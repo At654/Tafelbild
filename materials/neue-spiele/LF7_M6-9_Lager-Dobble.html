@@ -70,13 +70,13 @@ function melde(i){
  clearTimeout(G.t);G.t=setTimeout(function(){falsch(null);},G.zeit*1000);}
 document.addEventListener('click',function(e){var b=e.target.closest('.sym');if(!b||b.disabled||G.cur<0||!G.offen)return;
  clearTimeout(G.t);var s=+b.dataset.s;if(s===G.sh)richtig();else{b.classList.add('schlecht');falsch(b);}});
-function falsch(b){var i=G.cur;G.pl[i].score-=1;G.lock[i]=1;NSP.snd.fail();setSym(false);G.cur=-1;
+function falsch(b){var i=G.cur;NSP.quiz(G.pl[i],false);G.pl[i].score-=1;G.lock[i]=1;NSP.snd.fail();setSym(false);G.cur=-1;
  var rest=G.pl.some(function(p,k){return !G.lock[k];});
  document.getElementById('info').innerHTML='❌ '+NSP.esc(G.pl[i].name)+' lag daneben (−1).'+(rest?' Die anderen suchen weiter!':'');
  for(var k=0;k<G.pl.length;k++)document.getElementById('f'+k).classList.remove('an');
  if(rest){for(var k2=0;k2<G.pl.length;k2++)document.getElementById('f'+k2).disabled=!!G.lock[k2];sb();}
  else{G.offen=false;aufloesen(false);}}
-function richtig(){var i=G.cur;G.pl[i].score+=1;NSP.snd.ok();G.offen=false;setSym(false);aufloesen(true);document.getElementById('info').innerHTML='✅ '+NSP.esc(G.pl[i].name)+' hat es gefunden! +1';}
+function richtig(){var i=G.cur;NSP.quiz(G.pl[i],true);G.pl[i].score+=1;NSP.snd.ok();G.offen=false;setSym(false);aufloesen(true);document.getElementById('info').innerHTML='✅ '+NSP.esc(G.pl[i].name)+' hat es gefunden! +1';}
 function aufloesen(ok){var t=T[G.sh];sb();
  document.querySelectorAll('.sym').forEach(function(s){if(+s.dataset.s===G.sh)s.classList.add('gut');});
  document.getElementById('er').innerHTML='<div class="erkl popin"><b style="font-size:1.4rem">'+t[0]+' '+NSP.esc(t[1])+'</b> – '+NSP.esc(t[2])+'<div style="margin-top:10px"><button class="btn" id="w">'+(G.r>=G.n?'Zur Auswertung ▶':'Nächste Runde ▶')+'</button></div></div>';

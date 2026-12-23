@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lagerkennzahlen-Trainer</title>
@@ -174,10 +175,11 @@ function draw(){steps();var r=RUNDEN[S.r],a=S.a;
 function msg(c,t,next){var m=$('msg');m.className='msg show '+c;m.innerHTML=t+(next?'<div class="row"><button class="b" id="nx">'+next+'</button></div>':'');if(next){$('nx').onclick=weiter;$('nx').focus();}}
 function tol(a){return a.st===0?0.001:(a.st===1?0.051:0.0051);}
 function chk(){var a=S.a,v=parse($('ans').value);if(isNaN(v)){msg('bad','Bitte eine Zahl eingeben.');return;}
+  if(!a.z){a.z=1;window.PKK&&(PKK.tipp(Math.abs(v-a.r)<tol(a)),PKK.serie(10));}
   if(Math.abs(v-a.r)<tol(a)){S.ok[S.r]++;var fertig=S.ok[S.r]>=3;msg('ok','<b>Richtig!</b> '+a.w,fertig?(alle()?'Zum Nachweis':'Nächste Runde'):'Nächste Aufgabe');$('chk').disabled=true;$('weg').disabled=true;return;}
   S.wrong++;S.miss++;var ft=null;a.fa.forEach(function(x){if(Math.abs(v-x[0])<tol(a))ft=x[1];});
   if(ft){S.fehler[ft]=(S.fehler[ft]||0)+1;msg('bad','<b>Fehlertyp:</b> '+ft);}else msg('bad',S.miss>=2?'Noch nicht. Schaut euch die Formel oben an – oder öffnet den Lösungsweg.':'Noch nicht richtig. Prüft euren Rechenweg.');}
-function weg(){S.shown++;msg('tip','<b>Lösungsweg:</b> '+S.a.w+'<br>Diese Aufgabe zählt nicht – ihr bekommt neue Zahlen.','Neue Zahlen');$('chk').disabled=true;}
+function weg(){if(!S.a.z){S.a.z=1;window.PKK&&(PKK.tipp(false),PKK.serie(10));}S.shown++;msg('tip','<b>Lösungsweg:</b> '+S.a.w+'<br>Diese Aufgabe zählt nicht – ihr bekommt neue Zahlen.','Neue Zahlen');$('chk').disabled=true;}
 function alle(){return S.ok.every(function(x){return x>=3;});}
 function weiter(){if(alle()){fertig();return;}if(S.ok[S.r]>=3){for(var i=0;i<5;i++){var j=(S.r+1+i)%5;if(S.ok[j]<3){S.r=j;break;}}}neu();}
 function fertig(){$('card').classList.add('hidden');$('steps').classList.add('hidden');$('done').classList.remove('hidden');

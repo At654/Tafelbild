@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Domino „Regalzonen und Regalplatzierung“</title>
@@ -212,7 +213,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const N=DATA.steine.length;
-const S={chain:[],fehler:0,ue:false};
+const S={chain:[],fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),ue:false};
 function stone(i,cls){const a=DATA.steine[i],b=DATA.steine[(i+1)%N];
  return `<div class="stone ${cls||''}"><div class="e">${esc(a.e.de)}${S.ue?U(a.e):''}</div><div class="b">${esc(b.b.de)}${U(b.b)}</div></div>`;}
 function newGame(){S.chain=[Math.floor(Math.random()*N)];S.fehler=0;}
@@ -231,7 +232,7 @@ function renderGame(){
  $('#ue').onchange=e=>{S.ue=e.target.checked;renderGame();};
  $('#neu').onclick=()=>{newGame();renderGame();};
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
-  if(i===need){S.chain.push(i);renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(i===need){S.chain.push(i);window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
  const ue=$('#pue')&&$('#pue').checked;

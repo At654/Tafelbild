@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loop „Ich habe … wer hat …?“ – Grundpreis</title>
@@ -214,7 +215,7 @@ function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 const K=DATA.karten,N=K.length,UI=DATA.ui;
 function frageHtml(k){const c=K[k];return `${esc(UI.wer.de)} <b>${esc(c.menge)} ${esc(c.w.de)}</b> für <b>${esc(c.preis)}</b>${c.pfand?' ('+esc(UI.pfand.de)+')':''}?`
  +(lang!=='de'?`<span class="u"${lang==='ar'?' dir="rtl"':''}>${esc(UI.wer[lang])} ${esc(c.menge)} ${esc(c.w[lang])} – ${esc(c.preis)}${c.pfand?' ('+esc(UI.pfand[lang])+')':''}</span>`:'');}
-const S={i:0,fehler:0,last:null};
+const S={i:0,fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),last:null};
 function renderGame(){
  const fertig=S.i>=N;
  const habe=S.i===0?'START':K[S.i-1].ans;
@@ -230,7 +231,7 @@ function renderGame(){
  <div class="opts">${opts.map(j=>`<button class="opt" data-j="${j}" style="text-align:center;font-size:1.3em;font-weight:700">${esc(UI.habe.de)}: ${esc(K[j].ans)}</button>`).join('')}</div>`}`;
  $('#neu').onclick=()=>{S.i=0;S.fehler=0;S.last=null;renderGame();};
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
-  if(j===S.i){S.last=S.i;S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(j===S.i){S.last=S.i;S.i++;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
  $('#print').innerHTML='<h3 style="margin:0 0 6px">'+esc(DATA.titel)+' – '+N+' Karten ausschneiden</h3><div class="pl">'+K.map((c,k)=>`<div class="plc">

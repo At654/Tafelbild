@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prüfungs-Trimino „Fit für die Zwischenprüfung“</title>
@@ -294,7 +295,7 @@ function triSvg(P,tx,o){o=o||{};const fs=o.fs||12,K=P.length,C=[P.reduce((a,p)=>
  return s;}
 function loesungSvg(Sz,fs){const lg='de';const T=geom(Sz),{tx}=texte();const [gw,gh]=gsize(Sz);
  return `<svg viewBox="-4 -4 ${gw+8} ${gh+8}" xmlns="http://www.w3.org/2000/svg">${T.map((P,i)=>triSvg(P,tx[i],{fs:fs,lang:lg})).join('')}</svg>`;}
-const S={ord:shuffle(DATA.paare.map((_,i)=>i)),i:0,fehler:0,zeig:false};
+const S={ord:shuffle(DATA.paare.map((_,i)=>i)),i:0,fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),zeig:false};
 function renderGame(){
  const fertig=S.i>=S.ord.length;const p=fertig?null:DATA.paare[S.ord[S.i]];
  const rest=shuffle(S.ord.slice(S.i));
@@ -308,7 +309,7 @@ function renderGame(){
  ${fertig||S.zeig?`<div class="box tri-wrap">${loesungSvg(300,10)}</div>`:''}`;
  $('#zg').onclick=()=>{S.zeig=!S.zeig;renderGame();};
  $('#neu').onclick=()=>{S.ord=shuffle(S.ord);S.i=0;S.fehler=0;renderGame();};
- document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.k===S.ord[S.i]){S.i++;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.k===S.ord[S.i]){S.i++;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function layout(N,sq,W,H){let best=null;
  for(let c=2;c<=12;c++){const r=Math.ceil(N/c);const s=sq?Math.min(W/c,H/r):Math.min(W/((c+1)/2),H/(r*Math.sqrt(3)/2));if(!best||s>best.s+1e-9)best={c,r,s};}

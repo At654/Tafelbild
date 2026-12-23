@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puzzle-Satz „Kundenorientiert sprechen“</title>
@@ -262,7 +263,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
  timerId=setInterval(()=>{TT--;showT();if(TT<=0){clearInterval(timerId);timerId=null;done&&done();}},1000);}
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
-const S={m:'satz',i:0,ord:shuffle(DATA.saetze.map((_,i)=>i)),got:[],pool:[],fehler:0,done:false,f:0,fo:shuffle(DATA.fallen.map((_,i)=>i)),fok:false};
+const S={m:'satz',i:0,ord:shuffle(DATA.saetze.map((_,i)=>i)),got:[],pool:[],fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),done:false,f:0,fo:shuffle(DATA.fallen.map((_,i)=>i)),fok:false};
 function startSatz(){const s=DATA.saetze[S.ord[S.i]];S.got=[];S.pool=shuffle(s.t.map((_,k)=>k));S.done=false;}
 startSatz();
 function renderGame(){
@@ -287,10 +288,10 @@ function renderGame(){
  $('#neu').onclick=()=>{if(S.m==='satz'){S.ord=shuffle(S.ord);S.i=0;startSatz();}else{S.fo=shuffle(S.fo);S.f=0;S.fok=false;}S.fehler=0;renderGame();};
  const wt=$('#wt');if(wt)wt.onclick=()=>{if(S.m==='satz'){S.i++;if(S.i<S.ord.length)startSatz();}else{S.f++;S.fok=false;}renderGame();};
  document.querySelectorAll('.row .chunk[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
-  if(k===S.got.length){S.got.push(k);S.pool=S.pool.filter(x=>x!==k);if(!S.pool.length)S.done=true;renderGame();}
-  else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(k===S.got.length){S.got.push(k);S.pool=S.pool.filter(x=>x!==k);if(!S.pool.length)S.done=true;window.PKK&&PKK.tipp(true);renderGame();}
+  else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
  document.querySelectorAll('.opt[data-t]').forEach(b=>b.onclick=()=>{const f=DATA.fallen[S.fo[S.f]];
-  if(+b.dataset.t===f.typ){S.fok=true;renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(+b.dataset.t===f.typ){S.fok=true;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
  const L='ABCDEFGHIJ';

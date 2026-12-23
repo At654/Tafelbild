@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Strukturlegen „Raumaufteilung und Wegeführung“</title>
@@ -263,7 +264,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const F=DATA.felder,KA=DATA.karten;
-const S={pl:{},sel:null,fehler:0,pool:shuffle(KA.map((_,i)=>i))};
+const S={pl:{},sel:null,fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0),pool:shuffle(KA.map((_,i)=>i))};
 // Austauschbare Felder: Kopf-Felder einer Gruppe nehmen jede ihrer Karten; das Feld darunter muss zur Karte darüber passen.
 const HEAD={A:[2,4,6],B:[8,10,12,14]};
 const CHILD={3:2,5:4,7:6,9:8,11:10,13:12,15:14}; // Feld darunter -> Feld darüber
@@ -289,7 +290,7 @@ function renderGame(){const placed=Object.keys(S.pl).map(i=>S.pl[i]);const ferti
  $('#neu').onclick=()=>{S.pl={};S.sel=null;S.fehler=0;S.pool=shuffle(S.pool);renderGame();};
  document.querySelectorAll('.pool .opt').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.k;renderGame();});
  document.querySelectorAll('.fld[data-f]').forEach(el=>el.onclick=()=>{if(S.sel==null)return;
-  const fi=+el.dataset.f;if(passt(fi,S.sel)){S.pl[fi]=S.sel;S.sel=null;renderGame();}else{S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  const fi=+el.dataset.f;if(passt(fi,S.sel)){S.pl[fi]=S.sel;S.sel=null;window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){const loes=$('#ploes')?$('#ploes').checked:true;const hc=27*DATA.H/DATA.W;
  $('#print').innerHTML='<style>@page{size:A4 landscape;margin:0.8cm}</style><h3 style="margin:0 0 4px;font-size:12pt">'+esc(DATA.titel)+' – Legebogen</h3>'+board(()=>null,'board pbrd','height:'+hc.toFixed(2)+'cm')

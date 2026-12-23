@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lege-Kette „Treppe des Verkaufsgesprächs“</title>
@@ -212,7 +213,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const P=DATA.phasen,N=P.length;
-const S={stufen:[],saetze:[],fehler:0};
+const S={stufen:[],saetze:[],fehler:(window.PKK&&(PKK.neu(),PKK.sieg("🎉")),0)};
 function renderGame(){
  const s1=S.stufen.length<N,fertig=!s1&&S.saetze.length===N;
  let pool,frage;
@@ -228,7 +229,7 @@ function renderGame(){
  $('#neu').onclick=()=>{S.stufen=[];S.saetze=[];S.fehler=0;renderGame();};
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
   const ok=s1?i===S.stufen.length:i===S.saetze.length;
-  if(ok){(s1?S.stufen:S.saetze).push(i);renderGame();}else{S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
+  if(ok){(s1?S.stufen:S.saetze).push(i);window.PKK&&PKK.tipp(true);renderGame();}else{window.PKK&&PKK.tipp(false);S.fehler++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#fz').textContent=S.fehler;}});
 }
 function buildPrint(){
  const a=shuffle(P.map((_,i)=>i)),b=shuffle(P.map((_,i)=>i));
