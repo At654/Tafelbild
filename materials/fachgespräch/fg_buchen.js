@@ -27,22 +27,24 @@
       if(p.length<6||noten.some(function(r){return r===undefined;})){el.textContent='Buchen ins Punktekonto geht, wenn alle 6 Karten gezogen und bewertet sind.';return;}
       var pkt=noten.reduce(function(a,b){return a+b;},0),max=p.length*2,vor=fach(DATA[G.lf]);
       el.innerHTML='<b style="flex:1 1 100%">🏅 '+pkt+' / '+max+' Punkte ins Punktekonto</b><select aria-label="Lernfeld"><option value="">Lernfeld?</option>'+FAECHER.map(function(f){return '<option'+(f===vor?' selected':'')+'>'+f+'</option>';}).join('')+'</select>'+
-        '<input maxlength="12" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Schülercode"><button type="button">Buchen</button><div class="m" role="status"></div>';
-      var sel=el.querySelector('select'),inp=el.querySelector('input'),btn=el.querySelector('button'),msg=el.querySelector('.m');
+        '<input class="c" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Schülercode"><input class="p" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="PIN Lehrkraft" aria-label="PIN der Lehrkraft"><button type="button">Buchen</button><div class="m" role="status"></div>';
+      var sel=el.querySelector('select'),inp=el.querySelector('input.c'),pin=el.querySelector('input.p'),btn=el.querySelector('button'),msg=el.querySelector('.m');
       function meld(t,farbe){msg.textContent=t;msg.style.color=farbe||'#b3261e';}
       function los(){
         var c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
         if(!sel.value){meld('Bitte das Lernfeld wählen.');return;}
         if(!c){meld('Bitte den Code eingeben.');return;}
+        if(!pin.value){meld('Bitte die PIN der Lehrkraft eingeben.');return;}
         btn.disabled=true;meld('…','#13275a');
-        fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_titel:sel.value+' · Fachgespräch',p_kategorie:'fachgespraech',p_punkte:pkt,p_max:max})})
-        .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
+        fetch(SB_URL+'/rest/v1/rpc/pk_fg_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin.value,p_code:c,p_titel:sel.value+' · Fachgespräch',p_punkte:pkt,p_max:max})})
+        .then(function(r){if(r.status===404)return 'fehlt';if(!r.ok)throw 0;return r.json();}).then(function(res){
+          pin.value='';
           if(res==='ok'){meld('✓ Eingetragen (bei mehreren Versuchen zählt das beste Ergebnis).','#1b7a3a');return;}
           btn.disabled=false;
-          meld(res==='code'?'Code nicht gefunden.':res==='vorhanden'?'Hier stehen schon Punkte von der Lehrerin.':'Nicht gebucht: Das Datenbank-Update (update_6.sql) fehlt noch.');
+          meld({pin:'Falsche PIN.',gesperrt:'Zu viele falsche PINs. Bitte 15 Minuten warten.',keinpin:'In Supabase ist noch keine PIN festgelegt.',code:'Code nicht gefunden.',vorhanden:'Hier stehen schon Punkte von der Lehrerin.',fehlt:'Nicht gebucht: Das Datenbank-Update (update_6.sql) fehlt noch.'}[res]||'Nicht gebucht.');
         }).catch(function(){btn.disabled=false;meld('Keine Verbindung. Bitte noch einmal.');});
       }
-      btn.onclick=los;inp.onkeydown=function(e){if(e.key==='Enter')los();};
+      btn.onclick=los;inp.onkeydown=pin.onkeydown=function(e){if(e.key==='Enter')los();};
     });
   }
   new MutationObserver(einbauen).observe(ziel,{childList:true});

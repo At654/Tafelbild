@@ -110,7 +110,7 @@ create or replace function pk_auto_buchen(p_code text, p_titel text, p_kategorie
 language plpgsql security definer set search_path = public as $$
 declare sid uuid; alt record;
 begin
-  if p_kategorie not in ('selbsttest','spiel','arbeitsblatt','fachgespraech') then return 'ungueltig'; end if;
+  if p_kategorie not in ('selbsttest','spiel','arbeitsblatt') then return 'ungueltig'; end if;
   if p_max is null or p_max <= 0 or p_max > 100 or p_punkte is null or p_punkte < 0 or p_punkte > p_max then return 'ungueltig'; end if;
   if length(trim(coalesce(p_titel,''))) = 0 then return 'ungueltig'; end if;
   select id into sid from pk_schueler where code = upper(trim(p_code));
