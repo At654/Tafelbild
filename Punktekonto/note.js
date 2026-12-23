@@ -1,13 +1,14 @@
 /* Zeugnispunkte und Note je Lernfeld – gemeinsam genutzt von Punktekonto/index.html (Schüler) und Lehreransicht/punktekonto.html.
    Gewichtung für alle: Klausuren 40 %, Fachgespräch 20 %, Lerneinsatz (alles übrige) 40 %.
-   Neue Punkteregel (V26/1 ab LF5, V26/2 ab LF3): je Modul 3 × 5 Punkte, Arbeitshaltung 50. Note nach dem Schlüssel unten. */
+   Selbsttests zählen für alle höchstens 3 Punkte.
+   Neue Punkteregel (V26/1 ab LF5, V26/2 ab LF3): je Modul 5 (Arbeitsblatt + Heft) + 3 (Selbsttest) + 5 (Spiele) Punkte, Arbeitshaltung 50. Note nach dem Schlüssel unten. */
 (function(g){
   var GEW={klausur:40,fg:20,le:40};
   var NEU_AB={'V26/1':5,'V26/2':3};                    /* neue Regel ab diesem Lernfeld */
   var MODULE={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10};
   function neu(klasse,lf){var m=String(lf).match(/^LF(\d+)$/);return !!(m&&NEU_AB[klasse]&&Number(m[1])>=NEU_AB[klasse]);}
   function gewVon(){return GEW;}
-  function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*15+50:(LE_MAX[lf]||170);}
+  function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*13+50:(LE_MAX[lf]||170);}
   var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
   var KL_FEST={LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */
   var LE_MAX={LF2:200};                                /* Lerneinsatz (Teil I) laut Papier-Punktekonto, sonst 170 P */
@@ -15,19 +16,22 @@
   function lfVon(t){var m=String(t||'').match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);return m?m[1]:'';}
   function r1(x){return Math.round(x*10)/10;}
   var SPIEL_JE_MODUL=5;                                /* Spiele (Kahoot, Lern-Apps, Live-Einstiege, Escape Rooms) höchstens so viele Punkte je Modul */
+  var TEST_MAX=3;                                      /* ein Selbsttest bringt höchstens 3 Punkte */
+  /* ältere Einträge mit 4 oder mehr Höchstpunkten werden anteilig auf 3 umgerechnet */
+  function testPunkte(e){var p=Number(e.punkte)||0,m=Number(e.max_punkte!=null?e.max_punkte:e.max)||0;return m>TEST_MAX?p*TEST_MAX/m:Math.min(TEST_MAX,p);}
   /* Lerneinsatz-Punkte: Spiele mit Modulnummer im Titel ("M3", "Modul 3") werden je Modul bei SPIEL_JE_MODUL gedeckelt */
   function leSumme(liste){
     var p=0,sp={};
     liste.forEach(function(e){
       var m=e.kategorie==='spiel'&&String(e.titel||'').match(/(?:^|[^A-Za-z0-9])(?:Modul|M|C)[ _]?(\d+)(?![0-9])/);
-      if(m)sp[m[1]]=(sp[m[1]]||0)+Number(e.punkte);else p+=Number(e.punkte);
+      if(m)sp[m[1]]=(sp[m[1]]||0)+Number(e.punkte);else p+=e.kategorie==='selbsttest'?testPunkte(e):Number(e.punkte);
     });
     for(var k in sp)p+=Math.min(SPIEL_JE_MODUL,sp[k]);
     return p;
   }
   var MODUL_RE=/(?:^|[^A-Za-z0-9])(?:Modul|M|C)[ _]?(\d+)(?![0-9])/;
   var BEREICH={arbeitsblatt:'ab',selbsttest:'st',spiel:'sp'};
-  /* neue Regel: je Modul Arbeitsblatt (3) + Arbeitsheft (2), Selbsttest (anteilig auf 5) und Spiele (höchstens 5); beantragte Punkte (Aufgaben u. a.) zählen zusätzlich; Arbeitshaltung höchstens 20 + 30 */
+  /* neue Regel: je Modul Arbeitsblatt (3) + Arbeitsheft (2), Selbsttest (anteilig auf 3) und Spiele (höchstens 5); beantragte Punkte (Aufgaben u. a.) zählen zusätzlich; Arbeitshaltung höchstens 20 + 30 */
   function leSummeNeu(liste){
     var p=0,ah=0,b={},ab={};
     function mx(e){return Number(e.max_punkte!=null?e.max_punkte:e.max)||0;}
@@ -43,11 +47,11 @@
         var y=ab[m[1]]||(ab[m[1]]={});
         y[teilmax]=(y[teilmax]||0)+(mx(e)>0?Math.min(1,w/mx(e))*teilmax:w);return;
       }
-      if(!m||!a){p+=w;return;}
+      if(!m||!a){p+=a==='st'?testPunkte(e):w;return;}
       var x=b[m[1]+a]||(b[m[1]+a]={a:a,p:0,m:0,ohne:false});
       x.p+=w;x.m+=mx(e);if(!(mx(e)>0))x.ohne=true;
     });
-    for(var k in b){var x=b[k];p+=(x.a==='sp'||x.ohne)?Math.min(5,x.p):Math.min(1,x.p/x.m)*5;}
+    for(var k in b){var x=b[k],g5=x.a==='st'?TEST_MAX:5;p+=(x.a==='sp'||x.ohne)?Math.min(g5,x.p):Math.min(1,x.p/x.m)*g5;}
     for(var mo in ab){var z=0;for(var t in ab[mo])z+=Math.min(Number(t),ab[mo][t]);p+=Math.min(5,z);}
     return p+Math.min(50,ah);
   }

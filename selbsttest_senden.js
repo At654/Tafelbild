@@ -11,12 +11,12 @@
   var KLASSEN=['V26/1','V26/2','V26/4'];
 
 
-  /* Punktekonto: Höchstpunkte der Selbsttests laut Papier-Punktekonto (Schlüssel: Fach|Modul) */
+  /* Punktekonto: Höchstpunkte der Selbsttests laut Papier-Punktekonto (Schlüssel: Fach|Modul), aber nie mehr als 3 */
   var PK_R={"LF1|1":2,"LF1|2":2,"LF1|3":2,"LF1|4":2,"LF1|5":2,"LF1|6":3,"LF1|7":2,"LF1|8":3,"LF1|9":2,"LF1|10":2,"LF1|11":2,"LF1|12":2,"LF2|1":4,"LF2|2":4,"LF2|3":2,"LF2|4":4,"LF2|5":4,"LF2|6":4,"LF2|7":2,"LF2|8":4,"LF2|9":4,"LF2|10":4,"LF2|11":4,"LF2|12":2,"LF2|13":4,"LF2|14":4,"LF2|15":2,"LF3|1":2,"LF3|2":2,"LF3|3":2,"LF3|4":2,"LF3|5":2,"LF3|6":2,"LF3|7":2,"LF3|8":2,"LF3|9":2,"LF3|10":2,"LF3|11":2,"LF3|12":2,"LF3|13":2,"LF3|14":2,"LF3|15":2,"LF3|16":2,"LF3|17":1,"LF3|18":1,"LF4|1":3,"LF4|2":4,"LF4|3":2,"LF4|4":2,"LF4|5":3,"LF4|6":4,"LF4|7":3,"LF4|8":4,"LF4|9":3,"LF4|10":3,"LF4|11":2,"LF5|1":5,"LF5|2":4,"LF5|3":4,"LF5|4":4,"LF5|5":3,"LF5|6":3,"LF5|7":3,"LF5|8":4,"LF5|9":4,"LF5|10":2,"LF5|11":4,"LF6|1":2,"LF6|2":3,"LF6|3":3,"LF6|4":2,"LF6|5":3,"LF6|6":2,"LF6|7":3,"LF6|8":3,"LF6|9":3,"LF6|10":2,"LF6|11":3,"LF6|12":2,"LF6|13":3,"LF7|1":3,"LF7|2":3,"LF7|3":3,"LF7|4":2,"LF7|5":3,"LF7|6":2,"LF7|7":3,"LF7|8":3,"LF7|9":3,"LF7|10":3,"LF7|11":3,"LF7|12":2,"LF7|13":3,"LF8|1":7,"LF8|2":10,"LF8|3":7,"LF8|4":7,"LF9|1":4,"LF9|2":6,"LF9|3":3,"LF9|4":6,"LF9|5":4,"LF9|6":4,"LF9|7":2,"LF9|8":2,"WiSo1|1":4,"WiSo1|2":3,"WiSo1|3":4,"WiSo1|4":4,"WiSo1|5":3,"WiSo1|6":4,"WiSo1|7":3,"WiSo1|8":4,"WiSo1|9":3,"WiSo1|10":5,"WiSo1|11":3,"WiSo1|12":3,"WiSo2|1":3,"WiSo2|2":4,"WiSo2|3":4,"WiSo2|4":4,"WiSo2|5":4,"WiSo2|6":5,"WiSo2|7":4,"WiSo2|8":4,"WiSo2|9":4,"WiSo2|10":7,"WiSo2|11":3,"WPF-Grafiken|1":6,"WPF-Grafiken|2":6,"WPF-Grafiken|3":6,"WPF-Grafiken|4":6,"WPF-Grafiken|5":6,"WPF-Grafiken|6":6,"WPF-Methoden|1":4,"WPF-Methoden|2":4,"WPF-Methoden|3":4,"WPF-Methoden|4":4,"WPF-Methoden|5":3,"WPF-Methoden|6":3,"WPF-Methoden|7":3};
   var PK_URL=SB_URL+'/rest/v1/rpc/pk_auto_buchen';
   function pkRegel(){
     var f=decodeURIComponent(location.pathname.split('/').pop()||''),m=f.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_M_(\d+)_Selbsttest/);
-    if(!m)return null;var mx=PK_R[m[1]+'|'+m[2]];
+    if(!m)return null;var mx=Math.min(3,PK_R[m[1]+'|'+m[2]]||0);
     return mx?{titel:m[1]+' M'+m[2]+' · Selbsttest',max:mx}:null;
   }
   var PKR=pkRegel();
