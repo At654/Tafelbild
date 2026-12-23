@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>English Activity</title>
@@ -1528,6 +1529,7 @@ function tafelApp(){
   const fresh=()=>({code:codeGen(),url:"",nT:4,sec:60,goal:0,topics:Object.keys(TOPICS),zoom:1,
     ph:"lobby",sc:[0,0,0,0],pl:{},round:0,mode:null,last:null,wi:-1,used:[],rem:0,tEnd:0,buzz:null,locks:[],res:null,win:-1,cardSeen:0});
   let T=store(KEY);if(!T||!T.code)T=fresh();
+  window.PKK&&PKK.sieger(function(){if(T.ph!=="end")return null;const sc=T.sc.slice(0,T.nT),top=Math.max(...sc);return top>0?sc.map((v,i)=>v===top?"Team "+TN[i]:null).filter(Boolean):null});
   let conn={up:0,all:2},pop=-1,lastBeep=-1;
   const net=new Net(onMsg,c=>{conn=c;if(c.up){pubState();pubCard();}head();});
   net.sub(T.code+"/in");

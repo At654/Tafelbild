@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fachgespräch-Lotto</title>
@@ -491,6 +492,7 @@ function renderScore(){
 $("score").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
  if(b.dataset.adj!=null){ ADJ[+b.dataset.adj]+=+b.dataset.d; renderScore(); liveSend(); }
  if(b.id==="bWin") showWinner(); });
+window.PKK&&PKK.teams(function(){if($("win").classList.contains("hidden"))return null;return GRP.slice(0,ST.opt.nGroups).map((g,i)=>{const l=recs.filter(r=>!r.joker&&r.g===i&&r.rating);return {name:"Team "+g.n,r:l.filter(r=>r.rating==="ok").length,n:l.length};});});
 function showWinner(){
  const s=scores(), mx=Math.max(...s), win=s.map((v,i)=>i).filter(i=>s[i]===mx);
  const order=s.map((v,i)=>i).sort((a,b)=>s[b]-s[a]);

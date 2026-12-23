@@ -174,7 +174,9 @@ var _ende=NSP.ende;
 NSP.ende=function(host,pl,opt){_ende(host,pl,opt);var card=host.querySelector('.card');if(!card)return;
  var row=card.querySelector('.row:last-child'),st=NSP.statHtml();if(st&&row)row.insertAdjacentHTML('beforebegin',st);
  var kk=document.createElement('div');if(row)card.insertBefore(kk,row);else card.appendChild(kk);
- if(pl.some(function(p){return !p.bot&&p.qn>0;})){var q=NSP.quizPunkte(pl);if(q.length)NSP.konto(kk,q);else hinweis(kk,AB80);}};
+ if(pl.some(function(p){return !p.bot&&p.qn>0;})){var q=NSP.quizPunkte(pl);if(q.length)NSP.konto(kk,q);else hinweis(kk,AB80);}
+ else if(/Mau-Mau|Quartett|Handels-Runde|Winterjacken/i.test(decodeURIComponent(location.pathname))){var top=Math.max.apply(null,pl.map(function(p){return p.score;}));
+  var w=pl.filter(function(p){return !p.bot&&p.score===top;}).map(function(p){return {name:p.name+' (Sieg)',pts:1,team:!!NSP.teamModus};});if(w.length)NSP.konto(kk,w);}};
 
 /* ---------- Tafel-Modus / Größensteuerung (CSS zoom auf Kopf + Inhalt, Leiste bleibt unten rechts unverzoomt) ---------- */
 var ZS=[60,75,90,100,110,125,150,175,200,250,300],ZK='nsp:tafel',st={z:100,t:false,aus:false};

@@ -14,7 +14,8 @@
      PKK.tipp(ok)         -> eine Antwort zählen · PKK.neu() bei neuer Runde
      PKK.serie(n)         -> Übungs-Apps ohne Ende: Feld erscheint ab n Antworten, wenn mindestens 80 % richtig sind
      PKK.sieg(zeichen)    -> Feld erscheint, sobald das Zeichen (z. B. „🎉“) im Element #game steht
-     PKK.teams(fn)        -> Team-Quiz an der Tafel: am Ende je Team ein Buchungsfeld, mehrere Codes nacheinander */
+     PKK.teams(fn)        -> Team-Quiz an der Tafel: am Ende je Team ein Buchungsfeld, mehrere Codes nacheinander
+     PKK.sieger(fn)       -> Spiele ohne richtig/falsch: je Sieger ein Buchungsfeld, 1 Punkt */
 (function(){
   if(window.PKK)return;
   var PIN='7319';   /* PIN der Lehrkraft zum Einschalten – hier ändern */
@@ -32,7 +33,7 @@
     'WiSo2_Module_7-11_-_Kutter_und_Korb','WiSo2_Module_1-6_-_Bremerhaven-Experiment'];
   var stamm=datei.replace(/_mehrsprachig$/,'');
   var lange=/Escape[-_ ]?Room/i.test(datei)||LANG_SPIELE.indexOf(stamm)>=0;
-  var eins=/Trainer|Karteikasten|Lerntandem|^LF2.*Einstieg[ _]live[ _]uebersetzt|Legespiel|_Spiel_|Trimino|Lernkartei-Box|Ladenmacher|Loop_Prozentrechnung|Wett-Quiz|WiSo-Activity|Weihnachts|Raetselkalender|Sudoku/i.test(datei);
+  var eins=/Trainer|Karteikasten|Lerntandem|^LF2.*Einstieg[ _]live[ _]uebersetzt|Legespiel|_Spiel_|Trimino|Lernkartei-Box|Ladenmacher|Fachgespraech_Lotto|Loop_Prozentrechnung|Wett-Quiz|WiSo-Activity|Weihnachts|Raetselkalender|Sudoku/i.test(datei);
   if(eins)lange=false;
   var MAX=eins?1:lange?3:2;
   var ANZ={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10,WiSo1:12,WiSo2:11,'WPF-Methoden':8,'WPF-Grafiken':6,LFX:6};
@@ -130,11 +131,11 @@
   }
 
   /* ---------- Buchungsfeld ---------- */
-  function feld(box,r,n,team){
-    var pp=punkte(n>0?r/n:0),rtl=sprache()==='ar',gespeichert='';
+  function feld(box,r,n,team,sieg){
+    var pp=sieg?1:punkte(n>0?r/n:0),rtl=sprache()==='ar',gespeichert='';
     try{if(!team)gespeichert=localStorage.getItem('pkCode')||'';}catch(e){}
     box.dir=rtl?'rtl':'ltr';
-    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %) → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
+    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+(sieg?'🏆 Gewonnen':Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %)')+' → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
       '<div class="pr">'+(module.length?'<select aria-label="'+esc(T(10))+'"><option value="">'+esc(T(10))+'</option>'+module.map(function(m){return '<option value="'+m+'">M '+m+'</option>';}).join('')+'</select>':'')+'<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
     var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m'),sel=box.querySelector('select');
     function meld(t,c){msg.className='m '+(c||'');msg.textContent=t;}
@@ -165,6 +166,12 @@
   }
 
   /* fn() liefert am Spielende [{name,r,n}], sonst null. Dann erscheint ein Fenster mit einem Code-Feld je Team. */
+  /* Spiele ohne richtig/falsch: fn() liefert am Ende die Namen der Sieger, sonst null. Jeder Sieger: 1 Punkt. */
+  var gewinner=false;
+  function sieger(fn){
+    gewinner=eins=true;lange=false;MAX=1;
+    teams(function(){var l=fn();return l&&l.map(function(n){return {name:n,r:1,n:1,sieg:true};});});
+  }
   function teams(fn){
     var box=null,zu='';
     setInterval(function(){
@@ -175,9 +182,9 @@
       if(!box&&zu===sig)return;
       if(box)box.remove();
       stil();box=document.createElement('div');box.id='pkkBar';box.className='pkk';box.dataset.sig=sig;
-      var gut=l.filter(function(t){return t.n>0&&punkte(t.r/t.n)>0;});
+      var gut=l.filter(function(t){return t.sieg||t.n>0&&punkte(t.r/t.n)>0;});
       if(!gut.length){var h=document.createElement('b');h.textContent='🏅 '+(eins?'Punkte gibt es ab 80 % richtigen Antworten.':'Keine Punkte.');box.appendChild(h);}
-      gut.forEach(function(t){var d=document.createElement('div');d.style.marginBottom='8px';box.appendChild(d);feld(d,t.r,t.n,t.name);});
+      gut.forEach(function(t){var d=document.createElement('div');d.style.marginBottom='8px';box.appendChild(d);feld(d,t.r,t.n,t.name,t.sieg);});
       var z=document.createElement('button');z.type='button';z.className='zu';z.textContent=T(9);z.onclick=function(){zu=sig;box.remove();box=null;};box.appendChild(z);
       document.body.appendChild(box);
     },800);
@@ -274,7 +281,7 @@
       o.querySelector('[data-ok]').onclick=ok;inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});inp.focus();
       return;
     }
-    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
+    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
     if(live)h+='<p>Jetzt das Spiel starten. Die Klasse muss den <b>QR-Code scannen</b>, dann erscheint am Ende „Punkte buchen“.</p>';
     else h+='<p>Diesen QR-Code bzw. Link an die Klasse geben – nur damit kann gebucht werden:</p><canvas width="600" height="600"></canvas><p class="u"></p>';
     h+='<button type="button" data-aus class="grau">Buchen ausschalten</button><button type="button" data-zu>Weiter</button>';
@@ -292,6 +299,6 @@
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,tipp:tipp,serie:serie,sieg:sieg,teams:teams,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();

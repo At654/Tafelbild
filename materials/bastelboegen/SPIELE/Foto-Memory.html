@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="../../../punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Foto-Memory mit eigenen Fotos</title>
@@ -263,6 +264,7 @@ function startTimer(sec,done){clearInterval(timerId);TT=sec;showT();
 function stopTimer(){clearInterval(timerId);timerId=null;TT=null;}
 
 const M={cards:[],open:[],found:[],lock:false,teams:[{n:'Team A',p:0},{n:'Team B',p:0}],cur:0,msg:''};
+window.PKK&&PKK.sieger(function(){return DATA.paare.length&&M.found.length===DATA.paare.length?M.teams.filter(t=>t.p===Math.max(...M.teams.map(x=>x.p))).map(t=>t.n):null});
 function memNeu(){M.cards=shuffle([].concat(...DATA.paare.map((p,i)=>[[i,0],[i,1]])));M.open=[];M.found=[];M.lock=false;M.teams.forEach(t=>t.p=0);M.cur=0;M.msg='';}
 function face(c){const p=DATA.paare[c[0]],x=c[1]?p.b:p.a;if(x.img)return `<img src="${x.img}" alt="">`;
  return (x.ic?`<div class="mic">${x.ic}</div>`:'')+`<div class="mt">${esc(x.t.de)}</div>`+U(x.t);}
