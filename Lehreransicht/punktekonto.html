@@ -196,12 +196,12 @@ function zeichne(){
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
     '<button class="btn zweit" id="bcsv"'+(li.length?'':' disabled')+'>⬇ CSV</button></div>';
-  h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th>Code</th><th>Löschen</th>'+KATS.map(function(k){return '<th class="num">'+esc(k[1])+'</th>';}).join('')+'<th class="num">Gesamt</th><th class="num">von</th></tr></thead><tbody>';
-  if(!li.length)h+='<tr><td colspan="14" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
+  h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th>Code</th>'+KATS.map(function(k){return '<th class="num">'+esc(k[1])+'</th>';}).join('')+'<th class="num">Gesamt</th><th class="num">von</th></tr></thead><tbody>';
+  if(!li.length)h+='<tr><td colspan="13" class="leer">Noch keine Schüler in '+esc(klasse)+'. Mit „Schüler anlegen“ beginnen.</td></tr>';
   li.forEach(function(s){var m=summenVon(s.id);
-    h+='<tr class="klick" data-id="'+esc(s.id)+'"><td><b>'+esc(s.kuerzel)+'</b></td><td class="code">'+esc(s.code)+'</td><td>'+loeschKnopf(s)+'</td>'+KATS.map(function(k){return '<td class="num">'+zahl(m[k[0]])+'</td>';}).join('')+'<td class="num"><b>'+zahl(m.gesamt)+'</b></td><td class="num">'+(m.max?zahl(m.max):'–')+'</td></tr>';});
-  h+='</tbody></table></div><p class="hinweis">Schüler rufen ihr Konto unter <b>'+esc(SITE)+'</b> mit ihrem Code auf. Zeile anklicken = Einzelansicht. 🗑 = Schüler löschen.</p></div>';
-  app.innerHTML=h;bindeKlasse();bindeLoeschen();
+    h+='<tr class="klick" data-id="'+esc(s.id)+'"><td><b>'+esc(s.kuerzel)+'</b></td><td class="code">'+esc(s.code)+'</td>'+KATS.map(function(k){return '<td class="num">'+zahl(m[k[0]])+'</td>';}).join('')+'<td class="num"><b>'+zahl(m.gesamt)+'</b></td><td class="num">'+(m.max?zahl(m.max):'–')+'</td></tr>';});
+  h+='</tbody></table></div><p class="hinweis">Schüler rufen ihr Konto unter <b>'+esc(SITE)+'</b> mit ihrem Code auf. Zeile anklicken = Einzelansicht.</p></div>';
+  app.innerHTML=h;bindeKlasse();
   document.getElementById('bsam').onclick=function(){ansicht={typ:'sammel',kat:'arbeitsblatt',titel:'',max:'',datum:heute()};zeichne();};
   document.getElementById('blf3').onclick=function(){ansicht={typ:'lf3'};zeichne();};
   document.getElementById('bnot').onclick=function(){ansicht={typ:'noten',lf:(ansicht&&ansicht.lf)||'LF3'};zeichne();};
@@ -486,25 +486,9 @@ function zeichneSammel(){
   };
 }
 
-/* ---------- Schüler löschen ---------- */
-function loescheSchueler(id,danach){
-  var s=S.filter(function(x){return x.id===id;})[0];if(!s)return;
-  if(!confirm('„'+s.kuerzel+'“ ('+s.klasse+', Code '+s.code+') mit allen Punkten endgültig löschen?\nDas kann nicht rückgängig gemacht werden.'))return;
-  api('pk_schueler?id=eq.'+s.id,{method:'DELETE',headers:{'Prefer':'return=representation'}}).then(function(weg){
-    if(!weg||!weg.length)throw new Error('nichts gelöscht');
-    ansicht=danach||{typ:'liste'};laden();
-  }).catch(function(){alert('Löschen hat nicht geklappt. Bitte „Neu laden“ und noch einmal versuchen.');});
-}
-function bindeLoeschen(danach){
-  Array.prototype.forEach.call(app.querySelectorAll('[data-weg]'),function(b){b.onclick=function(ev){ev.stopPropagation();loescheSchueler(b.dataset.weg,danach);};});
-}
-function loeschKnopf(s,text){return '<button class="btn klein rot nodruck" data-weg="'+esc(s.id)+'" aria-label="'+esc(s.kuerzel)+' löschen" title="'+esc(s.kuerzel)+' löschen">'+(text||'🗑')+'</button>';}
-
 /* ---------- Schüler anlegen ---------- */
 function zeichneNeu(){
-  app.innerHTML='<div class="karte"><h2>Schüler anlegen – '+esc(klasse)+'</h2><p class="hinweis">Ein Kürzel pro Zeile: Vorname oder Spitzname (bei gleichem Vornamen mit Buchstabe, z. B. „Lena K.“). <b>Keine Nachnamen.</b> Die Codes werden automatisch erzeugt.</p><textarea id="nn" rows="10" style="width:100%" placeholder="Lena K.&#10;Mehmet&#10;Anh"></textarea><div class="leiste" style="margin-top:12px"><button class="btn" id="nsp">Anlegen</button><button class="btn zweit" id="nab">Abbrechen</button><span class="fehler" id="nmsg"></span></div>'+
-    '<h2 style="margin-top:16px">Schon angelegt</h2>'+(klassenSchueler().map(function(s){return '<div class="zeile"><span><b>'+esc(s.kuerzel)+'</b> · <span class="code">'+esc(s.code)+'</span></span>'+loeschKnopf(s,'🗑 Löschen')+'</div>';}).join('')||'<p class="leer">Noch niemand.</p>')+'</div>';
-  bindeLoeschen({typ:'neu'});
+  app.innerHTML='<div class="karte"><h2>Schüler anlegen – '+esc(klasse)+'</h2><p class="hinweis">Ein Kürzel pro Zeile: Vorname oder Spitzname (bei gleichem Vornamen mit Buchstabe, z. B. „Lena K.“). <b>Keine Nachnamen.</b> Die Codes werden automatisch erzeugt.</p><textarea id="nn" rows="10" style="width:100%" placeholder="Lena K.&#10;Mehmet&#10;Anh"></textarea><div class="leiste" style="margin-top:12px"><button class="btn" id="nsp">Anlegen</button><button class="btn zweit" id="nab">Abbrechen</button><span class="fehler" id="nmsg"></span></div></div>';
   document.getElementById('nab').onclick=function(){ansicht={typ:'liste'};zeichne();};
   document.getElementById('nsp').onclick=function(){
     var namen=document.getElementById('nn').value.split('\n').map(function(x){return x.trim().slice(0,40);}).filter(Boolean);
@@ -537,7 +521,7 @@ function zeichneSchueler(){
   app.innerHTML=h;
   document.getElementById('zur').onclick=function(){ansicht={typ:'liste'};zeichne();};
   document.getElementById('umb').onclick=function(){var n=prompt('Neues Kürzel:',s.kuerzel);if(n&&n.trim())api('pk_schueler?id=eq.'+s.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({kuerzel:n.trim().slice(0,40)})}).then(laden);};
-  document.getElementById('loe').onclick=function(){loescheSchueler(s.id);};
+  document.getElementById('loe').onclick=function(){if(confirm('„'+s.kuerzel+'“ mit allen Punkten endgültig löschen?'))api('pk_schueler?id=eq.'+s.id,{method:'DELETE'}).then(function(){ansicht={typ:'liste'};laden();});};
   Array.prototype.forEach.call(app.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){
     var e=E.filter(function(x){return x.id===b.dataset.ed;})[0],n=prompt('Punkte für „'+e.titel+'“:',String(e.punkte).replace('.',','));
     var p=n===null?null:num(n);if(p!==null)api('pk_eintraege?id=eq.'+e.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({punkte:p})}).then(laden);};});
@@ -549,8 +533,7 @@ function zeichneSchueler(){
 function zeichneKarten(){
   var li=klassenSchueler();
   app.innerHTML='<div class="karte"><div class="leiste nodruck"><button class="btn" onclick="window.print()">Drucken</button><button class="btn zweit" id="kz">← zurück</button></div><div class="karten">'+
-    li.map(function(s){return '<div class="kk"><b>'+esc(s.kuerzel)+'</b> · '+esc(s.klasse)+'<div class="c">'+esc(s.code)+'</div><small>Mein Punktekonto:<br>'+esc(SITE.replace('https://',''))+'</small><div class="nodruck" style="margin-top:8px">'+loeschKnopf(s,'🗑 Löschen')+'</div></div>';}).join('')+'</div></div>';
-  bindeLoeschen({typ:'karten'});
+    li.map(function(s){return '<div class="kk"><b>'+esc(s.kuerzel)+'</b> · '+esc(s.klasse)+'<div class="c">'+esc(s.code)+'</div><small>Mein Punktekonto:<br>'+esc(SITE.replace('https://',''))+'</small></div>';}).join('')+'</div></div>';
   document.getElementById('kz').onclick=function(){ansicht={typ:'liste'};zeichne();};
 }
 
