@@ -8,7 +8,7 @@ import json, os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TAG = 'lernspiel_titelbild.js'
 PKB = 'punktekonto_buchen.js'   # Punkte automatisch ins Punktekonto buchen
-SEND = 'lernspiel_senden.js'   # Senden-Knopf am Spielende (nur Spiele mit der gemeinsamen Spiel-Maschine: function renderEnd)
+SEND = 'lernspiel_senden.js'   # Senden-Knopf am Ende – nur für Selbsttests, nicht für Lernspiele
 
 # Zusätzliche Fotos (Unsplash) für Module ohne Einstiegsfoto: Schlüssel -> (Foto-ID, Fotograf, Unsplash-Name)
 P = {
@@ -146,15 +146,16 @@ def main():
                             h = h[:z] + tag + h[z:]
                         open(path, 'w', encoding='utf-8').write(h)
                     h = open(path, encoding='utf-8').read()
-                    if SEND not in h and 'function renderEnd' in h and 'id="main"' in h:
+                    engine = 'function renderEnd' in h and 'id="main"' in h
+                    if SEND not in h and engine and 'Selbsttest' in u:
                         src = ('../' * u.count('/')) + SEND
                         z = h.index('\n', h.index(TAG)) + 1
                         h = h[:z] + f'<script src="{src}"></script>\n' + h[z:]
                         open(path, 'w', encoding='utf-8').write(h)
                     h = open(path, encoding='utf-8').read()
-                    if PKB not in h and SEND in h:
+                    if PKB not in h and engine:
                         src = ('../' * u.count('/')) + PKB
-                        z = h.index('\n', h.index(SEND)) + 1
+                        z = h.index('\n', h.index(SEND if SEND in h else TAG)) + 1
                         h = h[:z] + f'<script src="{src}"></script>\n' + h[z:]
                         open(path, 'w', encoding='utf-8').write(h)
     tpl = open(os.path.join(os.path.dirname(__file__), 'titelbild_vorlage.js'), encoding='utf-8').read()
