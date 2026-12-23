@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!DOCTYPE html><html lang="de"><head>
+<script src="punkte_konto.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Turbulenz bei Kutter &amp; Korb</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3434,6 +3435,7 @@ function reviewView(){
   return items||'<p class="muted">Alles richtig – nichts nachzulesen.</p>';
 }
 function resultView(){
+  setTimeout(function(){window.PKK&&PKK.zeige(document.getElementById('main'),G.wis,G.max)},60);
   finishGame();const quiz=G.mode==='blitz'||G.mode==='pruef';const pq=G.profiQ||PROFIS[Math.floor(Math.random()*PROFIS.length)];
   const nb=(G.newBadges||[]).map(id=>BADGES.find(b=>b.id===id)).filter(Boolean);
   const story=!['blitz','pruef','fehler','wdh'].includes(G.mode);const en=ending(G),E=ENDTXT[en];
@@ -3572,7 +3574,7 @@ function tStart(){
 }
 function tPub(){if(!TNET)return;TNET.pub(T.code+'/st',{got:Object.keys(T.res).slice(-300)},true)}
 function joinUrl(){
-  const q='?s='+T.code+(T.cc?'&c='+encodeURIComponent(T.cc):'')+'&m='+T.mod+(LOCAL?'&bc=1':'')+(PRM.get('broker')?'&broker='+encodeURIComponent(PRM.get('broker')):'');
+  const q='?s='+T.code+(window.PKK?PKK.q():'')+(T.cc?'&c='+encodeURIComponent(T.cc):'')+'&m='+T.mod+(LOCAL?'&bc=1':'')+(PRM.get('broker')?'&broker='+encodeURIComponent(PRM.get('broker')):'');
   if(location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent/.test(location.host))return location.origin+location.pathname+q;
   if(T.url){const u=T.url.trim();return u.split('?')[0]+q}
   return'';

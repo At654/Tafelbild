@@ -3,7 +3,7 @@
    Erkennt selbst, ob die Seite ein digitales Arbeitsblatt (#resP/#result) oder ein Lernspiel (globales S mit screen/pts/max) ist.
    Arbeitsblatt: zeigt am Ende eine Leiste „Code eingeben – Buchen“ und ruft die Datenbankfunktion pk_auto_buchen auf.
    Arbeitsblatt: Ergebnis wird auf die Erledigungspunkte (EP) im Papier-Punktekonto umgerechnet; ab 85 % gibt es die volle Punktzahl.
-   Lernspiel: läuft über punkte_konto.js (Lehrkraft schaltet ein; 3/2/1/0 Punkte).
+   Lernspiel: läuft über punkte_konto.js (Lehrkraft schaltet ein; höchstens 2 Punkte, lange Spiele 3).
    Bestes Ergebnis zählt; Punkte, die die Lehrkraft selbst eingetragen hat, werden nicht überschrieben. Auswertung: Lehreransicht/punktekonto.html */
 (function(){
   if(window.__pkBuchen)return;window.__pkBuchen=1;
