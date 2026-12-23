@@ -48,7 +48,7 @@ def main():
             nonlocal n
             a = f' class="{cls}"' if cls else ''
             if re.search(r'[A-Za-zÄÖÜäöü]{3}', de):
-                v = tm.get(de) or on.get(de)
+                v = on.get(de) if all(on.get(de) or [""]) else tm.get(de)
                 if not v or not all(v):
                     if de not in fehlt: fehlt.append(de)
                     return f'<{tag}{a}>{html.escape(de)}</{tag}>'
