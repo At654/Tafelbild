@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!DOCTYPE html><html lang="de"><head>
+<script src="punkte_konto.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akte Nordstadt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1474,11 +1475,11 @@ function stats(){const ak=S.ans.filter(Boolean);const okA=ak.filter(r=>r.ok).len
   const per={};Object.keys(AREAS).forEach(a=>per[a]={n:0,ok:0});ak.forEach(r=>{per[r.a].n++;if(r.ok)per[r.a].ok++});
   per.m1.n+=W.items.length;per.m1.ok+=whoOk;per.m2.n+=V.n;per.m2.ok+=vOk;per.m4p.n+=C.tasks.length;per.m4p.ok+=cOk;
   if(S.wdh&&S.wdh.res){per[S.wdh.card.a].n++;if(S.wdh.res.ok)per[S.wdh.card.a].ok++}
-  return{okA,whoOk,vOk,cOk,q,stars,sure:sure.length,sureOk,per,good,tot}}
+  return{tot,okA,whoOk,vOk,cOk,q,stars,sure:sure.length,sureOk,per,good,tot}}
 function optText(c,r){if(c.type==="mc"||c.type==="multi")return r.sel.map(i=>c.opts[i].t).join(" + ");if(c.type==="order")return r.order.map(i=>i+1).join(" → ")+" (eure Reihenfolge)";return r.input}
 function rightText(c){if(c.type==="mc"||c.type==="multi")return c.opts.filter(o=>o.ok).map(o=>o.t).join(" + ");if(c.type==="order")return c.steps.slice().sort((a,b)=>a.i-b.i).map(s=>s.t).join(" → ");if(c.type==="date")return c.date;return c.sol||String(c.num).replace(".",",")}
 function whyText(c,r){if(c.type==="mc"){const o=c.opts[r.sel[0]];return o.why}if(c.type==="multi")return r.ok?"Beide Kennziffern stimmen.":r.sel.map(i=>c.opts[i]).filter(o=>!o.ok).map(o=>o.t+": "+o.why).join(" ");if(c.type==="order")return r.ok?"Problem – Regel – Anwenden – Ergebnis.":"Die Reihenfolge ist immer: Problem – Regel – Anwenden – Ergebnis.";if(c.type==="date")return r.ok?"Richtig gerechnet.":"Richtig wäre: "+c.date+".";return r.ok?"Richtig gerechnet: "+c.sol:"Rechenweg: "+c.sol}
-function resultView(){const st=stats();const p=persona(S.pi);const items=S.deck.map((c,i)=>[c,S.ans[i]]);if(S.wdh&&S.wdh.res)items.push([S.wdh.card,S.wdh.res]);
+function resultView(){const st=stats();setTimeout(function(){window.PKK&&PKK.zeige(document.getElementById('app'),Math.round(st.q*st.tot),st.tot)},60);const p=persona(S.pi);const items=S.deck.map((c,i)=>[c,S.ans[i]]);if(S.wdh&&S.wdh.res)items.push([S.wdh.card,S.wdh.res]);
   const pr=PROFIS[S.profiIdx%PROFIS.length];
   return`<section class="scorecard" aria-label="Punktekarte">
     <p class="eyebrow" style="color:inherit;opacity:.85">Fall ${esc(S.code)} · ${S.mode==="p"?"Profi":"Basis"}</p>

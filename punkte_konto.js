@@ -1,5 +1,7 @@
 /* Punktekonto für Live-Einstiege, Lern-Apps und Spiele – gemeinsamer Baukasten.
-   Punkteschlüssel: über 92 % richtig = 3 Punkte, über 80 % = 2, über 67 % = 1, darunter 0.
+   Punkteschlüssel: über 80 % richtig = 2 Punkte, über 67 % = 1, darunter 0.
+   Lange Spiele (Escape Rooms und Spiele im Ordner „Modulübergreifend“): über 90 % = 3, über 80 % = 2, über 67 % = 1.
+   Bei diesen wählen die Schüler beim Buchen das Modul; das Spiel zählt trotzdem nur einmal.
 
    Die Lehrkraft schaltet am Anfang ein, ob gebucht werden darf (Knopf „🏅 Buchen: AUS“ unten links, PIN).
    Standard ist AUS. „AN“ gilt nur am selben Tag: Der QR-Code bzw. Link für die Klasse bekommt dann &pk=… angehängt.
@@ -13,10 +15,30 @@
   var PIN='7319';   /* PIN der Lehrkraft zum Einschalten – hier ändern */
   var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
-  var MAX=3;
-
   var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'')||'index';
   if(datei==='index'){var teile=decodeURIComponent(location.pathname).split('/').filter(Boolean);if(/^index\.html?$/i.test(teile[teile.length-1]||''))teile.pop();datei=teile.slice(-1)[0]||'index';}
+  /* ---------- lange Spiele ---------- */
+  var LANG_SPIELE=['LF1_Modul_1-12_-_Rettet_Kaje_7','LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag','LF2_Kranich-Rallye_Live-Spiel','LF2_QR-Rallye','LF2_Satzbaukasten','LF2_Stopp-Szene',
+    'LF2_Stufe_fuer_Stufe_-_Phasen_des_Verkaufsgespraechs','LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse','LF3_Blitzkasse_Live','LF3_Modul_1-10_-_Festival-Kasse_Deichbeat','LF3_Kassen-Rallye_Bremerhaven',
+    'LF4_Module_1-11_-_Das_Erdbeer-Imperium','LF4_Klingel-Alarm_Live-App','LF4_Nachtschicht_im_Kaufhaus_Hansa','LF5_-_Countdown_Hafenstrasse','LF6_-_Das_Phantom_der_Geeste',
+    'LF7_Module_1-14_-_Das_Vermaechtnis_der_Weserforts','LF8_Abschlussspiel_-_Der_Inventur-Krimi','LF8_-_Projekt_Eiszeit','LF9_Modul_1-9_-_Sturm_ueber_dem_Hafenstore',
+    'LF10_Modul_3-5_-_Kein_Bon_kein_Problem','LF10_Module_1-10_-_Nebel_ueber_Bremerhaven','WPF-Grafiken_Module_1-6_-_Die_Zahlen-Zentrale','LFX_Bonuslevel-Showdown_live',
+    'WiSo1_Operatoren_bis_Modul_5_-_Akte_Nordstadt','WiSo1_Module_6-12_-_Ladenschluss','WiSo1_Mythos-Check_Ausbildung','WiSo1_Azubi-Start_Rechte_und_Pflichten',
+    'WiSo2_Module_7-11_-_Kutter_und_Korb','WiSo2_Module_1-6_-_Bremerhaven-Experiment'];
+  var stamm=datei.replace(/_mehrsprachig$/,'');
+  var lange=/Escape[-_ ]?Room/i.test(datei)||LANG_SPIELE.indexOf(stamm)>=0;
+  var MAX=lange?3:2;
+  var ANZ={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10,WiSo1:12,WiSo2:11,'WPF-Methoden':8,'WPF-Grafiken':6,LFX:6};
+  var mFach=datei.match(/^(LF\d+|LFX|WiSo\d|WPF-[A-Za-z]+)_/),FACH=mFach?mFach[1]:'';
+  /* Module zur Auswahl (leer = keine Auswahl: kurzes Spiel, festes Modul oder kein Lernfeld) */
+  var module=(function(){
+    if(!lange||!ANZ[FACH]||/_[MC]_\d+_/.test(datei))return [];
+    var a=1,b=ANZ[FACH],m=datei.match(/Module?_(\d+)-(\d+)/),bis=datei.match(/bis_Modul_(\d+)/),l=[];
+    if(m){a=+m[1];b=+m[2];}else if(bis)b=+bis[1];
+    for(var i=a;i<=b;i++)l.push(i);
+    return l;
+  })();
+  var spielName=stamm.slice(FACH?FACH.length+1:0).replace(/(^|_)(Module?_\d+-\d+|bis_Modul_\d+)_-_/,'$1').replace(/^-_/,'').replace(/_/g,' ');
   var params;try{params=new URLSearchParams(location.search);}catch(e){params={get:function(){return null;},has:function(){return false;}};}
   var urlToken=params.get('pk');
   var handy=['s','r','room','code','join'].some(function(k){return params.has(k);});
@@ -31,19 +53,19 @@
   function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
-  function punkte(a){return a>0.92+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
+  function punkte(a){return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
 
   /* ---------- Texte ---------- */
   var TX={
-    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen'],
-    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close'],
-    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق'],
-    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng'],
-    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar'],
-    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar'],
-    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити'],
-    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть'],
-    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat']
+    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul'],
+    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module'],
+    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة'],
+    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun'],
+    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo'],
+    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo'],
+    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі'],
+    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле'],
+    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde']
   };
   function sprache(){
     var l='';
@@ -60,13 +82,31 @@
     return (m?m[1]+' '+m[2]+m[3]+' · '+m[4].replace(/_/g,' '):datei.replace(/_/g,' ')).slice(0,110);
   }
 
+  /* Lange Spiele: „LF3 M5 · Name“. Schon gebuchte Spiele behalten ihren Titel, damit jedes nur einmal zählt. */
+  function sbRpc(fn,daten){
+    return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(daten)})
+      .then(function(x){if(!x.ok)throw 0;return x.json();});
+  }
+  function zielTitel(code,modul){
+    var neu=modul?FACH+' M'+modul+' · '+spielName:titel();
+    if(!lange)return Promise.resolve(neu);
+    var alt=[datei,stamm,stamm+'_mehrsprachig'].map(function(d){return d.replace(/_/g,' ').slice(0,110);});
+    return sbRpc('pk_konto',{p_code:code}).then(function(k){
+      var e=((k&&k.eintraege)||[]).filter(function(x){
+        var t=String(x.titel||''),m=t.match(/^(\S+) M\d+ · (.*)$/);
+        return x.kategorie==='spiel'&&(t===neu||alt.indexOf(t)>=0||(!!m&&m[1]===FACH&&m[2]===spielName));
+      })[0];
+      return e?e.titel:neu;
+    });
+  }
+
   function stil(){
     if(document.getElementById('pkkCss'))return;
     var st=document.createElement('style');st.id='pkkCss';
     st.textContent='.pkk{background:#fff3b0;color:#13275a;border:2px solid #d9a400;border-radius:12px;padding:10px 14px;font:16px/1.4 system-ui,Arial,sans-serif;text-align:center;box-sizing:border-box}'+
     '#pkkBar{position:fixed;left:8px;right:8px;bottom:8px;z-index:2147482000;max-width:640px;margin:0 auto;box-shadow:0 6px 22px rgba(0,0,0,.3);max-height:70vh;overflow:auto}'+
     '.pkk b{display:block}.pkk .pr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}'+
-    '.pkk input{font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;width:150px;padding:8px 10px;border:1px solid #9aa6c4;border-radius:8px;background:#fff;color:#111;margin:0}'+
+    '.pkk select{font:600 16px system-ui,Arial,sans-serif;padding:8px 10px;border:1px solid #9aa6c4;border-radius:8px;background:#fff;color:#111;min-height:44px;max-width:100%}.pkk input{font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;width:150px;padding:8px 10px;border:1px solid #9aa6c4;border-radius:8px;background:#fff;color:#111;margin:0}'+
     '.pkk button{font:700 16px system-ui,Arial,sans-serif;padding:10px 18px;border:0;border-radius:10px;background:#13275a;color:#fff;cursor:pointer;width:auto;margin:0;min-height:44px}.pkk button:disabled{opacity:.55}'+
     '.pkk .zu{background:transparent;color:#13275a;text-decoration:underline;padding:4px 8px;min-height:0;font-weight:500;font-size:14px}'+
     '.pkk .m{font-weight:700;margin-top:6px}.pkk .ok{color:#1b7a3a}.pkk .err{color:#b3261e}'+
@@ -88,16 +128,23 @@
     try{gespeichert=localStorage.getItem('pkCode')||'';}catch(e){}
     box.dir=rtl?'rtl':'ltr';
     box.innerHTML='<b>🏅 '+esc(T(0))+'</b><div>'+Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %) → <strong>'+pp+' '+esc(T(8))+'</strong></div>'+
-      '<div class="pr"><input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
-    var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m');
+      '<div class="pr">'+(module.length?'<select aria-label="'+esc(T(10))+'"><option value="">'+esc(T(10))+'</option>'+module.map(function(m){return '<option value="'+m+'">M '+m+'</option>';}).join('')+'</select>':'')+'<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
+    var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m'),sel=box.querySelector('select');
     function meld(t,c){msg.className='m '+(c||'');msg.textContent=t;}
     function los(){
       var c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!c){meld(T(5),'err');return;}
+      var modul=sel?sel.value:'';
+      if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
-      fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_titel:titel(),p_kategorie:'spiel',p_punkte:pp,p_max:MAX})})
-      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(res){
-        if(res==='ok'){try{localStorage.setItem('pkCode',c);}catch(e){}meld(T(3)+' '+pp+' / '+MAX,'ok');}
+      var ziel='';
+      zielTitel(c,modul).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
+      .then(function(res){
+        if(res==='ok'){
+          try{localStorage.setItem('pkCode',c);}catch(e){}
+          var m=ziel.match(/ M(\d+) · /);
+          if(modul&&(!m||m[1]!==modul))meld(T(11)+' '+(m?m[1]:'–')+'.','ok');else meld(T(3)+' '+pp+' / '+MAX,'ok');
+        }
         else if(res==='vorhanden')meld(T(4));
         else{btn.disabled=false;meld(T(5),'err');}
       }).catch(function(){btn.disabled=false;meld(T(6),'err');});
@@ -196,7 +243,7 @@
       o.querySelector('[data-ok]').onclick=ok;inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});inp.focus();
       return;
     }
-    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>über 92 % richtig: 3 Punkte · über 80 %: 2 · über 67 %: 1 · sonst 0</p>';
+    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0</p>';
     if(live)h+='<p>Jetzt das Spiel starten. Die Klasse muss den <b>QR-Code scannen</b>, dann erscheint am Ende „Punkte buchen“.</p>';
     else h+='<p>Diesen QR-Code bzw. Link an die Klasse geben – nur damit kann gebucht werden:</p><canvas width="600" height="600"></canvas><p class="u"></p>';
     h+='<button type="button" data-aus class="grau">Buchen ausschalten</button><button type="button" data-zu>Weiter</button>';
