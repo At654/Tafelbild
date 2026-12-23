@@ -1,7 +1,7 @@
-/* Senden-Knopf für Lernspiele: Am Ende eines Spiels schicken Schüler ihr Ergebnis (auf Wunsch anonym) an die Lehrkraft.
+/* Senden-Knopf für Selbsttests, die wie ein Spiel aufgebaut sind (Fachlager): Am Ende schicken Schüler ihr Ergebnis (auf Wunsch anonym) an die Lehrkraft.
+   NICHT in Lernspiele einbauen – den Knopf gibt es nur bei Selbsttests. Fürs Punktekonto sind punkte_konto.js / punktekonto_buchen.js zuständig.
    Einbinden mit <script src="lernspiel_senden.js"></script> nach lernspiel_titelbild.js, vor </body>.
-   Gilt für Spiele mit der gemeinsamen Spiel-Maschine (Zustand S, Sprache lang, Endbildschirm .end in #main)
-   sowie LFX-Spiele (#m, „x / y ⭐“) und Fachlager-Spiele (#app, „x von y Punkten“).
+   Erkennt Fachlager-Selbsttests (#app, „x von y Punkten“), die Spiel-Maschine (.end in #main) und LFX-Seiten (#m).
    Speichert in derselben Supabase-Tabelle wie die Selbsttests (selbsttest_ergebnisse), Kennzeichnung fragen.art="spiel".
    Auswertung: Lehreransicht/index.html */
 (function(){
