@@ -77,10 +77,10 @@ def pdf_loesung(f, nr, frage, antwort):
         kopf = next((i for i, x in enumerate(txt) if 'Ankommen' in x), None)
         if kopf is None: continue
         for i in range(kopf + 1, len(z)):
-            if re.match(rf'\s*{nr}\.', txt[i]): break
+            if re.match(rf'\s*{re.escape(str(nr).rstrip("."))}(\.|\s)', txt[i]): break
         else: continue
         j = i + 1; loes = []
-        while j < len(z) and not re.match(r'\s*\d\.\s|Aufgabe|.*· Lösungen|WiSo ·', txt[j]):
+        while j < len(z) and not re.match(r'\s*\d\.\s|\s*\d\.\d\s|Aufgabe|.*· Lösungen|WiSo ·', txt[j]):
             if txt[j].strip(): loes.append(z[j])
             j += 1
         assert loes, (f, nr)
@@ -90,7 +90,7 @@ def pdf_loesung(f, nr, frage, antwort):
         seite.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
         norm_ = pymupdf.Font(fontfile=NORM)
         r = pymupdf.Rect(z[i]['bbox'])
-        for text, px, py, g, c in ((f'{nr}. {frage}', r.x0, z[i]['spans'][0]['origin'][1], z[i]['spans'][-1]['size'], z[i]['spans'][-1]['color']), (antwort, x, y, gr, farbe)):
+        for text, px, py, g, c in ((f'{nr}{"" if "." in str(nr) else "."} {frage}', r.x0, z[i]['spans'][0]['origin'][1], z[i]['spans'][-1]['size'], z[i]['spans'][-1]['color']), (antwort, x, y, gr, farbe)):
             while norm_.text_length(text, g) > seite.rect.width - px - 45 and g > 8: g -= 0.1
             assert norm_.text_length(text, g) <= seite.rect.width - px - 45, (f, text)
             tw = pymupdf.TextWriter(seite.rect, color=pymupdf.sRGB_to_pdf(c))
@@ -131,7 +131,7 @@ def online(f, nr, k, mk):
     open(f, 'w', encoding='utf-8').write(t)
 
 MUSTER_ALT = r'\((LF|Lernfeld|Methodenmodul)'
-for mod, fragen in PLAN.items():
+for mod, fragen in (PLAN.items() if __name__ == "__main__" else []):
     for nr, k in fragen.items():
         de, a, _, _ = F[k]; mk = marke(mod, k)
         druck(mod + '.pdf', f'{nr}.', de + mk, muster=rf'^\s*{nr}\.\s.*' + MUSTER_ALT)
