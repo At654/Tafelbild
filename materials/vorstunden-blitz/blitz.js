@@ -12,6 +12,8 @@ es:['¡Vamos!','Solo (móvil / iPad)','2 equipos (pizarra)','¡Correcto!','Lo si
 pt:['Vamos lá!','Sozinho (telemóvel / iPad)','2 equipas (quadro)','Certo!','Infelizmente está errado.','Seguinte','Liga os pares.','Toca pela ordem certa.','Verificar','Solução correta','Navio carregado!','Outra vez','contentores a bordo','é a vez','Código QR para a turma','Fechar','ganha!','Empate!','Escreve o número','Esta pergunta vai voltar.'],
 ru:['Начали!','Один (телефон / iPad)','2 команды (доска)','Верно!','К сожалению, неверно.','Дальше','Соедини пары.','Нажимай в правильном порядке.','Проверить','Правильный ответ','Корабль загружен!','Ещё раз','контейнеров на борту','ходит','QR-код для класса','Закрыть','побеждает!','Ничья!','Введи число','Этот вопрос будет ещё раз.'],
 uk:['Почали!','Наодинці (телефон / iPad)','2 команди (дошка)','Правильно!','На жаль, неправильно.','Далі','З’єднай пари.','Натискай у правильному порядку.','Перевірити','Правильна відповідь','Корабель завантажено!','Ще раз','контейнерів на борту','ходить','QR-код для класу','Закрити','перемагає!','Нічия!','Введи число','Це питання буде ще раз.']};
+var JA={de:'✔ Stimmt',vi:'✔ Đúng',ar:'✔ صحيح',tr:'✔ Doğru',es:'✔ Verdadero',pt:'✔ Verdadeiro',ru:'✔ Верно',uk:'✔ Правильно'};
+var NEIN={de:'✘ Stimmt nicht',vi:'✘ Sai',ar:'✘ خطأ',tr:'✘ Yanlış',es:'✘ Falso',pt:'✘ Falso',ru:'✘ Неверно',uk:'✘ Неправильно'};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 var params=new URLSearchParams(location.search);
 var lang=ls('blitzLang')||'de'; if(D.langs.indexOf(lang)<0)lang='de';
@@ -39,6 +41,7 @@ function start(){
   }
   var m=el('div','zeile');['allein','teams'].forEach(function(x){m.appendChild(btn(ui(x),x===modus?'an':'',function(){modus=x;start();}));});k.appendChild(m);
   var g=el('div','zeile');g.appendChild(btn(ui('start'),'haupt',los));g.appendChild(btn('📱 '+ui('qr'),'',qr));k.appendChild(g);
+  var d=el('div','zeile');d.appendChild(btn('🖨 '+P.de[8]+(lang==='de'?'':' · '+P[lang][8]),'',papier));k.appendChild(d);
   main.appendChild(k);
 }
 function qr(){
@@ -98,7 +101,7 @@ function zeige(){
     z.scrollIntoView({block:'nearest'});
   }
   if(q.ty==='mc'||q.ty==='tf'){
-    var opt=q.ty==='tf'?[{t:{de:'✔ Stimmt',vi:'✔ Đúng',ar:'✔ صحيح',tr:'✔ Doğru',es:'✔ Verdadero',pt:'✔ Verdadeiro',ru:'✔ Верно',uk:'✔ Правильно'},ok:q.ok?1:0},{t:{de:'✘ Stimmt nicht',vi:'✘ Sai',ar:'✘ خطأ',tr:'✘ Yanlış',es:'✘ Falso',pt:'✘ Falso',ru:'✘ Неверно',uk:'✘ Неправильно'},ok:q.ok?0:1}]:misch(q.o);
+    var opt=q.ty==='tf'?[{t:JA,ok:q.ok?1:0},{t:NEIN,ok:q.ok?0:1}]:misch(q.o);
     var noetig=opt.filter(function(o){return o.ok;}).length,g=el('div','antw'),gew=[];
     opt.forEach(function(o){
       var b=btn(t(o.t),'',function(){
@@ -156,5 +159,74 @@ function schluss(){
   }
   var z=el('div','zeile');z.appendChild(btn(ui('nochmal'),'haupt',start));k.appendChild(z);window.scrollTo(0,0);
 }
-start();
+/* ---------- Papiervariante: ein A4-Blatt zum Austeilen, Lösungsblatt für die Lehrkraft ---------- */
+var P={
+de:['Name','Datum','Du hast 5 Minuten. Kreuze an, verbinde und nummeriere.','Male für jede richtige Antwort einen Container an.','Schreibe den passenden Buchstaben in das Kästchen.','Schreibe die Zahlen 1, 2, 3 … in der richtigen Reihenfolge.','Antwort','Lösungsblatt','Papierversion'],
+vi:['Họ tên','Ngày','Bạn có 5 phút. Đánh dấu, nối và đánh số.','Mỗi câu đúng, tô một container.','Viết chữ cái phù hợp vào ô.','Viết số 1, 2, 3 … theo đúng thứ tự.','Trả lời','Đáp án','Bản giấy'],
+ar:['الاسم','التاريخ','لديك 5 دقائق. ضع علامة وصِل ورقّم.','لوّن حاوية واحدة مقابل كل إجابة صحيحة.','اكتب الحرف المناسب في المربع.','اكتب الأرقام 1، 2، 3 … بالترتيب الصحيح.','الإجابة','ورقة الحلول','النسخة الورقية'],
+tr:['Ad','Tarih','5 dakikan var. İşaretle, eşleştir ve numaralandır.','Her doğru cevap için bir konteyner boya.','Uygun harfi kutuya yaz.','1, 2, 3 … sayılarını doğru sırayla yaz.','Cevap','Cevap anahtarı','Kâğıt sürümü'],
+es:['Nombre','Fecha','Tienes 5 minutos. Marca, une y numera.','Colorea un contenedor por cada respuesta correcta.','Escribe la letra correcta en la casilla.','Escribe los números 1, 2, 3 … en el orden correcto.','Respuesta','Hoja de soluciones','Versión en papel'],
+pt:['Nome','Data','Tens 5 minutos. Assinala, liga e numera.','Pinta um contentor por cada resposta certa.','Escreve a letra certa no quadrado.','Escreve os números 1, 2, 3 … pela ordem certa.','Resposta','Folha de soluções','Versão em papel'],
+ru:['Имя','Дата','У тебя 5 минут. Отметь, соедини и пронумеруй.','За каждый правильный ответ раскрась один контейнер.','Впиши подходящую букву в клетку.','Впиши числа 1, 2, 3 … в правильном порядке.','Ответ','Лист с ответами','Бумажная версия'],
+uk:['Ім’я','Дата','У тебе 5 хвилин. Познач, з’єднай і пронумеруй.','За кожну правильну відповідь розфарбуй один контейнер.','Впиши відповідну літеру в клітинку.','Впиши числа 1, 2, 3 … у правильному порядку.','Відповідь','Аркуш із відповідями','Паперова версія']};
+function pt(i){return lang==='de'?P.de[i]:P.de[i]+' <span class="tr in" dir="auto">'+P[lang][i]+'</span>';}
+function blattAufgaben(){
+  var k=0;return aufgaben().filter(function(q){return (q.ty!=='mc'&&q.ty!=='tf')||++k<=5;}).map(function(q){
+    var a={q:q};
+    if(q.ty==='mc')a.o=misch(q.o);
+    if(q.ty==='tf')a.o=[{t:JA,ok:q.ok?1:0},{t:NEIN,ok:q.ok?0:1}];
+    if(q.ty==='match'){a.p=misch(q.pr).slice(0,4);a.r=misch(a.p);}
+    if(q.ty==='puzzle'){a.o=misch(q.o);if(a.o[0].t.de===q.o[0].t.de)a.o.push(a.o.shift());}
+    return a;
+  });
+}
+function blatt(liste,loesung){
+  var b=el('section','blatt'+(loesung?' lsg':''));
+  b.appendChild(el('div','bkopf','<span>'+pt(0)+': ______________________</span><span>'+pt(1)+': ____________</span>'));
+  b.appendChild(el('h1','','🚢 Vorstunden-Blitz'+(loesung?' – '+pt(7):'')+'<small>'+esc(D.code)+' · '+t(D.titel)+'</small>'));
+  if(!loesung)b.appendChild(el('p','anw',pt(2)));
+  liste.forEach(function(a,n){
+    var q=a.q,f=el('div','frage');f.appendChild(el('div','ft','<b>'+(n+1)+'.</b> <div>'+t(q.q)+'</div>'));
+    var box=function(x){return '<span class="kk">'+(loesung&&x!=null?x:'')+'</span>';};
+    if(q.ty==='mc'||q.ty==='tf'){
+      var g=el('div','opt');a.o.forEach(function(o){g.appendChild(el('div',loesung&&o.ok?'ok':'',box(o.ok?'✘':null)+'<div>'+t(o.t)+'</div>'));});f.appendChild(g);
+    }else if(q.ty==='match'){
+      f.appendChild(el('p','anw',pt(4)));
+      var g2=el('div','opt'),l=el('div'),r=el('div');
+      a.p.forEach(function(p){var i=a.r.map(function(x){return x.r.de;}).indexOf(p.r.de);l.appendChild(el('div','',box('ABCD'[i])+'<div>'+t(p.l)+'</div>'));});
+      a.r.forEach(function(p,i){r.appendChild(el('div','','<b>'+'ABCD'[i]+'</b><div>'+t(p.r)+'</div>'));});
+      g2.appendChild(l);g2.appendChild(r);f.appendChild(g2);
+    }else if(q.ty==='puzzle'){
+      f.appendChild(el('p','anw',pt(5)));var soll=q.o.map(function(o){return o.t.de;}),g3=el('div','opt');
+      a.o.forEach(function(o){g3.appendChild(el('div','',box(soll.indexOf(o.t.de)+1)+'<div>'+t(o.t)+'</div>'));});f.appendChild(g3);
+    }else{
+      f.appendChild(el('div','antwort',pt(6)+': '+(loesung?'<b>'+esc(q.zeig||String(q.ans).replace('.',','))+'</b>'+(q.x?' &nbsp; ('+esc(q.x.de)+')':''):'______________')));
+    }
+    b.appendChild(f);
+  });
+  if(!loesung){
+    b.appendChild(el('p','anw',pt(3)));
+    b.appendChild(el('div','malen',liste.map(function(a,i){return '<span>'+(i+1)+'</span>';}).join('')));
+  }
+  return b;
+}
+/* jedes Blatt so weit verkleinern, dass es auf eine A4-Seite passt */
+function einpassen(){
+  [].forEach.call(main.querySelectorAll('.blatt'),function(b){
+    b.style.zoom=1;var h=b.scrollHeight,max=277*96/25.4;
+    if(h>max)b.style.zoom=Math.max(0.6,max/h*0.97);
+  });
+}
+function papier(){
+  clearInterval(takt);S=null;main.innerHTML='';document.body.classList.add('druck');window.LANG=lang;
+  var bar=el('div','leiste');
+  D.langs.forEach(function(l){if(D.langs.length>1)bar.appendChild(btn(NAMEN[l],l===lang?'an':'',function(){lang=l;ls('blitzLang',l);papier();}));});
+  bar.appendChild(btn('🖨 Drucken (Blatt + Lösung)','haupt',function(){einpassen();window.print();}));
+  bar.appendChild(btn('🔀 Andere Fragen','',papier));
+  bar.appendChild(btn('🎮 Digital spielen','',function(){document.body.classList.remove('druck');start();}));
+  main.appendChild(bar);
+  var liste=blattAufgaben();main.appendChild(blatt(liste,false));main.appendChild(blatt(liste,true));
+  einpassen();
+}
+if(params.has('papier'))papier();else start();
 })();

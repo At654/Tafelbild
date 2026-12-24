@@ -121,6 +121,8 @@ for (sec, mid), m in MOD.items():
     m['mats'] = [x for x in m['mats'] if not x['u'].startswith('materials/vorstunden-blitz/')]
     m['mats'].append(dict(u=u, label='🔁 Vorstunden-Blitz: 5-Minuten-Wiederholung' + (' (DE · %s)' % ' · '.join(l.upper() for l in andere) if andere else ''),
                           t='web', lang=andere, mt=alt['mt'] if alt else jetzt, c='lernspiel'))
+    m['mats'].append(dict(u=u + '?papier=1', label='🖨 Vorstunden-Blitz auf Papier (Arbeitsblatt + Lösung)',
+                          t='web', lang=andere, mt=alt['mt'] if alt else jetzt, c='lernspiel'))
     ziel.append(name)
 
 up.write_text('window.UEB=' + json.dumps(U, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
