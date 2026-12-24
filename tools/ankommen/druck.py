@@ -11,7 +11,7 @@ def druck(f, nr, rest, muster=None):
         zeilen = [l for b in seite.get_text('dict')['blocks'] for l in b.get('lines', [])]
         for i, z in enumerate(zeilen):
             s = ''.join(x['text'] for x in z['spans'])
-            if not muster.search(s + ' ' + (''.join(x['text'] for x in zeilen[i+1]['spans']) if i+1 < len(zeilen) and '?' not in s else '')): continue
+            if not s.strip() or not muster.search(s + ' ' + (''.join(x['text'] for x in zeilen[i+1]['spans']) if i+1 < len(zeilen) and '?' not in s else '')): continue
             r = pymupdf.Rect(z['bbox']); basis = z['spans'][0]['origin'][1]
             gr0 = z['spans'][-1]['size']
             weg = [r]
