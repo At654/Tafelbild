@@ -1,0 +1,28 @@
+# -*- coding: utf-8 -*-
+"""Inhalt der Übungsklausur 3 (Termin 19)."""
+UEB = dict(
+    art="Übungsklausur 3",
+    themen="Kasse, Angebote, Beschwerden, Umtausch, Telefon, Wareneingang",
+    hilfen="Wortliste Termin 13–18 (nur Übungsklausur).",
+    voc=[("the receipt", "der Kassenbon"), ("the discount", "der Rabatt"), ("the complaint", "die Beschwerde"), ("the refund", "die Geldrückgabe"),
+         ("to deliver", "liefern"), ("faulty", "fehlerhaft"), ("to sign", "unterschreiben"), ("the change", "das Wechselgeld")],
+    voc_extra=["der Gutschein", "das Lager"],
+    gap=[("Customer", "I'd like to ___ this shirt, please.", "exchange"),
+         ("Assistant", "Of course. Do you have the ___?", "receipt"),
+         ("Customer", "Yes. Do you have it in a bigger ___?", "size"),
+         ("Assistant", "Let me ___. One moment, please.", "check"),
+         ("Assistant", "Yes, here is size L. It is in the ___.", "sale"),
+         ("Customer", "Great, thank you for your ___.", "help")],
+    gap_extra="delivery",
+    lese=("Big Sale at Maxikauf",
+          "This week all shoes are 20 % off. A pair of boots was 50 euros, now it is 40 euros. You can exchange unused shoes within 14 days with the receipt. Sale products are not refunded. The offer ends on Friday.",
+          [("All shoes are 20 % off.", True), ("The boots cost 30 euros now.", False), ("You can exchange unused shoes.", True), ("The offer ends on Sunday.", False)],
+          [("How long can you exchange the shoes?", "within 14 days / for 14 days"), ("What do you need for an exchange?", "the receipt")]),
+    order=["Good morning. How can I help you?", "I'd like to make a complaint. This kettle doesn't work.", "I'm sorry to hear that. Do you have the receipt?",
+           "Yes, here you are.", "Thank you. You can have a new kettle.", "Great. Thank you for your help."],
+    write=dict(situation="Ein Kunde hat gestern Kopfhörer gekauft. Ein Ohrhörer funktioniert nicht. Sie arbeiten bei Maxikauf. Schreiben Sie das Gespräch.",
+               hilfen="Good morning · How can I help you? · I'm sorry to hear that · What exactly is the problem? · Do you have the receipt? · I can give you … · Is that OK? · Thank you · Goodbye",
+               beispiel="Good morning, how can I help you? – My headphones don't work. – I'm sorry to hear that. What exactly is the problem? – One side is silent. – Do you have the receipt? – Yes, here it is. – Thank you. I can give you a new pair. – Great, thanks! – You're welcome. Goodbye."),
+    profi=dict(frage="Ein Kunde will Geld zurück, weil ihm die Farbe nicht gefällt. Erklären Sie ihm auf Englisch freundlich, was möglich ist (3 Sätze).",
+               loesung="I'm afraid we can't refund it because it isn't faulty. But you can exchange it if it is unused. Or I can give you a voucher. (je Satz bis zu 2 Punkte, höchstens 5)"),
+)

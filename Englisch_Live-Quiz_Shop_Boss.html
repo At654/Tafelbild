@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<script src="punkte_konto.js" data-pkk-live></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Boss – Live-Spiel</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:18px/1.4 Arial,Helvetica,sans-serif;background:#f4f6f9;color:#1b2428}
+header{background:#1f4e79;color:#fff;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}header h1{font-size:22px;margin:0;flex:1}
+main{max-width:1100px;margin:0 auto;padding:16px}button,input,select{font:inherit}
+button{border:2px solid #1f4e79;background:#fff;color:#1f4e79;border-radius:10px;padding:10px 18px;min-height:48px;cursor:pointer}button.haupt{background:#d9472b;border-color:#d9472b;color:#fff;font-weight:bold}
+input{border:2px solid #9aa6b5;border-radius:8px;padding:10px;width:100%;margin:6px 0}.karte{background:#fff;border:1px solid #d5dbe3;border-radius:12px;padding:16px;margin:0 0 14px}
+.frage{font-size:clamp(24px,3.4vw,42px);font-weight:bold;margin:0 0 6px}.hilfe{color:#555}.opt{display:block;width:100%;text-align:left;margin:8px 0;font-size:clamp(18px,2vw,26px)}
+.opt.an{background:#1f4e79;color:#fff}.opt.ok{background:#237a4b;border-color:#237a4b;color:#fff}.opt.no{opacity:.45}
+.zeile{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #e3e7ee;font-size:22px}
+.bahn{position:relative;height:66px;background:#fff;border:1px solid #d5dbe3;border-radius:10px;margin:8px 0;overflow:hidden}
+.bahn span{position:absolute;left:10px;top:6px;font-weight:bold}.lkw{position:absolute;bottom:4px;width:84px;transition:left .8s}
+.chip{margin:4px;font-size:22px}.satz{min-height:64px;border:2px dashed #9aa6b5;border-radius:10px;padding:10px;font-size:22px;background:#fff}
+canvas{max-width:100%;height:auto;background:#fff}
+</style><link rel="stylesheet" href="ipad_touch.css"></head><body>
+<header><h1>Shop Boss – Live-Spiel</h1><span id="info"></span></header><main id="app"></main>
+<script src="qrlib.js"></script>
+<script>window.LIVE_NS="engboss1";</script>
+<script src="live_net.js"></script>
+<script>
+const D={"art": "wahl", "sek": 30, "runden": [{"frage": "Your checkout doesn't take my card!", "ok": "I'm sorry. Can you pay cash?", "opts": ["I'm sorry. Can you pay cash?", "Then go to another shop.", "Yes, it is a card."], "hilfe": "Die Karte geht nicht."}, {"frage": "Can I buy this wine? I'm 15.", "ok": "I'm afraid I can't sell you this.", "opts": ["I'm afraid I can't sell you this.", "Sure, have fun.", "Here is your change."], "hilfe": "Die Person ist 15 und will Wein."}, {"frage": "You gave me the wrong change.", "ok": "I'm sorry. Let me check.", "opts": ["I'm sorry. Let me check.", "No, I never do that.", "Do you need a bag?"], "hilfe": "Falsches Wechselgeld."}, {"frage": "Is there an offer on these shoes?", "ok": "Yes, they are 20 % off.", "opts": ["Yes, they are 20 % off.", "Yes, they are shoes.", "No, I'm not."], "hilfe": "Gibt es ein Angebot?"}, {"frage": "The shirt was 30 euros. It is half price. What do I pay?", "ok": "15 euros.", "opts": ["15 euros.", "30 euros.", "60 euros."], "hilfe": "halber Preis"}, {"frage": "My new lamp is broken.", "ok": "I'm sorry to hear that.", "opts": ["I'm sorry to hear that.", "That is nice.", "See you on Friday."], "hilfe": "Die Lampe ist kaputt."}, {"frage": "I want to speak to the manager!", "ok": "Of course. One moment, please.", "opts": ["Of course. One moment, please.", "No way.", "I am the customer."], "hilfe": "Filialleitung"}, {"frage": "I don't like the colour. Can I get my money back?", "ok": "I'm afraid not, but you can exchange it.", "opts": ["I'm afraid not, but you can exchange it.", "Yes, always.", "Buy a new one."], "hilfe": "Gefällt nur nicht."}, {"frage": "This hairdryer is faulty.", "ok": "We can repair it or give you a new one.", "opts": ["We can repair it or give you a new one.", "Bad luck.", "Please gift-wrap it."], "hilfe": "Ware ist fehlerhaft."}, {"frage": "Can you deliver the fridge?", "ok": "Yes, we can deliver it on Friday.", "opts": ["Yes, we can deliver it on Friday.", "Yes, we are cold.", "No, I'm Kim."], "hilfe": "Lieferung"}, {"frage": "What time do you close?", "ok": "We close at 8 p.m.", "opts": ["We close at 8 p.m.", "We close the door.", "In Bremerhaven."], "hilfe": "Ladenschluss"}, {"frage": "Can you gift-wrap it, please?", "ok": "Of course.", "opts": ["Of course.", "I'm afraid I'm a gift.", "Sign here, please."], "hilfe": "Als Geschenk einpacken"}, {"frage": "Driver: Just sign, please! I'm in a hurry.", "ok": "One moment. I have to count the boxes.", "opts": ["One moment. I have to count the boxes.", "OK, no problem.", "We are closed."], "hilfe": "Erst prüfen!"}, {"frage": "One box is wet and damaged.", "ok": "Please write that on the delivery note.", "opts": ["Please write that on the delivery note.", "Put it in the shop window.", "Give it to a customer."], "hilfe": "Beschädigter Karton"}, {"frage": "The receipt? I haven't got one.", "ok": "Then I can't give you money back, sorry.", "opts": ["Then I can't give you money back, sorry.", "Great, here is 50 euros.", "You must go to jail."], "hilfe": "Ohne Bon"}, {"frage": "Thank you for your help!", "ok": "You're welcome. Have a nice day!", "opts": ["You're welcome. Have a nice day!", "I'm declined.", "Same to the box."], "hilfe": "Verabschiedung"}]};
+const P=new URLSearchParams(location.search),CODE=(P.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);
+const app=document.getElementById("app"),info=document.getElementById("info");
+const N=D.runden.length,FARBEN=["#d9472b","#1d5c70","#237a4b","#b07d00"],TEAMS=["Red","Blue","Green","Gold"];
+function el(t,a,...k){const n=document.createElement(t);for(const x in a||{}){if(x.startsWith("on"))n[x]=a[x];else if(x==="style")n.style.cssText=a[x];else n.setAttribute(x,a[x])}n.append(...k.filter(k=>k!=null));return n}
+function misch(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function lesen(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}}
+function schreib(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const clean=s=>String(s).replace(/[<>]/g,"").trim().slice(0,16);
+function lkw(f){const d=el("div",{class:"lkw"});d.innerHTML='<svg viewBox="0 0 84 40" width="84" height="40" aria-hidden="true"><rect x="2" y="6" width="50" height="24" rx="3" fill="'+f+'"/><path d="M54 14h16l10 10v6H54z" fill="'+f+'"/><circle cx="18" cy="32" r="6" fill="#222"/><circle cx="66" cy="32" r="6" fill="#222"/></svg>';return d}
+
+/* ---------------- Tafel ---------------- */
+function tafel(){
+  const KEY="engboss1-tafel";
+  let T=lesen(KEY)||{code:Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join(""),rid:LiveNet.rnd(6),ph:"lobby",i:0,sp:{},ant:{},opts:[],rest:0,nt:2};
+  let net,auf=0;
+  const save=()=>schreib(KEY,T);
+  const link=()=>location.origin+location.pathname+"?s="+T.code+(window.PKK?PKK.q():"")+(LiveNet.broker?"&broker="+encodeURIComponent(LiveNet.broker):"");
+  function punkte(){const t=[0,0,0,0];for(const p of Object.values(T.sp))t[p.team]+=p.score;return t}
+  function pub(){const r=D.runden[T.i];net.pub(T.code+"/st",{rid:T.rid,ph:T.ph,i:T.i,opts:T.opts,hilfe:r.hilfe,frage:r.frage,cor:T.ph==="rev"?r.ok:null,
+    sp:Object.fromEntries(Object.entries(T.sp).map(([k,v])=>[k,{team:v.team,score:v.score}])),da:Object.keys(T.ant)},true)}
+  function frage(i){const r=D.runden[i];T.i=i;T.ph="q";T.ant={};T.rest=D.sek;T.opts=D.art==="wahl"?misch(r.opts):misch(r.ok.split(" "));if(D.art!=="wahl"&&T.opts.join(" ")===r.ok)T.opts.reverse();save();pub();zeige()}
+  function aufloesen(){const r=D.runden[T.i];T.ph="rev";const tz=[0,0,0,0],tn=[0,0,0,0];
+    for(const[pid,p]of Object.entries(T.sp)){const a=T.ant[pid];tn[p.team]++;if(a&&a.v===r.ok){const g=D.art==="wahl"?100+Math.round(a.rest*4):1;p.score+=g;tz[p.team]++}}
+    if(D.art!=="wahl")T.weg=(T.weg||[0,0,0,0]).map((w,t)=>w+(tn[t]?tz[t]/tn[t]:0));save();pub();zeige()}
+  function weiter(){if(T.i+1<N)frage(T.i+1);else{T.ph="end";save();pub();zeige()}}
+  function neu(){if(!confirm("Neues Spiel starten? Alle Punkte werden gelöscht."))return;try{sessionStorage.removeItem(KEY)}catch(e){}location.reload()}
+  function rang(n){return el("div",{class:"karte"},...Object.values(T.sp).sort((a,b)=>b.score-a.score).slice(0,n).map((p,i)=>el("div",{class:"zeile"},el("span",{},(i+1)+". "+p.name),el("b",{},p.score+(D.art==="wahl"?" €":" ✓")))))}
+  function strecke(){const w=T.weg||[0,0,0,0];return el("div",{},...TEAMS.slice(0,T.nt).map((n,t)=>{const d=lkw(FARBEN[t]);d.style.left="calc("+Math.min(1,w[t]/(N*.75))+" * (100% - 90px))";return el("div",{class:"bahn"},el("span",{style:"color:"+FARBEN[t]},n+" team · "+Object.values(T.sp).filter(p=>p.team===t).map(p=>p.name).join(", ")),d)}))}
+  function zeige(){
+    app.innerHTML="";const anz=Object.keys(T.sp).length;info.textContent="Code "+T.code+" · "+anz+" Handys";
+    if(T.ph==="lobby"){const c=el("canvas",{width:420,height:420});const k=el("div",{class:"karte",style:"text-align:center"},el("p",{class:"frage"},"Scan and join!"),c,el("p",{},link()),el("p",{},Object.values(T.sp).map(p=>p.name).join(" · ")));
+      if(D.art!=="wahl"){const s=el("select",{onchange:e=>{T.nt=+e.target.value;Object.values(T.sp).forEach((p,i)=>p.team=i%T.nt);save();pub();zeige()}},...[2,3,4].map(n=>el("option",{value:n},n+" Teams")));s.value=T.nt;k.append(s," ")}
+      k.append(el("button",{class:"haupt",onclick:()=>frage(0)},"Spiel starten"));app.append(k);
+      const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(link());q.make();const x=c.getContext("2d"),m=q.getModuleCount(),z=Math.floor(420/(m+4)),o=(420-z*m)/2;x.fillStyle="#fff";x.fillRect(0,0,420,420);x.fillStyle="#000";for(let a=0;a<m;a++)for(let b=0;b<m;b++)if(q.isDark(a,b))x.fillRect(o+b*z,o+a*z,z,z);return}
+    if(T.ph==="end"){app.append(el("p",{class:"frage"},D.art==="wahl"?"🏆 Shop bosses":"🏁 Delivery finished"));
+      if(D.art!=="wahl"){app.append(strecke());const w=T.weg||[0,0,0,0],best=Math.max(...w.slice(0,T.nt));app.append(el("p",{class:"frage"},"Winner: "+TEAMS.filter((n,t)=>t<T.nt&&w[t]===best).join(" & ")+" team"))}
+      app.append(rang(D.art==="wahl"?8:5),el("button",{onclick:neu},"Neues Spiel"));return}
+    const r=D.runden[T.i];
+    const k=el("div",{class:"karte"},el("div",{},"Round "+(T.i+1)+" / "+N+" · ",el("b",{id:"uhr"},T.ph==="q"?T.rest+" s":""),"  ·  "+Object.keys(T.ant).length+" / "+anz+" answers"),
+      el("p",{class:"frage"},D.art==="wahl"?r.frage:"Build the sentence!"),el("p",{class:"hilfe"},r.hilfe));
+    if(D.art==="wahl")T.opts.forEach(o=>k.append(el("div",{class:"opt "+(T.ph==="rev"?(o===r.ok?"ok":"no"):""),style:"border:2px solid #1f4e79;border-radius:10px;padding:10px"},o)));
+    else k.append(el("p",{style:"font-size:26px"},T.ph==="rev"?"✔ "+r.ok:T.opts.join("  |  ")));
+    app.append(k);
+    if(D.art!=="wahl")app.append(strecke());else if(T.ph==="rev")app.append(rang(5));
+    app.append(el("button",{class:"haupt",onclick:T.ph==="q"?aufloesen:weiter},T.ph==="q"?"Auflösen":(T.i+1<N?"Weiter":"Ergebnis"))," ",el("button",{onclick:neu},"Neu"));
+  }
+  net=new LiveNet.Net((t,m)=>{if(t!==T.code+"/in"||!m||typeof m.pid!=="string")return;const pid=m.pid.slice(0,12);
+    if(m.t==="hi"&&!T.sp[pid]&&Object.keys(T.sp).length<40){const nr=Object.keys(T.sp).length;T.sp[pid]={name:clean(m.name)||"?",team:nr%T.nt,score:0};save();pub();zeige()}
+    if(m.t==="a"&&T.ph==="q"&&m.i===T.i&&T.sp[pid]&&!T.ant[pid]&&typeof m.v==="string"){T.ant[pid]={v:m.v.slice(0,120),rest:T.rest};save();pub();zeige();if(Object.keys(T.ant).length===Object.keys(T.sp).length)aufloesen()}},
+    ()=>{});
+  net.sub(T.code+"/in");setInterval(pub,3000);
+  setInterval(()=>{if(T.ph!=="q")return;T.rest--;const u=document.getElementById("uhr");if(u)u.textContent=Math.max(0,T.rest)+" s";if(T.rest<=0)aufloesen()},1000);
+  zeige();
+}
+
+/* ---------------- Handy ---------------- */
+function handy(){
+  const KEY="engboss1-"+CODE+(P.get("t")||"");
+  const ich=lesen(KEY)||{pid:LiveNet.rnd(9),name:"",ant:{},rid:""};
+  let st=null,sig="",bau=[];
+  const net=new LiveNet.Net((t,m)=>{if(t===CODE+"/st"){st=m;zeige()}},()=>{});
+  net.sub(CODE+"/st");
+  const hi=()=>{if(ich.name)net.pub(CODE+"/in",{t:"hi",pid:ich.pid,name:ich.name})};
+  function sende(v){ich.ant[st.i]=v;schreib(KEY,ich);net.pub(CODE+"/in",{t:"a",pid:ich.pid,i:st.i,v});sig="";zeige()}
+  setInterval(()=>{if(!ich.name)return;if(!st||!st.sp[ich.pid])hi();else if(st.ph==="q"&&ich.ant[st.i]!=null&&!st.da.includes(ich.pid))net.pub(CODE+"/in",{t:"a",pid:ich.pid,i:st.i,v:ich.ant[st.i]})},2500);
+  function zeige(){
+    if(!ich.name){if(sig==="name")return;sig="name";app.innerHTML="";const f=el("input",{placeholder:"Nickname (not your real name)",maxlength:16});
+      app.append(el("div",{class:"karte"},el("p",{},"Your nickname:"),f,el("button",{class:"haupt",onclick:()=>{if(clean(f.value)){ich.name=clean(f.value);schreib(KEY,ich);hi();sig="";zeige()}}},"Join")));return}
+    if(st&&ich.rid!==st.rid){ich.rid=st.rid;ich.ant={};schreib(KEY,ich)}
+    const me=st&&st.sp[ich.pid];
+    const s=!me?"warte":[st.ph,st.i,ich.ant[st.i]!=null].join();
+    if(s===sig)return;sig=s;bau=[];app.innerHTML="";
+    if(!me){app.append(el("div",{class:"karte"},"Connecting …"));return}
+    info.textContent=ich.name+(D.art==="wahl"?" · "+me.score+" €":" · "+TEAMS[me.team]+" team");
+    if(st.ph==="lobby"){app.append(el("div",{class:"karte"},"You are in! Look at the board."));return}
+    if(window.PKK)for(const k in ich.ant){const i=+k;if(i<st.i||st.ph!=="q")PKK.urteil("q"+i,ich.ant[k]===D.runden[i].ok?1:0)}
+    if(st.ph==="end"){if(window.PKK){for(let i=0;i<N;i++)PKK.urteil("q"+i,ich.ant[i]===D.runden[i].ok?1:0);PKK.fertig(N)}
+      const r=D.runden.filter((x,i)=>ich.ant[i]===x.ok).length;app.append(el("div",{class:"karte"},el("p",{class:"frage"},"Finished!"),r+" of "+N+" correct"));return}
+    const fertig=ich.ant[st.i]!=null,k=el("div",{class:"karte"},el("p",{},"Round "+(st.i+1)+" / "+N));
+    if(st.ph==="rev"){const ok=ich.ant[st.i]===st.cor;k.append(el("p",{class:"frage"},ok?"✔ Correct!":"✘ Not quite"),el("p",{},"Right: "+st.cor))}
+    else if(fertig)k.append(el("p",{class:"frage"},"Sent!"),el("p",{},"Wait for the others."));
+    else if(D.art==="wahl"){k.append(el("p",{},el("b",{},st.frage)),el("p",{class:"hilfe"},st.hilfe));st.opts.forEach(o=>k.append(el("button",{class:"opt",onclick:()=>sende(o)},o)))}
+    else{k.append(el("p",{class:"hilfe"},st.hilfe));const satz=el("div",{class:"satz"}),chips=el("div",{});
+      const mal=()=>{satz.textContent=bau.map(i=>st.opts[i]).join(" ");chips.innerHTML="";st.opts.forEach((w,i)=>{if(!bau.includes(i))chips.append(el("button",{class:"chip",onclick:()=>{bau.push(i);mal()}},w))})};
+      mal();k.append(satz,chips,el("button",{onclick:()=>{bau.pop();mal()}},"← Back")," ",el("button",{class:"haupt",onclick:()=>{if(bau.length===st.opts.length)sende(satz.textContent)}},"Send"))}
+    app.append(k);
+  }
+  zeige();
+}
+if(CODE)handy();else tafel();
+</script><script src="tafel_zoom.js"></script></body></html>
