@@ -138,7 +138,7 @@ button,input{font:inherit}button{border:2px solid #1f4e79;background:#fff;color:
 input{border:2px solid #9aa6b5;border-radius:8px;padding:8px;text-transform:uppercase;width:9em}.zu{opacity:.5}.wort{font-size:30px;font-weight:bold;letter-spacing:.3em;color:#237a4b}
 table{border-collapse:collapse;width:100%;font-size:16px}td{border:1px solid #d5dbe3;padding:5px}#sprachen{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 </style><link rel="stylesheet" href="ipad_touch.css"></head><body>
-<header><h1>__TITEL__</h1><b id="uhr">30:00</b></header><main><div id="sprachen"></div><div id="app"></div></main>
+<header><h1>__TITEL__</h1><b id="uhr">30:00</b></header><main><div id="app"></div></main>
 <script>
 const D=__DATEN__;
 const KEY="__KEY__";let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -150,15 +150,13 @@ function misch(a,s){a=a.slice();let x=Math.floor(S.seed*1e6)+s*97;for(let i=a.le
 const offen=()=>{let n=0;while(n<D.st.length&&D.st[n].q.every((_,j)=>S.ok[n+"_"+j]))n++;return n};
 function zeit(){const u=document.getElementById("uhr");if(!S.start){u.textContent="30:00";return}const r=1800-Math.floor(((S.off||Date.now())-S.start)/1000)-S.strafe;const a=Math.abs(r);u.textContent=(r<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0")}
 function zeige(){
-  const sp=document.getElementById("sprachen");sp.innerHTML="";[["","Deutsch"],...D.langs].forEach(([c,n])=>sp.append(el("button",{class:c===S.lang?"an":"",onclick:()=>{S.lang=c;save();zeige()}},n)));
-  app.innerHTML="";const li=D.langs.findIndex(l=>l[0]===S.lang),n=offen();
+  app.innerHTML="";const n=offen();
   if(!S.start){app.append(el("section",{},el("p",{},D.start),el("p",{},"Du hast 30 Minuten. Eine falsche Antwort kostet 30 Sekunden. Allein oder zu zweit."),el("button",{class:"haupt",onclick:()=>{S.start=Date.now();save();zeige()}},"Start")));zeit();return}
   D.st.forEach((st,i)=>{
     const s=el("section",{},el("h2",{},(i<n?"🔓 ":"🔒 ")+(i+1)+" · "+st.t));app.append(s);
     if(i>n){s.className="zu";return}
     if(i<n){s.append(el("p",{},"Code word: ",el("span",{class:"wort"},st.w)));return}
     s.append(el("p",{},st.story));
-    const hilfe=el("details",{},el("summary",{},"Wörterhilfe"));const t=el("table",{});D.voc[i].forEach(v=>t.append(el("tr",{},el("td",{},v[0]),el("td",{},v[1]),li>=0?el("td",{dir:"auto"},v[2+li]):null)));hilfe.append(t);s.append(hilfe);
     st.q.forEach((q,j)=>{const id=i+"_"+j;s.append(el("p",{},el("b",{},(j+1)+". "+q[0])));
       misch([1,2,3],i*4+j).forEach(k=>{const b=el("button",{class:"opt"+(S.ok[id]&&k===1?" ok":"")},q[k]);
         b.onclick=()=>{if(S.ok[id])return;if(window.PKK)PKK.urteil(id,k===1?1:0);if(k===1){S.ok[id]=1;save();if(st.q.every((_,x)=>S.ok[i+"_"+x]))zeige();else{b.classList.add("ok");s.querySelector(".stand").textContent=stand(i)}}else{b.classList.add("no");b.disabled=true;S.strafe+=30;save()}};s.append(b)})});

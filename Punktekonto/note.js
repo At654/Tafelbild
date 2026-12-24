@@ -10,10 +10,10 @@
   function gewVon(){return GEW;}
   function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*13+50:(LE_MAX[lf]||170);}
   var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
-  var KL_FEST={LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */
-  var LE_MAX={LF2:200};                                /* Lerneinsatz (Teil I) laut Papier-Punktekonto, sonst 170 P */
+  var KL_FEST={ENG:1,LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */
+  var LE_MAX={LF2:200,ENG:60};                                /* Lerneinsatz (Teil I) laut Papier-Punktekonto, sonst 170 P */
   function noteVon(p){for(var i=0;i<NOTEN.length;i++)if(p>=NOTEN[i][0])return NOTEN[i][1];return 6;}
-  function lfVon(t){var m=String(t||'').match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);return m?m[1]:'';}
+  function lfVon(t){var m=String(t||'').match(/^(ENG|LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);return m?m[1]:'';}
   function r1(x){return Math.round(x*10)/10;}
   var SPIEL_JE_MODUL=5;                                /* Spiele (Kahoot, Lern-Apps, Live-Einstiege, Escape Rooms) höchstens so viele Punkte je Modul */
   var TEST_MAX=3;                                      /* ein Selbsttest bringt höchstens 3 Punkte */

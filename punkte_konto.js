@@ -88,6 +88,13 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
   function titel(){
+    /* Englisch Termin 13–20: Titel beginnt mit „ENG M..“, damit er im Punktekonto unter Englisch zählt */
+    var en=datei.match(/^Englisch_M_(\d+)_(.+)$/);
+    if(en&&+en[1]>=13)return 'ENG M'+en[1]+' · '+en[2].replace(/_/g,' ');
+    if(/^Englisch_Live-Quiz_Shop_Boss$/.test(datei))return 'ENG M19 · Shop Boss';
+    if(/^Englisch_Team_Spiel_Delivery_Race$/.test(datei))return 'ENG M19 · Delivery Race';
+    if(/^Englisch_Escape_Room_1_/.test(datei))return 'ENG M15 · Escape Room 1';
+    if(/^Englisch_Escape_Room_2_/.test(datei))return 'ENG M18 · Escape Room 2';
     var m=datei.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_([MC])_(\d+)_(.+)$/);
     return (m?m[1]+' '+m[2]+m[3]+' · '+m[4].replace(/_/g,' '):datei.replace(/_/g,' ')).slice(0,110);
   }

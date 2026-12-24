@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Englisch · Termin 18 · Vorstunden-Blitz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#1b2428;font:19px/1.45 Arial,Helvetica,sans-serif}header{background:#1f4e79;color:#fff;padding:12px 16px;display:flex;justify-content:space-between}
+header h1{font-size:20px;margin:0}main{max-width:700px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #d5dbe3;border-radius:10px;padding:14px}
+button{font:inherit;border:2px solid #1f4e79;background:#fff;color:#1f4e79;border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}.o{display:block;width:100%;text-align:left;margin:8px 0}
+.ok{background:#237a4b;border-color:#237a4b;color:#fff}.no{background:#f8e1de;border-color:#b3261e}
+@media print{header b,button.neu{display:none}.o{border:0;padding:2px;min-height:0;color:#000}section{border:0;padding:0;margin-bottom:8px}}
+</style><link rel="stylesheet" href="../../ipad_touch.css"></head><body>
+<header><h1>⚡ Vorstunden-Blitz · Englisch Termin 18</h1><b id="uhr">5:00</b></header><main id="app"></main>
+<script src="../../eng_buchen.js"></script>
+<script>
+const D={"t": "ENG M18 · Vorstunden-Blitz", "q": [["„liefern“ in English is …", ["to deliver", "to order", "the delivery"], "to deliver"], ["„die Lieferung“ in English is …", ["opening hours", "to order", "the delivery"], "the delivery"], ["„bestellen“ in English is …", ["to gift-wrap", "to order", "Hold the line, please."], "to order"], ["„buchstabieren“ in English is …", ["to spell", "opening hours", "we close at …"], "to spell"], ["Your colleague is not there. You say:", ["She is bad.", "I'm sorry, she's not here. Can I take a message?", "No idea. Bye."], "I'm sorry, she's not here. Can I take a message?"], ["You didn't understand. You say:", ["Speak German!", "Could you repeat that, please?", "What the …?"], "Could you repeat that, please?"], ["Five minutes before closing:", ["Out! Now!", "Excuse me, we are closing soon.", "We never close."], "Excuse me, we are closing soon."], ["The customer wants gift wrapping:", ["Wrap it yourself.", "Of course. Which paper would you like?", "Gifts are not allowed."], "Of course. Which paper would you like?"]]},app=document.getElementById("app");let i=0,r=0,rest=300;
+function el(t,a,...k){const n=document.createElement(t);for(const x in a||{}){if(x.startsWith("on"))n[x]=a[x];else n.setAttribute(x,a[x])}n.append(...k);return n}
+function frage(){
+  app.innerHTML="";const q=D.q[i],s=el("section",{},el("p",{},"Frage "+(i+1)+" / "+D.q.length),el("p",{},el("b",{},q[0])));let zu=false;
+  q[1].forEach(o=>s.append(el("button",{class:"o",onclick:e=>{if(zu)return;zu=true;const ok=o===q[2];if(ok)r++;e.target.classList.add(ok?"ok":"no");if(!ok)[...s.querySelectorAll(".o")].find(b=>b.textContent===q[2]).classList.add("ok");setTimeout(()=>{i++;i<D.q.length?frage():ende()},ok?600:1600)}},o)));
+  app.append(s);
+}
+function ende(){rest=0;app.innerHTML="";const b=el("div",{});app.append(el("section",{},el("h2",{},r+" von "+D.q.length+" richtig"),b,el("button",{class:"neu",onclick:()=>location.reload()},"Noch einmal")));ENGB.buche(b,D.t,"spiel",r,D.q.length,2)}
+if(new URLSearchParams(location.search).has("papier")){
+  document.getElementById("uhr").textContent="Name: ______________";
+  D.q.forEach((q,k)=>app.append(el("section",{},el("b",{},(k+1)+". "+q[0]),...q[1].map(o=>el("div",{class:"o"},"☐ "+o)))));
+  app.append(el("button",{class:"neu",onclick:()=>print()},"🖨 Drucken"));
+}else{
+  app.append(el("section",{},el("p",{},"8 Fragen, 5 Minuten. Ab 67 % gibt es Punkte fürs Punktekonto."),el("button",{onclick:()=>{frage();setInterval(()=>{if(rest>0){rest--;document.getElementById("uhr").textContent=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");if(!rest)ende()}},1000)}},"Start")));
+}
+</script><script src="../../tafel_zoom.js"></script></body></html>
