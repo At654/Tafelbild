@@ -140,7 +140,7 @@ textarea.frei{width:100%;min-height:200px;font-size:21px;padding:14px;border:2px
   <div class="karte">
     <div class="felder">
       <label class="f voll"><span data-t="name">Vor- und Nachname</span><input id="fName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
-      <label class="f"><span data-t="klasse">Klasse</span><select id="fKlasse"><option value="" data-t="kwahl">– bitte wählen –</option><option>V26/1</option><option>V26/2</option><option>V26/4</option></select></label>
+      <label class="f"><span data-t="klasse">Klasse</span><select id="fKlasse"><option value="" data-t="kwahl">– bitte wählen –</option><option>V26/1</option><option>V26/2</option><option>V26/4</option><option>V25/1</option><option>V25/3</option></select></label>
       <label class="f voll"><span data-t="pk">Dein Schülercode fürs Punktekonto (freiwillig – ohne Code ordnet deine Lehrerin dich über den Namen zu)</span><input id="fPk" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em"></label>
       <label class="f"><span data-t="code">Freigabe-Code (steht an der Tafel)</span><input id="fCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em"></label>
     </div>
@@ -340,6 +340,8 @@ function schluesselZeigen(){
 function note(p){return p>=92?'sehr gut (1)':p>=81?'gut (2)':p>=67?'befriedigend (3)':p>=50?'ausreichend (4)':p>=30?'mangelhaft (5)':'ungenügend (6)';}
 
 var KOPF={ /* Kopf bis zum Start; nach dem Start kommen die echten Werte vom Server */
+  'ENG-Klausur-3':{min:45,n:21,pk:40,b:5,
+    de:{titel:'Klausur',lf:'Englisch · English for Retail Sales',themen:'Kasse, Angebote, Beschwerden, Umtausch, Telefon, Wareneingang'}},
   'LF2-Probe-1':{min:30,n:20,b:2,
     de:{titel:'Probeklausur',lf:'Lernfeld 2 · Verkaufsgespräche kundenorientiert führen',themen:'Kontakt, Bedarfsermittlung, Warenvorlage, Preisnennung, Einwände, Kaufabschluss, Service'},
     es:{titel:'Examen de prueba',lf:'Campo de aprendizaje 2 · Conducir conversaciones de venta orientadas al cliente',themen:'Contacto, detección de necesidades, presentación de la mercancía, mención del precio, objeciones, cierre de la venta, servicio'},
@@ -352,7 +354,7 @@ var KOPF={ /* Kopf bis zum Start; nach dem Start kommen die echten Werte vom Ser
 function kopfSetzen(){
   var k=KOPF[KID],t=k&&(k[LANG||'de']||k.de)||{titel:'Klausur',lf:'',themen:''};
   $('kTitel').textContent=t.titel;$('kLF').textContent=t.lf;$('kThemen').textContent=t.themen;
-  $('kZeit').textContent=k?T('kmin',{m:k.min}):'–';$('kPunkte').textContent=k?T('kpkt',{n:k.n,b:k.b}):'–';
+  $('kZeit').textContent=k?T('kmin',{m:k.min}):'–';$('kPunkte').textContent=k?(k.pk?T('kpkt',{n:k.n,b:k.b}).replace(/(·\s*)\d+/,'$1'+k.pk):T('kpkt',{n:k.n,b:k.b})):'–';
 }
 function startVorbereiten(){
   applyStatic();chips();kopfSetzen();
