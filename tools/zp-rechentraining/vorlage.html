@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rechnen für die Zwischenprüfung – mehrsprachig</title>
+<style>
+body{margin:0;background:#f4f6f8;color:#16202a;font:17px/1.5 system-ui,-apple-system,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:1.35rem;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .3em}
+.bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #d5dbe1;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar button{border:1px solid #9aa7b4;background:#fff;border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer}
+.bar button[aria-pressed=true]{background:#1f4e79;color:#fff;border-color:#1f4e79}
+#stand{margin-left:auto;font-weight:700}
+.a{background:#fff;border:1px solid #d5dbe1;border-radius:12px;padding:14px;margin:12px 0}
+.a.gut{border-color:#2e7d32;border-width:2px}
+.tr{display:block;color:#1f4e79;background:#eef4fa;border-radius:6px;padding:2px 8px;margin:2px 0 6px;font-weight:400;font-size:.95em}
+.tr:empty{display:none}
+table{border-collapse:collapse;margin:6px 0}td{border:1px solid #b8c2cc;padding:3px 12px}
+.zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input,select{font:inherit;padding:8px;border:1px solid #9aa7b4;border-radius:8px}input{width:9em}
+.k{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:#1f4e79;color:#fff;cursor:pointer}
+.k.s{background:#e3e9ef;color:#16202a}
+.m{font-weight:700;min-height:1.5em}.m.ok{color:#2e7d32}.m.no{color:#b3261e}
+.hilfe{background:#fff8e1;border-radius:8px;padding:8px 10px;margin-top:6px}
+</style>
+<link rel="stylesheet" href="../../ipad_touch.css">
+</head>
+<body>
+<nav class="bar" id="bar" aria-label="Sprache"></nav>
+<main>
+<h1 id="titel"></h1>
+<p id="anleitung"></p>
+<div id="liste"></div>
+<p><button class="k s" id="neu" type="button">Alles löschen</button></p>
+</main>
+<script>
+const D=/*DATEN*/;
+const SPR=[["","Deutsch"],["vi","Tiếng Việt"],["ar","العربية"],["pt","Português"],["es","Español"],["uk","Українська"]];
+const KEY="zp-rechentraining-v1";
+let S={l:"",v:{},ok:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const speichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n.startsWith("on")?e[n]=a[n]:e.setAttribute(n,a[n]);e.append(...k);return e};
+const uebers=get=>{const e=$("span",{class:"tr"});e.hol=get;return e};
+function zahl(s){
+  s=s.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/٫/g,",").replace(/[\s€%]/g,"");
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN;
+}
+function stand(){document.getElementById("stand").textContent=Object.values(S.ok).filter(Boolean).length+" / "+D.t.length+" ✓"}
+function sprache(l){
+  S.l=l;speichern();
+  document.querySelectorAll(".tr").forEach(e=>{e.textContent=l?e.hol(l):"";e.lang=l||"de";e.dir=l==="ar"?"rtl":"ltr"});
+  document.querySelectorAll("#bar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+}
+const bar=document.getElementById("bar");
+SPR.forEach(([l,n])=>bar.append($("button",{type:"button","data-l":l,onclick:()=>sprache(l)},n)));
+bar.append($("span",{id:"stand"}));
+for(const k of ["titel","anleitung"]){const e=document.getElementById(k);e.append(D.ui[k][0],uebers(l=>D.ui[k][1][l]))}
+D.t.forEach((a,i)=>{
+  const box=$("section",{class:"a"});
+  box.append($("h2",{},"Aufgabe "+(i+1)+": "+a.t,uebers(l=>a.tr[l][0])),$("div",{},a.x,uebers(l=>a.tr[l][1])));
+  if(a.tab)box.append($("table",{},...a.tab.map(r=>$("tr",{},...r.map(c=>$("td",{},c))))));
+  box.append($("div",{},$("strong",{},a.q),uebers(l=>a.tr[l][2])));
+  const zeile=$("div",{class:"zeile"}),felder=[];
+  let sel;
+  const merke=()=>{S.v[i]=[sel?sel.value:"",...felder.map(f=>f.value)];delete S.ok[i];box.classList.remove("gut");m.textContent="";speichern();stand()};
+  if(a.sel){sel=$("select",{"aria-label":"fehlen oder zu viel",onchange:()=>merke()},$("option",{value:""},"Es …"),...a.sel.map(o=>$("option",{value:o},"Es "+o)));zeile.append(sel)}
+  a.f.forEach(([name,,einheit])=>{
+    const f=$("input",{inputmode:"decimal",autocomplete:"off","aria-label":(name||"Ergebnis")+" in "+einheit,oninput:()=>merke(),onkeydown:e=>{if(e.key==="Enter")pruefen()}});
+    felder.push(f);zeile.append($("label",{},name?name+" ":"",f," "+einheit));
+  });
+  const m=$("div",{class:"m","aria-live":"polite"});
+  function pruefen(){
+    const ok=a.f.every(([,soll],j)=>Math.abs(zahl(felder[j].value)-soll)<0.005)&&(!sel||sel.value===a.sel[0]);
+    S.ok[i]=ok;speichern();stand();box.classList.toggle("gut",ok);
+    m.className="m "+(ok?"ok":"no");m.textContent=ok?"✓ Richtig!":"✗ Noch nicht richtig. Schau dir den Tipp an.";
+  }
+  const tipp=$("div",{class:"hilfe"},a.tipp,uebers(l=>a.tr[l][3]));tipp.hidden=true;
+  const weg=$("div",{class:"hilfe"},...a.w.map(z=>$("div",{},z)));weg.hidden=true;
+  zeile.append($("button",{class:"k",type:"button",onclick:pruefen},"Prüfen"),
+    $("button",{class:"k s",type:"button",onclick:()=>tipp.hidden=!tipp.hidden},"Tipp"),
+    $("button",{class:"k s",type:"button",onclick:()=>weg.hidden=!weg.hidden},"Rechenweg"));
+  box.append(zeile,m,tipp,weg);
+  document.getElementById("liste").append(box);
+  const v=S.v[i];if(v){if(sel)sel.value=v[0];felder.forEach((f,j)=>f.value=v[j+1]||"")}
+  if(S.ok[i]!==undefined)pruefen();
+});
+document.getElementById("neu").onclick=()=>{if(confirm("Alle Antworten löschen?")){S.v={};S.ok={};speichern();location.reload()}};
+stand();sprache(S.l);
+</script>
+</body>
+</html>
