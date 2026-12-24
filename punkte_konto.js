@@ -7,6 +7,8 @@
    Die Lehrkraft schaltet am Anfang ein, ob gebucht werden darf (Knopf „🏅 Buchen: AUS“ unten links, PIN).
    Standard ist AUS. „AN“ gilt nur am selben Tag: Der QR-Code bzw. Link für die Klasse bekommt dann &pk=… angehängt.
 
+   Rechentrainer: 20 richtige Aufgaben = 1 Punkt, selbst buchbar (ohne Schalter).
+
    Für Seiten: <script src="punkte_konto.js"></script> (im <head>, vor den Spiel-Skripten)
      PKK.q()              -> "&pk=…" für den Beitritts-Link (oder "")
      PKK.melde(fn)        -> fn() liefert {r: richtig, n: Aufgaben, ende: true/false}; am Ende erscheint „Punkte buchen“
@@ -108,6 +110,16 @@
     });
   }
 
+  /* Jede 20er-Runde bekommt einen eigenen Titel („… · 2“), sonst zählt der Server sie nur einmal. */
+  function rundenTitel(code){
+    var basis=titel();
+    return sbRpc('pk_konto',{p_code:code}).then(function(k){
+      var da=((k&&k.eintraege)||[]).map(function(x){return String(x.titel||'');}),t=basis,i=1;
+      while(da.indexOf(t)>=0)t=basis+' · '+(++i);
+      return t;
+    });
+  }
+
   function stil(){
     if(document.getElementById('pkkCss'))return;
     var st=document.createElement('style');st.id='pkkCss';
@@ -131,11 +143,11 @@
   }
 
   /* ---------- Buchungsfeld ---------- */
-  function feld(box,r,n,team,sieg){
+  function feld(box,r,n,team,sieg,opt){
     var pp=sieg?1:punkte(n>0?r/n:0),rtl=sprache()==='ar',gespeichert='';
     try{if(!team)gespeichert=localStorage.getItem('pkCode')||'';}catch(e){}
     box.dir=rtl?'rtl':'ltr';
-    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+(sieg?'🏆 Gewonnen':Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %)')+' → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
+    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+(opt?esc(opt.info):sieg?'🏆 Gewonnen':Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %)')+' → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
       '<div class="pr">'+(module.length?'<select aria-label="'+esc(T(10))+'"><option value="">'+esc(T(10))+'</option>'+module.map(function(m){return '<option value="'+m+'">M '+m+'</option>';}).join('')+'</select>':'')+'<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
     var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m'),sel=box.querySelector('select');
     function meld(t,c){msg.className='m '+(c||'');msg.textContent=t;}
@@ -146,15 +158,16 @@
       if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
       var ziel='';
-      zielTitel(c,modul).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
+      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
       .then(function(res){
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
           var m=ziel.match(/ M(\d+) · /);
           if(team){btn.disabled=false;inp.value='';}
+          if(opt&&opt.nach)opt.nach();
           if(modul&&(!m||m[1]!==modul))meld(T(11)+' '+(m?m[1]:'–')+'.','ok');else meld(T(3)+' '+pp+' / '+MAX,'ok');
         }
-        else if(res==='vorhanden')meld(T(4));
+        else if(res==='vorhanden'){meld(T(4));if(opt&&opt.nach)opt.nach();}
         else{btn.disabled=false;meld(T(5),'err');}
       }).catch(function(){btn.disabled=false;meld(T(6),'err');});
     }
@@ -163,6 +176,18 @@
   function zeige(el,r,n){
     if(!an()||!el||!(n>0)||el.querySelector('.pkk'))return;
     stil();var d=document.createElement('div');d.className='pkk';el.appendChild(d);feld(d,r,n);
+  }
+
+  /* Rechentrainer: nach „noetig“ richtigen Aufgaben bucht man selbst 1 Punkt – ohne Schalter der Lehrkraft. */
+  var ohneSchalter=false;
+  function ziel(el,r,noetig,nach){
+    if(!el)return;
+    ohneSchalter=true;eins=true;lange=false;MAX=1;
+    var sw=document.getElementById('pkkSw');if(sw)sw.remove();
+    stil();
+    if(r<noetig){el.innerHTML='<div class="pkk" style="margin-top:14px">🏅 Noch <strong>'+(noetig-r)+'</strong> richtige Aufgaben bis zu 1 Punkt fürs Punktekonto.</div>';return;}
+    el.innerHTML='<div class="pkk" style="margin-top:14px"></div>';
+    feld(el.firstChild,1,1,null,false,{info:'Geschafft: '+noetig+' Aufgaben richtig',nach:nach,runden:true});
   }
 
   /* fn() liefert am Spielende [{name,r,n}], sonst null. Dann erscheint ein Fenster mit einem Code-Feld je Team. */
@@ -294,11 +319,11 @@
     var on=lehrerAn();b.className=on?'an':'';b.textContent='🏅 Buchen: '+(on?'AN':'AUS');
   }
   function schalter(){
-    if(handy||urlToken||document.getElementById('pkkSw'))return;
+    if(ohneSchalter||handy||urlToken||document.getElementById('pkkSw'))return;
     stil();var b=document.createElement('button');b.id='pkkSw';b.type='button';b.title='Dürfen Punkte ins Punktekonto gebucht werden?';
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,ziel:ziel,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();
