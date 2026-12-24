@@ -41,7 +41,6 @@ function start(){
   }
   var m=el('div','zeile');['allein','teams'].forEach(function(x){m.appendChild(btn(ui(x),x===modus?'an':'',function(){modus=x;start();}));});k.appendChild(m);
   var g=el('div','zeile');g.appendChild(btn(ui('start'),'haupt',los));g.appendChild(btn('📱 '+ui('qr'),'',qr));k.appendChild(g);
-  var d=el('div','zeile');d.appendChild(btn('🖨 '+P.de[8]+(lang==='de'?'':' · '+P[lang][8]),'',papier));k.appendChild(d);
   main.appendChild(k);
 }
 function qr(){
@@ -228,5 +227,5 @@ function papier(){
   var liste=blattAufgaben();main.appendChild(blatt(liste,false));main.appendChild(blatt(liste,true));
   einpassen();
 }
-if(params.has('papier'))papier();else start();
+if(params.has('papier')&&!params.has('s'))papier();else start();
 })();

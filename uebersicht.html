@@ -275,7 +275,9 @@ var STU=params.get('stu')==='1',HIDE_STU=['einstiegsmat','weiteres','lhr'];
    mit „Planungsdaten exportieren“ in stundenplan_backup.json). */
 var NUETZ_STU=['N1','N2','N7'];
 function stuDefault(g,m,x){return g.id==='NUETZ'?NUETZ_STU.indexOf(m.id)>-1:HIDE_STU.indexOf(x.c)<0;}
-function stuOn(g,m,x){var o=(evSettings().stuVis)||{},b=evBase(x.u);return Object.prototype.hasOwnProperty.call(o,b)?!!o[b]:stuDefault(g,m,x);}
+/* Vorstunden-Blitz auf Papier sehen Schüler nie */
+function nurLehrer(x){return /Vorstunden-Blitz\.html\?papier/.test(x.u);}
+function stuOn(g,m,x){if(nurLehrer(x))return false;var o=(evSettings().stuVis)||{},b=evBase(x.u);return Object.prototype.hasOwnProperty.call(o,b)?!!o[b]:stuDefault(g,m,x);}
 function stuApply(){D.groups.forEach(function(g){g.sections.forEach(function(s){s.modules.forEach(function(m){if(!m.mats0)m.mats0=m.mats;m.mats=STU?m.mats0.filter(function(x){return stuOn(g,m,x);}):m.mats0;});});});}
 function stuExOn(x){var o=(evSettings().stuVis)||{},b=evBase(x.u);return Object.prototype.hasOwnProperty.call(o,b)?!!o[b]:!/_Ueberblick_V26-/.test(x.u);}
 function stuHideMod(g,m){return STU&&g.id==='NUETZ'&&!m.mats.length;}
@@ -313,7 +315,7 @@ function stuSet(u,val){
   else{try{var raw=JSON.parse(localStorage.getItem('stundenplan_dashboard_v1')||'null')||{};raw.settings=raw.settings||{};raw.settings.stuVis=V;localStorage.setItem('stundenplan_dashboard_v1',JSON.stringify(raw));}catch(e){}}
 }
 function stuBtn(g,m,x){
-  if(STU||x._ev==='d')return '';
+  if(STU||x._ev==='d'||nurLehrer(x))return '';
   var on=m.id==='x'?stuExOn(x):stuOn(g,m,x);
   return '<button class="stb'+(on?' on':'')+'" data-act="stu" data-u="'+esc(x.u)+'" aria-pressed="'+on+'" title="'+(on?'In der Schüleransicht sichtbar – tippen zum Ausblenden':'In der Schüleransicht ausgeblendet – tippen zum Einblenden')+'">'+(on?'🎓 für Schüler':'🚫 versteckt')+'</button>';
 }
