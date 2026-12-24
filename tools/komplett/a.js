@@ -5,6 +5,8 @@ const norm=s=>s.replace(/\s+/g,' ').trim();
 const tm={};const merke=(d,l,v)=>{if(d&&v)(tm[d]||(tm[d]={}))[l]=tm[d][l]||v};
 for(const dir of ['tools/infotext/tm','tools/komplett/tm'])for(const f of fs.readdirSync(dir).sort((a,b)=>(b.startsWith('a_'))-(a.startsWith('a_'))))Object.entries(JSON.parse(fs.readFileSync(path.join(dir,f)))).forEach(([d,v])=>{if(v&&typeof v==='object'&&!Array.isArray(v))for(const l in v)merke(norm(d),l,v[l])});
 global.window={};require(path.resolve('uebersicht_daten.js'));const files=new Set();const w=o=>{if(Array.isArray(o))o.forEach(w);else if(o&&typeof o==='object'){if(o.c==='online')files.add(o.u);else Object.values(o).forEach(w)}};w(window.UEB.groups);
+// Varianten mit digitalem Einstieg (nicht in der Übersicht als eigene Kachel)
+for(const f of fs.readdirSync('.'))if(/^LF[236]_M_\d+_Arbeitsblatt_online_.*Einstieg-digital\.html$/.test(f))files.add(f);
 const parse=s=>{const a=s.search(/var TR\s*=\s*\{/);const i=s.indexOf('{',a);let d=0,q=false;for(let j=i;j<s.length;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false;}else if(c==='"')q=true;else if(c==='{')d++;else if(c==='}'&&!--d)return {i,e:j+1,TR:JSON.parse(s.slice(i,j+1))}}};
 (async()=>{
   const b=await chromium.launch(),p=await b.newPage(),docs=[];
