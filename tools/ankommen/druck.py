@@ -4,14 +4,14 @@ import pymupdf
 FETT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 NORM = '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf'
 
-def druck(f, nr, rest, herkunft=r'\((?:aus )?(?:WiSo|LF ?\d|Modul \d)[^)]*\)'):
+def druck(f, nr, rest, muster=None):
     doc = pymupdf.open(f)
-    muster = re.compile(rf'^\s*{re.escape(nr)}\s*{herkunft}')
+    muster = re.compile(muster or rf'^\s*{re.escape(nr)}\s*\((?:aus )?(?:WiSo|LF ?\d|Modul \d)[^)]*\)')
     for seite in doc:
         zeilen = [l for b in seite.get_text('dict')['blocks'] for l in b.get('lines', [])]
         for i, z in enumerate(zeilen):
             s = ''.join(x['text'] for x in z['spans'])
-            if not muster.match(s): continue
+            if not muster.search(s + ' ' + (''.join(x['text'] for x in zeilen[i+1]['spans']) if i+1 < len(zeilen) and '?' not in s else '')): continue
             r = pymupdf.Rect(z['bbox']); basis = z['spans'][0]['origin'][1]
             gr0 = z['spans'][-1]['size']
             weg = [r]
