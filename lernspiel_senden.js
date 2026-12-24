@@ -8,7 +8,7 @@
   if(window.__lsSenden)return;window.__lsSenden=1;
   var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
-  var KLASSEN=['V26/1','V26/2','V26/4'];
+  var KLASSEN=['V26/1','V26/2','V26/4','V25/1','V25/3'];
   /* Spiel-Maschine: #main · LFX-Spiele: #m · Fachlager-Spiele (DS): #app */
   var main=document.getElementById('main')||document.getElementById('m')||document.getElementById('app');
   if(!main)return;

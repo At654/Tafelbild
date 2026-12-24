@@ -28,12 +28,15 @@ def mats(n):
     add(f"Englisch_M_{n}_Einstieg_live.html", "Einstieg live", "web", "einstieg")
     add(f"Englisch_M_{n}_Einstieg.pdf", "Einstieg auf Papier", "pdf", "einstieg")
     add(f"Englisch_M_{n}_Arbeitsblatt_digital.html", "Digitales Arbeitsblatt", "web", "aufgaben", sp)
+    b = f"materials/vorstunden-blitz/Englisch_M_{n}_Vorstunden-Blitz.html"
+    add(b, "🔁 Vorstunden-Blitz (bucht Punkte)", "web", "lernspiel")
+    if (ROOT / b).exists():
+        out.append(dict(u=b + "?papier=1", label="🖨 Vorstunden-Blitz auf Papier", t="web", lang=[], mt=MT, c="lernspiel"))
     for nr, u, label in EXTRA:
         if nr == n:
             add(u, label, "pdf" if u.endswith(".pdf") else "web", "lernspiel", sp if "Escape_Room" in u and u.endswith("html") else ())
-    if n <= 18:
-        add("Englisch_M_13-18_Wortliste.pdf", "Wortliste Termin 13–18", "pdf", "weiteres", sp)
     if n == 19:
+        out.append(dict(u="Klausur/index.html?k=ENG-Uebung-3", label="Übungsklausur 3 auf dem iPad (überwacht)", t="web", lang=[], mt=MT, c="aufgaben"))
         add("Englisch_Uebungsklausur_3.pdf", "Übungsklausur 3", "pdf", "aufgaben")
         add("Englisch_Uebungsklausur_3_-_Musterloesung.pdf", "Übungsklausur 3 – Musterlösung", "pdf", "loesung")
     return out
@@ -63,8 +66,8 @@ for n, titel, blurb in INFO:
     items.append(dict(i=f"E{n}", l=f"M {n}", n=titel, s=1, t=[blurb]))
 cat["ENG"]["items"] = items
 s = s[:start] + json.dumps(cat, ensure_ascii=False, separators=(",", ":")) + s[end:]
-if " if(!o.seedEng13){" in s:  # alten Block ersetzen
-    a = s.index(" if(!o.seedEng13){")
+if " if(!o.seedEng13" in s:  # alten Block ersetzen
+    a = s.index(" if(!o.seedEng13")
     s = s[:a] + s[s.index(" if(!o.seedKaertchen){"):]
 if True:
     seed = []
@@ -73,7 +76,7 @@ if True:
             if x["c"] != "weiteres" and not x["u"].endswith(f"M_{n}.pdf"):
                 seed.append([f"ENG.E{n}", x["label"], x["u"]])
     pdfs = {f"ENG.E{n}": f"Englisch_M_{n}.pdf" for n, _, _ in INFO if (ROOT / f"Englisch_M_{n}.pdf").exists()}
-    block = (" if(!o.seedEng13){ /* Englisch Termin 13–20 einmalig verlinken, nichts überschreiben */\n  o.seedEng13=true;\n"
+    block = (" if(!o.seedEng13b){ /* Englisch Termin 13–20 einmalig verlinken, nichts überschreiben */\n  o.seedEng13b=true;\n  Object.keys(o.mat).forEach(k=>{{const e=o.mat[k];if(e.links)e.links=e.links.filter(l=>!/Wortliste|M_19_Arbeitsblatt_digital/.test(l.u||''));}});\n"
              f"  const PD={json.dumps(pdfs)};\n  Object.keys(PD).forEach(k=>{{const e=o.mat[k]||(o.mat[k]={{pdf:'',links:[]}});if(!e.pdf)e.pdf=PD[k];}});\n"
              f"  {json.dumps(seed, ensure_ascii=False)}.forEach(p=>{{const e=o.mat[p[0]]||(o.mat[p[0]]={{pdf:'',links:[]}});e.links=e.links||[];if(!e.links.some(x=>x.u===p[2]))e.links.push({{l:p[1],u:p[2]}});}});\n }}\n")
     marke = " if(!o.seedKaertchen){"

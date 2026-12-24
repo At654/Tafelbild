@@ -7,6 +7,7 @@ from daten import M, ANW
 from papier import *
 import digital, arbeit
 from uebung import UEB
+from zusatz import Z
 
 ROOT = Path(__file__).resolve().parents[2]
 TMP = Path(sys.argv[1])
@@ -76,7 +77,6 @@ def blatt(m, L):
         einstieg_block(d, m, True)
     else:
         kasten(d, "Das kann ich danach", ["☐ " + z for z in m["ziele"]], farbe="F2F2F2")
-        tabelle(d, [["English", "Deutsch"]] + [[v[0], v[1]] for v in m["voc"]], [87, 87], groesse=10)
         absatz(d, "Merke: " + m["merke"], kursiv=True, groesse=10, vor=3)
     aufgabe(d, "Aufgabe 1  What fits?", ANW["match"][0], "★ Basis")
     rechts = mische([a for _, a in m["match"]], n)
@@ -102,9 +102,32 @@ def blatt(m, L):
     aufgabe(d, "Aufgabe 5  Role play", ANW["role"][0], "★ Basis")
     tabelle(d, [["Role " + a for a, _ in m["rollen"]], [b for _, b in m["rollen"]]], [87, 87])
     aufgabe(d, "Aufgabe 6  Your dialogue", ANW["write"][0], "★★ Plus")
-    linien(d, 6, "Individuelle Lösung. Muster: Aufgabe 2 und 4." if L else None)
+    linien(d, 4, "Individuelle Lösung. Muster: Aufgabe 2 und 4." if L else None)
+    zz = Z[n]
+    aufgabe(d, "Aufgabe 7  What do you say?", "Kreuze die beste Antwort an.", "★ Basis")
+    zeilen = [["Situation", "Answer"]]
+    for i, (q, r, f1, f2) in enumerate(zz["situation"]):
+        zeilen.append([q, "\n".join(("☒ " if L and o == r else "☐ ") + o for o in mische([r, f1, f2], f"{n}s{i}"))])
+    tabelle(d, zeilen, [78, 96], groesse=10)
+    aufgabe(d, "Aufgabe 8  Build the sentence", "Bringe die Wörter in die richtige Reihenfolge und schreibe den Satz.", "★★ Plus")
+    for i, satz in enumerate(zz["bauen"], 1):
+        absatz(d, f"{i}.  " + "  /  ".join(mische(satz.split(), f"{n}b{i}")), zusammen=True)
+        linien(d, 1, satz if L else None)
+    aufgabe(d, "Aufgabe 9  Role play: the customer reacts", "Arbeitet zu zweit: Eine Person liest den Kunden vor, die andere kreuzt die beste Antwort an und spricht sie laut. Dann ohne Blatt nachspielen.", "★★ Plus")
+    zeilen = [["Customer says …", "You answer …"]]
+    for i, (k, r, f1, f2) in enumerate(zz["dialog"]):
+        zeilen.append([k, "\n".join(("☒ " if L and o == r else "☐ ") + o for o in mische([r, f1, f2], f"{n}d{i}"))])
+    tabelle(d, zeilen, [66, 108], groesse=10)
+    aufgabe(d, "Aufgabe 10  Help your customer", "Eine Kundin spricht kein Deutsch. Sage es auf Englisch.", "★★ Plus")
+    for de_, en in zz["mediation"]:
+        absatz(d, "„" + de_ + "“", zusammen=True)
+        linien(d, 1, en if L else None)
+    aufgabe(d, "Aufgabe 11  Role play in groups of three", "Spielt die Szene dreimal, jede Person ist einmal jede Rolle. " + zz["spiel2"][2], "★★★ Profi")
+    tabelle(d, [["Role A", "Role B"], [zz["spiel2"][0], zz["spiel2"][1]]], [87, 87])
+    absatz(d, "Beobachtungsbogen (Rolle C):", fett=True, vor=4, zusammen=True)
+    tabelle(d, [["The assistant …", "1", "2", "3"]] + [[x, "☐", "☐", "☐"] for x in ("said hello and goodbye", "was friendly and calm", "asked a question", "offered a solution", "spoke in full sentences")], [129, 15, 15, 15])
     kasten(d, "Für Profis ★★★ (freiwillig)", [m["profi"]])
-    linien(d, 5, "Individuelle Lösung: freundlich, vollständige Sätze, passende Wörter aus der Wortliste." if L else None)
+    linien(d, 3, "Individuelle Lösung: freundlich, vollständige Sätze." if L else None)
     pdf(d, ROOT / f"Englisch_M_{n}{'_Loesungen' if L else ''}.pdf", TMP)
 
 
@@ -125,15 +148,6 @@ def rueckblick():
     pdf(d, ROOT / "Englisch_M_20.pdf", TMP)
 
 
-def wortliste():
-    d = doc(fuss="Englisch · Wortliste Termin 13–18", quer=True)
-    for k, m in enumerate(M[:6]):
-        absatz(d, f"Termin {m['n']} · {m['titel']}", fett=True, groesse=12, farbe=BLAU, vor=4, zusammen=True)
-        tabelle(d, [["English", "Deutsch", "Español", "Português", "Українська", "العربية", "Tiếng Việt"]] + [list(v) for v in m["voc"]],
-                [42, 38, 37, 37, 39, 34, 36], groesse=9, arabisch=(5,))
-    pdf(d, ROOT / "Englisch_M_13-18_Wortliste.pdf", TMP)
-
-
 for m in M:
     live(m)
     einstieg_papier(m)
@@ -141,9 +155,10 @@ for m in M[:6]:
     blatt(m, False)
     blatt(m, True)
     (ROOT / f"Englisch_M_{m['n']}_Arbeitsblatt_digital.html").write_text(digital.modul(m), encoding="utf-8")
+for m in M:
+    (ROOT / "materials" / "vorstunden-blitz" / f"Englisch_M_{m['n']}_Vorstunden-Blitz.html").write_text(
+        digital.blitz(m["n"]).replace('href="ipad_touch.css"', 'href="../../ipad_touch.css"').replace('src="eng_buchen.js"', 'src="../../eng_buchen.js"').replace('src="tafel_zoom.js"', 'src="../../tafel_zoom.js"'), encoding="utf-8")
 rueckblick()
-wortliste()
-(ROOT / "Englisch_M_19_Arbeitsblatt_digital.html").write_text(digital.uebung(UEB), encoding="utf-8")
 pdf(arbeit.bauen(UEB), ROOT / "Englisch_Uebungsklausur_3.pdf", TMP)
 pdf(arbeit.bauen(UEB, loesung=True), ROOT / "Englisch_Uebungsklausur_3_-_Musterloesung.pdf", TMP)
 print("fertig")

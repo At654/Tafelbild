@@ -8,7 +8,7 @@
   if(window.__stSenden)return;window.__stSenden=1;
   var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
   var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
-  var KLASSEN=['V26/1','V26/2','V26/4'];
+  var KLASSEN=['V26/1','V26/2','V26/4','V25/1','V25/3'];
 
 
   /* Punktekonto: Höchstpunkte der Selbsttests laut Papier-Punktekonto (Schlüssel: Fach|Modul), aber nie mehr als 3 */
