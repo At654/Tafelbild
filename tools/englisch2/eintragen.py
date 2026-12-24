@@ -8,6 +8,15 @@ ROOT = Path(__file__).resolve().parents[2]
 MT = int(time.time())
 
 
+E1, E2 = "Englisch_Escape_Room_1_Locked_in_the_Shop", "Englisch_Escape_Room_2_The_Missing_Delivery"
+EXTRA = [(15, E1 + ".html", "Escape Room 1: Locked in the Shop"), (15, E1 + ".pdf", "Escape Room 1 auf Papier"),
+         (15, E1 + "_Loesungen.pdf", "Escape Room 1 – Lösungen"),
+         (18, E2 + ".html", "Escape Room 2: The Missing Delivery"), (18, E2 + ".pdf", "Escape Room 2 auf Papier"),
+         (18, E2 + "_Loesungen.pdf", "Escape Room 2 – Lösungen"),
+         (19, "Englisch_Live-Quiz_Shop_Boss.html", "Live-Spiel: Shop Boss"),
+         (19, "Englisch_Team_Spiel_Delivery_Race.html", "Live-Spiel: Delivery Race (Teams)")]
+
+
 def mats(n):
     out = []
     def add(u, label, t, c, lang=()):
@@ -19,6 +28,9 @@ def mats(n):
     add(f"Englisch_M_{n}_Einstieg_live.html", "Einstieg live", "web", "einstieg")
     add(f"Englisch_M_{n}_Einstieg.pdf", "Einstieg auf Papier", "pdf", "einstieg")
     add(f"Englisch_M_{n}_Arbeitsblatt_digital.html", "Digitales Arbeitsblatt", "web", "aufgaben", sp)
+    for nr, u, label in EXTRA:
+        if nr == n:
+            add(u, label, "pdf" if u.endswith(".pdf") else "web", "lernspiel", sp if "Escape_Room" in u and u.endswith("html") else ())
     if n <= 18:
         add("Englisch_M_13-18_Wortliste.pdf", "Wortliste Termin 13–18", "pdf", "weiteres", sp)
     if n == 19:
@@ -51,7 +63,10 @@ for n, titel, blurb in INFO:
     items.append(dict(i=f"E{n}", l=f"M {n}", n=titel, s=1, t=[blurb]))
 cat["ENG"]["items"] = items
 s = s[:start] + json.dumps(cat, ensure_ascii=False, separators=(",", ":")) + s[end:]
-if "o.seedEng13" not in s:
+if " if(!o.seedEng13){" in s:  # alten Block ersetzen
+    a = s.index(" if(!o.seedEng13){")
+    s = s[:a] + s[s.index(" if(!o.seedKaertchen){"):]
+if True:
     seed = []
     for n, _, _ in INFO:
         for x in mats(n):
