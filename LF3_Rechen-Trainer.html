@@ -134,6 +134,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     </form>
     <div class="fb" id="fb"></div>
   </section>
+  <div id="pkZiel"></div>
 
 <!-- Ablenker-Detektiv -->
   <section class="card" id="detektiv" hidden aria-live="polite">
@@ -455,7 +456,8 @@ details.tool summary { cursor: pointer; font-weight: 700; }
   var st = { r: 0, v: 0, s: 0 };
   try { var saved = JSON.parse(localStorage.getItem('lf3_rechentrainer') || 'null'); if (saved) st = saved; } catch (e) {}
   function saveSt() { try { localStorage.setItem('lf3_rechentrainer', JSON.stringify(st)); } catch (e) {} }
-  function showSt() { document.getElementById('sRichtig').textContent = st.r; document.getElementById('sVersucht').textContent = st.v; document.getElementById('sSerie').textContent = st.s; }
+  function zeigeZahlen() { document.getElementById('sRichtig').textContent = st.r; document.getElementById('sVersucht').textContent = st.v; document.getElementById('sSerie').textContent = st.s; }
+  function showSt() { zeigeZahlen(); window.PKK && PKK.ziel(document.getElementById('pkZiel'), st.r, 20, function () { st.r = 0; st.v = 0; st.s = 0; saveSt(); zeigeZahlen(); }); }
 
   var $ = function (id) { return document.getElementById(id); };
   var typesBox = $('types');
@@ -482,7 +484,6 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     var v = parse($('antwort').value);
     if (v === null) { fb('hint', 'Keine Zahl erkannt', '<p>Gib dein Ergebnis als Zahl ein, zum Beispiel 27,69.</p>'); return; }
     versuche++;
-    if (versuche === 1 && !geloest) window.PKK&&(PKK.tipp(Math.abs(v - cur.loesung) <= cur.tol && tippStufe === 0),PKK.serie(10));
     if (Math.abs(v - cur.loesung) <= cur.tol) {
       if (!geloest) { st.v++; if (versuche === 1 && tippStufe === 0) { st.r++; st.s++; } else { st.s = 0; } saveSt(); showSt(); }
       geloest = true;
@@ -500,7 +501,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
   });
   $('bLsg').addEventListener('click', function () {
     if (!cur) return;
-    if (!geloest && !versuche) window.PKK&&(PKK.tipp(false),PKK.serie(10)); if (!geloest) { st.v++; st.s = 0; saveSt(); showSt(); geloest = true; }
+    if (!geloest) { st.v++; st.s = 0; saveSt(); showSt(); geloest = true; }
     fb('hint', 'Lösung: ' + (cur.unit === '€' ? eur(cur.loesung) : cur.unit === 'Uhr' ? Math.floor(cur.loesung / 100) + ':' + ('0' + (cur.loesung % 100)).slice(-2) + ' Uhr' : de(cur.loesung, cur.stellen) + ' ' + cur.unit), wegHtml() + '<p style="margin:10px 0 0">Rechne die Aufgabe jetzt selbst nach – dann <b>Neue Aufgabe</b>.</p>');
   });
   $('bNeu').addEventListener('click', neu);
@@ -539,7 +540,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
         li.push('<li><b>' + (k + 1) + ') ' + esc(o.w) + '</b> – <span class="ft">Fehlertyp: ' + esc(o.ft) + '</span>' + (ok ? ' ✓' : (v ? ' (du: ' + esc(v) + ')' : '')) + '<br>' + esc(o.erk) + '<br>Rechenweg des Fehlers: ' + o.weg + '</li>');
       });
       punkte[di] = p; stand();
-      for (var pk = 0; pk < a.o.length; pk++) window.PKK&&(PKK.tipp(pk < p),PKK.serie(10)); $('dFb').className = 'fb show ' + (p === a.o.length ? 'ok' : 'hint');
+      $('dFb').className = 'fb show ' + (p === a.o.length ? 'ok' : 'hint');
       $('dFb').innerHTML = '<h3>' + p + ' von ' + a.o.length + ' Punkten</h3><ol class="steps det-sol" style="list-style:none;padding-left:0">' + li.join('') + '</ol>';
     });
     $('dVor').addEventListener('click', function () { di = (di + 1) % DET.length; zeige(); });
