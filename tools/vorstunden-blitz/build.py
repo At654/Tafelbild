@@ -82,6 +82,21 @@ SEITE = '''<!DOCTYPE html>
 </html>
 '''
 
+# Übersetzungen, die in den Quellen fehlen: {deutscher Text: {Sprache: Übersetzung}}
+TR = json.loads((pathlib.Path(__file__).parent / 'uebersetzungen.json').read_text(encoding='utf-8'))
+
+def uebersetzen(o):
+    if isinstance(o, dict):
+        if isinstance(o.get('de'), str):
+            for l, v in TR.get(o['de'], {}).items():
+                if not o.get(l):
+                    o[l] = v
+            return
+        o = list(o.values())
+    if isinstance(o, list):
+        for v in o:
+            uebersetzen(v)
+
 jetzt = int(time.time())
 ziel, fehlt = [], []
 for (sec, mid), m in MOD.items():
@@ -106,11 +121,10 @@ for (sec, mid), m in MOD.items():
         if sec in ('MATHE', 'ENG') or sec.startswith(('LF', 'WISO', 'WPF')):
             fehlt.append(sec + ' ' + mid)
         continue
+    d.update(code=code, titel=dict(de=m['title']))
+    uebersetzen(d)
     if 'q' in d:
         d['langs'] = [l for l in REIHE if l == 'de' or all(l in q['q'] for q in d['q'])]
-        if sec == 'ENG':
-            d['langs'] = ['de']
-    d.update(code=code, titel=dict(de=m['title']))
     name = stamm + 'Vorstunden-Blitz.html'
     daten = json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     (OUT / name).write_text(SEITE.format(titel=html.escape('Vorstunden-Blitz · %s · %s' % (code, m['title'])), daten=daten,
