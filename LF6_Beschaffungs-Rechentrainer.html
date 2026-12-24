@@ -275,7 +275,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
   try { var saved = JSON.parse(localStorage.getItem('lf6_rechentrainer') || 'null'); if (saved) { st = saved; st.ok = st.ok || []; st.name = st.name || ''; } } catch (e) {}
   function saveSt() { try { localStorage.setItem('lf6_rechentrainer', JSON.stringify(st)); } catch (e) {} }
   function zeigeZahlen() { document.getElementById('sRichtig').textContent = st.r; document.getElementById('sVersucht').textContent = st.v; document.getElementById('sSerie').textContent = st.s; }
-  function showSt() { zeigeZahlen(); window.PKK && PKK.ziel(document.getElementById('pkZiel'), st.r, 20, function () { st.r = 0; st.v = 0; st.s = 0; saveSt(); zeigeZahlen(); }); }
+  function showSt() { zeigeZahlen(); window.PKK && PKK.ziel(document.getElementById('pkZiel'), st.r, 20, function () { st.r = Math.max(0, st.r - 20); st.v = Math.max(st.r, st.v - 20); saveSt(); zeigeZahlen(); }); }
 
   var $ = function (id) { return document.getElementById(id); };
   var typesBox = $('types');

@@ -110,6 +110,16 @@
     });
   }
 
+  /* Jede 20er-Runde bekommt einen eigenen Titel („… · 2“), sonst zählt der Server sie nur einmal. */
+  function rundenTitel(code){
+    var basis=titel();
+    return sbRpc('pk_konto',{p_code:code}).then(function(k){
+      var da=((k&&k.eintraege)||[]).map(function(x){return String(x.titel||'');}),t=basis,i=1;
+      while(da.indexOf(t)>=0)t=basis+' · '+(++i);
+      return t;
+    });
+  }
+
   function stil(){
     if(document.getElementById('pkkCss'))return;
     var st=document.createElement('style');st.id='pkkCss';
@@ -148,7 +158,7 @@
       if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
       var ziel='';
-      zielTitel(c,modul).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
+      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
       .then(function(res){
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
@@ -177,7 +187,7 @@
     stil();
     if(r<noetig){el.innerHTML='<div class="pkk" style="margin-top:14px">🏅 Noch <strong>'+(noetig-r)+'</strong> richtige Aufgaben bis zu 1 Punkt fürs Punktekonto.</div>';return;}
     el.innerHTML='<div class="pkk" style="margin-top:14px"></div>';
-    feld(el.firstChild,1,1,null,false,{info:'Geschafft: '+noetig+' Aufgaben richtig',nach:nach});
+    feld(el.firstChild,1,1,null,false,{info:'Geschafft: '+noetig+' Aufgaben richtig',nach:nach,runden:true});
   }
 
   /* fn() liefert am Spielende [{name,r,n}], sonst null. Dann erscheint ein Fenster mit einem Code-Feld je Team. */
