@@ -137,7 +137,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
 
 <!-- Ablenker-Detektiv -->
   <section class="card" id="detektiv" hidden aria-live="polite">
-    <span class="tag">Ablenker-Detektiv · Aufgabe <span id="dNr">1</span> von 6</span>
+    <span class="tag">Ablenker-Detektiv · Aufgabe <span id="dNr">1</span> von <span id="dVon">6</span></span>
     <div class="situation" id="dText"></div>
     <p class="frage" id="dFrage"></p>
     <p class="rund">Welche Zahl ist richtig? Kreuze sie an. Ordne jeder falschen Zahl den Fehler zu, der zu ihr führt.</p>
@@ -170,7 +170,8 @@ details.tool summary { cursor: pointer; font-weight: 700; }
   function pct(p) { return de(p, (p % 1) ? 1 : 0) + ' %'; }
   function fak(p, minus) { var f = rd(minus ? 1 - p / 100 : 1 + p / 100, 4); return f.toFixed(4).replace(/0+$/, '').replace(/\.$/, '').replace('.', ','); }
   function parse(s) {
-    s = String(s).replace(/−/g, '-').replace(/Kunden|[€%\s]/g, '');
+    s = String(s).trim(); var z = s.match(/^(\d{1,2}):(\d{2})\s*(Uhr)?$/); if (z) return +z[1] * 100 + +z[2];
+    s = s.replace(/Stück|Werktage|Wochen|Personen|Uhr/g, '').replace(/−/g, '-').replace(/Kunden|[€%\s]/g, '');
     if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
     if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
     var v = parseFloat(s); return isNaN(v) ? null : v;
@@ -333,7 +334,120 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     } }
   ];
   // Gemischt: Gewichtung wie in den Zwischenprüfungen (Prozent > Durchschnitt > Dreisatz > Kasse > Verteilung)
-  var MIXLISTE = ['prozentwert', 'prozentsatz', 'prozentsatz', 'grundwert', 'ust', 'ust', 'skonto', 'schnitt', 'schnitt', 'kennzahl', 'kennzahl', 'kennzahl', 'dreisatz', 'dreisatz', 'grundpreis', 'grundpreis', 'diff', 'muenzen', 'kasse', 'punkte', 'verteilung', 'verteilung'];
+    // ---------- weitere Aufgabentypen nach den Prüfungsterminen ----------
+  TYPES.push(
+    { key: 'mischung', name: 'Lose Ware: mehrere Sorten', gen: function () {
+      var namen = pick([['weiße Schokolade', 'Nougat', 'Zartbitter'], ['Pfefferminztee', 'Fencheltee', 'Ingwertee'], ['Cashewkerne', 'Mandeln', 'Walnüsse']]), g = [pick([80, 150, 250]), pick([100, 125, 200]), pick([60, 80, 120])], p = [money(8, 18), money(8, 18), money(8, 18)];
+      var e = g.map(function (x, i) { return rd(x * p[i] / 1000, 2); }), l = rd(summe(e), 2);
+      return A({ tag: 'Lose Ware', sit: 'Eine Kundin stellt eine Mischung zusammen:', daten: tab(namen.map(function (n, i) { return [g[i] + ' g ' + n, eur(p[i]) + ' je kg']; })), frage: 'Wie viel Euro muss sie insgesamt zahlen?', loesung: l,
+        tipps: ['Jede Sorte einzeln: Preis je kg · Gramm : 1.000.', 'Danach die drei Beträge addieren.'], weg: g.map(function (x, i) { return namen[i] + ': ' + de(p[i], 2) + ' · ' + de(x / 1000, 3) + ' = ' + eur(e[i]); }).concat(['Summe: <b>' + eur(l) + '</b>']), taste: g.map(function (x, i) { return de(p[i], 2) + ' × ' + de(x / 1000, 3); }).join(' + ') + ' =',
+        fallen: [{ v: rd(summe(p), 2), t: 'Du hast die Kilopreise addiert. Rechne zuerst jede Menge aus.' }] });
+    } },
+    { key: 'leergut', name: 'Stückzahl aus dem Betrag', gen: function () {
+      var w = pick([0.08, 0.15, 0.25]), n = R(40, 320), betrag = rd(n * w, 2);
+      return A({ tag: 'Leergut', sit: 'Am Montag wurde Leergut im Wert von <b>' + eur(betrag) + '</b> zurückgegeben. Das Pfand je Flasche beträgt <b>' + eur(w) + '</b>.', frage: 'Wie viele Flaschen haben die Kunden abgegeben?', rund: 'Ganze Stückzahl eingeben.', unit: 'Stück', stellen: 0, loesung: n,
+        tipps: ['Wie oft passt das Pfand in den Betrag? Teilen.', de(betrag, 2) + ' : ' + de(w, 2)], weg: [eur(betrag) + ' : ' + eur(w) + ' = <b>' + n + ' Flaschen</b>'], taste: de(betrag, 2) + ' ÷ ' + de(w, 2) + ' =', fallen: [{ v: Math.round(betrag * w), t: 'Teilen, nicht malnehmen.' }] });
+    } },
+    { key: 'glaeser', name: 'Umtausch ohne Zuzahlung', gen: function () {
+      var alt = pick([6.4, 8.1, 9.6, 10.6, 12.15]), neu = pick([7.2, 12.8, 14.4, 16.2, 21.2, 24.3]), na, nn = 0;
+      for (na = 4; na <= 40; na++) { var x = rd(na * alt / neu, 6); if (x === Math.round(x) && x >= 2 && x !== na) { nn = x; break; } }
+      if (!nn) { alt = 10.6; neu = 21.2; na = 8; nn = 4; }
+      var wert = rd(na * alt, 2);
+      return A({ tag: 'Umtausch', sit: 'Ein Kunde gibt <b>' + na + ' Gläser</b> zurück, für die er zusammen <b>' + eur(wert) + '</b> gezahlt hat. Er möchte dafür andere Gläser zu <b>' + eur(neu) + '</b> je Stück.', frage: 'Wie viele neue Gläser bekommt er, ohne zuzuzahlen?', rund: 'Ganze Stückzahl eingeben.', unit: 'Stück', stellen: 0, loesung: nn,
+        tipps: ['Wie oft passt der neue Stückpreis in den alten Gesamtwert?', de(wert, 2) + ' : ' + de(neu, 2)], weg: [eur(wert) + ' : ' + eur(neu) + ' = <b>' + nn + ' Stück</b>'], taste: de(wert, 2) + ' ÷ ' + de(neu, 2) + ' =', fallen: [{ v: na, t: 'Die neuen Gläser haben einen anderen Preis. Teile den Gesamtwert durch den neuen Stückpreis.' }] });
+    } },
+    { key: 'doppelt', name: 'Zweimal reduziert', gen: function () {
+      var G = R(8, 40) * 5, p1 = pick([10, 20, 25, 30]), p2 = pick([10, 20, 25]), z = G * (1 - p1 / 100), l = rd(z * (1 - p2 / 100), 2);
+      return A({ tag: 'Preisreduzierung', sit: 'Ein Sportartikel kostete <b>' + eur(G) + '</b>. Er wurde um <b>' + p1 + ' %</b> reduziert. Jetzt wird der neue Preis nochmals um <b>' + p2 + ' %</b> gesenkt.', frage: 'Wie viel Euro kostet der Artikel jetzt?', loesung: l,
+        tipps: ['Zwei Schritte nacheinander. Die Prozente nicht addieren.', de(G, 2) + ' · ' + fak(p1, true) + ' · ' + fak(p2, true)], weg: ['1. Senkung: ' + eur(z), '2. Senkung: <b>' + eur(l) + '</b>'], taste: de(G, 2) + ' × ' + fak(p1, true) + ' × ' + fak(p2, true) + ' =',
+        fallen: [{ v: rd(G * (1 - (p1 + p2) / 100), 2), t: 'Du hast die Prozente addiert. Die zweite Senkung gilt für den schon reduzierten Preis.' }] });
+    } },
+    { key: 'draufgabe', name: 'Draufgabe als Rabattsatz', gen: function () {
+      var f = pick([[200, 10], [250, 20], [300, 24], [375, 30], [400, 25], [120, 12], [500, 35]]), l = rd(f[1] / (f[0] + f[1]) * 100, 2);
+      return A({ tag: 'Draufgabe', sit: 'Die Weinabteilung bestellt <b>' + f[0] + ' Flaschen</b> und bekommt <b>' + f[1] + ' Flaschen</b> gratis dazu (Draufgabe).', frage: 'Welchem Rabattsatz in Prozent entspricht das?', unit: '%', loesung: l,
+        tipps: ['Wie viele Flaschen werden geliefert? Das sind 100 %.', f[1] + ' · 100 : (' + f[0] + ' + ' + f[1] + ')'], weg: ['Geliefert: ' + (f[0] + f[1]) + ' Flaschen (100 %)', f[1] + ' · 100 : ' + (f[0] + f[1]) + ' = <b>' + de(l, 2) + ' %</b>'], taste: f[1] + ' × 100 ÷ ' + (f[0] + f[1]) + ' =',
+        fallen: [{ v: rd(f[1] / f[0] * 100, 2), t: 'Du hast durch die bestellte Menge geteilt. Grundwert ist die gelieferte Menge.' }] });
+    } },
+    { key: 'skontozurueck', name: 'Rechnungsbetrag vor Skonto', gen: function () {
+      var R0 = R(40, 500) * 10, s = pick([2, 3]), z = rd(R0 * (1 - s / 100), 2);
+      return A({ tag: 'Skonto rückwärts', sit: 'Nach Abzug von <b>' + s + ' % Skonto</b> überweisen Sie <b>' + eur(z) + '</b>.', frage: 'Wie hoch war der Rechnungsbetrag?', loesung: R0,
+        tipps: ['Die Überweisung sind ' + (100 - s) + ' %, nicht 100 %.', de(z, 2) + ' : ' + (100 - s) + ' · 100'], weg: [(100 - s) + ' % = ' + eur(z), '100 % = <b>' + eur(R0) + '</b>'], taste: de(z, 2) + ' ÷ ' + (100 - s) + ' × 100 =',
+        fallen: [{ v: rd(z * (1 + s / 100), 2), t: 'Du hast ' + s + ' % auf die Überweisung aufgeschlagen. Rechne : ' + (100 - s) + ' · 100.' }] });
+    } },
+    { key: 'bestand', name: 'Stückdifferenz beim Bestand', gen: function () {
+      var an = R(80, 200), z1 = R(40, 160), z2 = R(40, 160), vk = R(120, an + z1 + z2 - 80), soll = an + z1 + z2 - vk, fehlt = R(1, 9), ist = soll - fehlt, verk = R(5, 30), lager = ist - verk;
+      return A({ tag: 'Warenbestand', sit: 'Daten zu einem Artikel für einen Monat:', daten: tab([['Anfangsbestand', an + ' Stück'], ['1. Zugang', z1 + ' Stück'], ['2. Zugang', z2 + ' Stück'], ['Verkauft', vk + ' Stück'], ['Gezählt im Lager', lager + ' Stück'], ['Gezählt im Verkaufsraum', verk + ' Stück']]), frage: 'Wie viele Stück fehlen?', rund: 'Ganze Stückzahl eingeben.', unit: 'Stück', stellen: 0, loesung: fehlt,
+        tipps: ['Soll = Anfang + Zugänge − Verkäufe. Ist = Lager + Verkaufsraum.', 'Differenz = Soll − Ist'], weg: ['Soll: ' + an + ' + ' + z1 + ' + ' + z2 + ' − ' + vk + ' = ' + soll, 'Ist: ' + lager + ' + ' + verk + ' = ' + ist, 'Differenz: <b>' + fehlt + ' Stück</b>'], taste: an + ' + ' + z1 + ' + ' + z2 + ' − ' + vk + ' − ' + lager + ' − ' + verk + ' =',
+        fallen: [{ v: soll, t: 'Das ist der Soll-Bestand. Vergleiche ihn noch mit der Zählung.' }, { v: soll - lager, t: 'Der Verkaufsraum gehört auch zum Ist-Bestand.' }] });
+    } },
+    { key: 'eroeffnung', name: 'Kasseneröffnung', gen: function () {
+      var a = R(4, 16) * 50, bar = money(2500, 6000), rueck = R(20, 200), ent = R(20, 24) * 100, soll = rd(a + bar - rueck - ent, 2);
+      return A({ tag: 'Kassenabrechnung', sit: 'Kassenabschluss:', daten: tab([['Umsatz bar', eur(bar)], ['Rückgaben bar', '− ' + eur(rueck)], ['Kassenentnahme', '− ' + eur(ent)], ['Kassen-Soll-Bestand', eur(soll)]]), frage: 'Mit welchem Betrag wurde die Kasse eröffnet?', loesung: a,
+        tipps: ['Rechne rückwärts: Soll + Entnahme + Rückgaben − Umsatz bar.'], weg: [de(soll, 2) + ' + ' + de(ent, 2) + ' + ' + de(rueck, 2) + ' − ' + de(bar, 2) + ' = <b>' + eur(a) + '</b>'], taste: de(soll, 2) + ' + ' + ent + ' + ' + rueck + ' − ' + de(bar, 2) + ' =',
+        fallen: [{ v: rd(soll - ent - rueck + bar, 2), t: 'Rückwärts rechnen: Was abgezogen wurde, wird addiert, die Einnahmen werden abgezogen.' }] });
+    } },
+    { key: 'raeumung', name: 'Räumungsverkauf: mehrere Rabatte', gen: function () {
+      var pr = pick([12, 15, 18]), t = pick([19.9, 24.9, 29.9]), rs = pick([30, 45, 60]), n = R(2, 4), a = rd(n * pr * 0.75, 2), b = rd(t * 0.7, 2), c = rd(rs * 0.8, 2), l = rd(a + b + c, 2);
+      return A({ tag: 'Rabatte an der Kasse', sit: 'Räumungsverkauf: <b>Bekleidung 25 %</b>, <b>Elektrogeräte 30 %</b>, <b>Taschen 20 %</b> Rabatt. Ein Kunde kauft:', daten: tab([[n + ' Pullover', 'je ' + eur(pr)], ['1 Toaster', eur(t)], ['1 Rucksack', eur(rs)]]), frage: 'Wie viel Euro muss er zahlen?', loesung: l,
+        tipps: ['Jede Warengruppe hat ihren eigenen Rabatt. Einzeln rechnen, dann addieren.'], weg: ['Pullover: ' + n + ' · ' + de(pr, 2) + ' · 0,75 = ' + eur(a), 'Toaster: ' + de(t, 2) + ' · 0,7 = ' + eur(b), 'Rucksack: ' + de(rs, 2) + ' · 0,8 = ' + eur(c), 'Summe: <b>' + eur(l) + '</b>'], taste: n + ' × ' + pr + ' × 0,75 + ' + de(t, 2) + ' × 0,7 + ' + rs + ' × 0,8 =',
+        fallen: [{ v: rd(n * pr + t + rs, 2), t: 'Das ist der Betrag ohne Rabatte.' }, { v: rd((n * pr + t + rs) * 0.75, 2), t: 'Nicht alles hat 25 %. Jede Warengruppe einzeln rechnen.' }] });
+    } },
+    { key: 'flaeche', name: 'Bodenbelag nach Fläche', gen: function () {
+      var l1 = R(2, 6) * 5, l2 = R(2, 5) * 5, p1 = pick([24, 36, 42]), p2 = pick([48, 54, 60]), e = 4 * l1 * p1 + 4 * l2 * p2;
+      return A({ tag: 'Fläche und Preis', sit: 'Es werden zwei Rollen Bodenbelag gekauft. Beide sind <b>4 m breit</b>.', daten: tab([['Rolle 1: ' + l1 + ' m lang', eur(p1) + ' je m²'], ['Rolle 2: ' + l2 + ' m lang', eur(p2) + ' je m²']]), frage: 'Wie viel Euro kosten beide Rollen zusammen?', loesung: e,
+        tipps: ['Zuerst die Fläche: Breite · Länge. Dann · Preis je m².'], weg: ['Rolle 1: 4 · ' + l1 + ' = ' + 4 * l1 + ' m² · ' + p1 + ' € = ' + eur(4 * l1 * p1), 'Rolle 2: 4 · ' + l2 + ' = ' + 4 * l2 + ' m² · ' + p2 + ' € = ' + eur(4 * l2 * p2), 'Summe: <b>' + eur(e) + '</b>'], taste: '4 × ' + l1 + ' × ' + p1 + ' + 4 × ' + l2 + ' × ' + p2 + ' =',
+        fallen: [{ v: l1 * p1 + l2 * p2, t: 'Die Breite fehlt: Fläche = 4 m · Länge.' }] });
+    } },
+    { key: 'sendung', name: 'Kosten je Sendung', gen: function () {
+      var n = [R(50, 130), R(40, 90), R(80, 140), R(50, 90)], vs = n.map(function (x) { return rd(x * pick([6.95, 7.45]), 2); }), vp = n.map(function (x) { return rd(x * pick([1.95, 2.25]), 2); }), K = summe(vs) + summe(vp), l = rd(K / summe(n), 2);
+      return A({ tag: 'Durchschnitt', sit: 'Bezugskosten eines Jahres:', daten: tab(n.map(function (x, i) { return [(i + 1) + '. Quartal: ' + x + ' Sendungen', 'Versand ' + eur(vs[i]) + ' · Verpackung ' + eur(vp[i])]; })), frage: 'Wie viel Euro kostet eine Sendung im Durchschnitt (mit Verpackung)?', loesung: l,
+        tipps: ['Alle Kosten addieren. Alle Sendungen addieren. Dann teilen.'], weg: ['Kosten: ' + eur(K), 'Sendungen: ' + summe(n), eur(K) + ' : ' + summe(n) + ' = <b>' + eur(l) + '</b>'], taste: 'Summe aller Kosten ÷ ' + summe(n) + ' =',
+        fallen: [{ v: rd(summe(vs) / summe(n), 2), t: 'Die Verpackung fehlt.' }, { v: rd(K / 4, 2), t: 'Du hast durch die 4 Quartale geteilt. Gefragt ist der Preis je Sendung.' }] });
+    } },
+    { key: 'beteiligte', name: 'Mehr Beteiligte: Kosten je Firma', gen: function () {
+      var f = pick([[8, 3, 26400], [6, 4, 21600], [9, 3, 14400], [5, 3, 12000], [12, 4, 28800]]), alt = f[2] / f[0], neu = rd(f[2] / (f[0] + f[1]), 2), spar = Math.random() < 0.5, l = spar ? rd(alt - neu, 2) : neu;
+      return A({ tag: 'Kosten aufteilen', sit: 'Eine Werbeaktion kostet <b>' + eur(f[2]) + '</b>. Bisher teilen sich <b>' + f[0] + ' Hersteller</b> die Kosten. <b>' + f[1] + ' weitere</b> machen mit, die Kosten bleiben gleich.', frage: spar ? 'Um wie viel Euro sinken die Kosten je Hersteller?' : 'Wie viel Euro zahlt jetzt jeder Hersteller?', loesung: l,
+        tipps: ['Zuerst die neue Anzahl der Hersteller.'], weg: ['Neu: ' + (f[0] + f[1]) + ' Hersteller', eur(f[2]) + ' : ' + (f[0] + f[1]) + ' = ' + eur(neu)].concat(spar ? [eur(alt) + ' − ' + eur(neu) + ' = <b>' + eur(l) + '</b>'] : []), taste: f[2] + ' ÷ ' + (f[0] + f[1]) + ' =',
+        fallen: [{ v: rd(f[2] / f[1], 2), t: 'Die neuen kommen dazu: ' + f[0] + ' + ' + f[1] + '.' }, { v: spar ? neu : rd(alt, 2), t: spar ? 'Das ist der neue Anteil. Gefragt ist der Unterschied.' : 'Das ist der alte Anteil.' }] });
+    } },
+    { key: 'gewicht', name: 'Transportkosten nach Gewicht', gen: function () {
+      var G = pick([200, 300, 400, 500]), eigen = pick([80, 120, 140, 180]), K = pick([60, 84, 96, 120]), l = rd(K / G * eigen, 2);
+      return A({ tag: 'Verteilungsrechnung', sit: 'Drei Geschäfte kaufen zusammen <b>' + G + ' kg</b> Nüsse. Ihr Warenhaus nimmt <b>' + eigen + ' kg</b>. Die Transportkosten von <b>' + eur(K) + '</b> werden nach Gewicht verteilt.', frage: 'Wie viel Euro zahlt Ihr Warenhaus?', loesung: l,
+        tipps: ['Kosten für 1 kg, dann · Ihre kg.', K + ' : ' + G + ' · ' + eigen], weg: ['1 kg: ' + eur(K / G), '· ' + eigen + ' kg = <b>' + eur(l) + '</b>'], taste: K + ' ÷ ' + G + ' × ' + eigen + ' =', fallen: [{ v: rd(K / 3, 2), t: 'Nicht durch 3 teilen. Verteilt wird nach Gewicht.' }] });
+    } },
+    { key: 'staffel', name: 'Staffelpreis: Werbegeschenk', gen: function () {
+      var beutel = pick([0.3, 0.35, 0.45]), d1 = pick([0.12, 0.15]), d2 = rd(d1 - pick([0.03, 0.04]), 2), n = pick([1200, 1500, 2000, 2500]), l = rd(n * (beutel + d2), 2);
+      return A({ tag: 'Staffelpreis', sit: 'Ein Stoffbeutel kostet <b>' + eur(beutel) + '</b> netto. Der Aufdruck kostet <b>' + eur(d1) + '</b> je Beutel, ab 1.000 Stück nur <b>' + eur(d2) + '</b>. Die Abteilung bestellt <b>' + de(n, 0) + ' Beutel</b>.', frage: 'Wie viel Euro netto kostet die Bestellung?', loesung: l,
+        tipps: ['Welcher Aufdruckpreis gilt bei dieser Menge?', de(n, 0) + ' · (' + de(beutel, 2) + ' + ' + de(d2, 2) + ')'], weg: ['Preis je Beutel: ' + de(beutel, 2) + ' + ' + de(d2, 2) + ' = ' + eur(beutel + d2), '· ' + de(n, 0) + ' = <b>' + eur(l) + '</b>'], taste: n + ' × ( ' + de(beutel, 2) + ' + ' + de(d2, 2) + ' ) =',
+        fallen: [{ v: rd(n * (beutel + d1), 2), t: 'Ab 1.000 Stück gilt der günstigere Aufdruckpreis.' }] });
+    } },
+    { key: 'urlaub', name: 'Urlaubsanspruch', gen: function () {
+      var j = 2027, alter = pick([15, 16, 17, 19]), geb = j - 1 - alter, mon = pick(['März', 'April', 'Juni', 'September']), l = alter < 16 ? 30 : alter < 17 ? 27 : alter < 18 ? 25 : 24;
+      return A({ tag: 'Jugendarbeitsschutz', sit: 'Ein Azubi ist am <b>1. ' + mon + ' ' + geb + '</b> geboren.', daten: tab([['noch nicht 16 Jahre alt', '30 Werktage'], ['noch nicht 17 Jahre alt', '27 Werktage'], ['noch nicht 18 Jahre alt', '25 Werktage'], ['Erwachsene (Bundesurlaubsgesetz)', '24 Werktage']]), frage: 'Wie viele Werktage Urlaub stehen ihm im Jahr ' + j + ' mindestens zu?', rund: 'Ganze Zahl eingeben.', unit: 'Werktage', stellen: 0, loesung: l,
+        tipps: ['Entscheidend ist das Alter am 1. Januar ' + j + '.'], weg: ['Alter am 1.1.' + j + ': ' + alter + ' Jahre', 'Anspruch: <b>' + l + ' Werktage</b>'], taste: 'kein Taschenrechner nötig', fallen: [{ v: alter + 1 < 16 ? 30 : alter + 1 < 17 ? 27 : alter + 1 < 18 ? 25 : 24, t: 'Du hast das Alter am Geburtstag genommen. Es zählt das Alter am 1. Januar.' }] });
+    } },
+    { key: 'pause', name: 'Pause bei Jugendlichen', gen: function () {
+      var h = pick([7, 8, 9]), m = pick([0, 15, 30]), t = h * 60 + m + 270, l = Math.floor(t / 60) * 100 + t % 60;
+      function uhr(x) { return Math.floor(x / 100) + ':' + ('0' + (x % 100)).slice(-2); }
+      return A({ tag: 'Jugendarbeitsschutz', sit: 'Eine 17-jährige Auszubildende beginnt um <b>' + uhr(h * 100 + m) + ' Uhr</b> und arbeitet 8 Stunden. Jugendliche dürfen höchstens <b>4,5 Stunden</b> ohne Pause arbeiten.', frage: 'Um wie viel Uhr muss die Pause spätestens beginnen?', rund: 'Uhrzeit eingeben, z. B. 12:30.', unit: 'Uhr', stellen: 0, tol: 0.4, loesung: l,
+        tipps: ['Arbeitsbeginn + 4 Stunden 30 Minuten.'], weg: [uhr(h * 100 + m) + ' Uhr + 4:30 h = <b>' + uhr(l) + ' Uhr</b>'], taste: 'kein Taschenrechner nötig', fallen: [{ v: l + 100, t: 'Höchstens 4,5 Stunden am Stück, nicht länger.' }] });
+    } },
+    { key: 'ersthelfer', name: 'Ersthelfer im Betrieb', gen: function () {
+      var n = R(3, 17) * 20, l = n * 0.05;
+      return A({ tag: 'Arbeitssicherheit', sit: 'Ein Handelsbetrieb hat <b>' + n + ' Beschäftigte</b> anwesend. Nach der DGUV Vorschrift 1 müssen in Verwaltungs- und Handelsbetrieben mit mehr als 20 Versicherten <b>5 %</b> Ersthelfer sein (in anderen Betrieben 10 %).', frage: 'Wie viele Ersthelfer sind mindestens nötig?', rund: 'Ganze Zahl eingeben.', unit: 'Personen', stellen: 0, loesung: l,
+        tipps: ['Welcher Prozentsatz gilt für einen Handelsbetrieb?', n + ' : 100 · 5'], weg: [n + ' : 100 · 5 = <b>' + l + ' Personen</b>'], taste: n + ' × 5 ÷ 100 =', fallen: [{ v: n * 0.1, t: '10 % gilt für sonstige Betriebe. Handel: 5 %.' }] });
+    } },
+    { key: 'lohnfort', name: 'Lohnfortzahlung', gen: function () {
+      var w = R(8, 20);
+      return A({ tag: 'Entgeltfortzahlung', sit: 'Ein Kollege ist nach einem Unfall <b>' + w + ' Wochen</b> arbeitsunfähig. Er arbeitet schon länger als ein Jahr im Betrieb.', frage: 'Wie viele Wochen zahlt der Arbeitgeber das Entgelt weiter?', rund: 'Ganze Zahl eingeben.', unit: 'Wochen', stellen: 0, loesung: 6,
+        tipps: ['Die Grenze steht im Entgeltfortzahlungsgesetz. Danach zahlt die Krankenkasse Krankengeld.'], weg: ['Der Arbeitgeber zahlt höchstens <b>6 Wochen</b>.', 'Danach: Krankengeld von der Krankenkasse.'], taste: 'kein Taschenrechner nötig', fallen: [{ v: w, t: 'So lange fehlt er. Der Arbeitgeber zahlt aber nur eine bestimmte Zeit.' }] });
+    } }
+  );
+
+  var AUSWAHL = ["dreisatz", "grundpreis", "prozentwert", "prozentsatz", "grundwert", "ust", "skonto", "schnitt", "kennzahl", "verteilung", "diff", "muenzen", "kasse", "punkte", "mischung", "leergut", "glaeser", "doppelt", "draufgabe", "skontozurueck", "bestand", "eroeffnung", "raeumung", "flaeche", "sendung", "beteiligte", "gewicht", "staffel"];
+  TYPES = AUSWAHL.map(function (k) { return TYPES.filter(function (t) { return t.key === k; })[0]; });
+  var MIXLISTE = ["prozentwert", "prozentsatz", "prozentsatz", "grundwert", "ust", "ust", "skonto", "schnitt", "schnitt", "kennzahl", "kennzahl", "kennzahl", "dreisatz", "dreisatz", "grundpreis", "grundpreis", "diff", "muenzen", "kasse", "punkte", "verteilung", "verteilung", "mischung", "leergut", "glaeser", "doppelt", "draufgabe", "skontozurueck", "bestand", "eroeffnung", "raeumung", "flaeche", "sendung", "beteiligte", "gewicht", "staffel"];
+
 
   // ---------- Zustand ----------
   var MIXED = { key: 'mix', name: 'Gemischt wie in der ZP' };
@@ -387,7 +501,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
   $('bLsg').addEventListener('click', function () {
     if (!cur) return;
     if (!geloest && !versuche) window.PKK&&(PKK.tipp(false),PKK.serie(10)); if (!geloest) { st.v++; st.s = 0; saveSt(); showSt(); geloest = true; }
-    fb('hint', 'Lösung: ' + (cur.unit === '€' ? eur(cur.loesung) : de(cur.loesung, cur.stellen) + ' ' + cur.unit), wegHtml() + '<p style="margin:10px 0 0">Rechne die Aufgabe jetzt selbst nach – dann <b>Neue Aufgabe</b>.</p>');
+    fb('hint', 'Lösung: ' + (cur.unit === '€' ? eur(cur.loesung) : cur.unit === 'Uhr' ? Math.floor(cur.loesung / 100) + ':' + ('0' + (cur.loesung % 100)).slice(-2) + ' Uhr' : de(cur.loesung, cur.stellen) + ' ' + cur.unit), wegHtml() + '<p style="margin:10px 0 0">Rechne die Aufgabe jetzt selbst nach – dann <b>Neue Aufgabe</b>.</p>');
   });
   $('bNeu').addEventListener('click', neu);
 
@@ -406,7 +520,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     });
     function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
     function zeige() {
-      var a = DET[di]; $('dNr').textContent = di + 1; $('dText').textContent = a.text; $('dFrage').textContent = a.frage;
+      var a = DET[di]; $('dNr').textContent = di + 1; $('dVon').textContent = DET.length; $('dText').textContent = a.text; $('dFrage').textContent = a.frage;
       var ftl = FTS.slice().sort();
       $('dOpts').innerHTML = a.o.map(function (o, k) {
         var sel = '<select id="dS' + k + '" aria-label="Fehler zu ' + esc(o.w) + '"><option value="">– welcher Fehler? –</option>' + ftl.map(function (f) { return '<option>' + esc(f) + '</option>'; }).join('') + '</select>';
