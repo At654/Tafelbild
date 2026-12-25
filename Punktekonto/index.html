@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Mein Punktekonto</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Punktekonto">
+<meta name="theme-color" content="#13275a">
+<link rel="apple-touch-icon" href="konto-icon-180.png">
+<link rel="manifest" href="konto.webmanifest">
 <style>
 :root{--navy:#13275a;--blau:#2a5bd7;--gruen:#1b7a3a;--gelb:#b26a00;--rot:#b3261e;--grau:#5b6478;--hell:#f2f5fc;--linie:#d6dcea}
 *{box-sizing:border-box}
@@ -45,8 +51,13 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 .stand{color:var(--grau);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 [hidden]{display:none!important}
 [dir=rtl] .zeile,[dir=rtl] .kat,[dir=rtl] .gesamt{direction:rtl}
+header{padding-top:max(12px,env(safe-area-inset-top))}
+main{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.gross{display:block;text-align:center;text-decoration:none;font-size:20px;padding:16px;margin-bottom:14px}
+#tipp{background:#fff7d6;border-color:#d9a400}
 @media print{header,.btn,.no-print{display:none!important}}
 </style>
+<link rel="stylesheet" href="../ipad_touch.css">
 </head>
 <body>
 <header><h1 id="t_title">Mein Punktekonto</h1><div class="sprachen" id="sp" role="group" aria-label="Sprache / Language"></div></header>
@@ -61,6 +72,7 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
       <div class="fehler" id="lerr" role="alert"></div>
     </form>
   </div>
+  <div id="vorab"><a class="btn gross" href="abgabe.html" id="hoch"></a><div class="karte" id="tipp" hidden></div></div>
   <div id="konto" hidden></div>
 </main>
 <script src="note.js"></script>
@@ -108,6 +120,17 @@ uk:['Оцінка в атестаті','Контрольні роботи','Фа
 ru:['Оценка в аттестате','Контрольные работы','Профессиональная беседа','Учебная работа','Баллы в аттестате','Оценка','Предварительно – ещё не хватает частей.','Как считается: контрольные работы 40 %, профессиональная беседа 20 %, учебная работа (рабочие листы, тесты, игры, задания, участие) 40 %.'],
 tr:['Karne notu','Sınavlar','Meslek sohbeti','Öğrenme çalışması','Karne puanı','Not','Geçici – bazı bölümler henüz eksik.','Hesaplama: sınavlar %40, meslek sohbeti %20, öğrenme çalışması (çalışma kâğıtları, kendini sınama testleri, oyunlar, görevler, katılım) %40.']
 };
+var HOME={
+de:'Als Symbol auf den Home-Bildschirm: unten oder oben auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.',
+en:'Add an icon to your home screen: tap “Share”, then “Add to Home Screen”.',
+ar:'لإضافة أيقونة إلى الشاشة الرئيسية: اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».',
+vi:'Thêm biểu tượng vào màn hình chính: chạm “Chia sẻ”, rồi “Thêm vào MH chính”.',
+pt:'Para ter um ícone no ecrã principal: toca em “Partilhar” e depois em “Adicionar ao ecrã principal”.',
+es:'Para tener un icono en la pantalla de inicio: toca “Compartir” y luego “Añadir a pantalla de inicio”.',
+uk:'Щоб додати значок на головний екран: натисни «Поділитися», потім «На початковий екран».',
+ru:'Чтобы добавить значок на главный экран: нажми «Поделиться», затем «На экран „Домой“».',
+tr:'Ana ekrana simge eklemek için: “Paylaş”a, sonra “Ana Ekrana Ekle”ye dokun.'
+};
 for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl],[NEU2[nl]],NEU3[nl]);
 var $=function(i){return document.getElementById(i);};
 var lang='de',code='',konto=null;
@@ -126,6 +149,11 @@ function statisch(){
   document.title=t('title');
   $('t_title').textContent=t('title');$('t_code').textContent=t('code');$('t_codeHint').textContent=t('codeHint');
   $('t_remember').textContent=t('remember');$('t_open').textContent=t('open');
+  $('hoch').textContent='📷 '+HOCH[lang];
+  /* Tipp nur auf iPad/iPhone und nicht, wenn die Seite schon als Symbol geöffnet ist */
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var symbol=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  $('tipp').textContent='📲 '+HOME[lang];$('tipp').hidden=!ios||symbol;
   $('sp').innerHTML=Object.keys(NAMEN).map(function(l){return '<button type="button" data-l="'+l+'" aria-pressed="'+(l===lang)+'">'+NAMEN[l]+'</button>';}).join('');
 }
 $('sp').addEventListener('click',function(e){
@@ -140,7 +168,7 @@ function pktText(s){return '<span class="p">'+zahl(s.p)+(s.m!=null?' '+t('of')+'
 
 function zeichne(){
   var k=konto,alle=k.eintraege||[],g=summe(alle.filter(function(e){return e.kategorie!=='klausur';}));
-  var h='<p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="abgabe.html">📷 '+esc(HOCH[lang])+'</a></p><div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
+  var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
   var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
