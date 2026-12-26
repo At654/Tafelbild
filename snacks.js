@@ -28,6 +28,7 @@ const UI={
  falschCode:txt('Code nicht gefunden.¦Không tìm thấy mã.¦لم يتم العثور على الرمز.¦Kod bulunamadı.¦Código no encontrado.¦Código não encontrado.¦Код не знайдено.¦Код не найден.'),
  netz:txt('Keine Verbindung. Versuche es noch einmal.¦Không có kết nối. Hãy thử lại.¦لا يوجد اتصال. حاول مرة أخرى.¦Bağlantı yok. Tekrar dene.¦Sin conexión. Inténtalo de nuevo.¦Sem ligação. Tenta outra vez.¦Немає з’єднання. Спробуй ще раз.¦Нет соединения. Попробуй ещё раз.'),
  gebucht:txt('Punkte im Punktekonto eingetragen.¦Đã ghi điểm vào tài khoản.¦تم تسجيل النقاط في رصيدك.¦Puanlar hesabına yazıldı.¦Puntos anotados en tu cuenta.¦Pontos registados na tua conta.¦Бали записано в рахунок.¦Баллы записаны в счёт.'),
+ schon:txt('Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.¦Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.¦تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.¦Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.¦Ya está anotado. Cada juego y cada test solo cuenta una vez.¦Já registado. Cada jogo e cada teste só conta uma vez.¦Уже записано. Кожна гра й кожен тест враховуються лише один раз.¦Уже записано. Каждая игра и каждый тест засчитываются только один раз.'),
  vorhanden:txt('Deine Lehrerin hat hier schon Punkte eingetragen.¦Cô giáo đã ghi điểm cho phần này rồi.¦سجّلت معلّمتك نقاطًا هنا بالفعل.¦Öğretmenin burada zaten puan girmiş.¦Tu profesora ya ha anotado puntos aquí.¦A tua professora já registou pontos aqui.¦Вчителька вже записала тут бали.¦Учительница уже записала здесь баллы.')
 };
 /* ===== Punktekonto (dieselbe Datenbank wie punktekonto_buchen.js) ===== */
@@ -71,9 +72,12 @@ function buchen(m,anteil){
  const pp=PKK.punkte(anteil), box=el('div','b ok');zeig(box);
  const los=()=>{
   box.replaceChildren('🏅 …');
-  rpc('pk_auto_buchen',{p_code:konto.code,p_titel:(fach==='LFX'?'WPF-Datenschutz':fach)+' M'+m+' · Häppchen',p_kategorie:'spiel',p_punkte:pp,p_max:PUNKTE}).then(r=>{
+  const titel=(fach==='LFX'?'WPF-Datenschutz':fach)+' M'+m+' · Häppchen';
+  if(!pp){box.replaceChildren('🏅 0 / '+PUNKTE);return;}
+  rpc('pk_konto',{p_code:konto.code}).then(k=>((k&&k.eintraege)||[]).some(e=>e.titel===titel&&e.quelle==='auto')?'schon':rpc('pk_auto_buchen',{p_code:konto.code,p_titel:titel,p_kategorie:'spiel',p_punkte:pp,p_max:PUNKTE})).then(r=>{
    box.replaceChildren();
    if(r==='ok'){fill(box,UI.gebucht,'🏅 '+String(pp).replace('.',',')+' / '+PUNKTE+' · '+konto.name+' · ');}
+   else if(r==='schon')fill(box,UI.schon,'🏅 ');
    else if(r==='vorhanden')fill(box,UI.vorhanden,'🏅 ');
    else fill(box,UI.falschCode,'⚠️ ');
   }).catch(()=>{box.replaceChildren();fill(box,UI.netz,'⚠️ ');const k=el('button','','🔁');k.type='button';k.onclick=los;box.append(k);});

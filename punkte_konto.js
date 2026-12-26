@@ -10,6 +10,9 @@
    Vorstunden-Blitz: mindestens 80 % richtig = 1 Punkt im Bereich Selbsttest des wiederholten Moduls;
    Selbsttest und Blitz bringen zusammen höchstens 3 Punkte je Modul.
 
+   Jedes Spiel und jeder Test wird nur einmal gebucht (das erste Ergebnis mit Punkten zählt).
+   Ausnahme Rechentrainer: jede 20er-Runde zählt.
+
    Rechentrainer: 20 richtige Aufgaben = 1 Punkt, selbst buchbar (ohne Schalter).
 
    Für Seiten: <script src="punkte_konto.js"></script> (im <head>, vor den Spiel-Skripten)
@@ -71,15 +74,15 @@
 
   /* ---------- Texte ---------- */
   var TX={
-    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul','Für dieses Modul hast du beim Selbsttest schon die volle Punktzahl (3).'],
-    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module','You already have full self-test points (3) for this module.'],
-    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة','لديك بالفعل الدرجة الكاملة (3) في الاختبار الذاتي لهذه الوحدة.'],
-    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun','Bạn đã đạt tối đa điểm tự kiểm tra (3) cho mô-đun này.'],
-    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo','Já tens a pontuação máxima do autoteste (3) neste módulo.'],
-    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo','Ya tienes la puntuación máxima del autotest (3) en este módulo.'],
-    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі','За цей модуль у тебе вже максимум балів за самоперевірку (3).'],
-    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле','За этот модуль у тебя уже максимум баллов за самопроверку (3).'],
-    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde','Bu modülde öz testten en yüksek puanı (3) zaten aldın.']
+    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul','Für dieses Modul hast du beim Selbsttest schon die volle Punktzahl (3).','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module','You already have full self-test points (3) for this module.','Already added. Each game and test counts only once.'],
+    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة','لديك بالفعل الدرجة الكاملة (3) في الاختبار الذاتي لهذه الوحدة.','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun','Bạn đã đạt tối đa điểm tự kiểm tra (3) cho mô-đun này.','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo','Já tens a pontuação máxima do autoteste (3) neste módulo.','Já registado. Cada jogo e cada teste só conta uma vez.'],
+    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo','Ya tienes la puntuación máxima del autotest (3) en este módulo.','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі','За цей модуль у тебе вже максимум балів за самоперевірку (3).','Уже записано. Кожна гра й кожен тест враховуються лише один раз.'],
+    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле','За этот модуль у тебя уже максимум баллов за самопроверку (3).','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde','Bu modülde öz testten en yüksek puanı (3) zaten aldın.','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
   };
   function sprache(){
     var l='';
@@ -131,6 +134,16 @@
     });
   }
 
+  /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+  function einmal(code,titel,senden){
+    function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+    return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+        var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+      });
+  }
+
   /* Jede 20er-Runde bekommt einen eigenen Titel („… · 2“), sonst zählt der Server sie nur einmal. */
   function rundenTitel(code){
     var basis=titel();
@@ -172,6 +185,7 @@
       '<div class="pr">'+(module.length?'<select aria-label="'+esc(T(10))+'"><option value="">'+esc(T(10))+'</option>'+module.map(function(m){return '<option value="'+m+'">M '+m+'</option>';}).join('')+'</select>':'')+'<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
     var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m'),sel=box.querySelector('select');
     function meld(t,c){msg.className='m '+(c||'');msg.textContent=t;}
+    if(!pp){box.querySelector('.pr').remove();return;}   /* 0 Punkte werden nicht gebucht, sonst wäre der eine Versuch verbraucht */
     function los(){
       var c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!c){meld(T(5),'err');return;}
@@ -179,7 +193,7 @@
       if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
       var ziel='';
-      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return (blitz&&pp?testVoll(c,t):Promise.resolve(false)).then(function(v){return v?'voll':sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:blitz?'selbsttest':'spiel',p_punkte:pp,p_max:MAX});});})
+      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return einmal(c,t,function(){return (blitz?testVoll(c,t):Promise.resolve(false)).then(function(v){return v?'voll':sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:blitz?'selbsttest':'spiel',p_punkte:pp,p_max:MAX});});});})
       .then(function(res){
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
@@ -189,6 +203,7 @@
           if(modul&&(!m||m[1]!==modul))meld(T(11)+' '+(m?m[1]:'–')+'.','ok');else meld(T(3)+' '+pp+' / '+MAX,'ok');
         }
         else if(res==='voll'){meld(T(12));}
+        else if(res==='schon'){meld(T(13));if(opt&&opt.nach)opt.nach();}
         else if(res==='vorhanden'){meld(T(4));if(opt&&opt.nach)opt.nach();}
         else{btn.disabled=false;meld(T(5),'err');}
       }).catch(function(){btn.disabled=false;meld(T(6),'err');});

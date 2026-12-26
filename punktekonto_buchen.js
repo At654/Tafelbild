@@ -4,7 +4,7 @@
    Arbeitsblatt: zeigt am Ende eine Leiste „Code eingeben – Buchen“ und ruft die Datenbankfunktion pk_auto_buchen auf.
    Arbeitsblatt: Ergebnis wird auf die Erledigungspunkte (EP) im Papier-Punktekonto umgerechnet; ab 85 % gibt es die volle Punktzahl.
    Lernspiel: läuft über punkte_konto.js (Lehrkraft schaltet ein; höchstens 2 Punkte, lange Spiele 3).
-   Bestes Ergebnis zählt; Punkte, die die Lehrkraft selbst eingetragen hat, werden nicht überschrieben. Auswertung: Lehreransicht/punktekonto.html */
+   Jedes wird nur einmal gebucht; Punkte, die die Lehrkraft selbst eingetragen hat, werden nicht überschrieben. Auswertung: Lehreransicht/punktekonto.html */
 (function(){
   if(window.__pkBuchen)return;window.__pkBuchen=1;
   var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
@@ -33,17 +33,17 @@
     document.head.appendChild(sk);return;
   }
 
-  var K=['h','code','btn','merken','ok','vorh','falsch','netz'];
+  var K=['h','code','btn','merken','ok','vorh','falsch','netz','schon'];
   var TX={
-   de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Code auf diesem Gerät merken','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.'],
-   en:['Add points to your points account','Your code','Add','Remember code on this device','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.'],
-   ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تذكّر الرمز على هذا الجهاز','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.'],
-   vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Nhớ mã trên thiết bị này','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.'],
-   pt:['Registar pontos na conta de pontos','O teu código','Registar','Lembrar o código neste dispositivo','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.'],
-   es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Recordar el código en este dispositivo','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.'],
-   uk:['Записати бали в рахунок балів','Твій код','Записати','Запам’ятати код на цьому пристрої','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.'],
-   ru:['Записать баллы в счёт баллов','Твой код','Записать','Запомнить код на этом устройстве','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.'],
-   tr:['Puanları puan hesabına yaz','Kodun','Yaz','Kodu bu cihazda hatırla','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.']
+   de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Code auf diesem Gerät merken','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+   en:['Add points to your points account','Your code','Add','Remember code on this device','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','Already added. Each game and test counts only once.'],
+   ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تذكّر الرمز على هذا الجهاز','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+   vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Nhớ mã trên thiết bị này','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+   pt:['Registar pontos na conta de pontos','O teu código','Registar','Lembrar o código neste dispositivo','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','Já registado. Cada jogo e cada teste só conta uma vez.'],
+   es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Recordar el código en este dispositivo','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+   uk:['Записати бали в рахунок балів','Твій код','Записати','Запам’ятати код на цьому пристрої','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','Уже записано. Кожна гра й кожен тест враховуються лише один раз.'],
+   ru:['Записать баллы в счёт баллов','Твой код','Записать','Запомнить код на этом устройстве','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+   tr:['Puanları puan hesabına yaz','Kodun','Yaz','Kodu bu cihazda hatırla','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
   };
   function sprache(){
     var l='';
@@ -67,6 +67,16 @@
     var m=(el.textContent||'').match(/(\d+(?:[.,]\d+)?)\s*[^\d]{1,14}?\s*(\d+(?:[.,]\d+)?)/);if(!m)return null;
     var p=parseFloat(m[1].replace(',','.')),mx=parseFloat(m[2].replace(',','.'));
     return mx>0?Math.max(0,Math.min(1,p/mx)):null;
+  }
+
+  /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+  function einmal(code,titel,senden){
+    function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+    return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+        var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+      });
   }
 
   var st=document.createElement('style');
@@ -99,12 +109,13 @@
     var c=document.getElementById('pkC').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(!c){meld('falsch','err');return;}
     var pp=(anteil>=0.85)?MAX:Math.round(anteil*MAX*2)/2,btn=document.getElementById('pkB');btn.disabled=true;
-    fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_titel:TITEL,p_kategorie:ART,p_punkte:pp,p_max:MAX})})
-    .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
+    if(!pp){btn.disabled=false;meld('','','0 / '+MAX);return;}
+    einmal(c,TITEL,function(){return fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_titel:TITEL,p_kategorie:ART,p_punkte:pp,p_max:MAX})}).then(function(r){if(!r.ok)throw 0;return r.json();});}).then(function(res){
       if(res==='ok'){
         fertig=true;try{if(document.getElementById('pkM').checked)localStorage.setItem('pkCode',c);else localStorage.removeItem('pkCode');}catch(e){}
         meld('ok','ok',' '+String(pp).replace('.',',')+' / '+MAX);
       }else if(res==='vorhanden'){fertig=true;meld('vorh','');}
+      else if(res==='schon'){fertig=true;meld('schon','');}
       else{btn.disabled=false;meld('falsch','err');}
     }).catch(function(){btn.disabled=false;meld('netz','err');});
   }
