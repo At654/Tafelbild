@@ -121,17 +121,26 @@ NSP.statHtml=function(){var a=Object.keys(NSP._st).map(function(k){return [k,NSP
 
 /* ---------- Punktekonto ---------- */
 var TX={
- de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen:','Hier sind schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','weiterer Code','Punkte'],
- ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل:','سُجّلت نقاط هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','رمز آخر','نقاط'],
- vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi:','Đã có điểm ở đây rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','mã khác','điểm'],
- pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado:','Já há pontos registados aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','outro código','pontos'],
- es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado:','Ya hay puntos anotados aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','otro código','puntos'],
- ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано:','Баллы здесь уже записаны.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','ещё код','баллов'],
- tr:['Puanları puan hesabına yaz','Kodun','Yaz','Yazıldı:','Burada zaten puan var.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','başka kod','puan']
-,"uk":["Зарахувати бали на рахунок","Твій код","Зарахувати","Зараховано:","Тут бали вже зараховано.","Код не знайдено. Перевір літери та цифри.","Немає з’єднання. Спробуй ще раз.","ще один код","бали"]};
+ de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen:','Hier sind schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','weiterer Code','Punkte','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+ ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل:','سُجّلت نقاط هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','رمز آخر','نقاط','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+ vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi:','Đã có điểm ở đây rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','mã khác','điểm','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+ pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado:','Já há pontos registados aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','outro código','pontos','Já registado. Cada jogo e cada teste só conta uma vez.'],
+ es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado:','Ya hay puntos anotados aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','otro código','puntos','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+ ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано:','Баллы здесь уже записаны.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','ещё код','баллов','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+ tr:['Puanları puan hesabına yaz','Kodun','Yaz','Yazıldı:','Burada zaten puan var.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','başka kod','puan','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
+,"uk":["Зарахувати бали на рахунок","Твій код","Зарахувати","Зараховано:","Тут бали вже зараховано.","Код не знайдено. Перевір літери та цифри.","Немає з’єднання. Спробуй ще раз.","ще один код","бали",'Уже записано. Кожна гра й кожен тест враховуються лише один раз.']};
 function X(i){return (TX[NSP.lang]||TX.de)[i];}
 function fmt(x){return String(x).replace('.',',');}
 function spielTitel(){var d=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'');return d.replace(/_/g,' ').slice(0,110);}
+/* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+function einmal(code,titel,senden){
+  function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+  return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+    .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+      var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+      return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+    });
+}
 /* entries: [{name, pts, team}] – pts = vorgeschlagene Punkte (0,5 … 2) */
 NSP.konto=function(card,entries){
  if(!entries.length||!card||!window.PKK||!window.PKK.an())return;
@@ -153,12 +162,12 @@ NSP.konto=function(card,entries){
   btn.disabled=true;msg.className='km';msg.textContent='…';
   var res=[];
   (function nxt(k){
-   if(k>=codes.length){var ok=res.filter(function(r){return r==='ok';}).length,vo=res.filter(function(r){return r==='vorhanden';}).length,bad=res.length-ok-vo;
+   if(k>=codes.length){var ok=res.filter(function(r){return r==='ok';}).length,vo=res.filter(function(r){return r==='vorhanden';}).length,sc=res.filter(function(r){return r==='schon';}).length,bad=res.length-ok-vo-sc;
     if(bad){btn.disabled=false;msg.className='km err';msg.textContent=(res.indexOf('netz')>-1?X(6):X(5));}
-    else{msg.className='km ok';msg.textContent=ok?('✅ '+X(3)+' +'+fmt(e.pts)+' '+X(8)):('ℹ️ '+X(4));try{localStorage.setItem('pkCode',codes[0]);}catch(_){}}
+    else{msg.className='km ok';msg.textContent=ok?('✅ '+X(3)+' +'+fmt(e.pts)+' '+X(8)):('ℹ️ '+X(sc?9:4));try{localStorage.setItem('pkCode',codes[0]);}catch(_){}}
     return;}
-   fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:codes[k],p_titel:spielTitel(),p_kategorie:'spiel',p_punkte:e.pts,p_max:e.max||SPIEL_MAX})})
-   .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(r){res.push(r);nxt(k+1);}).catch(function(){res.push('netz');nxt(k+1);});
+   einmal(codes[k],spielTitel(),function(){return fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:codes[k],p_titel:spielTitel(),p_kategorie:'spiel',p_punkte:e.pts,p_max:e.max||SPIEL_MAX})}).then(function(r){if(!r.ok)throw 0;return r.json();});})
+   .then(function(r){res.push(r);nxt(k+1);}).catch(function(){res.push('netz');nxt(k+1);});
   })(0);
  };
 };
