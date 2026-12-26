@@ -97,7 +97,7 @@ NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</
 })();
 
 /* Sprachhilfe: Übersetzung unter dem deutschen Text (vi, ar, tr, es, pt, ru) */
-NSP.LANGNAMES={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',pt:'Português',ru:'Русский'};
+NSP.LANGNAMES={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',pt:'Português',ru:'Русский',"uk":"Українська"};
 NSP.spr=function(codes){return {id:'sprache',label:'🌍 Übersetzung anzeigen',def:'de',werte:[['de','Nur Deutsch']].concat(codes.map(function(c){return [c,NSP.LANGNAMES[c]];}))};};
 NSP.tl=function(txt,lang){return (txt&&lang&&lang!=='de')?'<div class="tl" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+NSP.esc(txt)+'</div>':'';};
 NSP.rl=function(regeln,tr,lang){return regeln.map(function(r,i){return r+((tr&&lang&&lang!=='de'&&tr[lang]&&tr[lang][i])?NSP.tl(tr[lang][i],lang):'');});};
@@ -128,7 +128,7 @@ var TX={
  es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado:','Ya hay puntos anotados aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','otro código','puntos'],
  ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано:','Баллы здесь уже записаны.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','ещё код','баллов'],
  tr:['Puanları puan hesabına yaz','Kodun','Yaz','Yazıldı:','Burada zaten puan var.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','başka kod','puan']
-};
+,"uk":["Зарахувати бали на рахунок","Твій код","Зарахувати","Зараховано:","Тут бали вже зараховано.","Код не знайдено. Перевір літери та цифри.","Немає з’єднання. Спробуй ще раз.","ще один код","бали"]};
 function X(i){return (TX[NSP.lang]||TX.de)[i];}
 function fmt(x){return String(x).replace('.',',');}
 function spielTitel(){var d=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'');return d.replace(/_/g,' ').slice(0,110);}
@@ -201,7 +201,7 @@ var tzAusgeschaltet=false;try{tzAusgeschaltet=localStorage.getItem('tafelleiste:
 if(!tzAusgeschaltet)window.addEventListener('DOMContentLoaded',tools);
 
 /* ---------- Vorlesen: Tipp auf eine Übersetzung liest sie vor ---------- */
-var VL={vi:'vi-VN',ar:'ar-SA',tr:'tr-TR',es:'es-ES',pt:'pt-PT',ru:'ru-RU'};
+var VL={vi:'vi-VN',ar:'ar-SA',tr:'tr-TR',es:'es-ES',pt:'pt-PT',ru:'ru-RU',"uk":"uk-UK"};
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.tl[lang]');if(!t||t.closest('button'))return;
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){NSP.toast('🔇 Vorlesen geht auf diesem Gerät nicht.');return;}
  var l=t.getAttribute('lang'),code=VL[l]||l,u=new SpeechSynthesisUtterance(t.textContent);u.lang=code;u.rate=.9;
