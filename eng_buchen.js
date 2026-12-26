@@ -4,6 +4,15 @@
   var URL_='https://ujbeugydrnmgawdubmts.supabase.co/rest/v1/rpc/pk_auto_buchen',KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
   function punkte(a,max){var p=a>=0.92-1e-9?3:a>=0.80-1e-9?2:a>=0.67-1e-9?1:0;return Math.min(p,max);}
   function lies(){try{return localStorage.getItem('pkCode')||'';}catch(e){return '';}}
+  /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+  function einmal(code,titel,senden){
+    function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+    return fetch(URL_.replace('pk_auto_buchen','pk_konto'),{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+        var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+      });
+  }
   function buche(el,titel,kat,r,n,max){
     var blitz=/Vorstunden-Blitz$/.test(titel),a=n?r/n:0;   /* Blitz: erst ab 80 % */
     var p=blitz&&a<0.8-1e-9?0:punkte(a,max);el.innerHTML='';
@@ -13,10 +22,10 @@
     var m=document.createElement('p');box.appendChild(m);
     function senden(code){
       m.textContent='…';
-      fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_titel:titel,p_kategorie:kat,p_punkte:p,p_max:max})})
-        .then(function(x){if(!x.ok)throw 0;return x.json();})
+      einmal(code,titel,function(){return fetch(URL_,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_titel:titel,p_kategorie:kat,p_punkte:p,p_max:max})}).then(function(x){if(!x.ok)throw 0;return x.json();});})
         .then(function(a){
           if(a==='ok'){try{localStorage.setItem('pkCode',code);}catch(e){}m.textContent='✔ Gebucht: '+p+' von '+max+' Punkten ('+titel+')';}
+          else if(a==='schon')m.textContent='Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.';
           else if(a==='vorhanden')m.textContent='Deine Lehrerin hat hier schon Punkte eingetragen.';
           else if(a==='code')frage('Code nicht gefunden. Prüfe Buchstaben und Zahlen.');
           else m.textContent='Buchen nicht möglich.';

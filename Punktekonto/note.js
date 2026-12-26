@@ -13,7 +13,12 @@
   var KL_FEST={ENG:1,LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */
   var LE_MAX={LF2:200,ENG:60};                                /* Lerneinsatz (Teil I) laut Papier-Punktekonto, sonst 170 P */
   function noteVon(p){for(var i=0;i<NOTEN.length;i++)if(p>=NOTEN[i][0])return NOTEN[i][1];return 6;}
-  function lfVon(t){var m=String(t||'').match(/^(ENG|LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);return m?m[1]:'';}
+  var LFX_WPF=['V26/4'];                               /* in diesen Klassen zählt Lernfeld X zum Wahlpflichtfach */
+  function lfVon(t,klasse){
+    var m=String(t||'').match(/^(ENG|LFX|LF\d+|WiSo\d|WPF-[A-Za-z]+)(?=\s|$)/);if(!m)return '';
+    if(m[1]==='LFX')return LFX_WPF.indexOf(klasse)>=0?'WPF-LFX':'';
+    return m[1];
+  }
   function r1(x){return Math.round(x*10)/10;}
   var SPIEL_JE_MODUL=5;                                /* Spiele (Kahoot, Lern-Apps, Live-Einstiege, Escape Rooms) höchstens so viele Punkte je Modul */
   var TEST_MAX=3;                                      /* ein Selbsttest bringt höchstens 3 Punkte */
@@ -78,7 +83,7 @@
   /* entries: Einträge einer Person (alle Lernfelder); max = max_punkte oder max */
   function berechne(entries,lf,n,klasse){
     var gew=gewVon(klasse,lf);
-    var en=entries.filter(function(e){return lfVon(e.titel)===lf;}),kp=[];
+    var en=entries.filter(function(e){return lfVon(e.titel,klasse)===lf;}),kp=[];
     function mx(e){return e.max_punkte!=null?Number(e.max_punkte):(e.max!=null?Number(e.max):0);}
     for(var i=1;i<=n;i++){var k=en.filter(function(e){return e.kategorie==='klausur'&&e.titel===lf+' · Klausur '+i;})[0];
       kp.push(k&&mx(k)>0?Math.min(100,Number(k.punkte)/mx(k)*100):null);}

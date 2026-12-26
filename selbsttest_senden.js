@@ -12,14 +12,27 @@
 
 
   /* Punktekonto: Höchstpunkte der Selbsttests laut Papier-Punktekonto (Schlüssel: Fach|Modul), aber nie mehr als 3 */
-  var PK_R={"LF1|1":2,"LF1|2":2,"LF1|3":2,"LF1|4":2,"LF1|5":2,"LF1|6":3,"LF1|7":2,"LF1|8":3,"LF1|9":2,"LF1|10":2,"LF1|11":2,"LF1|12":2,"LF2|1":4,"LF2|2":4,"LF2|3":2,"LF2|4":4,"LF2|5":4,"LF2|6":4,"LF2|7":2,"LF2|8":4,"LF2|9":4,"LF2|10":4,"LF2|11":4,"LF2|12":2,"LF2|13":4,"LF2|14":4,"LF2|15":2,"LF3|1":2,"LF3|2":2,"LF3|3":2,"LF3|4":2,"LF3|5":2,"LF3|6":2,"LF3|7":2,"LF3|8":2,"LF3|9":2,"LF3|10":2,"LF3|11":2,"LF3|12":2,"LF3|13":2,"LF3|14":2,"LF3|15":2,"LF3|16":2,"LF3|17":1,"LF3|18":1,"LF4|1":3,"LF4|2":4,"LF4|3":2,"LF4|4":2,"LF4|5":3,"LF4|6":4,"LF4|7":3,"LF4|8":4,"LF4|9":3,"LF4|10":3,"LF4|11":2,"LF5|1":5,"LF5|2":4,"LF5|3":4,"LF5|4":4,"LF5|5":3,"LF5|6":3,"LF5|7":3,"LF5|8":4,"LF5|9":4,"LF5|10":2,"LF5|11":4,"LF6|1":2,"LF6|2":3,"LF6|3":3,"LF6|4":2,"LF6|5":3,"LF6|6":2,"LF6|7":3,"LF6|8":3,"LF6|9":3,"LF6|10":2,"LF6|11":3,"LF6|12":2,"LF6|13":3,"LF7|1":3,"LF7|2":3,"LF7|3":3,"LF7|4":2,"LF7|5":3,"LF7|6":2,"LF7|7":3,"LF7|8":3,"LF7|9":3,"LF7|10":3,"LF7|11":3,"LF7|12":2,"LF7|13":3,"LF8|1":7,"LF8|2":10,"LF8|3":7,"LF8|4":7,"LF9|1":4,"LF9|2":6,"LF9|3":3,"LF9|4":6,"LF9|5":4,"LF9|6":4,"LF9|7":2,"LF9|8":2,"WiSo1|1":4,"WiSo1|2":3,"WiSo1|3":4,"WiSo1|4":4,"WiSo1|5":3,"WiSo1|6":4,"WiSo1|7":3,"WiSo1|8":4,"WiSo1|9":3,"WiSo1|10":5,"WiSo1|11":3,"WiSo1|12":3,"WiSo2|1":3,"WiSo2|2":4,"WiSo2|3":4,"WiSo2|4":4,"WiSo2|5":4,"WiSo2|6":5,"WiSo2|7":4,"WiSo2|8":4,"WiSo2|9":4,"WiSo2|10":7,"WiSo2|11":3,"WPF-Grafiken|1":6,"WPF-Grafiken|2":6,"WPF-Grafiken|3":6,"WPF-Grafiken|4":6,"WPF-Grafiken|5":6,"WPF-Grafiken|6":6,"WPF-Methoden|1":4,"WPF-Methoden|2":4,"WPF-Methoden|3":4,"WPF-Methoden|4":4,"WPF-Methoden|5":3,"WPF-Methoden|6":3,"WPF-Methoden|7":3};
+  var PK_R={"LF1|1":2,"LF1|2":2,"LF1|3":2,"LF1|4":2,"LF1|5":2,"LF1|6":3,"LF1|7":2,"LF1|8":3,"LF1|9":2,"LF1|10":2,"LF1|11":2,"LF1|12":2,"LF2|1":4,"LF2|2":4,"LF2|3":2,"LF2|4":4,"LF2|5":4,"LF2|6":4,"LF2|7":2,"LF2|8":4,"LF2|9":4,"LF2|10":4,"LF2|11":4,"LF2|12":2,"LF2|13":4,"LF2|14":4,"LF2|15":2,"LF3|1":2,"LF3|2":2,"LF3|3":2,"LF3|4":2,"LF3|5":2,"LF3|6":2,"LF3|7":2,"LF3|8":2,"LF3|9":2,"LF3|10":2,"LF3|11":2,"LF3|12":2,"LF3|13":2,"LF3|14":2,"LF3|15":2,"LF3|16":2,"LF3|17":1,"LF3|18":1,"LF4|1":3,"LF4|2":4,"LF4|3":2,"LF4|4":2,"LF4|5":3,"LF4|6":4,"LF4|7":3,"LF4|8":4,"LF4|9":3,"LF4|10":3,"LF4|11":2,"LF5|1":5,"LF5|2":4,"LF5|3":4,"LF5|4":4,"LF5|5":3,"LF5|6":3,"LF5|7":3,"LF5|8":4,"LF5|9":4,"LF5|10":2,"LF5|11":4,"LF6|1":2,"LF6|2":3,"LF6|3":3,"LF6|4":2,"LF6|5":3,"LF6|6":2,"LF6|7":3,"LF6|8":3,"LF6|9":3,"LF6|10":2,"LF6|11":3,"LF6|12":2,"LF6|13":3,"LF7|1":3,"LF7|2":3,"LF7|3":3,"LF7|4":2,"LF7|5":3,"LF7|6":2,"LF7|7":3,"LF7|8":3,"LF7|9":3,"LF7|10":3,"LF7|11":3,"LF7|12":2,"LF7|13":3,"LF8|1":7,"LF8|2":10,"LF8|3":7,"LF8|4":7,"LF9|1":4,"LF9|2":6,"LF9|3":3,"LF9|4":6,"LF9|5":4,"LF9|6":4,"LF9|7":2,"LF9|8":2,"WiSo1|1":4,"WiSo1|2":3,"WiSo1|3":4,"WiSo1|4":4,"WiSo1|5":3,"WiSo1|6":4,"WiSo1|7":3,"WiSo1|8":4,"WiSo1|9":3,"WiSo1|10":5,"WiSo1|11":3,"WiSo1|12":3,"WiSo2|1":3,"WiSo2|2":4,"WiSo2|3":4,"WiSo2|4":4,"WiSo2|5":4,"WiSo2|6":5,"WiSo2|7":4,"WiSo2|8":4,"WiSo2|9":4,"WiSo2|10":7,"WiSo2|11":3,"WPF-Grafiken|1":6,"WPF-Grafiken|2":6,"WPF-Grafiken|3":6,"WPF-Grafiken|4":6,"WPF-Grafiken|5":6,"WPF-Grafiken|6":6,"WPF-Methoden|1":4,"WPF-Methoden|2":4,"WPF-Methoden|3":4,"WPF-Methoden|4":4,"WPF-Methoden|5":3,"WPF-Methoden|6":3,"WPF-Methoden|7":3,"LF1|13":3,"LF6|14":3,"LF7|14":3,"LF9|9":3,"WPF-Methoden|8":3,"LF10|1":3,"LF10|2":3,"LF10|3":3,"LF10|4":3,"LF10|5":3,"LF10|6":3,"LF10|7":3,"LF10|8":3,"LF10|9":3,"LF10|10":3,"LFX|1":3,"LFX|2":3,"LFX|3":3,"LFX|4":3,"LFX|5":3,"LFX|6":3};
   var PK_URL=SB_URL+'/rest/v1/rpc/pk_auto_buchen';
   function pkRegel(){
-    var f=decodeURIComponent(location.pathname.split('/').pop()||''),m=f.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_M_(\d+)_Selbsttest/);
+    var f=decodeURIComponent(location.pathname.split('/').pop()||''),m=f.match(/^(LF\d+|LFX|WiSo\d|WPF-[A-Za-z]+)_M_(\d+)_Selbsttest/);
+    /* Selbsttests ohne Modulnummer (große Tests, Operatoren); die spanische Fassung zählt als derselbe Test */
+    var s=f.match(/^(WiSo1|WPF-Methoden)_(?:Grosser_Selbsttest_([AB])_|(?:Einschub|Zusatzmodul)_Operatoren_-_Selbsttest)/);
+    if(s)return {titel:s[1]+' · '+(s[2]?'Großer Selbsttest '+s[2]:'Operatoren')+' · Selbsttest',max:3};
     if(!m)return null;var mx=Math.min(3,PK_R[m[1]+'|'+m[2]]||0);
     return mx?{titel:m[1]+' M'+m[2]+' · Selbsttest',max:mx}:null;
   }
   var PKR=pkRegel();
+
+  /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+  function einmal(code,titel,senden){
+    function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+    return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+        var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+      });
+  }
 
   var erg=document.getElementById('ergebnis');
   if(!erg)return;
@@ -37,16 +50,16 @@
     tr:['Sonucunu öğretmenine gönder','Sınıfın','isimsiz gönder (adsız)','adımla gönder','Adın','Sonucu gönder','Gönderildi','Teşekkürler! Sonucun ulaştı.','Önce sınıfını seç.','Adını yaz – ya da «isimsiz gönder» seçeneğini seç.','Gönderme başarısız oldu. İnternetini kontrol et ve tekrar dene.','Yalnızca şunlar gönderilir: test, sınıf, puan ve hangi görevlerin doğru ya da yanlış olduğu – «isimsiz» seçilirse adsız.','Gönderiliyor …','Söylemek istediğim başka bir şey … (isteğe bağlı)','Buraya bana bir mesaj yazabilirsin – zorunlu değil.']
   };
 
-  K=K.concat(['pkcode','pkok','pkvorh','pkfalsch','pkinfo']);
+  K=K.concat(['pkcode','pkok','pkvorh','pkfalsch','pkinfo','pkschon']);
   var PKX={
-    de:['Code fürs Punktekonto (freiwillig)','Auch ins Punktekonto eingetragen:','Im Punktekonto stehen für diesen Test schon Punkte von deiner Lehrerin.','Der Code wurde nicht gefunden. Das Ergebnis ist trotzdem gesendet – prüfe deinen Code im Punktekonto.','Mit deinem Code werden die Punkte automatisch in dein Punktekonto eingetragen (das beste Ergebnis zählt).'],
-    uk:['Код рахунку балів (необов’язково)','Також записано в рахунок балів:','У рахунку балів за цей тест уже є бали від вчительки.','Код не знайдено. Результат усе одно надіслано – перевір код у рахунку балів.','З твоїм кодом бали автоматично записуються в твій рахунок балів (враховується найкращий результат).'],
-    ru:['Код счёта баллов (по желанию)','Также записано в счёт баллов:','В счёте баллов за этот тест уже есть баллы от учительницы.','Код не найден. Результат всё равно отправлен – проверь код в счёте баллов.','С твоим кодом баллы автоматически записываются в твой счёт баллов (засчитывается лучший результат).'],
-    pt:['Código da conta de pontos (opcional)','Também registado na conta de pontos:','Na conta de pontos já há pontos da tua professora para este teste.','Código não encontrado. O resultado foi enviado na mesma – verifica o código na conta de pontos.','Com o teu código, os pontos são registados automaticamente na tua conta de pontos (conta o melhor resultado).'],
-    es:['Código de la cuenta de puntos (opcional)','También anotado en la cuenta de puntos:','En la cuenta de puntos ya hay puntos de tu profesora para este test.','Código no encontrado. El resultado se envió igualmente – revisa el código en la cuenta de puntos.','Con tu código, los puntos se anotan automáticamente en tu cuenta de puntos (cuenta el mejor resultado).'],
-    ar:['رمز رصيد النقاط (اختياري)','تم تسجيله أيضًا في رصيد النقاط:','يوجد في رصيد النقاط نقاط لهذا الاختبار من معلّمتك بالفعل.','لم يتم العثور على الرمز. تم إرسال النتيجة مع ذلك – تحقّق من الرمز في رصيد النقاط.','برمزك تُسجَّل النقاط تلقائيًا في رصيد نقاطك (تُحتسب أفضل نتيجة).'],
-    vi:['Mã tài khoản điểm (không bắt buộc)','Cũng đã ghi vào tài khoản điểm:','Trong tài khoản điểm đã có điểm của cô giáo cho bài kiểm tra này.','Không tìm thấy mã. Kết quả vẫn đã được gửi – hãy kiểm tra mã trong tài khoản điểm.','Với mã của bạn, điểm được tự động ghi vào tài khoản điểm (tính kết quả tốt nhất).'],
-    tr:['Puan hesabı kodu (isteğe bağlı)','Puan hesabına da kaydedildi:','Puan hesabında bu test için öğretmeninden gelen puan zaten var.','Kod bulunamadı. Sonuç yine de gönderildi – puan hesabındaki kodu kontrol et.','Kodunla puanlar otomatik olarak puan hesabına yazılır (en iyi sonuç sayılır).']
+    de:['Code fürs Punktekonto (freiwillig)','Auch ins Punktekonto eingetragen:','Im Punktekonto stehen für diesen Test schon Punkte von deiner Lehrerin.','Der Code wurde nicht gefunden. Das Ergebnis ist trotzdem gesendet – prüfe deinen Code im Punktekonto.','Mit deinem Code werden die Punkte automatisch in dein Punktekonto eingetragen. Jeder Test zählt nur einmal: das erste gebuchte Ergebnis.','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+    uk:['Код рахунку балів (необов’язково)','Також записано в рахунок балів:','У рахунку балів за цей тест уже є бали від вчительки.','Код не знайдено. Результат усе одно надіслано – перевір код у рахунку балів.','З твоїм кодом бали автоматично записуються в твій рахунок балів. Кожен тест враховується лише один раз: перший записаний результат.','Уже записано. Кожна гра й кожен тест враховуються лише один раз.'],
+    ru:['Код счёта баллов (по желанию)','Также записано в счёт баллов:','В счёте баллов за этот тест уже есть баллы от учительницы.','Код не найден. Результат всё равно отправлен – проверь код в счёте баллов.','С твоим кодом баллы автоматически записываются в твой счёт баллов. Каждый тест засчитывается только один раз: первый записанный результат.','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+    pt:['Código da conta de pontos (opcional)','Também registado na conta de pontos:','Na conta de pontos já há pontos da tua professora para este teste.','Código não encontrado. O resultado foi enviado na mesma – verifica o código na conta de pontos.','Com o teu código, os pontos são registados automaticamente na tua conta de pontos. Cada teste só conta uma vez: o primeiro resultado registado.','Já registado. Cada jogo e cada teste só conta uma vez.'],
+    es:['Código de la cuenta de puntos (opcional)','También anotado en la cuenta de puntos:','En la cuenta de puntos ya hay puntos de tu profesora para este test.','Código no encontrado. El resultado se envió igualmente – revisa el código en la cuenta de puntos.','Con tu código, los puntos se anotan automáticamente en tu cuenta de puntos. Cada test solo cuenta una vez: el primer resultado anotado.','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+    ar:['رمز رصيد النقاط (اختياري)','تم تسجيله أيضًا في رصيد النقاط:','يوجد في رصيد النقاط نقاط لهذا الاختبار من معلّمتك بالفعل.','لم يتم العثور على الرمز. تم إرسال النتيجة مع ذلك – تحقّق من الرمز في رصيد النقاط.','برمزك تُسجَّل النقاط تلقائيًا في رصيد نقاطك. كل اختبار يُحتسب مرة واحدة فقط: أول نتيجة مسجَّلة.','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+    vi:['Mã tài khoản điểm (không bắt buộc)','Cũng đã ghi vào tài khoản điểm:','Trong tài khoản điểm đã có điểm của cô giáo cho bài kiểm tra này.','Không tìm thấy mã. Kết quả vẫn đã được gửi – hãy kiểm tra mã trong tài khoản điểm.','Với mã của bạn, điểm được tự động ghi vào tài khoản điểm. Mỗi bài kiểm tra chỉ tính một lần: kết quả được ghi đầu tiên.','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+    tr:['Puan hesabı kodu (isteğe bağlı)','Puan hesabına da kaydedildi:','Puan hesabında bu test için öğretmeninden gelen puan zaten var.','Kod bulunamadı. Sonuç yine de gönderildi – puan hesabındaki kodu kontrol et.','Kodunla puanlar otomatik olarak puan hesabına yazılır. Her test yalnızca bir kez sayılır: ilk yazılan sonuç.','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
   };
   for(var pl in PKX)if(TX[pl])TX[pl]=TX[pl].concat(PKX[pl]);
   function roh(k,l){var a=TX[l];return a?a[K.indexOf(k)]:'';}
@@ -166,11 +179,12 @@
       var pkEl=document.getElementById('stPk'),pkc=pkEl?pkEl.value.toUpperCase().replace(/[^A-Z0-9]/g,''):'';
       if(PKR&&pkc&&d.max){
         var pp=d.punkte/d.max>=0.85?PKR.max:Math.min(PKR.max,Math.max(0,Math.round(d.punkte/d.max*PKR.max*2)/2));
-        fetch(PK_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:pkc,p_titel:PKR.titel,p_kategorie:'selbsttest',p_punkte:pp,p_max:PKR.max})})
-        .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
+        if(pp>0)einmal(pkc,PKR.titel,function(){return fetch(PK_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:pkc,p_titel:PKR.titel,p_kategorie:'selbsttest',p_punkte:pp,p_max:PKR.max})})
+        .then(function(r){if(!r.ok)throw 0;return r.json();});}).then(function(res){
           var pm=document.getElementById('stPkMsg');
           if(res==='ok'){pm.className='msg ok';pm.innerHTML=T('pkok')+' '+String(pp).replace('.',',')+' / '+PKR.max;}
           else if(res==='vorhanden'){pm.className='msg';pm.innerHTML=T('pkvorh');}
+          else if(res==='schon'){pm.className='msg';pm.innerHTML=T('pkschon');}
           else{pm.className='msg err';pm.innerHTML=T('pkfalsch');}
         }).catch(function(){var pm=document.getElementById('stPkMsg');pm.className='msg err';pm.innerHTML=T('pkfalsch');});
       }
