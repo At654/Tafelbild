@@ -7,6 +7,9 @@
    Die Lehrkraft schaltet am Anfang ein, ob gebucht werden darf (Knopf „🏅 Buchen: AUS“ unten links, PIN).
    Standard ist AUS. „AN“ gilt nur am selben Tag: Der QR-Code bzw. Link für die Klasse bekommt dann &pk=… angehängt.
 
+   Vorstunden-Blitz: über 67 % richtig = 1 Punkt im Bereich Selbsttest des wiederholten Moduls;
+   Selbsttest und Blitz bringen zusammen höchstens 3 Punkte je Modul.
+
    Rechentrainer: 20 richtige Aufgaben = 1 Punkt, selbst buchbar (ohne Schalter).
 
    Für Seiten: <script src="punkte_konto.js"></script> (im <head>, vor den Spiel-Skripten)
@@ -36,8 +39,9 @@
   var stamm=datei.replace(/_mehrsprachig$/,'');
   var lange=/Escape[-_ ]?Room/i.test(datei)||LANG_SPIELE.indexOf(stamm)>=0;
   var eins=/Trainer|Karteikasten|Lerntandem|^LF2.*Einstieg[ _]live[ _]uebersetzt|Legespiel|_Spiel_|Trimino|Lernkartei-Box|Ladenmacher|Fachgespraech_Lotto|Loop_Prozentrechnung|Wett-Quiz|WiSo-Activity|Weihnachts|Raetselkalender|Sudoku/i.test(datei);
-  if(eins)lange=false;
-  var MAX=eins?1:lange?3:2;
+  var blitz=/Vorstunden-Blitz$/.test(datei),TEST_MAX=3;
+  if(eins||blitz)lange=false;
+  var MAX=eins||blitz?1:lange?3:2;
   var ANZ={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10,WiSo1:12,WiSo2:11,'WPF-Methoden':8,'WPF-Grafiken':6,LFX:6};
   var mFach=datei.match(/^(LF\d+|LFX|WiSo\d|WPF-[A-Za-z]+)_/),FACH=mFach?mFach[1]:'';
   /* Module zur Auswahl (leer = keine Auswahl: kurzes Spiel, festes Modul oder kein Lernfeld) */
@@ -63,19 +67,19 @@
   function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
-  function punkte(a){if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
+  function punkte(a){if(blitz)return a>0.67+1e-9?1:0;if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
 
   /* ---------- Texte ---------- */
   var TX={
-    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul'],
-    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module'],
-    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة'],
-    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun'],
-    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo'],
-    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo'],
-    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі'],
-    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле'],
-    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde']
+    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul','Für dieses Modul hast du beim Selbsttest schon die volle Punktzahl (3).'],
+    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module','You already have full self-test points (3) for this module.'],
+    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة','لديك بالفعل الدرجة الكاملة (3) في الاختبار الذاتي لهذه الوحدة.'],
+    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun','Bạn đã đạt tối đa điểm tự kiểm tra (3) cho mô-đun này.'],
+    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo','Já tens a pontuação máxima do autoteste (3) neste módulo.'],
+    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo','Ya tienes la puntuación máxima del autotest (3) en este módulo.'],
+    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі','За цей модуль у тебе вже максимум балів за самоперевірку (3).'],
+    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле','За этот модуль у тебя уже максимум баллов за самопроверку (3).'],
+    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde','Bu modülde öz testten en yüksek puanı (3) zaten aldın.']
   };
   function sprache(){
     var l='';
@@ -90,6 +94,7 @@
   function titel(){
     /* Englisch Termin 13–20: Titel beginnt mit „ENG M..“, damit er im Punktekonto unter Englisch zählt */
     var en=datei.match(/^Englisch_M_(\d+)_(.+)$/);
+    if(en&&blitz)return 'ENG M'+en[1]+' · Vorstunden-Blitz';
     if(en&&+en[1]>=13)return 'ENG M'+en[1]+' · '+en[2].replace(/_/g,' ');
     if(/^Englisch_Live-Quiz_Shop_Boss$/.test(datei))return 'ENG M19 · Shop Boss';
     if(/^Englisch_Team_Spiel_Delivery_Race$/.test(datei))return 'ENG M19 · Delivery Race';
@@ -114,6 +119,15 @@
         return x.kategorie==='spiel'&&(t===neu||alt.indexOf(t)>=0||(!!m&&m[1]===FACH&&m[2]===spielName));
       })[0];
       return e?e.titel:neu;
+    });
+  }
+
+  /* Blitz: ist der Selbsttest-Bereich des Moduls schon voll (3 Punkte), wird nichts mehr gebucht. */
+  function testVoll(code,titelNeu){
+    var vorn=titelNeu.split(' · ')[0]+' · ';
+    return sbRpc('pk_konto',{p_code:code}).then(function(k){
+      return ((k&&k.eintraege)||[]).reduce(function(s,x){var t=String(x.titel||'');
+        return x.kategorie==='selbsttest'&&t!==titelNeu&&t.indexOf(vorn)===0?s+Math.min(TEST_MAX,Number(x.punkte)||0):s;},0)>=TEST_MAX;
     });
   }
 
@@ -165,7 +179,7 @@
       if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
       var ziel='';
-      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
+      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return (blitz&&pp?testVoll(c,t):Promise.resolve(false)).then(function(v){return v?'voll':sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:blitz?'selbsttest':'spiel',p_punkte:pp,p_max:MAX});});})
       .then(function(res){
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
@@ -174,6 +188,7 @@
           if(opt&&opt.nach)opt.nach();
           if(modul&&(!m||m[1]!==modul))meld(T(11)+' '+(m?m[1]:'–')+'.','ok');else meld(T(3)+' '+pp+' / '+MAX,'ok');
         }
+        else if(res==='voll'){meld(T(12));}
         else if(res==='vorhanden'){meld(T(4));if(opt&&opt.nach)opt.nach();}
         else{btn.disabled=false;meld(T(5),'err');}
       }).catch(function(){btn.disabled=false;meld(T(6),'err');});
@@ -313,7 +328,7 @@
       o.querySelector('[data-ok]').onclick=ok;inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});inp.focus();
       return;
     }
-    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
+    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(blitz?'über 67 % richtig: 1 Punkt im Bereich Selbsttest (höchstens 3 je Modul)':gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
     if(live)h+='<p>Jetzt das Spiel starten. Die Klasse muss den <b>QR-Code scannen</b>, dann erscheint am Ende „Punkte buchen“.</p>';
     else h+='<p>Diesen QR-Code bzw. Link an die Klasse geben – nur damit kann gebucht werden:</p><canvas width="600" height="600"></canvas><p class="u"></p>';
     h+='<button type="button" data-aus class="grau">Buchen ausschalten</button><button type="button" data-zu>Weiter</button>';
