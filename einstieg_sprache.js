@@ -7,6 +7,29 @@
   var NM={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',uk:'Українська',es:'Español',pt:'Português',ru:'Русский'};
   /* Bedientexte der Einstiege: [vi, ar, tr, uk, es, pt, ru] */
   var UI={
+"Team Nord":["Đội Bắc","فريق الشمال","Kuzey takımı","Команда «Північ»","Equipo Norte","Equipa Norte","Команда «Север»"],
+"Stichtag":["Ngày chốt","تاريخ الجرد","Sayım günü","Дата","Fecha","Data","Дата"],
+"Bestand Saugroboter SR01":["Tồn robot hút bụi SR01","مخزون المكنسة الروبوتية SR01","SR01 robot süpürge stoku","Запас роботів-пилососів SR01","Stock robot aspirador SR01","Stock robô aspirador SR01","Запас роботов-пылесосов SR01"],
+"Monat":["Tháng","الشهر","Ay","Місяць","Mes","Mês","Месяц"],
+"Jan":["Th1","يناير","Oca","Січ","Ene","Jan","Янв"],
+"Feb":["Th2","فبراير","Şub","Лют","Feb","Fev","Фев"],
+"Mrz":["Th3","مارس","Mar","Бер","Mar","Mar","Мар"],
+"Apr":["Th4","أبريل","Nis","Кві","Abr","Abr","Апр"],
+"Mai":["Th5","مايو","May","Тра","May","Mai","Май"],
+"Jun":["Th6","يونيو","Haz","Чер","Jun","Jun","Июн"],
+"Jul":["Th7","يوليو","Tem","Лип","Jul","Jul","Июл"],
+"Aug":["Th8","أغسطس","Ağu","Сер","Ago","Ago","Авг"],
+"Sep":["Th9","سبتمبر","Eyl","Вер","Sep","Set","Сен"],
+"Okt":["Th10","أكتوبر","Eki","Жов","Oct","Out","Окт"],
+"Nov":["Th11","نوفمبر","Kas","Лис","Nov","Nov","Ноя"],
+"Dez":["Th12","ديسمبر","Ara","Гру","Dic","Dez","Дек"],
+"{n} von {m} Prüfungen":["{n} trên {m} đề thi","{n} من {m} امتحانًا","{m} sınavdan {n}","{n} з {m} іспитів","{n} de {m} exámenes","{n} de {m} exames","{n} из {m} экзаменов"],
+"antippen":["chạm vào","المس","dokun","торкнись","toca","toca","нажми"],
+"Lieferschein Nr. {n}":["Phiếu giao hàng số {n}","إشعار التسليم رقم {n}","{n} no'lu irsaliye","Накладна № {n}","Albarán n.º {n}","Guia de remessa n.º {n}","Накладная № {n}"],
+"{n} Tage nach Lieferung":["{n} ngày sau khi giao","{n} يومًا بعد التسليم","teslimattan {n} gün sonra","{n} днів після поставки","{n} días tras la entrega","{n} dias após a entrega","{n} дней после поставки"],
+"{n} Tage ab Entdeckung":["{n} ngày từ khi phát hiện","{n} يومًا من الاكتشاف","fark edilmesinden itibaren {n} gün","{n} днів від виявлення","{n} días desde que se detecta","{n} dias desde a descoberta","{n} дней с обнаружения"],
+"{n} Monate":["{n} tháng","{n} شهرًا","{n} ay","{n} місяців","{n} meses","{n} meses","{n} месяцев"],
+"{n} Paar":["{n} đôi","{n} زوجًا","{n} çift","{n} пар","{n} pares","{n} pares","{n} пар"],
 "⏱ {n} min":["⏱ {n} phút","⏱ {n} دقيقة","⏱ {n} dk","⏱ {n} хв","⏱ {n} min","⏱ {n} min","⏱ {n} мин"],
 "Kassenbericht Kasse 2, 19.10.":["Báo cáo quỹ quầy 2, ngày 19.10.","تقرير الصندوق 2 بتاريخ 19.10.","Kasa raporu, kasa 2, 19.10.","Касовий звіт, каса 2, 19.10.","Informe de caja 2, 19.10.","Relatório de caixa 2, 19.10.","Кассовый отчёт, касса 2, 19.10."],
 "Betrag":["Số tiền","المبلغ","Tutar","Сума","Importe","Valor","Сумма"],
@@ -77,6 +100,7 @@
     '.el-wahl button{padding:8px 12px;min-height:40px;font:600 14px system-ui,sans-serif;border:2px solid #1F4E79;border-radius:20px;background:#fff;color:#1F4E79;cursor:pointer}'+
     '.el-wahl button[aria-pressed="true"]{background:#1F4E79;color:#fff}'+
     '.eltr{display:block;font-weight:normal;font-style:normal;font-size:max(.8em,15px);line-height:1.4;color:#7a3d00;margin-top:2px;text-transform:none;letter-spacing:normal}'+
+    '.wd,.tag{min-width:0;overflow-wrap:anywhere;padding-left:1px;padding-right:1px}.wd .eltr,.tag .eltr{font-size:11px}'+
     'button .eltr{color:inherit;opacity:.9}';
   document.head.appendChild(st);
 
@@ -88,7 +112,7 @@
   function norm(s){return String(s).replace(/\s+/g,' ').trim();}
   var fehlt=window.__elFehlt={},muster=[];
   Object.keys(UI).forEach(function(k){if(k.indexOf('{')<0)return;var n=[];
-    var re=k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\w+)\}/g,function(_,v){n.push(v);return '(.+?)';});
+    var re=k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\w+)\}/g,function(_,v){n.push(v);return v==='n'?'(\\d[\\d.,]*)':'(.+?)';});
     muster.push({re:new RegExp('^'+re+'$'),n:n,v:UI[k]});});
   function such(de,i){
     if(T[de])return T[de][i];
