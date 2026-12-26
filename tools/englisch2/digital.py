@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Digitale Arbeitsblätter (mit Rollenspiel und automatischer Buchung) und Vorstunden-Blitz."""
 import json
+import pathlib
 from daten import M, LANGS, ANW
 from zusatz import Z
 from papier import mische
@@ -100,6 +101,11 @@ def modul(m):
         rollen=m["rollen"], spiel2=z["spiel2"], mediation=z["mediation"], schreib=True, profi=m["profi"]))
 
 
+# Hilfstexte zum Vorstunden-Blitz: {deutscher bzw. englischer Text: {Sprache: Übersetzung}}; Antworten bleiben Englisch
+TR = json.loads((pathlib.Path(__file__).parent / "blitz_uebersetzungen.json").read_text(encoding="utf-8"))
+SPRACHEN = [("de", "Deutsch"), ("vi", "Tiếng Việt"), ("ar", "العربية"), ("uk", "Українська"), ("es", "Español"), ("pt", "Português"), ("ru", "Русский"), ("tr", "Türkçe")]
+
+
 def blitz(n):
     """Vorstunden-Blitz vor Termin n: Wiederholung des vorigen Termins (bei 13: Stoff aus Termin 1–12)."""
     if n == 13:
@@ -119,6 +125,8 @@ def blitz(n):
                 fragen.append((f"„{vs[i][1]}“ on English is …".replace(" on English", " in English"), vs[i][0], falsch[0], falsch[1]))
             fragen += [tuple(q) for q in Z[n - 1]["situation"][:4]]
     daten = dict(t=f"ENG M{n} · Vorstunden-Blitz", q=[[q, mische([r, a, b], f"{n}z{i}"), r] for i, (q, r, a, b) in enumerate(fragen)])
+    texte = [x for q in daten["q"] for x in [q[0], *q[1]]] + ["Frage", "richtig", "Noch einmal", "8 Fragen, 5 Minuten. Ab 67 % gibt es Punkte fürs Punktekonto.", "Start", "Drucken"]
+    daten.update(tr={x: TR[x] for x in texte if x in TR}, sprachen=SPRACHEN)
     js = json.dumps(daten, ensure_ascii=False).replace("</", "<\\/")
     return BLITZ.replace("__N__", str(n)).replace("__DATEN__", js)
 
@@ -131,25 +139,33 @@ BLITZ = r"""<!DOCTYPE html>
 header h1{font-size:20px;margin:0}main{max-width:700px;margin:0 auto;padding:14px}section{background:#fff;border:1px solid #d5dbe3;border-radius:10px;padding:14px}
 button{font:inherit;border:2px solid #1f4e79;background:#fff;color:#1f4e79;border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}.o{display:block;width:100%;text-align:left;margin:8px 0}
 .ok{background:#237a4b;border-color:#237a4b;color:#fff}.no{background:#f8e1de;border-color:#b3261e}
-@media print{header b,button.neu{display:none}.o{border:0;padding:2px;min-height:0;color:#000}section{border:0;padding:0;margin-bottom:8px}}
+.tr{display:block;font-weight:normal;font-size:.85em;opacity:.8}#spr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#spr button{min-height:44px;padding:6px 10px;font-size:16px}#spr .an{background:#1f4e79;color:#fff}
+@media print{#spr,header b,button.neu{display:none}.o{border:0;padding:2px;min-height:0;color:#000}section{border:0;padding:0;margin-bottom:8px}}
 </style><link rel="stylesheet" href="ipad_touch.css"></head><body>
-<header><h1>⚡ Vorstunden-Blitz · Englisch Termin __N__</h1><b id="uhr">5:00</b></header><main id="app"></main>
+<header><h1>⚡ Vorstunden-Blitz · Englisch Termin __N__</h1><b id="uhr">5:00</b></header><main><div id="spr"></div><div id="app"></div></main>
 <script src="eng_buchen.js"></script>
 <script>
 const D=__DATEN__,app=document.getElementById("app");let i=0,r=0,rest=300;
 function el(t,a,...k){const n=document.createElement(t);for(const x in a||{}){if(x.startsWith("on"))n[x]=a[x];else n.setAttribute(x,a[x])}n.append(...k);return n}
+let lang="de";try{lang=localStorage.getItem("blitzLang")||"de"}catch(e){}if(!D.sprachen.some(x=>x[0]===lang))lang="de";
+/* Text mit Hilfstext in der gewählten Sprache darunter */
+function t(x){const u=lang!=="de"&&D.tr[x]&&D.tr[x][lang];return u&&u!==x?[x,el("span",{class:"tr",dir:"auto",lang:lang},u)]:[x]}
+let neu=()=>{};
+function sprachen(){const b=document.getElementById("spr");b.innerHTML="";D.sprachen.forEach(([c,n])=>b.append(el("button",{class:c===lang?"an":"",onclick:()=>{lang=c;try{localStorage.setItem("blitzLang",c)}catch(e){}sprachen();neu()}},n)))}
 function frage(){
-  app.innerHTML="";const q=D.q[i],s=el("section",{},el("p",{},"Frage "+(i+1)+" / "+D.q.length),el("p",{},el("b",{},q[0])));let zu=false;
-  q[1].forEach(o=>s.append(el("button",{class:"o",onclick:e=>{if(zu)return;zu=true;const ok=o===q[2];if(ok)r++;e.target.classList.add(ok?"ok":"no");if(!ok)[...s.querySelectorAll(".o")].find(b=>b.textContent===q[2]).classList.add("ok");setTimeout(()=>{i++;i<D.q.length?frage():ende()},ok?600:1600)}},o)));
+  document.getElementById("spr").hidden=true;app.innerHTML="";const q=D.q[i],s=el("section",{},el("p",{},...t("Frage"),(i+1)+" / "+D.q.length),el("p",{},el("b",{},...t(q[0]))));let zu=false;
+  q[1].forEach(o=>s.append(el("button",{class:"o","data-o":o,onclick:e=>{if(zu)return;zu=true;const ok=o===q[2];if(ok)r++;e.currentTarget.classList.add(ok?"ok":"no");if(!ok)[...s.querySelectorAll(".o")].find(b=>b.dataset.o===q[2]).classList.add("ok");setTimeout(()=>{i++;i<D.q.length?frage():ende()},ok?600:1600)}},...t(o))));
   app.append(s);
 }
-function ende(){rest=0;app.innerHTML="";const b=el("div",{});app.append(el("section",{},el("h2",{},r+" von "+D.q.length+" richtig"),b,el("button",{class:"neu",onclick:()=>location.reload()},"Noch einmal")));ENGB.buche(b,D.t,"spiel",r,D.q.length,2)}
-if(new URLSearchParams(location.search).has("papier")){
+function ende(){rest=0;app.innerHTML="";const b=el("div",{});app.append(el("section",{},el("h2",{},r+" von "+D.q.length+" ",...t("richtig")),b,el("button",{class:"neu",onclick:()=>location.reload()},...t("Noch einmal"))));ENGB.buche(b,D.t,"spiel",r,D.q.length,2)}
+const P=new URLSearchParams(location.search);
+if(P.has("papier")&&!P.has("s")){
   document.getElementById("uhr").textContent="Name: ______________";
-  D.q.forEach((q,k)=>app.append(el("section",{},el("b",{},(k+1)+". "+q[0]),...q[1].map(o=>el("div",{class:"o"},"☐ "+o)))));
-  app.append(el("button",{class:"neu",onclick:()=>print()},"🖨 Drucken"));
+  neu=()=>{app.innerHTML="";D.q.forEach((q,k)=>app.append(el("section",{},el("b",{},(k+1)+". ",...t(q[0])),...q[1].map(o=>el("div",{class:"o"},"☐ ",...t(o))))));
+    app.append(el("button",{class:"neu",onclick:()=>print()},"🖨 ",...t("Drucken")))};
 }else{
-  app.append(el("section",{},el("p",{},"8 Fragen, 5 Minuten. Ab 67 % gibt es Punkte fürs Punktekonto."),el("button",{onclick:()=>{frage();setInterval(()=>{if(rest>0){rest--;document.getElementById("uhr").textContent=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");if(!rest)ende()}},1000)}},"Start")));
+  neu=()=>{app.innerHTML="";app.append(el("section",{},el("p",{},...t("8 Fragen, 5 Minuten. Ab 67 % gibt es Punkte fürs Punktekonto.")),el("button",{onclick:()=>{neu=()=>{};frage();setInterval(()=>{if(rest>0){rest--;document.getElementById("uhr").textContent=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");if(!rest)ende()}},1000)}},...t("Start"))))};
 }
+sprachen();neu();
 </script><script src="tafel_zoom.js"></script></body></html>
 """
