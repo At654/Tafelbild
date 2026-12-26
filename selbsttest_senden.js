@@ -21,6 +21,16 @@
   }
   var PKR=pkRegel();
 
+  /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+  function einmal(code,titel,senden){
+    function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+    return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+        var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+      });
+  }
+
   var erg=document.getElementById('ergebnis');
   if(!erg)return;
 
@@ -37,16 +47,16 @@
     tr:['Sonucunu öğretmenine gönder','Sınıfın','isimsiz gönder (adsız)','adımla gönder','Adın','Sonucu gönder','Gönderildi','Teşekkürler! Sonucun ulaştı.','Önce sınıfını seç.','Adını yaz – ya da «isimsiz gönder» seçeneğini seç.','Gönderme başarısız oldu. İnternetini kontrol et ve tekrar dene.','Yalnızca şunlar gönderilir: test, sınıf, puan ve hangi görevlerin doğru ya da yanlış olduğu – «isimsiz» seçilirse adsız.','Gönderiliyor …','Söylemek istediğim başka bir şey … (isteğe bağlı)','Buraya bana bir mesaj yazabilirsin – zorunlu değil.']
   };
 
-  K=K.concat(['pkcode','pkok','pkvorh','pkfalsch','pkinfo']);
+  K=K.concat(['pkcode','pkok','pkvorh','pkfalsch','pkinfo','pkschon']);
   var PKX={
-    de:['Code fürs Punktekonto (freiwillig)','Auch ins Punktekonto eingetragen:','Im Punktekonto stehen für diesen Test schon Punkte von deiner Lehrerin.','Der Code wurde nicht gefunden. Das Ergebnis ist trotzdem gesendet – prüfe deinen Code im Punktekonto.','Mit deinem Code werden die Punkte automatisch in dein Punktekonto eingetragen (das beste Ergebnis zählt).'],
-    uk:['Код рахунку балів (необов’язково)','Також записано в рахунок балів:','У рахунку балів за цей тест уже є бали від вчительки.','Код не знайдено. Результат усе одно надіслано – перевір код у рахунку балів.','З твоїм кодом бали автоматично записуються в твій рахунок балів (враховується найкращий результат).'],
-    ru:['Код счёта баллов (по желанию)','Также записано в счёт баллов:','В счёте баллов за этот тест уже есть баллы от учительницы.','Код не найден. Результат всё равно отправлен – проверь код в счёте баллов.','С твоим кодом баллы автоматически записываются в твой счёт баллов (засчитывается лучший результат).'],
-    pt:['Código da conta de pontos (opcional)','Também registado na conta de pontos:','Na conta de pontos já há pontos da tua professora para este teste.','Código não encontrado. O resultado foi enviado na mesma – verifica o código na conta de pontos.','Com o teu código, os pontos são registados automaticamente na tua conta de pontos (conta o melhor resultado).'],
-    es:['Código de la cuenta de puntos (opcional)','También anotado en la cuenta de puntos:','En la cuenta de puntos ya hay puntos de tu profesora para este test.','Código no encontrado. El resultado se envió igualmente – revisa el código en la cuenta de puntos.','Con tu código, los puntos se anotan automáticamente en tu cuenta de puntos (cuenta el mejor resultado).'],
-    ar:['رمز رصيد النقاط (اختياري)','تم تسجيله أيضًا في رصيد النقاط:','يوجد في رصيد النقاط نقاط لهذا الاختبار من معلّمتك بالفعل.','لم يتم العثور على الرمز. تم إرسال النتيجة مع ذلك – تحقّق من الرمز في رصيد النقاط.','برمزك تُسجَّل النقاط تلقائيًا في رصيد نقاطك (تُحتسب أفضل نتيجة).'],
-    vi:['Mã tài khoản điểm (không bắt buộc)','Cũng đã ghi vào tài khoản điểm:','Trong tài khoản điểm đã có điểm của cô giáo cho bài kiểm tra này.','Không tìm thấy mã. Kết quả vẫn đã được gửi – hãy kiểm tra mã trong tài khoản điểm.','Với mã của bạn, điểm được tự động ghi vào tài khoản điểm (tính kết quả tốt nhất).'],
-    tr:['Puan hesabı kodu (isteğe bağlı)','Puan hesabına da kaydedildi:','Puan hesabında bu test için öğretmeninden gelen puan zaten var.','Kod bulunamadı. Sonuç yine de gönderildi – puan hesabındaki kodu kontrol et.','Kodunla puanlar otomatik olarak puan hesabına yazılır (en iyi sonuç sayılır).']
+    de:['Code fürs Punktekonto (freiwillig)','Auch ins Punktekonto eingetragen:','Im Punktekonto stehen für diesen Test schon Punkte von deiner Lehrerin.','Der Code wurde nicht gefunden. Das Ergebnis ist trotzdem gesendet – prüfe deinen Code im Punktekonto.','Mit deinem Code werden die Punkte automatisch in dein Punktekonto eingetragen. Jeder Test zählt nur einmal: das erste gebuchte Ergebnis.','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+    uk:['Код рахунку балів (необов’язково)','Також записано в рахунок балів:','У рахунку балів за цей тест уже є бали від вчительки.','Код не знайдено. Результат усе одно надіслано – перевір код у рахунку балів.','З твоїм кодом бали автоматично записуються в твій рахунок балів. Кожен тест враховується лише один раз: перший записаний результат.','Уже записано. Кожна гра й кожен тест враховуються лише один раз.'],
+    ru:['Код счёта баллов (по желанию)','Также записано в счёт баллов:','В счёте баллов за этот тест уже есть баллы от учительницы.','Код не найден. Результат всё равно отправлен – проверь код в счёте баллов.','С твоим кодом баллы автоматически записываются в твой счёт баллов. Каждый тест засчитывается только один раз: первый записанный результат.','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+    pt:['Código da conta de pontos (opcional)','Também registado na conta de pontos:','Na conta de pontos já há pontos da tua professora para este teste.','Código não encontrado. O resultado foi enviado na mesma – verifica o código na conta de pontos.','Com o teu código, os pontos são registados automaticamente na tua conta de pontos. Cada teste só conta uma vez: o primeiro resultado registado.','Já registado. Cada jogo e cada teste só conta uma vez.'],
+    es:['Código de la cuenta de puntos (opcional)','También anotado en la cuenta de puntos:','En la cuenta de puntos ya hay puntos de tu profesora para este test.','Código no encontrado. El resultado se envió igualmente – revisa el código en la cuenta de puntos.','Con tu código, los puntos se anotan automáticamente en tu cuenta de puntos. Cada test solo cuenta una vez: el primer resultado anotado.','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+    ar:['رمز رصيد النقاط (اختياري)','تم تسجيله أيضًا في رصيد النقاط:','يوجد في رصيد النقاط نقاط لهذا الاختبار من معلّمتك بالفعل.','لم يتم العثور على الرمز. تم إرسال النتيجة مع ذلك – تحقّق من الرمز في رصيد النقاط.','برمزك تُسجَّل النقاط تلقائيًا في رصيد نقاطك. كل اختبار يُحتسب مرة واحدة فقط: أول نتيجة مسجَّلة.','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+    vi:['Mã tài khoản điểm (không bắt buộc)','Cũng đã ghi vào tài khoản điểm:','Trong tài khoản điểm đã có điểm của cô giáo cho bài kiểm tra này.','Không tìm thấy mã. Kết quả vẫn đã được gửi – hãy kiểm tra mã trong tài khoản điểm.','Với mã của bạn, điểm được tự động ghi vào tài khoản điểm. Mỗi bài kiểm tra chỉ tính một lần: kết quả được ghi đầu tiên.','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+    tr:['Puan hesabı kodu (isteğe bağlı)','Puan hesabına da kaydedildi:','Puan hesabında bu test için öğretmeninden gelen puan zaten var.','Kod bulunamadı. Sonuç yine de gönderildi – puan hesabındaki kodu kontrol et.','Kodunla puanlar otomatik olarak puan hesabına yazılır. Her test yalnızca bir kez sayılır: ilk yazılan sonuç.','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
   };
   for(var pl in PKX)if(TX[pl])TX[pl]=TX[pl].concat(PKX[pl]);
   function roh(k,l){var a=TX[l];return a?a[K.indexOf(k)]:'';}
@@ -166,11 +176,12 @@
       var pkEl=document.getElementById('stPk'),pkc=pkEl?pkEl.value.toUpperCase().replace(/[^A-Z0-9]/g,''):'';
       if(PKR&&pkc&&d.max){
         var pp=d.punkte/d.max>=0.85?PKR.max:Math.min(PKR.max,Math.max(0,Math.round(d.punkte/d.max*PKR.max*2)/2));
-        fetch(PK_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:pkc,p_titel:PKR.titel,p_kategorie:'selbsttest',p_punkte:pp,p_max:PKR.max})})
-        .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(res){
+        if(pp>0)einmal(pkc,PKR.titel,function(){return fetch(PK_URL,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:pkc,p_titel:PKR.titel,p_kategorie:'selbsttest',p_punkte:pp,p_max:PKR.max})})
+        .then(function(r){if(!r.ok)throw 0;return r.json();});}).then(function(res){
           var pm=document.getElementById('stPkMsg');
           if(res==='ok'){pm.className='msg ok';pm.innerHTML=T('pkok')+' '+String(pp).replace('.',',')+' / '+PKR.max;}
           else if(res==='vorhanden'){pm.className='msg';pm.innerHTML=T('pkvorh');}
+          else if(res==='schon'){pm.className='msg';pm.innerHTML=T('pkschon');}
           else{pm.className='msg err';pm.innerHTML=T('pkfalsch');}
         }).catch(function(){var pm=document.getElementById('stPkMsg');pm.className='msg err';pm.innerHTML=T('pkfalsch');});
       }
