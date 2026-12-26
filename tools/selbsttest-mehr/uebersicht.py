@@ -8,6 +8,8 @@ for f in sys.argv[1:]:
     u=re.search(r'window\.ST_UEB=\{"L":(\[[^\]]*\])',t)
     lk=json.loads(m.group(1)) if m else re.findall(r'class="sp" data-l="(\w+)"',t)
     if u: lk=json.loads(u.group(1))+(['es'] if os.path.exists(f[:-5]+'_ES.html') else [])
+    n_=re.search(r'class="sprachwahl"[^>]*>(.*?)</nav>',t)
+    if n_: lk=re.findall(r'data-l="(\w+)"',n_.group(1))
     L=[l for l in ORD if l in lk]
     def fix(m):
         global n;n+=1
