@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nachtschicht im Zentrallager</title>
@@ -129,10 +130,12 @@ function falle(t){state.fallen.push('Station '+(state.cur+1)+': '+t);}
 function solved(){state.open[state.cur]=true;render();}
 function check(){var s=ST[state.cur];
   if(s.typ==='mc'){if(!state.sel){show('bad','Wählt zuerst eine Antwort aus.');return;}
+    window.PKK&&PKK.urteil('s'+state.cur,state.sel===s.loes?1:0);
     if(state.sel===s.loes){solved();return;}state.wrong++;var f=s.fallen[String(state.sel)];
     if(f){falle(f);show('bad','Das Schloss klemmt. '+f);}else show('bad','Das Schloss bleibt zu. Holt euch einen Tipp.');return;}
   var v=parse($('ans').value);if(isNaN(v)){show('bad','Bitte eine Zahl eingeben.');return;}
   var tol=s.stellen===0?0.001:0.0051;
+  window.PKK&&PKK.urteil('s'+state.cur,Math.abs(v-s.loes)<tol?1:0);
   if(Math.abs(v-s.loes)<tol){solved();return;}
   state.wrong++;var f=null;s.fallen.forEach(function(x){if(Math.abs(v-x[0])<0.0051)f=x[1];});
   if(f){falle(f);show('bad','Das Schloss klemmt. '+f);}else show('bad','Das Schloss bleibt zu. Prüft euren Rechenweg – oder holt euch einen Tipp.');}
@@ -142,7 +145,7 @@ function safe(){$('card').classList.add('hidden');$('safe').classList.remove('hi
   var ins=$('dial').querySelectorAll('input');ins.forEach(function(x,j){x.oninput=function(){if(x.value&&j<5)ins[j+1].focus();};});ins[0].focus();
   $('openSafe').onclick=function(){var c='';ins.forEach(function(x){c+=x.value.trim();});var m=$('safeMsg');
     if(c===CODE){win();}else{state.wrong++;m.className='msg show bad';m.textContent='Das Tor rührt sich nicht. Schaut auf die Ziffern über den Stationen – in der Reihenfolge 1 bis 6.';}};}
-function win(){state.done=true;clearInterval(tm);$('safe').classList.add('hidden');$('win').classList.remove('hidden');
+function win(){state.done=true;window.PKK&&PKK.fertig(6);clearInterval(tm);$('safe').classList.add('hidden');$('win').classList.remove('hidden');
   var tips=state.tips.reduce(function(a,b){return a+b;},0);var d=new Date();
   $('proof').innerHTML='<table><tr><td>Team</td><td><b>'+esc(state.team||'—')+'</b></td></tr><tr><td>Tor-Code</td><td class="code">'+CODE+'</td></tr><tr><td>Zeit</td><td><b>'+$('timer').textContent+'</b> min</td></tr>'
     +'<tr><td>Tipps benutzt</td><td>'+tips+'</td></tr><tr><td>Fehlversuche</td><td>'+state.wrong+'</td></tr><tr><td>Datum, Uhrzeit</td><td>'+d.toLocaleDateString('de-DE')+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'</td></tr></table>';
@@ -151,7 +154,7 @@ function tick(){var s=Math.floor((Date.now()-state.t0)/1000);$('timer').textCont
 var tm=null;
 function begin(){state.team=$('team').value.trim();state.t0=Date.now();$('start').classList.add('hidden');$('bar').classList.remove('hidden');$('card').classList.remove('hidden');clearInterval(tm);tm=setInterval(tick,1000);tick();render();}
 $('go').onclick=begin;$('team').onkeydown=function(e){if(e.key==='Enter')begin();};
-$('again').onclick=function(){var t=state.team;state=fresh();state.team=t;$('win').classList.add('hidden');$('card').classList.remove('hidden');clearInterval(tm);tm=setInterval(tick,1000);render();};
+$('again').onclick=function(){window.PKK&&PKK.neu();var t=state.team;state=fresh();state.team=t;$('win').classList.add('hidden');$('card').classList.remove('hidden');clearInterval(tm);tm=setInterval(tick,1000);render();};
 </script>
 <script src="qr_button.js"></script>
 <script src="tafel_zoom.js"></script>

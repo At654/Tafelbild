@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Die Verdächtigen-Galerie</title>
@@ -127,6 +128,7 @@ function oeffne(f){
     h+='</div><div class="rueck" id="rueck" aria-live="polite"></div><button class="btn z" id="zu">Zurück zur Wand</button>';}
   a.innerHTML=h;$("ov").hidden=false;
   a.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+    window.PKK&&PKK.urteil('f'+f.id,k===f.loes?1:0);
     if(k===f.loes){b.classList.add("richtig");S.geloest[f.id]=true;$("rueck").innerHTML="<b>Richtig.</b> "+f.erkl+(f.paar?" <b>+"+f.paar+" Paar aufgeklärt.</b>":"");a.querySelectorAll(".opt").forEach(x=>x.disabled=true);$("zu").textContent="Weiter";zeichne();}
     else{b.classList.add("falsch");b.disabled=true;S.fehler++;$("rueck").textContent=tipp(f,k);zeichne();}});
   $("zu").onclick=schliesse;$("zu").focus();
@@ -142,14 +144,14 @@ function schliesse(){$("ov").hidden=true;}
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov")schliesse();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")schliesse();});
 function ende(){
-  const e=$("ende");if(!e.hidden)return;e.hidden=false;
+  const e=$("ende");if(!e.hidden)return;e.hidden=false;window.PKK&&PKK.fertig(FAELLE.length);
   let rows="";FAELLE.forEach(f=>{rows+='<tr><td>'+f.name+'</td><td>'+GRUPPEN[f.loes][0]+'</td><td style="text-align:right;font-variant-numeric:tabular-nums">'+f.paar+'</td><td>'+(f.loes==="kunden"?"Ist zu niedrig":f.loes==="keine"?"–":"Soll zu hoch")+'</td></tr>';});
   e.innerHTML='<h2>Fall gelöst: 312 Paar aufgeklärt mit '+S.fehler+(S.fehler===1?' Fehlversuch':' Fehlversuchen')+'</h2><div class="tabwrap"><table><thead><tr><th>Verdächtige/r</th><th>Gruppe</th><th style="text-align:right">Paar</th><th>Was ist falsch?</th></tr></thead><tbody>'+rows+
    '<tr><td><b>Summe</b></td><td></td><td style="text-align:right"><b>312</b></td><td></td></tr></tbody></table></div>'+
    '<p style="margin-top:14px"><b>Nur 140 Paar wurden gestohlen.</b> 172 Paar fehlen, weil im Betrieb etwas falsch erfasst oder nicht ausgebucht wurde. Ein WWS hätte keinen dieser Fälle verhindert – es zeigt nur, was eingegeben wurde.</p>'+
    '<p class="leise">Für das Gespräch: Welche Maßnahme hilft gegen welchen Fall? (Kameras · Wareneingang nachzählen · Rücksendungen und Bruch sofort ausbuchen · Mitarbeiter schulen)</p>'+
    '<button class="btn z" id="neu">Noch einmal spielen</button>';
-  $("neu").onclick=()=>{S.geloest={};S.fehler=0;e.hidden=true;zeichne();window.scrollTo(0,0);};
+  $("neu").onclick=()=>{window.PKK&&PKK.neu();S.geloest={};S.fehler=0;e.hidden=true;zeichne();window.scrollTo(0,0);};
 }
 zeichne();
 </script>
