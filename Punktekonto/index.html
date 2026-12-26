@@ -170,7 +170,7 @@ function zeichne(){
   var k=konto,alle=k.eintraege||[],gd=PKNote.deckeln(alle),g=summe(gd.filter(function(e){return e.kategorie!=='klausur';}));
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
-  var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
+  var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel,k.klasse);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
     var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren),k.klasse),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
     h+='<div class="karte"><h2>'+esc(t('g_h'))+' '+esc(lf)+'</h2><div class="gesamt"><span class="zahl">'+(b.voll&&b.note!=null?b.note:'–')+'</span><span class="von">'+esc(t('g_zp'))+': '+(b.voll&&b.punkte!=null?zahl(b.punkte):'–')+'</span></div>'+
