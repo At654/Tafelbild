@@ -29,7 +29,7 @@ def mats(n):
     add(f"Englisch_M_{n}_Einstieg.pdf", "Einstieg auf Papier", "pdf", "einstieg")
     add(f"Englisch_M_{n}_Arbeitsblatt_digital.html", "Digitales Arbeitsblatt", "web", "aufgaben", sp)
     b = f"materials/vorstunden-blitz/Englisch_M_{n}_Vorstunden-Blitz.html"
-    add(b, "🔁 Vorstunden-Blitz (bucht Punkte)", "web", "lernspiel")
+    add(b, "🔁 Vorstunden-Blitz (bucht Punkte)", "web", "lernspiel", ["vi", "ar", "uk", "es", "pt", "ru", "tr"])
     if (ROOT / b).exists():
         out.append(dict(u=b + "?papier=1", label="🖨 Vorstunden-Blitz auf Papier", t="web", lang=[], mt=MT, c="lernspiel"))
     for nr, u, label in EXTRA:

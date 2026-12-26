@@ -104,7 +104,7 @@ for (sec, mid), m in MOD.items():
     d = stamm = None
     if sec == 'MATHE':
         if mid in MATHE:
-            stamm, code, d = 'Mathe_%s_' % mid, 'Mathe ' + mid, dict(gen=MATHE[mid], langs=['de'])
+            stamm, code, d = 'Mathe_%s_' % mid, 'Mathe ' + mid, dict(gen=MATHE[mid], langs=REIHE)
     else:
         for s, kurz, praefix, quiz in ART:
             buchst = praefix[-2]
