@@ -58,7 +58,7 @@
   function ergebnis(){
     var el=document.getElementById('resP'),res=document.getElementById('result');
     if(!el){   /* LF5/LF9: #result .score · WiSo: #evalbox .score · LFX: #res */
-      el=document.querySelector('#results.on .score, #result .score, #evalbox .score, #res h2 + p > b');res=el;
+      el=document.querySelector('#results.on .score, #result .score, #evalbox .score, #res > p b');res=el;
     }
     if(!el){   /* LF4_M_x: Punkte direkt aus der Seite rechnen */
       try{if(typeof S!=='undefined'&&S&&S.sub&&typeof totals==='function'){var g=totals();return g.m>0?Math.max(0,Math.min(1,g.g/g.m)):null;}}catch(e){}

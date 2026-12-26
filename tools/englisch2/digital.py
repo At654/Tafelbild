@@ -124,8 +124,8 @@ def blitz(n):
                 falsch = [x[0] for x in mische(vs, f"{n}v{i}") if x[0] != vs[i][0]][:2]
                 fragen.append((f"„{vs[i][1]}“ on English is …".replace(" on English", " in English"), vs[i][0], falsch[0], falsch[1]))
             fragen += [tuple(q) for q in Z[n - 1]["situation"][:4]]
-    daten = dict(t=f"ENG M{n} · Vorstunden-Blitz", q=[[q, mische([r, a, b], f"{n}z{i}"), r] for i, (q, r, a, b) in enumerate(fragen)])
-    texte = [x for q in daten["q"] for x in [q[0], *q[1]]] + ["Frage", "richtig", "Noch einmal", "8 Fragen, 5 Minuten. Ab 67 % gibt es Punkte fürs Punktekonto.", "Start", "Drucken"]
+    daten = dict(t=f"ENG M{n - 1} · Vorstunden-Blitz", q=[[q, mische([r, a, b], f"{n}z{i}"), r] for i, (q, r, a, b) in enumerate(fragen)])
+    texte = [x for q in daten["q"] for x in [q[0], *q[1]]] + ["Frage", "richtig", "Noch einmal", "8 Fragen, 5 Minuten. Ab 80 % gibt es 1 Punkt fürs Punktekonto.", "Start", "Drucken"]
     daten.update(tr={x: TR[x] for x in texte if x in TR}, sprachen=SPRACHEN)
     js = json.dumps(daten, ensure_ascii=False).replace("</", "<\\/")
     return BLITZ.replace("__N__", str(n)).replace("__DATEN__", js)
@@ -157,14 +157,14 @@ function frage(){
   q[1].forEach(o=>s.append(el("button",{class:"o","data-o":o,onclick:e=>{if(zu)return;zu=true;const ok=o===q[2];if(ok)r++;e.currentTarget.classList.add(ok?"ok":"no");if(!ok)[...s.querySelectorAll(".o")].find(b=>b.dataset.o===q[2]).classList.add("ok");setTimeout(()=>{i++;i<D.q.length?frage():ende()},ok?600:1600)}},...t(o))));
   app.append(s);
 }
-function ende(){rest=0;app.innerHTML="";const b=el("div",{});app.append(el("section",{},el("h2",{},r+" von "+D.q.length+" ",...t("richtig")),b,el("button",{class:"neu",onclick:()=>location.reload()},...t("Noch einmal"))));ENGB.buche(b,D.t,"spiel",r,D.q.length,2)}
+function ende(){rest=0;app.innerHTML="";const b=el("div",{});app.append(el("section",{},el("h2",{},r+" von "+D.q.length+" ",...t("richtig")),b,el("button",{class:"neu",onclick:()=>location.reload()},...t("Noch einmal"))));ENGB.buche(b,D.t,"selbsttest",r,D.q.length,1)}
 const P=new URLSearchParams(location.search);
 if(P.has("papier")&&!P.has("s")){
   document.getElementById("uhr").textContent="Name: ______________";
   neu=()=>{app.innerHTML="";D.q.forEach((q,k)=>app.append(el("section",{},el("b",{},(k+1)+". ",...t(q[0])),...q[1].map(o=>el("div",{class:"o"},"☐ ",...t(o))))));
     app.append(el("button",{class:"neu",onclick:()=>print()},"🖨 ",...t("Drucken")))};
 }else{
-  neu=()=>{app.innerHTML="";app.append(el("section",{},el("p",{},...t("8 Fragen, 5 Minuten. Ab 67 % gibt es Punkte fürs Punktekonto.")),el("button",{onclick:()=>{neu=()=>{};frage();setInterval(()=>{if(rest>0){rest--;document.getElementById("uhr").textContent=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");if(!rest)ende()}},1000)}},...t("Start"))))};
+  neu=()=>{app.innerHTML="";app.append(el("section",{},el("p",{},...t("8 Fragen, 5 Minuten. Ab 80 % gibt es 1 Punkt fürs Punktekonto.")),el("button",{onclick:()=>{neu=()=>{};frage();setInterval(()=>{if(rest>0){rest--;document.getElementById("uhr").textContent=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");if(!rest)ende()}},1000)}},...t("Start"))))};
 }
 sprachen();neu();
 </script><script src="tafel_zoom.js"></script></body></html>

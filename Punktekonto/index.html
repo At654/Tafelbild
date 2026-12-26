@@ -167,10 +167,10 @@ function balken(s){var pr=s.m?Math.min(100,Math.round(s.p/s.m*100)):0;return '<d
 function pktText(s){return '<span class="p">'+zahl(s.p)+(s.m!=null?' '+t('of')+' '+zahl(s.m):'')+'</span>';}
 
 function zeichne(){
-  var k=konto,alle=k.eintraege||[],g=summe(alle.filter(function(e){return e.kategorie!=='klausur';}));
+  var k=konto,alle=k.eintraege||[],gd=PKNote.deckeln(alle),g=summe(gd.filter(function(e){return e.kategorie!=='klausur';}));
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
-  var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
+  var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel,k.klasse);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
     var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren),k.klasse),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
     h+='<div class="karte"><h2>'+esc(t('g_h'))+' '+esc(lf)+'</h2><div class="gesamt"><span class="zahl">'+(b.voll&&b.note!=null?b.note:'–')+'</span><span class="von">'+esc(t('g_zp'))+': '+(b.voll&&b.punkte!=null?zahl(b.punkte):'–')+'</span></div>'+
@@ -180,7 +180,7 @@ function zeichne(){
   h+='<div class="karte">';
   if(!alle.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
   KATS.forEach(function(c){
-    var li=alle.filter(function(e){return e.kategorie===c;}),s=summe(li);
+    var li=alle.filter(function(e){return e.kategorie===c;}),s=summe(gd.filter(function(e){return e.kategorie===c;}));
     if(!li.length)return;
     h+='<details'+(li.length?'':' class="leerkat"')+'><summary><span class="kat"><b>'+esc(t('c_'+c))+'</b>'+pktText(s)+balken(s).replace('<div class="balken"','<div class="balken"')+'</span></summary>';
     if(!li.length)h+='<div class="leer">'+esc(t('none'))+'</div>';
