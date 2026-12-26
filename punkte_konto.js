@@ -7,7 +7,7 @@
    Die Lehrkraft schaltet am Anfang ein, ob gebucht werden darf (Knopf „🏅 Buchen: AUS“ unten links, PIN).
    Standard ist AUS. „AN“ gilt nur am selben Tag: Der QR-Code bzw. Link für die Klasse bekommt dann &pk=… angehängt.
 
-   Vorstunden-Blitz: über 67 % richtig = 1 Punkt im Bereich Selbsttest des wiederholten Moduls;
+   Vorstunden-Blitz: mindestens 80 % richtig = 1 Punkt im Bereich Selbsttest des wiederholten Moduls;
    Selbsttest und Blitz bringen zusammen höchstens 3 Punkte je Modul.
 
    Rechentrainer: 20 richtige Aufgaben = 1 Punkt, selbst buchbar (ohne Schalter).
@@ -67,7 +67,7 @@
   function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
-  function punkte(a){if(blitz)return a>0.67+1e-9?1:0;if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
+  function punkte(a){if(blitz)return a>=0.8-1e-9?1:0;if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
 
   /* ---------- Texte ---------- */
   var TX={
@@ -328,7 +328,7 @@
       o.querySelector('[data-ok]').onclick=ok;inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});inp.focus();
       return;
     }
-    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(blitz?'über 67 % richtig: 1 Punkt im Bereich Selbsttest (höchstens 3 je Modul)':gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
+    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(blitz?'mindestens 80 % richtig: 1 Punkt im Bereich Selbsttest (höchstens 3 je Modul)':gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
     if(live)h+='<p>Jetzt das Spiel starten. Die Klasse muss den <b>QR-Code scannen</b>, dann erscheint am Ende „Punkte buchen“.</p>';
     else h+='<p>Diesen QR-Code bzw. Link an die Klasse geben – nur damit kann gebucht werden:</p><canvas width="600" height="600"></canvas><p class="u"></p>';
     h+='<button type="button" data-aus class="grau">Buchen ausschalten</button><button type="button" data-zu>Weiter</button>';

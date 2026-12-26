@@ -5,10 +5,11 @@
   function punkte(a,max){var p=a>=0.92-1e-9?3:a>=0.80-1e-9?2:a>=0.67-1e-9?1:0;return Math.min(p,max);}
   function lies(){try{return localStorage.getItem('pkCode')||'';}catch(e){return '';}}
   function buche(el,titel,kat,r,n,max){
-    var p=punkte(n?r/n:0,max);el.innerHTML='';
+    var blitz=/Vorstunden-Blitz$/.test(titel),a=n?r/n:0;   /* Blitz: erst ab 80 % */
+    var p=blitz&&a<0.8-1e-9?0:punkte(a,max);el.innerHTML='';
     var box=document.createElement('div');box.style.cssText='background:#fff3b0;color:#13275a;border:2px solid #d9a400;border-radius:12px;padding:12px;margin-top:10px';el.appendChild(box);
     var t=document.createElement('b');box.appendChild(t);
-    if(!p){t.textContent='🏅 Punkte gibt es ab 67 % richtig. Versuche es noch einmal!';return;}
+    if(!p){t.textContent='🏅 Punkte gibt es ab '+(blitz?80:67)+' % richtig. Versuche es noch einmal!';return;}
     var m=document.createElement('p');box.appendChild(m);
     function senden(code){
       m.textContent='…';
