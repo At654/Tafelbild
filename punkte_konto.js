@@ -32,7 +32,7 @@
   var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'')||'index';
   if(datei==='index'){var teile=decodeURIComponent(location.pathname).split('/').filter(Boolean);if(/^index\.html?$/i.test(teile[teile.length-1]||''))teile.pop();datei=teile.slice(-1)[0]||'index';}
   /* ---------- lange Spiele ---------- */
-  var LANG_SPIELE=['LF1_Modul_1-12_-_Rettet_Kaje_7','LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag','LF2_Kranich-Rallye_Live-Spiel','LF2_QR-Rallye','LF2_Satzbaukasten','LF2_Stopp-Szene',
+  var LANG_SPIELE=['LF9_M_9_Der_Preis-Tresor','LF7_M_14_Nachtschicht_im_Zentrallager','LF1_Modul_1-12_-_Rettet_Kaje_7','LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag','LF2_Kranich-Rallye_Live-Spiel','LF2_QR-Rallye','LF2_Satzbaukasten','LF2_Stopp-Szene',
     'LF2_Stufe_fuer_Stufe_-_Phasen_des_Verkaufsgespraechs','LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse','LF3_Blitzkasse_Live','LF3_Modul_1-10_-_Festival-Kasse_Deichbeat','LF3_Kassen-Rallye_Bremerhaven',
     'LF4_Module_1-11_-_Das_Erdbeer-Imperium','LF4_Klingel-Alarm_Live-App','LF4_Nachtschicht_im_Kaufhaus_Hansa','LF5_-_Countdown_Hafenstrasse','LF6_-_Das_Phantom_der_Geeste',
     'LF7_Module_1-14_-_Das_Vermaechtnis_der_Weserforts','LF8_Abschlussspiel_-_Der_Inventur-Krimi','LF8_-_Projekt_Eiszeit','LF9_Modul_1-9_-_Sturm_ueber_dem_Hafenstore',

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Der Preis-Tresor</title>
@@ -102,6 +103,7 @@ function render(){locks();var s=ST[state.cur],i=state.cur;var h='<span class="ta
 function show(cls,txt){var m=$('msg');m.className='msg show '+cls;m.innerHTML=txt;}
 function check(){var s=ST[state.cur],v=parse($('ans').value);if(isNaN(v)){show('bad','Bitte eine Zahl eingeben.');return;}
   var tol=s.stellen>=4?0.00005:(s.stellen===0?0.001:0.0051);
+  window.PKK&&PKK.urteil('s'+state.cur,Math.abs(v-s.loes)<tol?1:0);
   if(Math.abs(v-s.loes)<tol){state.open[state.cur]=true;render();if(firstClosed()<0)setTimeout(function(){},0);return;}
   state.wrong++;var f=null;s.fallen.forEach(function(x){if(Math.abs(v-x[0])<(s.stellen>=4?0.00005:0.0051))f=x[1];});
   if(f){state.fallen.push('Schloss '+(state.cur+1)+': '+f);show('bad','Das Schloss klemmt. '+f);}else show('bad','Das Schloss bleibt zu. Prüfe deinen Rechenweg – oder hol dir einen Tipp.');}
@@ -110,12 +112,12 @@ function safe(){$('card').style.display='none';$('safe').classList.add('show');v
   var ins=$('dial').querySelectorAll('input');ins.forEach(function(x,j){x.oninput=function(){if(x.value&&j<5)ins[j+1].focus();};});ins[0].focus();
   $('openSafe').onclick=function(){var c='';ins.forEach(function(x){c+=x.value.trim();});var m=$('safeMsg');
     if(c===CODE){win();}else{m.className='msg show bad';m.textContent='Das Drehrad rastet nicht ein. Schaut auf die Ziffern über den Schlössern – in der richtigen Reihenfolge.';}};}
-function win(){state.done=true;clearInterval(tm);$('safe').classList.remove('show');$('win').classList.add('show');$('endTime').textContent=$('timer').textContent;
+function win(){state.done=true;window.PKK&&PKK.fertig(6);clearInterval(tm);$('safe').classList.remove('show');$('win').classList.add('show');$('endTime').textContent=$('timer').textContent;
   $('endTips').textContent=state.tips.reduce(function(a,b){return a+b;},0);$('endWrong').textContent=state.wrong;
   var fl=$('fallenListe');fl.innerHTML=state.fallen.length?'<li><b>Diese Fallen habt ihr erwischt – merkt sie euch für die Klausur:</b></li>'+state.fallen.map(function(x){return '<li>'+x+'</li>';}).join(''):'<li>Keine einzige Falle – stark!</li>';locks();}
 function tick(){var s=Math.floor((Date.now()-state.t0)/1000);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 var tm=setInterval(tick,1000);
-$('again').onclick=function(){state={cur:0,open:[false,false,false,false,false,false],tips:[0,0,0,0,0,0],wrong:0,t0:Date.now(),fallen:[],done:false};$('win').classList.remove('show');clearInterval(tm);tm=setInterval(tick,1000);render();};
+$('again').onclick=function(){window.PKK&&PKK.neu();state={cur:0,open:[false,false,false,false,false,false],tips:[0,0,0,0,0,0],wrong:0,t0:Date.now(),fallen:[],done:false};$('win').classList.remove('show');clearInterval(tm);tm=setInterval(tick,1000);render();};
 render();
 </script>
 

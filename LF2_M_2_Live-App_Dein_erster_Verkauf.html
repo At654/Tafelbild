@@ -1,4 +1,5 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ipad_touch.css">
+<!doctype html><html lang="de"><head>
+<script src="punkte_konto.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ipad_touch.css">
 </head><body>
 <title>Der erste Verkauf</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -322,8 +323,9 @@ function end(){
   <div class="self">${ord.map(i=>`<div class="it"><span>M${P[i].m} ${esc(nm(i))}</span><div dir="ltr">${["+","o","–"].map((l,v)=>`<button class="chip ${S.self[i]===v?"on":""}" data-i="${i}" data-v="${v}" aria-label="${esc(u("sich")[v])}">${l}</button>`).join("")}</div></div>`).join("")}</div>
   <div class="row"><span class="scene">${esc(u("shot"))}</span><button class="btn alt" id="again">${esc(u("again"))}</button></div>
   </div>`;
+  window.PKK&&PKK.zeige(stage.querySelector(".end"),pts(),MAX);
   stage.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.self[c.dataset.i]=+c.dataset.v;end()});
-  $("#again").onclick=()=>{S={i:0,picked:Array(P.length).fill(null),mood:50,profi:S.profi,notes:{},shown:{},self:{}};view()};
+  $("#again").onclick=()=>{if(window.PKK)PKK.neu();S={i:0,picked:Array(P.length).fill(null),mood:50,profi:S.profi,notes:{},shown:{},self:{}};view()};
 }
 window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{if(d&&d.picked){S=d;S.shown=S.shown||{}}view()};
