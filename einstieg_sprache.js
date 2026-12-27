@@ -7,6 +7,13 @@
   var NM={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',uk:'Українська',es:'Español',pt:'Português',ru:'Русский'};
   /* Bedientexte der Einstiege: [vi, ar, tr, uk, es, pt, ru] */
   var UI={
+"WiSo · M{n}":["WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}"],
+"{n} Minuten":["{n} phút","{n} دقيقة","{n} dakika","{n} хвилин","{n} minutos","{n} minutos","{n} минут"],
+"{n} Werktage":["{n} ngày làm việc","{n} يوم عمل","{n} iş günü","{n} робочих днів","{n} días laborables","{n} dias úteis","{n} рабочих дней"],
+"{n} Wochen":["{n} tuần","{n} أسابيع","{n} hafta","{n} тижнів","{n} semanas","{n} semanas","{n} недель"],
+"{n} Jahre":["{n} năm","{n} سنوات","{n} yıl","{n} років","{n} años","{n} anos","{n} лет"],
+"{n} Mitglieder":["{n} thành viên","{n} أعضاء","{n} üye","{n} членів","{n} miembros","{n} membros","{n} членов"],
+"{n} Ja-Stimmen":["{n} phiếu thuận","{n} صوت «نعم»","{n} evet oyu","{n} голосів «за»","{n} votos a favor","{n} votos «sim»","{n} голосов «за»"],
 "Team A":["Đội A","الفريق A","A takımı","Команда A","Equipo A","Equipa A","Команда A"],
 "einzelne Tüte":["gói lẻ","كيس مفرد","tek paket","одна пачка","bolsa suelta","pacote avulso","одна пачка"],
 "6er-Pack":["gói 6","عبوة 6","6'lı paket","набір 6 шт.","pack de 6","pack de 6","набор 6 шт."],
