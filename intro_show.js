@@ -2,7 +2,7 @@
    Daten je Seite: window.SHOW = {art, farbe, grund:[a,b], held:[Emoji je Szene], fx:[Effekt je Szene], musik:{bpm,grund,form,leiter}, T:{lang:[klein,titel,hinweis,start, Überschrift,Text, …]}} */
 (function(){
 const S=window.SHOW, $=id=>document.getElementById(id), root=document.documentElement;
-const NAMEN={de:'Deutsch',vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',ru:'Русский',pt:'Português'};
+const NAMEN={de:'Deutsch',vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',ru:'Русский',pt:'Português',uk:'Українська'};
 const N=S.held.length, DAUER=S.dauer||10;
 root.style.setProperty('--f',S.farbe);
 document.body.style.background=`linear-gradient(${S.grund[0]},${S.grund[1]})`;
