@@ -28,7 +28,7 @@ function lauf(){
 function setze(l){lang=l;try{localStorage.setItem('spr_overlay',l);}catch(e){}
  document.querySelectorAll('.spr-tr').forEach(function(x){x.remove();});lauf();}
 var st=document.createElement('style');
-st.textContent='.spr-tr{display:block;font-size:.85em;font-weight:500;line-height:1.3;color:#0f4c81;background:#eaf4ff;border-radius:6px;padding:1px 6px;margin:2px 0;text-transform:none;letter-spacing:0}#spr-wahl{position:fixed;left:8px;bottom:8px;z-index:2147483000;font:600 15px system-ui,sans-serif;padding:8px;border-radius:10px;border:2px solid #0f4c81;background:#fff;color:#0f4c81;max-width:46vw}@media print{#spr-wahl,.spr-tr{display:none}}';
+st.textContent='.spr-tr{display:block;font-size:.85em;font-weight:500;line-height:1.3;color:#0f4c81;background:#eaf4ff;border-radius:6px;padding:1px 6px;margin:2px 0;text-transform:none;letter-spacing:0;overflow-wrap:anywhere;max-width:100%}#spr-wahl{position:fixed;left:8px;bottom:8px;z-index:2147483000;font:600 15px system-ui,sans-serif;padding:8px;border-radius:10px;border:2px solid #0f4c81;background:#fff;color:#0f4c81;max-width:46vw}@media print{#spr-wahl,.spr-tr{display:none}}';
 document.head.appendChild(st);
 var sel=document.createElement('select');sel.id='spr-wahl';sel.setAttribute('aria-label','Sprache / Language');
 sel.innerHTML='<option value="">🌍 Deutsch</option>'+L.map(function(l){return '<option value="'+l+'">'+N[l]+'</option>';}).join('');
