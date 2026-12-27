@@ -131,6 +131,18 @@ uk:'Щоб додати значок на головний екран: нати�
 ru:'Чтобы добавить значок на главный экран: нажми «Поделиться», затем «На экран „Домой“».',
 tr:'Ana ekrana simge eklemek için: “Paylaş”a, sonra “Ana Ekrana Ekle”ye dokun.'
 };
+/* Zwischenstand beim Lerneinsatz: bisher von {m} · ganzes Lernfeld {g} · Erklärung */
+var BISHER={
+de:['bisher {p} von {m} Punkten','bisher {p} Punkte (ganzes Lernfeld: {g})','„Bisher“ zählt die Module bis zu deinem neuesten Eintrag.'],
+en:['{p} of {m} points so far','{p} points so far (whole learning field: {g})','“So far” counts the modules up to your latest one.'],
+ar:['حتى الآن {p} من {m} نقطة','حتى الآن {p} نقطة (المجال التعليمي كاملًا: {g})','«حتى الآن» تشمل الوحدات حتى أحدث وحدة سجّلت فيها.'],
+vi:['đến nay được {p} trên {m} điểm','đến nay được {p} điểm (cả lĩnh vực học tập: {g})','“Đến nay” tính các mô-đun cho đến mô-đun mới nhất của bạn.'],
+pt:['até agora {p} de {m} pontos','até agora {p} pontos (campo de aprendizagem completo: {g})','“Até agora” conta os módulos até ao teu módulo mais recente.'],
+es:['hasta ahora {p} de {m} puntos','hasta ahora {p} puntos (campo de aprendizaje completo: {g})','«Hasta ahora» cuenta los módulos hasta tu módulo más reciente.'],
+uk:['поки що {p} з {m} балів','поки що {p} балів (усе навчальне поле: {g})','«Поки що» враховує модулі до твого найновішого.'],
+ru:['пока {p} из {m} баллов','пока {p} баллов (всё учебное поле: {g})','«Пока» учитывает модули до твоего самого нового.'],
+tr:['şimdiye kadar {m} puandan {p}','şimdiye kadar {p} puan (tüm öğrenme alanı: {g})','“Şimdiye kadar”, en son modülüne kadar olan modülleri sayar.']
+};
 for(var nl in NEU)TX[nl]=TX[nl].concat(NEU[nl],[NEU2[nl]],NEU3[nl]);
 var $=function(i){return document.getElementById(i);};
 var lang='de',code='',konto=null;
@@ -173,8 +185,14 @@ function zeichne(){
   var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel,k.klasse);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
     var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren),k.klasse),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
+    /* solange Teile fehlen: Punkte statt Prozent vom ganzen Lernfeld */
+    var le=pp(b.leP),erkl='';
+    if(!b.voll&&b.leP!=null){
+      var bi=b.bisher,s=BISHER[lang][bi?0:1].replace('{p}',zahl(bi?bi.p:PKNote.r1(b.lep))).replace('{m}',bi?zahl(bi.max):'').replace('{g}',zahl(b.max));
+      le=s;if(bi)erkl='<p class="hinweis">'+esc(BISHER[lang][2])+'</p>';
+    }
     h+='<div class="karte"><h2>'+esc(t('g_h'))+' '+esc(lf)+'</h2><div class="gesamt"><span class="zahl">'+(b.voll&&b.note!=null?b.note:'–')+'</span><span class="von">'+esc(t('g_zp'))+': '+(b.voll&&b.punkte!=null?zahl(b.punkte):'–')+'</span></div>'+
-      '<div class="zeile"><span>'+esc(t('g_kl'))+' ('+b.gew.klausur+' %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' ('+b.gew.fg+' %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' ('+b.gew.le+' %)</span><span class="p">'+pp(b.leP)+'</span></div>'+
+      '<div class="zeile"><span>'+esc(t('g_kl'))+' ('+b.gew.klausur+' %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' ('+b.gew.fg+' %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' ('+b.gew.le+' %)</span><span class="p">'+esc(le)+'</span></div>'+erkl+
       (b.voll?'':'<p class="hinweis"><b>'+esc(t('g_vorl'))+'</b></p>')+'<p class="hinweis">'+esc(t('g_wie'))+'</p></div>';
   });
   h+='<div class="karte">';
