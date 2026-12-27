@@ -65,7 +65,7 @@ NSP.setup=function(host,c,cb){
   host.querySelector('#sn').onclick=function(e){var b=e.target.closest('button');if(!b)return;n=+b.dataset.n;draw();};
   host.querySelectorAll('[data-b]').forEach(function(s){s.onclick=function(e){var b=e.target.closest('button');if(!b)return;bots[+s.dataset.b]=+b.dataset.v;draw();};});
   host.querySelectorAll('[data-o]').forEach(function(s){s.onclick=function(e){var b=e.target.closest('button');if(!b)return;var o=(c.optionen||[]).filter(function(x){return x.id===s.dataset.o;})[0];
-    var wv=o.werte.filter(function(w){return String(w[0])===b.dataset.v;})[0][0];opts[o.id]=wv;draw();};});
+    var wv=o.werte.filter(function(w){return String(w[0])===b.dataset.v;})[0][0];opts[o.id]=wv;if(o.onwahl)o.onwahl(wv);draw();};});
   var rg=host.querySelector('#rg');if(rg)rg.onclick=function(){NSP.hilfe(c.titel,c.regeln);};
   host.querySelector('#go').onclick=function(){
    NSP.unlock();var pl=[];for(var k=0;k<n;k++)pl.push({id:k,name:((names[k]||'').trim()||((c.teams?'Team ':'Spieler ')+(k+1))),bot:!!(c.bots&&bots[k]),score:0,av:NSP.AV[k],col:NSP.COL[k]});
@@ -93,7 +93,11 @@ NSP.ende=function(host,pl,opt){opt=opt||{};var s=pl.slice().sort(function(a,b){r
  s.map(function(p,i){return '<div class="score"><div class="pl pc'+p.id+'" style="font-size:1.2rem"><span>'+med[i]+' '+p.av+' '+NSP.esc(p.name)+'</span><b>'+(opt.fmt?opt.fmt(p):p.score)+(opt.einheit||'')+'</b></div></div>';}).join('')+
  (opt.extra||'')+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ok" onclick="location.reload()">🔁 Nochmal spielen</button></div></div>';};
 /* Spielvorlage: Kopf */
-NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</h1><span class="tag">'+tag+'</span><button class="hbtn" id="hrg">📖 Regeln</button><button class="hbtn" onclick="location.reload()">↺ Neu</button></header>');};
+NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</h1><span class="tag">'+tag+'</span><button class="hbtn" id="hrg">📖 Regeln</button><button class="hbtn" onclick="location.reload()">↺ Neu</button></header>');
+ var f=decodeURIComponent(location.pathname.split('/').pop()).replace(/\.html$/,'');
+ if(NSP.MIT_WOERTERBUCH.indexOf(f)>=0){var b=BASIS;document.write('<script src="'+b+'tr/_gemein.js"><\/script><script src="'+b+'tr/'+encodeURIComponent(f)+'.js"><\/script><script src="'+b+'nsp_sprache.js"><\/script>');}};
+var BASIS=(document.currentScript&&document.currentScript.src||'').replace(/nsp\.js.*$/,'');
+NSP.MIT_WOERTERBUCH=['Lagerlauf'];
 })();
 
 /* Sprachhilfe: Übersetzung unter dem deutschen Text (vi, ar, tr, es, pt, ru) */
@@ -110,7 +114,9 @@ var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co',SB_KEY='sb_publishable_GVx
 NSP.lang='de';
 /* Sprache merken, sobald im Setup gewählt */
 var _setup=NSP.setup;
-NSP.setup=function(host,c,cb){NSP.teamModus=!!c.teams;return _setup(host,c,function(pl,o){NSP.lang=(o&&o.sprache)||'de';cb(pl,o);});};
+NSP.setup=function(host,c,cb){NSP.teamModus=!!c.teams;
+ if(window.NSPTR&&!(c.optionen||[]).some(function(o){return o.id==='sprache';})){c.optionen=[NSP.spr(['vi','ar','tr','uk','es','pt','ru'])].concat(c.optionen||[]);c.optionen[0].onwahl=NSP.uebersetzen;}
+ return _setup(host,c,function(pl,o){NSP.lang=(o&&o.sprache)||'de';cb(pl,o);});};
 
 /* ---------- Fehlerstatistik (Lehrer-Blick am Ende der Partie) ---------- */
 NSP._st={};
