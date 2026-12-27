@@ -1369,16 +1369,18 @@ module.exports = QRCode;
 return {QRCode:R("./index"),ECL:R("./QRErrorCorrectLevel")};})();
 
 </script>
+<script src="tr_seiten/x4_LF2_M_6_Fragen-Showdown.js"></script>
 <script>
 "use strict";
 /* ---------- Sprachen ---------- */
-const LI={tr:0,vi:1,ar:2};
-const LANGS=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"]];
+const LI={tr:0,vi:1,ar:2,uk:3,es:4,pt:5,ru:6};
+const X5=(a,i)=>!a?"":a[i]||((window.X4||{})[a[i-LI[lang]]]||[])[LI[lang]-3]||"";
+const LANGS=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"],["uk","Українська"],["es","Español"],["pt","Português"],["ru","Русский"]];
 let lang="de";
 try{const s=localStorage.getItem("fs_lang");if(s&&LANGS.some(l=>l[0]===s))lang=s;}catch(e){}
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 /* Übersetzung unter dem deutschen Text: arr = [tr, vi, ar] */
-function tl(arr){if(lang==="de"||!arr)return "";const s=arr[LI[lang]];if(!s)return "";return `<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`;}
+function tl(arr){if(lang==="de"||!arr)return "";const s=X5(arr,LI[lang]);if(!s)return "";return `<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`;}
 /* UI-Texte: [de, tr, vi, ar] */
 const U={
  sub:["Brettspiel zu Fragearten · LF 2 Modul 6 · KLA Bremerhaven","Soru türleri üzerine masa oyunu","Trò chơi bàn cờ về các loại câu hỏi","لعبة لوحية عن أنواع الأسئلة"],
@@ -1654,7 +1656,7 @@ function renderRules(){
 function renderNames(){
   if(modeOnline){renderOnlineSetup();return;}
   let h=`<div class="card center" style="max-width:760px">${modeToggle()}<h2>${D("wer")}</h2><p class="intro">${D("wieviele")}${tl(U.wieviele.slice(1))}</p><div class="cnt">`;
-  for(const n of [2,3,4])h+=`<button data-n="${n}" class="${S.count===n?"on":""}">${n} ${D("personen")}${lang!=="de"?`<span class="tl" style="color:inherit;opacity:.8" dir="auto">${n} ${U.personen[LI[lang]+1]}</span>`:""}</button>`;
+  for(const n of [2,3,4])h+=`<button data-n="${n}" class="${S.count===n?"on":""}">${n} ${D("personen")}${lang!=="de"?`<span class="tl" style="color:inherit;opacity:.8" dir="auto">${n} ${X5(U.personen,LI[lang]+1)}</span>`:""}</button>`;
   h+=`</div>`;
   for(let i=0;i<S.count;i++)h+=`<div class="nrow"><div class="dot" style="background:${COLORS[i]}">${i+1}</div><input id="nm${i}" maxlength="18" placeholder="${D("namevon")} ${i+1}" value="${esc(S.names[i])}" autocomplete="off"></div>`;
   h+=`<button class="big" id="startBtn">${T("start")}</button><p class="hint" id="nhint"></p></div>`;
@@ -1698,7 +1700,7 @@ function dieHTML(n,rolling){let h=`<div class="die ${rolling?"roll":""}" id="die
 
 function renderPanel(){
   const p=S.players[S.cur];
-  let h=`<div class="panel${canAct()?"":" ro"}">${roBanner()}<div class="who"><div class="dot" style="background:${p.color};width:42px;height:42px;font-size:18px">${S.cur+1}</div><div><small>${D("amzug")}</small>${lang!=="de"?`<small style="letter-spacing:0;text-transform:none"> · ${U.amzug[LI[lang]+1]}</small>`:""}<span class="nm">${esc(p.name)}</span></div></div>`;
+  let h=`<div class="panel${canAct()?"":" ro"}">${roBanner()}<div class="who"><div class="dot" style="background:${p.color};width:42px;height:42px;font-size:18px">${S.cur+1}</div><div><small>${D("amzug")}</small>${lang!=="de"?`<small style="letter-spacing:0;text-transform:none"> · ${X5(U.amzug,LI[lang]+1)}</small>`:""}<span class="nm">${esc(p.name)}</span></div></div>`;
   if(S.phase==="roll"){
     h+=`<p style="margin:4px 0 8px">${D("wuerfle")}${tl(U.wuerfle.slice(1))}</p><div class="drow">${dieHTML(S.roll)}<button class="btn" id="rollBtn">${D("wuerfeln")}</button></div>`;
   } else if(S.phase==="card"||S.phase==="result"){
@@ -1874,7 +1876,7 @@ const idKey="fs_id"+(params.get("t")||"");
 let myId=store(idKey);if(!myId){myId="p"+rnd(9);store(idKey,myId);}
 const canAct=()=>!ON||(!!S.players[S.cur]&&S.players[S.cur].id===myId);
 const seated=()=>ON&&S.players.some(p=>p.id===myId);
-function tli(a){return lang==="de"||!a||!a[LI[lang]+1]?"":`<span class="tl" style="color:inherit;opacity:.85" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(a[LI[lang]+1])}</span>`;}
+function tli(a){return lang==="de"||!a||!X5(a,LI[lang]+1)?"":`<span class="tl" style="color:inherit;opacity:.85" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(X5(a,LI[lang]+1))}</span>`;}
 function msgHTML(){
   if(S.msgk==="p")return U.p_msg[0]+tl(U.p_msg.slice(1));
   if(S.msgk==="g")return U.g_msg[0]+tl(U.g_msg.slice(1))+`<div class="hint">${U.g_why[0]}${tl(U.g_why.slice(1))}</div>`;
