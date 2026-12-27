@@ -7,6 +7,8 @@
   var NM={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',uk:'Українська',es:'Español',pt:'Português',ru:'Русский'};
   /* Bedientexte der Einstiege: [vi, ar, tr, uk, es, pt, ru] */
   var UI={
+"Team Flasche 1":["Đội chai 1","فريق الزجاجة 1","1. şişe takımı","Команда «Пляшка 1»","Equipo botella 1","Equipa garrafa 1","Команда «Бутылка 1»"],
+"Team Flasche 2":["Đội chai 2","فريق الزجاجة 2","2. şişe takımı","Команда «Пляшка 2»","Equipo botella 2","Equipa garrafa 2","Команда «Бутылка 2»"],
 "Team Nord":["Đội Bắc","فريق الشمال","Kuzey takımı","Команда «Північ»","Equipo Norte","Equipa Norte","Команда «Север»"],
 "Stichtag":["Ngày chốt","تاريخ الجرد","Sayım günü","Дата","Fecha","Data","Дата"],
 "Bestand Saugroboter SR01":["Tồn robot hút bụi SR01","مخزون المكنسة الروبوتية SR01","SR01 robot süpürge stoku","Запас роботів-пилососів SR01","Stock robot aspirador SR01","Stock robô aspirador SR01","Запас роботов-пылесосов SR01"],
