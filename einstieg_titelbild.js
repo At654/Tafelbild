@@ -1409,28 +1409,36 @@
 "vi": "Tại sao có cửa hàng thơm mùi cà phê, dù họ không hề bán cà phê?",
 "uk": "Чому в деяких магазинах пахне кавою, хоча вони її взагалі не продають?",
 "es": "¿Por qué algunas tiendas huelen a café aunque no venden café?",
-"pt": "Porque é que algumas lojas cheiram a café, mesmo sem venderem café?"
+"pt": "Porque é que algumas lojas cheiram a café, mesmo sem venderem café?",
+"tr": "Bazı mağazalar hiç kahve satmadığı hâlde neden kahve kokuyor?",
+"ru": "Почему в некоторых магазинах пахнет кофе, хотя кофе там вообще не продают?"
 },
 "LF4_M_2": {
 "ar": "الموسيقى، الضوء، الرائحة – من يساعد أيضًا في البيع داخل المتجر؟",
 "vi": "Âm nhạc, ánh sáng, mùi hương – ai cũng đang „bán hàng“ trong cửa hàng?",
 "uk": "Музика, світло, запах – хто ще продає в магазині?",
 "es": "Música, luz, aroma – ¿quién más vende en la tienda?",
-"pt": "Música, luz, cheiro – quem mais está a vender na loja?"
+"pt": "Música, luz, cheiro – quem mais está a vender na loja?",
+"tr": "Müzik, ışık, koku – mağazada aslında kim satışa yardım ediyor?",
+"ru": "Музыка, свет, запах – кто ещё на самом деле продаёт в магазине?"
 },
 "LF4_M_3": {
 "ar": "عند أي واجهة عرض تتوقف – ولماذا؟",
 "vi": "Bạn dừng lại trước tủ kính trưng bày nào – và tại sao?",
 "uk": "Біля якої вітрини ти зупиняєшся – і чому?",
 "es": "¿Delante de qué escaparate te paras – y por qué?",
-"pt": "Em que montra paras – e porquê?"
+"pt": "Em que montra paras – e porquê?",
+"tr": "Hangi vitrinin önünde durursun – neden?",
+"ru": "У какой витрины вы останавливаетесь – и почему?"
 },
 "LF4_M_4": {
 "ar": "لا يوجد بائع قريب – كيف تبيع البضاعة نفسها رغم ذلك؟",
 "vi": "Không có người bán ở gần – làm sao hàng hóa vẫn tự bán được?",
 "uk": "Поруч жодного продавця – як товар усе одно продає себе сам?",
 "es": "No hay ningún vendedor cerca – ¿cómo se vende la mercancía sola?",
-"pt": "Não há nenhum vendedor por perto – como é que a mercadoria se vende sozinha?"
+"pt": "Não há nenhum vendedor por perto – como é que a mercadoria se vende sozinha?",
+"tr": "Ortalıkta satıcı yok – mal kendini yine de nasıl satıyor?",
+"ru": "Вокруг ни одного продавца – как товар всё равно продаёт себя сам?"
 },
 "LF4_M_5": {
 "ar": "لماذا تجد الحليب في السوبرماركت دائمًا تقريبًا في الخلف؟",
