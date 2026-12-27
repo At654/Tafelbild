@@ -7,6 +7,14 @@
   var NM={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',uk:'Українська',es:'Español',pt:'Português',ru:'Русский'};
   /* Bedientexte der Einstiege: [vi, ar, tr, uk, es, pt, ru] */
   var UI={
+"Grafiken · M{n}":["Biểu đồ · M{n}","الرسوم · M{n}","Grafikler · M{n}","Графіки · M{n}","Gráficos · M{n}","Gráficos · M{n}","Графики · M{n}"],
+"Nur 10 Sekunden sichtbar":["Chỉ hiện 10 giây","يظهر 10 ثوانٍ فقط","Yalnız 10 saniye görünür","Видно лише 10 секунд","Visible solo 10 segundos","Visível só 10 segundos","Видно только 10 секунд"],
+"gut hinschauen!":["nhìn kỹ!","انظر جيدًا!","iyi bak!","дивись уважно!","¡mira bien!","olha bem!","смотрите внимательно!"],
+"Nur 10 Sekunden sichtbar – gut hinschauen!":["Chỉ hiện 10 giây – nhìn kỹ!","يظهر 10 ثوانٍ فقط – انظر جيدًا!","Yalnız 10 saniye görünür – iyi bak!","Видно лише 10 секунд – дивись уважно!","Visible solo 10 segundos: ¡mira bien!","Visível só 10 segundos – olha bem!","Видно только 10 секунд – смотрите внимательно!"],
+"{n} Kunden":["{n} khách","{n} زبون","{n} müşteri","{n} клієнтів","{n} clientes","{n} clientes","{n} покупателей"],
+"Team Bus":["Đội Xe buýt","فريق الحافلة","Otobüs takımı","Команда «Автобус»","Equipo bus","Equipa autocarro","Команда «Автобус»"],
+"Team Umsatz":["Đội Doanh thu","فريق المبيعات","Ciro takımı","Команда «Оборот»","Equipo ventas","Equipa vendas","Команда «Оборот»"],
+"Team je Kunde":["Đội Theo khách","فريق لكل زبون","Müşteri başı takımı","Команда «На клієнта»","Equipo por cliente","Equipa por cliente","Команда «На покупателя»"],
 "WiSo · M{n}":["WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}","WiSo · M{n}"],
 "{n} Minuten":["{n} phút","{n} دقيقة","{n} dakika","{n} хвилин","{n} minutos","{n} minutos","{n} минут"],
 "{n} Werktage":["{n} ngày làm việc","{n} يوم عمل","{n} iş günü","{n} робочих днів","{n} días laborables","{n} dias úteis","{n} рабочих дней"],
