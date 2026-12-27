@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gedächtnis-Detektiv</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#1d2433;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem}h2{font-size:1.3rem}
+.box{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+button{font:inherit;font-weight:600;min-height:48px;padding:8px 20px;border:0;border-radius:10px;background:#2f5bd3;color:#fff;cursor:pointer;margin:6px 6px 0 0;touch-action:manipulation}
+button.alt{background:#e3e8f5;color:#1d2433}
+button.on{background:#1f8a4c;color:#fff}button.off{background:#b23b3b;color:#fff}
+.timer{font-size:1.4rem;font-weight:700;text-align:center}
+svg{width:100%;height:auto;display:block;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:12px 0}
+.grid div,.grid input{width:64px;height:64px;font:700 1.8rem monospace;text-align:center;border:2px solid #9aa7c7;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.grid input.ok{background:#d5f2df}.grid input.no{background:#f8d7d7}
+.blank{background:#c9c9c9;border-radius:10px;height:360px}
+canvas{display:block;margin:0 auto;width:min(100%,400px);height:auto;background:#fff}
+.q{border-top:1px solid #e3e8f5;padding:10px 0}
+small{color:#5a6580}
+</style></head><body><main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const R={};let T=null;
+const rnd=n=>Math.floor(Math.random()*n);
+function show(h){clearInterval(T);app.innerHTML=h;scrollTo(0,0)}
+function btn(label,fn,cls){const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=fn;app.lastElementChild.appendChild(b);return b}
+function countdown(sec,done){const el=document.getElementById('t');let s=sec;el.textContent=s+' s';T=setInterval(()=>{s--;el.textContent=s+' s';if(s<=0){clearInterval(T);done()}},1000)}
+
+function start(){
+show(`<h1>🕵️ Gedächtnis-Detektiv</h1>
+<div class="box"><h2>Für die erwachsene Person</h2>
+<p>3 Aufgaben, etwa 15 Minuten. Ruhiger Raum, keine Zuschauer, kein Zeitdruck beim Antworten.</p>
+<p>Sag dem Kind: <b>„Das ist ein Spiel. Niemand kann alles. Sag einfach, was du weißt.“</b></p>
+<p><small>Nicht helfen, keine Fotos vom Bildschirm. Wo Lösungen stehen, darf das Kind nicht mitlesen. Das ist eine Beobachtungshilfe, kein psychologischer Test.</small></p></div><div class="box"></div>`);
+btn('Los geht’s',intro1)}
+
+/* 1 Bild */
+function scene(){let s='<svg viewBox="0 0 700 440" role="img" aria-label="Wimmelbild"><rect width="700" height="440" fill="#bfe3f7"/><rect y="320" width="700" height="120" fill="#8fca6b"/><rect y="385" width="700" height="55" fill="#777"/>';
+s+='<circle cx="640" cy="55" r="32" fill="#ffd23f"/><path d="M270 45q12-14 24 0q12-14 24 0M350 75q12-14 24 0q12-14 24 0M430 40q12-14 24 0q12-14 24 0" fill="none" stroke="#333" stroke-width="3"/>';
+s+='<rect x="40" y="150" width="230" height="180" fill="#f1c27d"/><path d="M25 150L155 60L285 150Z" fill="#b23b3b"/><rect x="215" y="75" width="25" height="50" fill="#555"/>';
+[[60,170],[130,170],[200,170],[60,240],[200,240]].forEach((p,i)=>s+=`<rect x="${p[0]}" y="${p[1]}" width="50" height="45" fill="${i==2?'#ffe27a':'#fff'}" stroke="#444" stroke-width="3"/>`);
+s+='<rect x="128" y="245" width="55" height="85" fill="#2f5bd3"/><rect x="70" y="124" width="170" height="24" fill="#fff"/><text x="155" y="142" font-size="17" font-weight="700" text-anchor="middle">BÄCKEREI MÖWE</text>';
+s+='<circle cx="335" cy="130" r="36" fill="#fff" stroke="#333" stroke-width="4"/><path d="M335 130L335 104M335 130L361 130" stroke="#333" stroke-width="5"/><rect x="330" y="166" width="10" height="160" fill="#555"/>';
+[['#d33',405,135],['#2a9d4b',445,105],['#8e44ad',485,140]].forEach(b=>s+=`<path d="M${b[1]} ${b[2]+28}L445 250" stroke="#444" fill="none"/><ellipse cx="${b[1]}" cy="${b[2]}" rx="22" ry="28" fill="${b[0]}"/>`);
+s+='<circle cx="445" cy="235" r="18" fill="#f2c19b"/><rect x="425" y="253" width="40" height="55" fill="#ff8c1a"/><path d="M433 308v25M457 308v25" stroke="#234" stroke-width="9"/>';
+s+='<ellipse cx="300" cy="350" rx="30" ry="17" fill="#222"/><circle cx="328" cy="334" r="14" fill="#222"/><path d="M318 325l2-16 10 11M330 320l11-11 1 16" fill="#222"/><path d="M272 350q-30-5-18-35" stroke="#222" stroke-width="7" fill="none"/>';
+for(let i=0;i<7;i++){const x=40+i*32;s+=`<path d="M${x} 372v-18" stroke="#2a6b2a" stroke-width="3"/><circle cx="${x}" cy="352" r="8" fill="${i==4?'#ffe600':'#e7417a'}"/>`}
+s+='<rect x="500" y="290" width="180" height="90" rx="12" fill="#e8c400"/>';for(let i=0;i<4;i++)s+=`<rect x="${512+i*40}" y="300" width="30" height="30" fill="#dff3ff"/>`;
+s+='<text x="590" y="356" font-size="22" font-weight="700" text-anchor="middle">LINIE 58</text><circle cx="535" cy="382" r="17" fill="#222"/><circle cx="645" cy="382" r="17" fill="#222"/>';
+return s+'</svg>'}
+const FRAGEN=[['Was steht auf dem Schild am Haus?','Bäckerei Möwe'],['Wie viele Fenster hat das Haus?','5'],['Welches Fenster ist gelb?','oben rechts'],['Welche Farbe hat die Tür?','blau'],['Wie spät ist es auf der Uhr?','3 Uhr'],['Wie viele Vögel fliegen?','3'],['Welche Farben haben die Luftballons (von links)?','rot, grün, lila'],['Welche Farbe hat das T-Shirt?','orange'],['Wie viele Blumen sind es?','7'],['Die wievielte Blume von links ist gelb?','die fünfte'],['Welche Nummer hat der Bus?','58'],['Wie viele Fenster hat der Bus?','4']];
+function intro1(){show(`<h2>Aufgabe 1: Das Bild</h2><div class="box"><p>Schau dir das Bild <b>30 Sekunden</b> genau an. Danach ist es weg.</p></div><div class="box"></div>`);
+btn('Bild zeigen',()=>{show(`<div class="timer" id="t"></div>${scene()}`);countdown(30,blank)})}
+function blank(){show(`<div class="box"><p><b>Schau weiter auf die graue Fläche.</b> Siehst du noch etwas? Erzähl!</p></div><div class="blank"></div>
+<div class="box"><p><small>Für dich, nicht vorlesen: Wandern die Augen an die passenden Stellen? Sagt das Kind „Ich sehe …“ (nicht „Da war …“)?</small></p></div>`);
+btn('Ja, wirkt so',()=>{R.see=true;quiz()},'alt');btn('Nein / unklar',()=>{R.see=false;quiz()},'alt')}
+function quiz(){const a=Array(FRAGEN.length).fill(null);
+show(`<h2>Fragen zum Bild</h2><div class="box">${FRAGEN.map((f,i)=>`<div class="q"><b>${i+1}. ${f[0]}</b><br><small>Lösung: ${f[1]}</small><br><button class="alt" data-i="${i}" data-v="1">✓ richtig</button><button class="alt" data-i="${i}" data-v="0">✗ falsch</button></div>`).join('')}</div><div class="box"></div>`);
+app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a[b.dataset.i]=+b.dataset.v;const p=b.parentNode.querySelectorAll('button');p.forEach(x=>x.className='alt');b.className=+b.dataset.v?'on':'off'});
+btn('Weiter',()=>{const offen=a.indexOf(null);if(offen>=0){alert('Bitte noch Frage '+(offen+1)+' bewerten.');return}R.bild=a.reduce((x,y)=>x+y,0);intro2()})}
+
+/* 2 Raster */
+let G=[];
+function intro2(){const z='BDFGHKLMNPRSTXZ23456789'.split('');G=Array.from({length:16},()=>z.splice(rnd(z.length),1)[0]);
+show(`<h2>Aufgabe 2: Das Zeichen-Feld</h2><div class="box"><p>Du siehst 16 Zeichen, <b>30 Sekunden</b> lang. Merke dir, <b>wo</b> jedes steht.</p></div><div class="box"></div>`);
+btn('Feld zeigen',()=>{show(`<div class="timer" id="t"></div><div class="grid">${G.map(c=>`<div>${c}</div>`).join('')}</div>`);countdown(30,back)})}
+function back(){show(`<h2>Jetzt rückwärts!</h2><div class="box"><p><b>Dreh den Bildschirm zu dir.</b> Das Kind soll:</p><p>Lies die <b>dritte Spalte von unten nach oben</b> vor.</p><p><small>Richtig: ${[14,10,6,2].map(i=>G[i]).join(' – ')}. Wer das Feld wirklich „sieht“, kann das fast so schnell wie vorwärts.</small></p></div><div class="box"></div>`);
+[0,1,2,3,4].forEach(n=>btn(n+' richtig',()=>{R.rueck=n;fill()},'alt'))}
+function fill(){show(`<h2>Fülle das Feld aus</h2><div class="box"><div class="grid">${G.map((_,i)=>`<input maxlength="1" autocomplete="off" aria-label="Feld ${i+1}">`).join('')}</div></div><div class="box"></div>`);
+const inp=[...app.querySelectorAll('input')];
+inp.forEach((e,i)=>e.oninput=()=>{if(e.value&&inp[i+1])inp[i+1].focus()});
+const b=btn('Prüfen',()=>{R.feld=0;inp.forEach((e,i)=>{const ok=e.value.toUpperCase()===G[i];R.feld+=ok;e.className=ok?'ok':'no';e.readOnly=true});b.remove();app.lastElementChild.append(R.feld+' von 16 richtig. ');btn('Weiter',intro3)})}
+
+/* 3 Punktmuster */
+const F={'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'7':['11111','00001','00010','00100','01000','01000','01000'],'H':['10001','10001','10001','11111','10001','10001','10001'],'L':['10000','10000','10000','10000','10000','10000','11111'],'T':['11111','00100','00100','00100','00100','00100','00100']};
+let P;
+function muster(){const k=Object.keys(F),z=k[rnd(k.length)],A=[],B=[];
+for(let y=0;y<18;y++)for(let x=0;x<14;x++){const gx=Math.floor((x-2)/2),gy=Math.floor((y-2)/2),innen=x>=2&&y>=2&&gx<5&&gy<7&&F[z][gy][gx]==='1';const a=Math.random()<.5;A.push(a);B.push(innen?!a:a)}
+return{z,A,B}}
+function draw(d){const c=app.querySelector('canvas'),g=c.getContext('2d');g.fillStyle='#000';d.forEach((v,i)=>{if(v)g.fillRect(i%14*20+1,Math.floor(i/14)*20+1,18,18)})}
+const CV='<canvas width="280" height="360"></canvas>';
+function intro3(){P=muster();R.versuche=R.versuche||[];
+show(`<h2>Aufgabe 3: Das Geheimzeichen (Runde ${R.versuche.length+1} von 3)</h2><div class="box"><p>Zwei Punktebilder. Legt man sie übereinander, erscheint eine <b>Zahl oder ein Buchstabe</b>. Merke dir Bild 1 (30 s) und „lege“ es im Kopf auf Bild 2.</p></div><div class="box"></div>`);
+btn('Bild 1 zeigen',()=>{show(`<div class="timer" id="t"></div>${CV}`);draw(P.A);countdown(30,()=>{show('<div class="blank"></div>');setTimeout(bild2,3000)})})}
+function bild2(){show(`<p><b>Bild 2:</b> Lege Bild 1 im Kopf darüber. Was siehst du?</p>${CV}<div class="box"><p>Erst antworten, dann auf den Knopf tippen.</p></div>`);draw(P.B);
+btn('Lösung zeigen',()=>{app.lastElementChild.innerHTML=`<p>Richtig ist: <b>${P.z}</b></p>`;
+[['✓ richtig',1,'on'],['✗ falsch / nichts gesehen',0,'off']].forEach(o=>btn(o[0],()=>{R.versuche.push(o[1]);R.versuche.length<3?intro3():ergebnis()},o[2]))})}
+
+function ergebnis(){const p=R.versuche.reduce((a,b)=>a+b,0);
+const text=p>=2?'<b>Sehr ungewöhnlich.</b> Bitte an einem anderen Tag wiederholen. Klappt es wieder, lohnt sich ein Termin bei der Schulpsychologie.':(R.bild>=10||R.feld>=12)?'<b>Sehr gutes Bild-Gedächtnis.</b> Das ist eine echte Stärke, spricht aber nicht für ein „fotografisches“ Gedächtnis.':'<b>Heute kein Hinweis auf ein fotografisches Gedächtnis.</b> Das Kind kann trotzdem in anderen Bereichen ein starkes Gedächtnis haben (z. B. Gehörtes, Geschichten, Interessen).';
+show(`<h2>Ergebnis</h2><div class="box"><p>Bild: <b>${R.bild} von 12</b><br>Nachbild beschrieben: <b>${R.see?'ja':'nein / unklar'}</b><br>Feld: <b>${R.feld} von 16</b>, rückwärts <b>${R.rueck} von 4</b><br>Geheimzeichen: <b>${p} von 3</b></p><p>${text}</p>
+<p><small>Die Grenzen sind grobe Orientierung, keine geprüften Altersnormen.</small></p></div><div class="box"></div>`);
+btn('Drucken / als PDF',()=>print());btn('Neu starten',()=>{for(const k in R)delete R[k];start()},'alt')}
+start();
+</script></body></html>
