@@ -32,10 +32,21 @@ function countdown(sec,done){const el=document.getElementById('t');let s=sec;el.
 function start(){
 show(`<h1>🕵️ Gedächtnis-Detektiv</h1>
 <div class="box"><h2>Für die erwachsene Person</h2>
-<p>3 Aufgaben, etwa 15 Minuten. Ruhiger Raum, keine Zuschauer, kein Zeitdruck beim Antworten.</p>
+<p>4 Aufgaben, etwa 15–20 Minuten. Ruhiger Raum, keine Zuschauer, kein Zeitdruck beim Antworten.</p>
 <p>Sag dem Kind: <b>„Das ist ein Spiel. Niemand kann alles. Sag einfach, was du weißt.“</b></p>
 <p><small>Nicht helfen, keine Fotos vom Bildschirm. Wo Lösungen stehen, darf das Kind nicht mitlesen. Das ist eine Beobachtungshilfe, kein psychologischer Test.</small></p></div><div class="box"></div>`);
-btn('Los geht’s',intro1)}
+btn('Los geht’s',planIntro)}
+
+/* 0 Tagesplan: zeigen am Anfang, abfragen am Ende */
+const PLAN=['Gieße den Kaktus','Zähle die blauen Socken','Male einen Fisch','Hole zwei Löffel','Ruf Oma an','Putze deine Brille','Suche einen roten Stift','Füttere den Teddy'];
+function planIntro(){show(`<h2>Aufgabe 1: Der Tagesplan</h2><div class="box"><p>Gleich siehst du einen Plan. Schau ihn dir kurz an.</p><p><small>Für dich: Nicht ankündigen, dass du später danach fragst.</small></p></div><div class="box"></div>`);
+btn('Plan zeigen',()=>{show(`<div class="timer" id="t"></div><div class="box"><h2>Plan für heute</h2><ol style="font-size:1.4rem">${PLAN.map(x=>`<li>${x}</li>`).join('')}</ol></div>`);countdown(15,intro1)})}
+function planFrage(){const g=new Set();
+show(`<h2>Zum Schluss: Was stand auf dem Plan?</h2><div class="box"><p>Frag ganz nebenbei: <b>„Was stand da noch mal auf dem Plan?“</b></p><p><small>Dreh den Bildschirm zu dir. Tippe alles an, was genannt wird (sinngemäß zählt).</small></p>${PLAN.map((x,i)=>`<button class="alt" data-p="${i}">${i+1}. ${x}</button>`).join('')}</div><div class="box"></div>`);
+app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=b.dataset.p;g.has(i)?g.delete(i):g.add(i);b.className=g.has(i)?'on':'alt'});
+btn('Weiter',()=>{R.plan=g.size;show(`<h2>Noch zwei Fragen</h2><div class="box"><p>War die <b>Reihenfolge</b> richtig und der <b>Wortlaut</b> fast genau?</p></div><div class="box"></div>`);
+['ja','teilweise','nein'].forEach(w=>btn(w,()=>{R.wort=w;show(`<h2>Letzte Frage</h2><div class="box"><p>Frag: <b>„Was stand an vierter Stelle?“</b></p><p><small>Richtig: ${PLAN[3]}</small></p></div><div class="box"></div>`);
+btn('✓ richtig',()=>{R.vier='ja';ergebnis()},'on');btn('✗ falsch',()=>{R.vier='nein';ergebnis()},'off')},'alt'))})}
 
 /* 1 Bild */
 function scene(){let s='<svg viewBox="0 0 700 440" role="img" aria-label="Wimmelbild"><rect width="700" height="440" fill="#bfe3f7"/><rect y="320" width="700" height="120" fill="#8fca6b"/><rect y="385" width="700" height="55" fill="#777"/>';
@@ -52,7 +63,7 @@ s+='<rect x="500" y="290" width="180" height="90" rx="12" fill="#e8c400"/>';for(
 s+='<text x="590" y="356" font-size="22" font-weight="700" text-anchor="middle">LINIE 58</text><circle cx="535" cy="382" r="17" fill="#222"/><circle cx="645" cy="382" r="17" fill="#222"/>';
 return s+'</svg>'}
 const FRAGEN=[['Was steht auf dem Schild am Haus?','Bäckerei Möwe'],['Wie viele Fenster hat das Haus?','5'],['Welches Fenster ist gelb?','oben rechts'],['Welche Farbe hat die Tür?','blau'],['Wie spät ist es auf der Uhr?','3 Uhr'],['Wie viele Vögel fliegen?','3'],['Welche Farben haben die Luftballons (von links)?','rot, grün, lila'],['Welche Farbe hat das T-Shirt?','orange'],['Wie viele Blumen sind es?','7'],['Die wievielte Blume von links ist gelb?','die fünfte'],['Welche Nummer hat der Bus?','58'],['Wie viele Fenster hat der Bus?','4']];
-function intro1(){show(`<h2>Aufgabe 1: Das Bild</h2><div class="box"><p>Schau dir das Bild <b>30 Sekunden</b> genau an. Danach ist es weg.</p></div><div class="box"></div>`);
+function intro1(){show(`<h2>Aufgabe 2: Das Bild</h2><div class="box"><p>Schau dir das Bild <b>30 Sekunden</b> genau an. Danach ist es weg.</p></div><div class="box"></div>`);
 btn('Bild zeigen',()=>{show(`<div class="timer" id="t"></div>${scene()}`);countdown(30,blank)})}
 function blank(){show(`<div class="box"><p><b>Schau weiter auf die graue Fläche.</b> Siehst du noch etwas? Erzähl!</p></div><div class="blank"></div>
 <div class="box"><p><small>Für dich, nicht vorlesen: Wandern die Augen an die passenden Stellen? Sagt das Kind „Ich sehe …“ (nicht „Da war …“)?</small></p></div>`);
@@ -65,7 +76,7 @@ btn('Weiter',()=>{const offen=a.indexOf(null);if(offen>=0){alert('Bitte noch Fra
 /* 2 Raster */
 let G=[];
 function intro2(){const z='BDFGHKLMNPRSTXZ23456789'.split('');G=Array.from({length:16},()=>z.splice(rnd(z.length),1)[0]);
-show(`<h2>Aufgabe 2: Das Zeichen-Feld</h2><div class="box"><p>Du siehst 16 Zeichen, <b>30 Sekunden</b> lang. Merke dir, <b>wo</b> jedes steht.</p></div><div class="box"></div>`);
+show(`<h2>Aufgabe 3: Das Zeichen-Feld</h2><div class="box"><p>Du siehst 16 Zeichen, <b>30 Sekunden</b> lang. Merke dir, <b>wo</b> jedes steht.</p></div><div class="box"></div>`);
 btn('Feld zeigen',()=>{show(`<div class="timer" id="t"></div><div class="grid">${G.map(c=>`<div>${c}</div>`).join('')}</div>`);countdown(30,back)})}
 function back(){show(`<h2>Jetzt rückwärts!</h2><div class="box"><p><b>Dreh den Bildschirm zu dir.</b> Das Kind soll:</p><p>Lies die <b>dritte Spalte von unten nach oben</b> vor.</p><p><small>Richtig: ${[14,10,6,2].map(i=>G[i]).join(' – ')}. Wer das Feld wirklich „sieht“, kann das fast so schnell wie vorwärts.</small></p></div><div class="box"></div>`);
 [0,1,2,3,4].forEach(n=>btn(n+' richtig',()=>{R.rueck=n;fill()},'alt'))}
@@ -83,15 +94,15 @@ return{z,A,B}}
 function draw(d){const c=app.querySelector('canvas'),g=c.getContext('2d');g.fillStyle='#000';d.forEach((v,i)=>{if(v)g.fillRect(i%14*20+1,Math.floor(i/14)*20+1,18,18)})}
 const CV='<canvas width="280" height="360"></canvas>';
 function intro3(){P=muster();R.versuche=R.versuche||[];
-show(`<h2>Aufgabe 3: Das Geheimzeichen (Runde ${R.versuche.length+1} von 3)</h2><div class="box"><p>Zwei Punktebilder. Legt man sie übereinander, erscheint eine <b>Zahl oder ein Buchstabe</b>. Merke dir Bild 1 (30 s) und „lege“ es im Kopf auf Bild 2.</p></div><div class="box"></div>`);
+show(`<h2>Aufgabe 4: Das Geheimzeichen (Runde ${R.versuche.length+1} von 3)</h2><div class="box"><p>Zwei Punktebilder. Legt man sie übereinander, erscheint eine <b>Zahl oder ein Buchstabe</b>. Merke dir Bild 1 (30 s) und „lege“ es im Kopf auf Bild 2.</p></div><div class="box"></div>`);
 btn('Bild 1 zeigen',()=>{show(`<div class="timer" id="t"></div>${CV}`);draw(P.A);countdown(30,()=>{show('<div class="blank"></div>');setTimeout(bild2,3000)})})}
 function bild2(){show(`<p><b>Bild 2:</b> Lege Bild 1 im Kopf darüber. Was siehst du?</p>${CV}<div class="box"><p>Erst antworten, dann auf den Knopf tippen.</p></div>`);draw(P.B);
 btn('Lösung zeigen',()=>{app.lastElementChild.innerHTML=`<p>Richtig ist: <b>${P.z}</b></p>`;
-[['✓ richtig',1,'on'],['✗ falsch / nichts gesehen',0,'off']].forEach(o=>btn(o[0],()=>{R.versuche.push(o[1]);R.versuche.length<3?intro3():ergebnis()},o[2]))})}
+[['✓ richtig',1,'on'],['✗ falsch / nichts gesehen',0,'off']].forEach(o=>btn(o[0],()=>{R.versuche.push(o[1]);R.versuche.length<3?intro3():planFrage()},o[2]))})}
 
 function ergebnis(){const p=R.versuche.reduce((a,b)=>a+b,0);
 const text=p>=2?'<b>Sehr ungewöhnlich.</b> Bitte an einem anderen Tag wiederholen. Klappt es wieder, lohnt sich ein Termin bei der Schulpsychologie.':(R.bild>=10||R.feld>=12)?'<b>Sehr gutes Bild-Gedächtnis.</b> Das ist eine echte Stärke, spricht aber nicht für ein „fotografisches“ Gedächtnis.':'<b>Heute kein Hinweis auf ein fotografisches Gedächtnis.</b> Das Kind kann trotzdem in anderen Bereichen ein starkes Gedächtnis haben (z. B. Gehörtes, Geschichten, Interessen).';
-show(`<h2>Ergebnis</h2><div class="box"><p>Bild: <b>${R.bild} von 12</b><br>Nachbild beschrieben: <b>${R.see?'ja':'nein / unklar'}</b><br>Feld: <b>${R.feld} von 16</b>, rückwärts <b>${R.rueck} von 4</b><br>Geheimzeichen: <b>${p} von 3</b></p><p>${text}</p>
+show(`<h2>Ergebnis</h2><div class="box"><p>Tagesplan: <b>${R.plan} von 8</b>, Reihenfolge/Wortlaut: <b>${R.wort}</b>, vierte Stelle: <b>${R.vier}</b><br>Bild: <b>${R.bild} von 12</b><br>Nachbild beschrieben: <b>${R.see?'ja':'nein / unklar'}</b><br>Feld: <b>${R.feld} von 16</b>, rückwärts <b>${R.rueck} von 4</b><br>Geheimzeichen: <b>${p} von 3</b></p><p>${text}</p>
 <p><small>Die Grenzen sind grobe Orientierung, keine geprüften Altersnormen.</small></p></div><div class="box"></div>`);
 btn('Drucken / als PDF',()=>print());btn('Neu starten',()=>{for(const k in R)delete R[k];start()},'alt')}
 start();
