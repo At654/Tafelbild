@@ -1174,6 +1174,8 @@
 "pt": "O que torna uma apresentação mesmo aborrecida?"
 },
 "LF2_M_1": {
+"tr": "Müşteri hiç konuşmuyor. Ne düşündüğünü yine de nasıl anlarsın?",
+"ru": "Клиент не говорит ни слова. Как всё же понять, о чём он думает?",
 "ar": "زبون لا يقول كلمة. كيف تعرف رغم ذلك ما يفكر فيه؟",
 "vi": "Khách hàng không nói một lời. Làm sao bạn vẫn biết họ đang nghĩ gì?",
 "uk": "Покупець не каже ні слова. Як ти все одно зрозумієш, що він думає?",
@@ -1181,6 +1183,8 @@
 "pt": "Um cliente não diz uma palavra. Como percebes mesmo assim o que ele pensa?"
 },
 "LF2_M_2": {
+"tr": "Kollar kavuşturulmuş, bakış kapıda – bu müşteri sana ne demek istiyor?",
+"ru": "Скрещённые руки, взгляд на дверь – что хочет сказать этот клиент?",
 "ar": "ذراعان متشابكتان، ونظرة نحو الباب – ماذا يريد هذا الزبون أن يقول لك؟",
 "vi": "Khoanh tay, nhìn ra cửa – khách hàng này muốn nói gì với bạn?",
 "uk": "Схрещені руки, погляд на двері – що цей покупець хоче тобі сказати?",
@@ -1188,6 +1192,8 @@
 "pt": "Braços cruzados, olhar para a porta – o que este cliente te quer dizer?"
 },
 "LF2_M_3": {
+"tr": "Fırın tezgâhı, market rafı ya da askıda moda – en çok nerede danışmaya ihtiyaç duyarsın?",
+"ru": "Прилавок булочной, полка супермаркета или одежда на вешалке – где вам больше всего нужна консультация?",
 "ar": "منضدة المخبز، رف السوبرماركت أو ملابس على العلّاقة – أين تحتاج أكثر إلى الاستشارة؟",
 "vi": "Quầy bánh mì, kệ siêu thị hay quần áo trên giá treo – ở đâu cần tư vấn nhiều nhất?",
 "uk": "Прилавок пекарні, полиця супермаркету чи одяг на вішаках – де потрібно найбільше консультації?",
@@ -1195,6 +1201,8 @@
 "pt": "Balcão da padaria, prateleira do supermercado ou roupa no cabide – onde é preciso mais aconselhamento?"
 },
 "LF2_M_4": {
+"tr": "Bir müşteri hangi ilk saniyelerde kalacağına ya da gideceğine karar verir?",
+"ru": "За какие первые секунды клиент решает, остаться или уйти?",
 "ar": "في أي ثوانٍ أولى يقرر الزبون أن يبقى أو يذهب؟",
 "vi": "Trong những giây đầu tiên nào khách hàng quyết định ở lại hay đi?",
 "uk": "За які перші секунди покупець вирішує, залишитися чи піти?",
@@ -1202,6 +1210,8 @@
 "pt": "Em que primeiros segundos o cliente decide se fica ou se vai embora?"
 },
 "LF2_M_5": {
+"tr": "30 €'luk ayakkabı varken biri neden 150 €'luk marka ayakkabı alır?",
+"ru": "Почему кто-то покупает брендовую обувь за 150 €, если есть и за 30 €?",
 "ar": "لماذا يشتري شخص حذاءً ماركة بـ 150 يورو، بينما يوجد حذاء بـ 30 يورو؟",
 "vi": "Tại sao có người mua giày hàng hiệu 150 €, khi cũng có giày 30 €?",
 "uk": "Чому хтось купує брендові кросівки за 150 €, якщо є й за 30 €?",
@@ -1209,6 +1219,8 @@
 "pt": "Porque é que alguém compra ténis de marca por 150 €, se também há por 30 €?"
 },
 "LF2_M_6": {
+"tr": "Soran yönetir. Bu satış konuşmasında da geçerli mi?",
+"ru": "Кто спрашивает, тот ведёт. Верно ли это и в разговоре продажи?",
 "ar": "من يسأل يقود. هل هذا صحيح أيضًا في محادثة البيع؟",
 "vi": "Ai hỏi, người đó dẫn dắt. Điều này có đúng trong cuộc bán hàng không?",
 "uk": "Хто питає, той веде розмову. Чи це правда і в розмові з покупцем?",
@@ -1216,6 +1228,8 @@
 "pt": "Quem pergunta, conduz. Isto também é verdade numa venda?"
 },
 "LF2_M_7": {
+"tr": "Sormak mı, hemen bir şey göstermek mi – müşteriye hangisi daha çabuk yardım eder?",
+"ru": "Спросить или сразу показать – что быстрее поможет клиенту?",
 "ar": "أن تسأل أم أن تعرض شيئًا فورًا – ما الذي يساعد الزبون أسرع؟",
 "vi": "Hỏi hay cho xem ngay – điều gì giúp khách hàng nhanh hơn?",
 "uk": "Запитати чи одразу щось показати – що швидше допоможе покупцю?",
@@ -1223,6 +1237,8 @@
 "pt": "Perguntar ou mostrar logo alguma coisa – o que ajuda o cliente mais depressa?"
 },
 "LF2_M_8": {
+"tr": "Müşteri ürüne dokunabildiğinde ürün neden daha iyi satılır?",
+"ru": "Почему товар продаётся лучше, когда клиент может его потрогать?",
 "ar": "لماذا يُباع المنتج أفضل عندما يُسمح للزبون بلمسه؟",
 "vi": "Tại sao một sản phẩm bán chạy hơn khi khách được cầm thử?",
 "uk": "Чому товар продається краще, коли покупцю можна його потримати?",
@@ -1230,6 +1246,8 @@
 "pt": "Porque é que um produto vende melhor quando o cliente lhe pode tocar?"
 },
 "LF2_M_9": {
+"tr": "„Pil 12 saat dayanıyor.“ – Ee? Müşteriye ne faydası var?",
+"ru": "«Аккумулятор держит 12 часов». – Ну и что? Что это даёт клиенту?",
 "ar": "„البطارية تدوم 12 ساعة.“ – وماذا بعد؟ ما الفائدة للزبون؟",
 "vi": "„Pin dùng được 12 giờ.“ – Thì sao? Khách hàng được lợi gì?",
 "uk": "„Акумулятор тримає 12 годин.“ – І що? Яка з цього користь покупцю?",
@@ -1237,6 +1255,8 @@
 "pt": "„A bateria dura 12 horas.“ – E depois? O que ganha o cliente com isso?"
 },
 "LF2_M_10": {
+"tr": "Müşteriyi korkutmadan yüksek bir fiyatı nasıl söylersin?",
+"ru": "Как назвать высокую цену, не напугав клиента?",
 "ar": "كيف تقول سعرًا مرتفعًا دون أن يخاف الزبون؟",
 "vi": "Làm sao nói một giá cao mà khách không bị giật mình?",
 "uk": "Як назвати високу ціну, щоб покупець не злякався?",
@@ -1244,6 +1264,8 @@
 "pt": "Como dizes um preço alto sem o cliente se assustar?"
 },
 "LF2_M_11": {
+"tr": "„Bu bana çok pahalı!“ – Satış konuşmasının sonu mu?",
+"ru": "«Для меня это слишком дорого!» – Это конец разговора продажи?",
 "ar": "„هذا غالٍ جدًا عليّ!“ – هل هذه نهاية محادثة البيع؟",
 "vi": "„Cái này đắt quá với tôi!“ – Đó có phải là kết thúc cuộc bán hàng không?",
 "uk": "„Для мене це надто дорого!“ – Це кінець розмови про продаж?",
@@ -1251,6 +1273,8 @@
 "pt": "„Isto é caro demais para mim!“ – É o fim da venda?"
 },
 "LF2_M_12": {
+"tr": "Bir müşteri sesini yükseltip söyleniyor. İlk 10 saniyede ne yaparsın?",
+"ru": "Клиент кричит и ругается. Что вы делаете в первые 10 секунд?",
 "ar": "زبون يرفع صوته ويشتم. ماذا تفعل في أول 10 ثوانٍ؟",
 "vi": "Một khách hàng to tiếng và chửi mắng. Bạn làm gì trong 10 giây đầu tiên?",
 "uk": "Покупець голосно кричить і лається. Що ти робиш у перші 10 секунд?",
@@ -1258,6 +1282,8 @@
 "pt": "Um cliente fala alto e reclama. O que fazes nos primeiros 10 segundos?"
 },
 "LF2_M_13": {
+"tr": "Yeni ayakkabı alındı – müşteriye şimdi ne eksik?",
+"ru": "Куплены новые туфли – чего клиенту ещё не хватает?",
 "ar": "اشترى حذاءً جديدًا – ماذا ينقص الزبون الآن؟",
 "vi": "Khách vừa mua giày mới – bây giờ họ còn thiếu gì?",
 "uk": "Нове взуття куплене – чого ще бракує покупцю?",
@@ -1265,6 +1291,8 @@
 "pt": "Comprou sapatos novos – o que falta agora ao cliente?"
 },
 "LF2_M_14": {
+"tr": "Müşterinin şimdi almak istediğini neyden anlarsın?",
+"ru": "Как понять, что клиент сейчас хочет купить?",
 "ar": "كيف تعرف أن الزبون يريد الشراء الآن؟",
 "vi": "Làm sao bạn nhận ra khách hàng bây giờ muốn mua?",
 "uk": "Як ти помітиш, що покупець зараз хоче купити?",
@@ -1272,6 +1300,8 @@
 "pt": "Como percebes que o cliente quer comprar agora?"
 },
 "LF2_M_15": {
+"tr": "Mağazanda müşterinin duyması gereken son cümle hangisi?",
+"ru": "Какая последняя фраза должна прозвучать клиенту в вашем магазине?",
 "ar": "ما الجملة الأخيرة التي يجب أن يسمعها الزبون في متجرك؟",
 "vi": "Câu cuối cùng khách hàng nên nghe trong cửa hàng của bạn là gì?",
 "uk": "Яке останнє речення має почути покупець у твоєму магазині?",
