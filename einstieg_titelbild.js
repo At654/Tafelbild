@@ -1437,7 +1437,9 @@
 "vi": "Tại sao sữa trong siêu thị hầu như luôn nằm tận phía sau?",
 "uk": "Чому молоко в супермаркеті майже завжди стоїть у самому кінці?",
 "es": "¿Por qué la leche en el supermercado casi siempre está al fondo?",
-"pt": "Porque é que o leite no supermercado está quase sempre lá ao fundo?"
+"pt": "Porque é que o leite no supermercado está quase sempre lá ao fundo?",
+"tr": "Süpermarkette süt neden neredeyse hep en arkada?",
+"ru": "Почему молоко в супермаркете почти всегда стоит в самом конце?"
 },
 "LF4_M_6": {
 "ar": "هل يمشي الزبائن في المتجر غالبًا إلى اليمين أم إلى اليسار؟",
@@ -1881,6 +1883,9 @@
     var NAMEN={de:"Deutsch",ar:"العربية",vi:"Tiếng Việt",uk:"Українська",es:"Español",pt:"Português"};
     var LAB={de:EN?"Warm-up question":"Einstiegsfrage",ar:"سؤال البداية",vi:"Câu hỏi khởi động",uk:"Питання для початку",es:"Pregunta de inicio",pt:"Pergunta de partida"};
     var ERK=[["de",/^(deutsch|german|de)$/i],["ar",/^(العربية|عربي|arabic|ar|arabisch)$/i],["vi",/^(tiếng việt|vietnamese|vi|vietnamesisch)$/i],["uk",/^(українська|ukrainian|uk|ukrainisch)$/i],["es",/^(español|spanish|es|spanisch)$/i],["pt",/^(português|portuguese|pt|portugiesisch)$/i],["x",/^(türkçe|русский|ትግርኛ|tigrinya|english|en|tr|ru|ti)$/i]];
+    /* Türkisch und Russisch nur dort, wo die Einstiegsfrage dafür übersetzt ist */
+    var ZUSATZ=[["tr","Türkçe","Başlangıç sorusu",/^(türkçe|turkish|tr|türkisch)$/i,/türkçe|türkisch|turkish/i],["ru","Русский","Вопрос для начала",/^(русский|russian|ru|russisch)$/i,/русский|russisch|russian/i]].filter(function(z){return T[z[0]];});
+    ZUSATZ.forEach(function(z){NAMEN[z[0]]=z[1];LAB[z[0]]=z[2];ERK.unshift([z[0],z[3]]);});
     var LK="etb:lang",ZK="etb:zu:"+f,L="de",zu=false;
     try{L=sessionStorage.getItem(LK)||"de";zu=sessionStorage.getItem(ZK)==="1";}catch(e){}
     var st=document.createElement("style");
@@ -1909,12 +1914,13 @@
       var q=mk("p","q",d.q);q.lang=EN?"en":"de";q.dir="ltr";box.appendChild(q);
       if(tr){var o=mk("p","o ue",tr);o.lang=L;o.dir="auto";box.appendChild(o);}
       var s=mk("div","s");
-      ["de","ar","vi","uk","es","pt"].forEach(function(c){var b=mk("button",c===L?"on":"",c==="de"&&EN?"English":NAMEN[c]);b.type="button";b.lang=c;b.setAttribute("data-etb","1");b.onclick=function(){setze(c);};s.appendChild(b);});
+      ["de","ar","vi","uk","es","pt"].concat(ZUSATZ.map(function(z){return z[0];})).forEach(function(c){var b=mk("button",c===L?"on":"",c==="de"&&EN?"English":NAMEN[c]);b.type="button";b.lang=c;b.setAttribute("data-etb","1");b.onclick=function(){setze(c);};s.appendChild(b);});
       box.appendChild(s);
     }
     function setze(c){if(!c||c===L)return;L=c;try{sessionStorage.setItem(LK,L);}catch(e){}zeichne();}
     function aus(c){c=String(c||"").trim().toLowerCase().split(/[-_]/)[0];for(var i=0;i<ERK.length;i++){if(ERK[i][0]===c||ERK[i][1].test(c))return ERK[i][0]==="x"?"de":ERK[i][0];}return null;}
     var SUB=[["de",/deutsch|german/i],["ar",/العربية|عربي|arabisch|arabic/i],["vi",/tiếng việt|vietnamesisch|vietnamese/i],["uk",/українська|ukrainisch|ukrainian/i],["es",/español|spanisch|spanish/i],["pt",/português|portugiesisch|portuguese/i],["x",/türkçe|русский|ትግርኛ|tigrinya|türkisch|russisch|english|englisch/i]];
+    ZUSATZ.forEach(function(z){SUB.unshift([z[0],z[4]]);});
     function ausText(t){t=String(t||"").trim();if(!t||t.length>48)return null;var hit=null;for(var i=0;i<SUB.length;i++)if(SUB[i][1].test(t)){if(hit&&hit!==SUB[i][0])return null;hit=SUB[i][0];}return hit==="x"?"de":hit;}
     /* Sprachwahl im Spiel mitbekommen: Klick auf einen Sprachknopf, Auswahlliste, oder <html lang> */
     document.addEventListener("click",function(ev){
