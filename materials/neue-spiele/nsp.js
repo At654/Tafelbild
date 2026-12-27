@@ -97,7 +97,7 @@ NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</
  var f=decodeURIComponent(location.pathname.split('/').pop()).replace(/\.html$/,'');
  if(NSP.MIT_WOERTERBUCH.indexOf(f)>=0){var b=BASIS;document.write('<script src="'+b+'tr/_gemein.js"><\/script><script src="'+b+'tr/'+encodeURIComponent(f)+'.js"><\/script><script src="'+b+'nsp_sprache.js"><\/script>');}};
 var BASIS=(document.currentScript&&document.currentScript.src||'').replace(/nsp\.js.*$/,'');
-NSP.MIT_WOERTERBUCH=['Lagerlauf','Karriereleiter','Schnaeppchenjagd','LF9_M7_Winterjacken-Runde','LF6_M7-8_Bezugs-Auktion','LF10_M3-5_Reklamations-Lauf'];
+NSP.MIT_WOERTERBUCH=['Lagerlauf','Karriereleiter','WiSo2_M1-6_Sozialversicherungs-Lauf','Schnaeppchenjagd','LF9_M7_Winterjacken-Runde','LF6_M7-8_Bezugs-Auktion','LF10_M3-5_Reklamations-Lauf'];
 })();
 
 /* Sprachhilfe: Übersetzung unter dem deutschen Text (vi, ar, tr, es, pt, ru) */
