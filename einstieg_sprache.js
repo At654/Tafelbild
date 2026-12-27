@@ -7,6 +7,15 @@
   var NM={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',uk:'Українська',es:'Español',pt:'Português',ru:'Русский'};
   /* Bedientexte der Einstiege: [vi, ar, tr, uk, es, pt, ru] */
   var UI={
+"Team A":["Đội A","الفريق A","A takımı","Команда A","Equipo A","Equipa A","Команда A"],
+"einzelne Tüte":["gói lẻ","كيس مفرد","tek paket","одна пачка","bolsa suelta","pacote avulso","одна пачка"],
+"6er-Pack":["gói 6","عبوة 6","6'lı paket","набір 6 шт.","pack de 6","pack de 6","набор 6 шт."],
+"0 Sek.":["0 giây","0 ث","0 sn","0 с","0 s","0 s","0 с"],
+"Team Rentabilität":["Đội tỷ suất sinh lời","فريق العائد","Rantabilite takımı","Команда «Рентабельність»","Equipo Rentabilidad","Equipa Rentabilidade","Команда «Рентабельность»"],
+"Gewinn":["Lãi","الربح","Kâr","Прибуток","Beneficio","Lucro","Прибыль"],
+"eingesetztes Kapital":["vốn bỏ ra","رأس المال المستثمر","yatırılan sermaye","вкладений капітал","capital invertido","capital investido","вложенный капитал"],
+"Leistungen (Umsatz)":["doanh thu","الإيرادات (المبيعات)","gelir (ciro)","виручка (оборот)","ingresos (ventas)","receitas (vendas)","выручка (оборот)"],
+"Kosten":["chi phí","التكاليف","giderler","витрати","costes","custos","расходы"],
 "Team Flasche 1":["Đội chai 1","فريق الزجاجة 1","1. şişe takımı","Команда «Пляшка 1»","Equipo botella 1","Equipa garrafa 1","Команда «Бутылка 1»"],
 "Team Flasche 2":["Đội chai 2","فريق الزجاجة 2","2. şişe takımı","Команда «Пляшка 2»","Equipo botella 2","Equipa garrafa 2","Команда «Бутылка 2»"],
 "Team Nord":["Đội Bắc","فريق الشمال","Kuzey takımı","Команда «Північ»","Equipo Norte","Equipa Norte","Команда «Север»"],
