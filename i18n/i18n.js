@@ -79,8 +79,10 @@
      skip    = Selektoren, die ganz ignoriert werden (z. B. Zeitanzeige, Zähler)
      prefix  = Satzanfänge wie „Richtig!“, „Fachbegriff:“: Der Rest wird in Bausteine zerlegt (bei „→“ und „: “), die einzeln übersetzt und zusammengesetzt werden
      split   = Trennzeichen wie " · " und " = ": Texte aus lauter einzeln übersetzten Teilen (z. B. „Plakat = Werbemittel · Litfaßsäule = Werbeträger.“)
+     patterns = [Regex, Schlüssel] für zusammengesetzte Sätze wie „Modul 3: Titel“: Der Schlüssel („Modul {1}: {2}“) wird übersetzt,
+                die Klammer-Gruppen werden einzeln nachgeschlagen (Zahlen und Namen bleiben) und eingesetzt
      bag     = Wortlisten „Titel: a · b · c“ in zufälliger Reihenfolge (jedes Wort wird einzeln übersetzt) */
-  var CFG = { numeric: '', force: '', bag: '', skip: '', prefix: [], split: [] };
+  var CFG = { numeric: '', force: '', bag: '', skip: '', prefix: [], split: [], patterns: [] };
   function configure(c) {
     CFG.numeric = (c && c.numeric || []).join(',');
     CFG.force = (c && c.force || []).join(',');
@@ -88,6 +90,19 @@
     CFG.skip = (c && c.skip || []).join(',');
     CFG.prefix = (c && c.prefix) || [];
     CFG.split = (c && c.split) || [];
+    CFG.patterns = (c && c.patterns || []).map(function (p) { return [new RegExp(p[0]), p[1]]; });
+  }
+  function byPattern(t, depth) {
+    if (!dict || depth > 3) return null;
+    for (var i = 0; i < CFG.patterns.length; i++) {
+      var m = CFG.patterns[i][0].exec(t), tpl = m && dict[hash(CFG.patterns[i][1])];
+      if (!tpl) continue;
+      return tpl.replace(/\{(\d+)\}/g, function (x, n) {
+        var g = m[+n] || '';
+        return lookupPiece(g) || byPattern(g, depth + 1) || g;
+      });
+    }
+    return null;
   }
   function template(el, t) {
     if (!CFG.numeric || !el.matches(CFG.numeric)) return { text: t, vals: null };
@@ -320,6 +335,7 @@
     } else {
       var tr = dict[u.id], vals = u.vals, aid = u.id;
       if (!tr && u.alt && dict[u.alt.id]) { tr = dict[u.alt.id]; vals = u.alt.vals; aid = u.alt.id; }
+      if (!tr) { var bp = byPattern(u.text, 0); if (bp) { tr = bp; vals = null; el.__i18nBag = fmt(bp); } else el.__i18nBag = null; }
       has = !!tr;
       if (has) { html = fmt(subst(tr, vals)); el.setAttribute('data-i18n-id', aid); el.__i18nVals = vals; }
     }
@@ -506,7 +522,7 @@
       if (u.kind === 'compose') { if (!composeHtml(u) && !(dict && dict[u.id])) res[u.text] = ''; return; }
       var items = u.kind === 'select' ? u.opts : u.kind === 'bag' ? u.parts : [u];
       items.forEach(function (x) {
-        var ok = !!(dict && (dict[x.id] || (x.alt && dict[x.alt.id])));
+        var ok = !!(dict && (dict[x.id] || (x.alt && dict[x.alt.id]) || byPattern(x.text, 0)));
         if (!ok) res[x.text] = x.alt ? x.alt.text : '';
       });
     });
