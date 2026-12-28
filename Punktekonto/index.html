@@ -76,6 +76,7 @@ main{padding-bottom:max(16px,env(safe-area-inset-bottom))}
   <div id="konto" hidden></div>
 </main>
 <script src="note.js"></script>
+<script src="sterne.js"></script>
 <script>
 (function(){
 "use strict";
@@ -182,6 +183,7 @@ function zeichne(){
   var k=konto,alle=k.eintraege||[],gd=PKNote.deckeln(alle),g=summe(gd.filter(function(e){return e.kategorie!=='klausur';}));
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
+  h+=PKStern.html(k,lang);
   var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel,k.klasse);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){
     var b=PKNote.berechne(alle,lf,PKNote.klausurAnzahl(lf,k.klausuren),k.klasse),pp=function(x){return x==null?'–':zahl(PKNote.r1(x))+' %';};
@@ -192,7 +194,7 @@ function zeichne(){
       le=s;if(bi)erkl='<p class="hinweis">'+esc(BISHER[lang][2])+'</p>';
     }
     h+='<div class="karte"><h2>'+esc(t('g_h'))+' '+esc(lf)+'</h2><div class="gesamt"><span class="zahl">'+(b.voll&&b.note!=null?b.note:'–')+'</span><span class="von">'+esc(t('g_zp'))+': '+(b.voll&&b.punkte!=null?zahl(b.punkte):'–')+'</span></div>'+
-      '<div class="zeile"><span>'+esc(t('g_kl'))+' ('+b.gew.klausur+' %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' ('+b.gew.fg+' %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' ('+b.gew.le+' %)</span><span class="p">'+esc(le)+'</span></div>'+erkl+
+      '<div class="zeile"><span>'+esc(t('g_kl'))+' ('+b.gew.klausur+' %)</span><span class="p">'+pp(b.klP)+'</span></div><div class="zeile"><span>'+esc(t('g_fg'))+' ('+b.gew.fg+' %)</span><span class="p">'+pp(b.fgP)+'</span></div><div class="zeile"><span>'+esc(t('g_le'))+' ('+b.gew.le+' %)</span><span class="p" style="white-space:normal;text-align:end">'+esc(le)+'</span></div>'+erkl+
       (b.voll?'':'<p class="hinweis"><b>'+esc(t('g_vorl'))+'</b></p>')+'<p class="hinweis">'+esc(t('g_wie'))+'</p></div>';
   });
   h+='<div class="karte">';
@@ -219,6 +221,7 @@ function zeichne(){
   $('konto').innerHTML=h;$('konto').hidden=false;$('login').hidden=true;
   document.querySelectorAll('#konto details').forEach(function(d){if(offen[d.querySelector('b').textContent])d.open=true;});
   $('neu').onclick=function(){laden();};
+  PKStern.binden(k);
   $('aus').onclick=abmelden;
   $('ef').onsubmit=function(ev){
     ev.preventDefault();

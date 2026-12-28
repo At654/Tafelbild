@@ -134,12 +134,25 @@
     });
   }
 
+  /* Wiederholung eines selbst gebuchten Tests oder Spiels: Der Server vergibt ggf. einen Stern (Punktekonto/update_8.sql). */
+  function stern(code,titel,anteil){
+    if(!(anteil>=0.8))return;
+    fetch(SB_URL+'/rest/v1/rpc/pk_ueben',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_titel:titel,p_anteil:Math.min(1,anteil)})})
+      .then(function(x){return x.ok?x.json():null;}).then(function(r){
+        if(r!=='stern'&&r!=='punkt')return;
+        var d=document.createElement('div');d.setAttribute('role','status');d.textContent=r==='punkt'?'⭐ +1  →  🏅 +1':'⭐ +1';
+        d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483647;background:#fff3b0;color:#13275a;border:3px solid #d9a400;border-radius:18px;padding:18px 30px;font:800 34px system-ui,Arial,sans-serif;white-space:pre;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+        document.body.appendChild(d);setTimeout(function(){d.remove();},4000);
+      }).catch(function(){});
+  }
+
   /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
-  function einmal(code,titel,senden){
+  function einmal(code,titel,senden,anteil){
     function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
     return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
       .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
         var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        if(e&&e.quelle==='auto')stern(code,e.titel,anteil);
         return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
       });
   }
@@ -193,7 +206,7 @@
       if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
       var ziel='';
-      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return einmal(c,t,function(){return (blitz?testVoll(c,t):Promise.resolve(false)).then(function(v){return v?'voll':sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:blitz?'selbsttest':'spiel',p_punkte:pp,p_max:MAX});});});})
+      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return einmal(c,t,function(){return (blitz?testVoll(c,t):Promise.resolve(false)).then(function(v){return v?'voll':sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:blitz?'selbsttest':'spiel',p_punkte:pp,p_max:MAX});});},n>0&&!blitz&&!sieg?r/n:0);})
       .then(function(res){
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
