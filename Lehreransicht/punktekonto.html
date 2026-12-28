@@ -193,6 +193,7 @@ function zeichne(){
   if(ansicht.typ==='karten')return zeichneKarten();
   if(ansicht.typ==='lf3')return zeichneLF3();
   if(ansicht.typ==='noten')return zeichneNoten();
+  if(ansicht.typ==='sterne')return zeichneSterne();
   if(ansicht.typ==='schnell')return zeichneSchnell();
   if(ansicht.typ==='klausur')return zeichneKlausur();
   if(ansicht.typ==='abgaben')return zeichneAbgaben();
@@ -203,6 +204,7 @@ function zeichne(){
     '<button class="btn" id="bnot"'+(li.length?'':' disabled')+' style="background:#7a3d00">🎓 Zeugnisnoten</button>'+
     '<button class="btn zweit" id="bklk"'+(li.length?'':' disabled')+'>📝 Klausuren übernehmen</button>'+
     '<button class="btn" id="babg" style="background:#5b2a86">📷 Foto-Abgaben &amp; KI-Schalter</button>'+
+    '<button class="btn zweit" id="bste">⭐ Sterne &amp; Klassenziel</button>'+
     '<button class="btn zweit" id="bsch">⚡ Einzeln eintragen (Name/Code)</button>'+
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
@@ -218,6 +220,7 @@ function zeichne(){
   document.getElementById('bnot').onclick=function(){ansicht={typ:'noten',lf:(ansicht&&ansicht.lf)||'LF3'};zeichne();};
   document.getElementById('bklk').onclick=function(){ansicht={typ:'klausur'};zeichne();};
   document.getElementById('babg').onclick=function(){ansicht={typ:'abgaben'};zeichne();};
+  document.getElementById('bste').onclick=function(){ansicht={typ:'sterne'};zeichne();};
   document.getElementById('bsch').onclick=function(){ansicht={typ:'schnell',q:'',lf:'LF3',kat:'fachgespraech',titel:'Fachgespräch',max:'10',datum:heute()};zeichne();};
   document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
   document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
@@ -225,6 +228,33 @@ function zeichne(){
   Array.prototype.forEach.call(app.querySelectorAll('tr.klick'),function(tr){tr.onclick=function(){ansicht={typ:'schueler',id:tr.dataset.id};zeichne();};});
 }
 
+
+/* ---------- Sterne und Klassenziel (Punktekonto/update_8.sql) ---------- */
+function zeichneSterne(){
+  var kopf='<div class="karte"><div class="leiste">'+klassenWahl()+'<button class="btn zweit" id="sz">← zur Klassenübersicht</button></div><h2>⭐ Sterne – '+esc(klasse)+'</h2>';
+  function zurueck(){bindeKlasse();document.getElementById('sz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+    var w=document.getElementById('kl');if(w)w.onchange=function(){klasse=this.value;try{localStorage.setItem('pkKlasse',klasse);}catch(e){}zeichneSterne();};}
+  app.innerHTML=kopf+'<p class="leer">Lade …</p></div>';zurueck();
+  Promise.all([holeAlles('pk_sterne','datum.desc'),holeAlles('pk_ziel','klasse.asc')]).then(function(r){
+    if(ansicht.typ!=='sterne')return;
+    var z=r[1].filter(function(x){return x.klasse===klasse;})[0],vor7=new Date(Date.now()-7*864e5).toISOString().slice(0,10),stand=0;
+    var li=klassenSchueler().map(function(s){var m=r[0].filter(function(x){return x.schueler_id===s.id;});
+      if(z)stand+=m.filter(function(x){return x.datum>=z.seit;}).length;
+      return {k:s.kuerzel,w:m.filter(function(x){return x.datum>vor7;}).length,g:m.length};}).sort(function(a,b){return b.w-a.w||b.g-a.g;});
+    var h=kopf+'<p class="hinweis">Ein Stern: ein schon gebuchter Test oder ein Spiel wurde nach mindestens 3 Tagen mit mindestens 80 % wiederholt. 5 Sterne in einem Lernfeld = 1 Punkt, höchstens 10. Diese Liste siehst nur du.</p>'+
+      '<table><thead><tr><th>Kürzel</th><th class="num">letzte 7 Tage</th><th class="num">insgesamt</th></tr></thead><tbody>'+li.map(function(x){return '<tr><td>'+esc(x.k)+'</td><td class="num">'+x.w+'</td><td class="num">'+x.g+'</td></tr>';}).join('')+'</tbody></table></div>'+
+      '<div class="karte"><h2>🎯 Klassenziel</h2>'+(z?'<p><b>'+stand+' von '+z.ziel+' Sternen</b> seit '+esc(z.seit)+'</p>':'<p class="hinweis">Noch kein Ziel.</p>')+
+      '<div class="leiste"><label>Sterne<input id="szz" type="number" min="1" value="'+(z?z.ziel:100)+'"></label><label>Belohnung (sehen die Schüler)<input id="szb" maxlength="100" value="'+esc(z?z.belohnung:'')+'"></label></div>'+
+      '<label><input type="checkbox" id="szn"'+(z?'':' checked')+'> ab heute neu zählen</label><p><button class="btn" id="szs">Ziel speichern</button></p></div>';
+    app.innerHTML=h;zurueck();
+    document.getElementById('szs').onclick=function(){
+      var n=parseInt(document.getElementById('szz').value,10);if(!(n>0))return;
+      var row={klasse:klasse,ziel:n,belohnung:document.getElementById('szb').value.trim(),seit:(!z||document.getElementById('szn').checked)?heute():z.seit};
+      api('pk_ziel?on_conflict=klasse',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([row])})
+        .then(zeichneSterne).catch(function(){alert('Speichern hat nicht geklappt.');});
+    };
+  }).catch(function(){app.innerHTML=kopf+'<p class="fehler">Die Sterne sind noch nicht eingerichtet: Bitte Punktekonto/update_8.sql in Supabase ausführen.</p></div>';zurueck();});
+}
 
 /* ---------- Foto-Abgaben prüfen und KI-Prüfung schalten (Punktekonto/abgabe.sql) ---------- */
 var KI_MODI=[['aus','Aus'],['test','Nur Test'],['an','An']];
