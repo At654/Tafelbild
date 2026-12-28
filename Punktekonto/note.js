@@ -78,6 +78,17 @@
     for(var mo in ab){var z=0;for(var t in ab[mo])z+=Math.min(Number(t),ab[mo][t]);p+=Math.min(5,z);}
     return p+Math.min(50,ah);
   }
+  /* Zwischenstand nach der neuen Regel: gemessen nur an den Modulen bis zum höchsten, in dem schon etwas eingetragen ist
+     (ausgelassene Module davor zählen mit). Arbeitshaltung nur, soweit eingetragen. Ändert die Note nicht. */
+  function bisher(liste,lf,lep){
+    var mod=0,ah={};
+    liste.forEach(function(e){
+      if(e.kategorie==='arbeitshaltung'){var a=/anwesen|pünktlich/i.test(e.titel);ah[a?'a':'v']=a?20:30;return;}
+      var m=String(e.titel||'').match(MODUL_RE);if(m)mod=Math.max(mod,Math.min(MODULE[lf],Number(m[1])));
+    });
+    var max=mod*13+(ah.a||0)+(ah.v||0);
+    return max?{p:r1(Math.min(lep,max)),max:max}:null;
+  }
   /* einst: {LF6:2,...} (Einstellungen der Klasse) */
   function klausurAnzahl(lf,einst){if(KL_FEST[lf])return KL_FEST[lf];var n=einst&&Number(einst[lf]);return n===2?2:1;}
   /* entries: Einträge einer Person (alle Lernfelder); max = max_punkte oder max */
@@ -99,7 +110,7 @@
     if(fgP!==null){sw+=gew.fg;sg+=gew.fg*fgP;}
     if(leP!==null){sw+=gew.le;sg+=gew.le*leP;}
     var ges=sw?r1(sg/sw):null;
-    return {gew:gew,neu:neu(klasse,lf),kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
+    return {gew:gew,bisher:lan&&neu(klasse,lf)?bisher(lel,lf,lep):null,neu:neu(klasse,lf),kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
   }
   g.PKNote={deckeln:deckeln,neu:neu,gewVon:gewVon,leMax:leMax,SPIEL_JE_MODUL:SPIEL_JE_MODUL,leSumme:leSumme,GEW:GEW,NOTEN:NOTEN,KL_FEST:KL_FEST,LE_MAX:LE_MAX,noteVon:noteVon,lfVon:lfVon,r1:r1,klausurAnzahl:klausurAnzahl,berechne:berechne};
 })(window);
