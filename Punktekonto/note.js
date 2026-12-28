@@ -1,14 +1,17 @@
 /* Zeugnispunkte und Note je Lernfeld – gemeinsam genutzt von Punktekonto/index.html (Schüler) und Lehreransicht/punktekonto.html.
    Gewichtung für alle: Klausuren 40 %, Fachgespräch 20 %, Lerneinsatz (alles übrige) 40 %.
-   Selbsttests zählen für alle höchstens 3 Punkte. Der Vorstunden-Blitz (1 Punkt) zählt dort mit, zusammen höchstens 3 je Modul.
-   Neue Punkteregel (V26/1 ab LF5, V26/2 ab LF3): je Modul 5 (Arbeitsblatt + Heft) + 3 (Selbsttest) + 5 (Spiele) Punkte, Arbeitshaltung 50. Note nach dem Schlüssel unten. */
+   Alte Regel: Selbsttests höchstens 3 Punkte; der Vorstunden-Blitz (1 Punkt) zählt dort mit.
+   Neue Punkteregel (V26/1 ab LF5, V26/2 ab LF3): je Modul 5 (Arbeitsblatt + Heft) + 5 (Selbsttest, gebuchte Punkte werden anteilig umgerechnet) + 3 (Spiele) Punkte,
+   Arbeitshaltung 20 % des Lerneinsatzes (40 % davon Anwesenheit, 60 % Mitarbeit). Note nach dem Schlüssel unten. */
 (function(g){
   var GEW={klausur:40,fg:20,le:40};
   var NEU_AB={'V26/1':5,'V26/2':3};                    /* neue Regel ab diesem Lernfeld */
   var MODULE={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10};
   function neu(klasse,lf){var m=String(lf).match(/^LF(\d+)$/);return !!(m&&NEU_AB[klasse]&&Number(m[1])>=NEU_AB[klasse]);}
   function gewVon(){return GEW;}
-  function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*13+50:(LE_MAX[lf]||170);}
+  var TEST_NEU=5,SPIEL_NEU=3;                          /* je Modul nach der neuen Regel */
+  function ahMax(lf){return Math.round(MODULE[lf]*13/4);} /* = 20 % des Lerneinsatzes */
+  function leMax(klasse,lf){return neu(klasse,lf)?MODULE[lf]*13+ahMax(lf):(LE_MAX[lf]||170);}
   var NOTEN=[[92,1],[81,2],[67,3],[50,4],[30,5]];
   var KL_FEST={ENG:1,LF1:2,LF2:2,LF3:2,LF4:1,LF5:1,LF8:1};   /* übrige Lernfelder: je Klasse einstellbar (Standard 1) */
   var LE_MAX={LF2:200,ENG:60};                                /* Lerneinsatz (Teil I) laut Papier-Punktekonto, sonst 170 P */
@@ -51,14 +54,14 @@
   }
   var MODUL_RE=/(?:^|[^A-Za-z0-9])(?:Modul|M|C)[ _]?(\d+)(?![0-9])/;
   var BEREICH={arbeitsblatt:'ab',selbsttest:'st',spiel:'sp'};
-  /* neue Regel: je Modul Arbeitsblatt (3) + Arbeitsheft (2), Selbsttest (anteilig auf 3) und Spiele (höchstens 5); beantragte Punkte (Aufgaben u. a.) zählen zusätzlich; Arbeitshaltung höchstens 20 + 30 */
-  function leSummeNeu(liste){
+  /* neue Regel: je Modul Arbeitsblatt (3) + Arbeitsheft (2), Selbsttest (anteilig auf 5) und Spiele (höchstens 3); beantragte Punkte (Aufgaben u. a.) zählen zusätzlich; Arbeitshaltung nach Länge des Lernfelds */
+  function leSummeNeu(liste,lf){
     var p=0,ah=0,b={},ab={},bl={};
     function mx(e){return Number(e.max_punkte!=null?e.max_punkte:e.max)||0;}
     liste.forEach(function(e){
       var w=Number(e.punkte)||0;
       if(e.kategorie==='arbeitshaltung'){
-        var teil=/anwesen|pünktlich/i.test(e.titel)?20:30;
+        var teil=ahMax(lf)*(/anwesen|pünktlich/i.test(e.titel)?0.4:0.6);
         ah+=mx(e)>0?Math.min(1,w/mx(e))*teil:Math.min(teil,w);return;
       }
       var m=String(e.titel||'').match(MODUL_RE),a=BEREICH[e.kategorie];
@@ -72,22 +75,22 @@
       var x=b[m[1]+a]||(b[m[1]+a]={a:a,p:0,m:0,ohne:false});
       x.p+=w;x.m+=mx(e);if(!(mx(e)>0))x.ohne=true;
     });
-    for(var k in b){var x=b[k],g5=x.a==='st'?TEST_MAX:5,v=(x.a==='sp'||x.ohne)?Math.min(g5,x.p):Math.min(1,x.p/x.m)*g5;
-      if(x.a==='st'){var n=k.slice(0,-2);v=Math.min(TEST_MAX,v+(bl[n]||0));delete bl[n];}p+=v;}
-    for(var rest in bl)p+=Math.min(TEST_MAX,bl[rest]);
+    for(var k in b){var x=b[k],g5=x.a==='st'?TEST_NEU:x.a==='sp'?SPIEL_NEU:5,v=(x.a==='sp'||x.ohne)?Math.min(g5,x.p):Math.min(1,x.p/x.m)*g5;
+      if(x.a==='st'){var n=k.slice(0,-2);v=Math.min(TEST_NEU,v+(bl[n]||0));delete bl[n];}p+=v;}
+    for(var rest in bl)p+=Math.min(TEST_NEU,bl[rest]);
     for(var mo in ab){var z=0;for(var t in ab[mo])z+=Math.min(Number(t),ab[mo][t]);p+=Math.min(5,z);}
-    return p+Math.min(50,ah);
+    return p+Math.min(ahMax(lf),ah);
   }
   /* Zwischenstand nach der neuen Regel: gemessen nur an den Modulen bis zum höchsten, in dem schon etwas eingetragen ist
      (ausgelassene Module davor zählen mit). Arbeitshaltung nur, soweit eingetragen. Ändert die Note nicht. */
   function bisher(liste,lf,lep){
     var mod=0,ah={};
     liste.forEach(function(e){
-      if(e.kategorie==='arbeitshaltung'){var a=/anwesen|pünktlich/i.test(e.titel);ah[a?'a':'v']=a?20:30;return;}
+      if(e.kategorie==='arbeitshaltung'){var a=/anwesen|pünktlich/i.test(e.titel);ah[a?'a':'v']=ahMax(lf)*(a?0.4:0.6);return;}
       var m=String(e.titel||'').match(MODUL_RE);if(m)mod=Math.max(mod,Math.min(MODULE[lf],Number(m[1])));
     });
     var max=mod*13+(ah.a||0)+(ah.v||0);
-    return max?{p:r1(Math.min(lep,max)),max:max}:null;
+    return max?{p:r1(Math.min(lep,max)),max:r1(max)}:null;
   }
   /* einst: {LF6:2,...} (Einstellungen der Klasse) */
   function klausurAnzahl(lf,einst){if(KL_FEST[lf])return KL_FEST[lf];var n=einst&&Number(einst[lf]);return n===2?2:1;}
@@ -103,7 +106,7 @@
     var fgp=0,fgm=0;en.forEach(function(e){if(e.kategorie==='fachgespraech'){fgp+=Number(e.punkte);fgm+=mx(e);}});
     var fgP=fgm>0?Math.min(100,fgp/fgm*100):null;
     var max=leMax(klasse,lf),lep=0,lan=0;
-    var lel=en.filter(function(e){return e.kategorie!=='klausur'&&e.kategorie!=='fachgespraech';});lep=neu(klasse,lf)?leSummeNeu(lel):leSumme(lel);lan=lel.length;
+    var lel=en.filter(function(e){return e.kategorie!=='klausur'&&e.kategorie!=='fachgespraech';});lep=neu(klasse,lf)?leSummeNeu(lel,lf):leSumme(lel);lan=lel.length;
     var leP=lan?Math.min(100,lep/max*100):null;
     var sw=0,sg=0;
     if(klP!==null){sw+=gew.klausur;sg+=gew.klausur*klP;}
