@@ -52,11 +52,14 @@
   .z{display:inline-block;width:20px;height:20px;border-radius:4px;color:#fff;font-weight:700;line-height:20px}
   .z1{background:#1b7a3a}.z5{background:#d99100}.z0{background:#b3261e}.zw{background:#b9c0d0;color:#13275a}
   @media print{@page{size:A4 landscape}.matrix{overflow:visible}.matrix table{font-size:10px}.z{width:14px;height:14px;line-height:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  #druck{display:none}
+  @media print{body.blaetter header,body.blaetter main{display:none}body.blaetter #druck{display:block}.blatt{break-after:page;padding:10px;font-size:15px}.blatt table{width:100%}}
 </style>
 </head>
 <body>
 <header><h1>🧭 Startcheck LF 3</h1><a href="index.html" style="color:#fff;font-size:14px">📊 Selbsttests</a><span id="wer"></span><button id="neu" hidden>Neu laden</button><button id="abmelden" hidden>Abmelden</button></header>
 <main id="app"></main>
+<div id="druck"></div>
 <script>
 (function(){
   "use strict";
@@ -127,15 +130,31 @@
   function personen(){
     var m={};daten.forEach(function(e){if(klasse&&e.klasse!==klasse)return;var k=e.klasse+'|'+String(e.name||'').trim().toLowerCase().replace(/[.\s]+/g,' ').trim();(m[k]||(m[k]=[])).push(e);});
     return Object.keys(m).map(function(k){var l=m[k],e=versuch==='erster'?l[0]:l[l.length-1];
-      return {e:e,n:l.length,p:anteil(e),r:anteil(e,true),plus:l.length>1?anteil(l[l.length-1])-anteil(l[0]):null,prof:profil(e)};})
+      return {e:e,alle:l,n:l.length,p:anteil(e),r:anteil(e,true),plus:l.length>1?anteil(l[l.length-1])-anteil(l[0]):null,prof:profil(e)};})
       .sort(function(a,b){return a.e.klasse.localeCompare(b.e.klasse)||String(a.e.name).localeCompare(String(b.e.name));});
+  }
+  /* Selbsteinschätzung gegen Ergebnis: zu sicher (🟢, aber nicht richtig), unterschätzt (🔴, aber richtig) */
+  function selbst(x){
+    var s={};((x.e.fragen&&x.e.fragen.items)||[]).forEach(function(i){if(i.s!=null)s[i.k]=i.s;});
+    var hoch=0,tief=0,n=0;Object.keys(s).forEach(function(k){var v=x.prof[k];if(!v)return;n++;if(s[k]===2&&v.ok<v.n)hoch++;if(s[k]===0&&v.ok===v.n)tief++;});
+    return n?{hoch:hoch,tief:tief,s:s}:null;
+  }
+  var BER={grund:'Rechnen: Grundlagen',pruef:'Rechnen: Prüfungsaufgaben',abrechnung:'Kassenabrechnung',kasse:'Kasse und Kassieren',zahlen:'Bargeld und Zahlungsarten',besonders:'Besondere Situationen',recht:'Recht und Kaufvertrag'};
+  function ber(e,b){var l=((e.fragen&&e.fragen.items)||[]).filter(function(i){return K[i.k]&&K[i.k][2]===b;});return {ok:l.filter(function(i){return i.ok;}).length,n:l.length};}
+  function blaetter(P){
+    return P.map(function(x){
+      var zwei=x.n>1;
+      return '<section class="blatt"><h2>Mein Fortschritt – Lernfeld 3</h2><p><b>'+esc(x.alle[0].name)+'</b> · '+esc(x.e.klasse)+'</p><table><thead><tr><th>Bereich</th><th>Start</th>'+(zwei?'<th>Heute</th><th>Plus</th>':'')+'</tr></thead><tbody>'+
+        Object.keys(BER).map(function(b){var a=ber(x.alle[0],b),z=ber(x.alle[x.n-1],b),d=z.ok-a.ok;return '<tr><td>'+BER[b]+'</td><td>'+a.ok+' / '+a.n+'</td>'+(zwei?'<td>'+z.ok+' / '+z.n+'</td><td>'+(d>0?'+'+d+' 📈':d)+'</td>':'')+'</tr>';}).join('')+
+        '</tbody></table><p>'+(zwei?'Gesamt: '+anteil(x.alle[0])+' % → <b>'+anteil(x.alle[x.n-1])+' %</b>':'Gesamt am Start: <b>'+anteil(x.alle[0])+' %</b>')+'</p><p>Mein nächstes Ziel: ______________________________________</p></section>';
+    }).join('');
   }
   function namen(l){return l.length?l.map(function(x){return esc(x.e.name)+(klasse?'':' ('+esc(x.e.klasse)+')')+' <span class="anon">'+x.r+' %</span>';}).join(', '):'<span class="anon">niemand</span>';}
   function zeichne(){
     var P=personen(),nrn=Object.keys(K);
     var h='<div class="karte filter"><label>Klasse<select id="fk"><option value="">alle Klassen</option>'+KLASSEN.map(function(k){return '<option'+(klasse===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select></label>'+
       '<label>Versuch<select id="fv"><option value="letzter">letzter Versuch</option><option value="erster"'+(versuch==='erster'?' selected':'')+'>erster Versuch (Start)</option></select></label>'+
-      '<button class="btn zweit" id="csv">Als Tabelle speichern (CSV)</button><button class="btn zweit" id="dr">Drucken</button></div>';
+      '<button class="btn zweit" id="csv">Als Tabelle speichern (CSV)</button><button class="btn zweit" id="dr">Übersicht drucken</button><button class="btn zweit" id="fb">Fortschrittsblätter drucken</button></div>';
     if(!P.length){h+='<div class="karte"><p class="leer">Noch keine Ergebnisse. Schüler-Link: <a href="../LF3_Startcheck.html">LF3_Startcheck.html</a></p></div>';}
     else{
       var st=nrn.map(function(nr){var s=0,n=0;P.forEach(function(x){var v=x.prof[nr];if(v){s+=v.ok/v.n;n++;}});return {nr:nr,p:n?Math.round(s/n*100):0};});
@@ -146,10 +165,10 @@
       h+='<div class="karte"><h2>Das fällt der Klasse am schwersten</h2>';
       st.slice().sort(function(a,b){return a.p-b.p;}).slice(0,8).forEach(function(s){
         h+='<div class="frage"><div class="t">'+esc(K[s.nr][0])+'<small>Modul '+K[s.nr][1]+'</small></div><div class="balken"><i style="width:'+Math.max(s.p,2)+'%;background:var(--rot)"></i></div><div class="num">'+s.p+' %</div></div>';});
-      h+='</div><div class="karte matrix"><h2>Wer kann was?</h2><p class="leg"><span class="z z1">✓</span> kann es · <span class="z z5">½</span> teilweise · <span class="z z0">✗</span> falsch · <span class="z zw">?</span> „weiß ich nicht“ · Zahl = Kann-Liste (Legende unten)</p><table><thead><tr><th>Name</th><th>Ges.</th><th>Rechnen</th><th>Zuwachs</th>'+
+      h+='</div><div class="karte matrix"><h2>Wer kann was?</h2><p class="leg"><span class="z z1">✓</span> kann es · <span class="z z5">½</span> teilweise · <span class="z z0">✗</span> falsch · <span class="z zw">?</span> „weiß ich nicht“ · Zahl = Kann-Liste (Legende unten)</p><table><thead><tr><th>Name</th><th>Ges.</th><th>Rechnen</th><th>Zuwachs</th><th title="sicher gefühlt, aber nicht richtig">zu sicher</th><th title="nicht zugetraut, aber richtig">unterschätzt</th>'+
         nrn.map(function(n){return '<th title="'+esc(K[n][0])+'">'+n+'</th>';}).join('')+'<th></th></tr></thead><tbody>';
       P.forEach(function(x){
-        h+='<tr><td>'+esc(x.e.name)+(klasse?'':' <span class="anon">'+esc(x.e.klasse)+'</span>')+'</td><td>'+x.p+' %</td><td>'+x.r+' %</td><td>'+(x.plus==null?'–':(x.plus>0?'+':'')+x.plus)+'</td>'+
+        h+='<tr><td>'+esc(x.e.name)+(klasse?'':' <span class="anon">'+esc(x.e.klasse)+'</span>')+'</td><td>'+x.p+' %</td><td>'+x.r+' %</td><td>'+(x.plus==null?'–':(x.plus>0?'+':'')+x.plus)+'</td><td>'+(selbst(x)?selbst(x).hoch:'–')+'</td><td>'+(selbst(x)?selbst(x).tief:'–')+'</td>'+
           nrn.map(function(n){var w=wert(x.prof[n]);return '<td><span class="z '+w+'" title="'+esc(K[n][0])+'">'+({z1:'✓',z5:'½',z0:'✗',zw:'?'}[w]||'')+'</span></td>';}).join('')+
           '<td class="del"><button class="btn zweit" style="padding:2px 8px" data-id="'+esc(x.e.id)+'" title="Diesen Versuch löschen">🗑</button></td></tr>';
       });
@@ -159,6 +178,10 @@
     document.getElementById('fk').onchange=function(){klasse=this.value;try{localStorage.setItem('scKlasse',klasse);}catch(e){}zeichne();};
     document.getElementById('fv').onchange=function(){versuch=this.value;zeichne();};
     document.getElementById('dr').onclick=function(){window.print();};
+    document.getElementById('fb').onclick=function(){
+      var d=document.getElementById('druck');d.innerHTML=blaetter(P);document.body.classList.add('blaetter');window.print();
+    };
+    window.onafterprint=function(){document.body.classList.remove('blaetter');};
     document.getElementById('csv').onclick=function(){
       function z(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
       var rows=[['Klasse','Name','Gesamt %','Rechnen %'].concat(nrn.map(function(n){return n+' '+K[n][0];}))];
