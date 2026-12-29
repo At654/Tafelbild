@@ -2782,15 +2782,17 @@ function tafelApp(app){
           <p class="muted">${aktiveAufgaben(app).length} Aufgaben${SKIP?" · ⏭ Überspringen erlaubt":""} · ${typenVon(app).map(t=>TYPNAME[t]||t).join(" · ")}<br>
           Sprachen: ${sprachenVon(app).map(l=>FLAG[l]+" "+LANGNAME_DE[l]).join(" · ")}</p>
           <div class="row" style="margin:12px 0">
-            <button class="chip${teamModus?" on":""}" id="bTeam">${teamModus?"👥 Teams":"👤 Einzeln"}</button>
+            <button class="chip${teamModus?" on":""}" id="bTeam">${teamModus?"👥 Teams":"👤 Einzelwertung"}</button>
             <span class="muted">Sprint:</span>
             ${[0,5,10,15].map(x=>`<button class="chip${sprintMin===x?" on":""}" data-sp="${x}">${x?x+" Min":"aus"}</button>`).join("")}
           </div>
           <p class="big">Handy-Kamera auf den QR-Code</p>
+          <p><button class="pri" id="bSolo">📱 Allein spielen (ohne Tafel)</button></p>
           <div class="players" id="pls"></div>
         </div></div>`;
       qrAuf($("qrBig"),joinUrl,420);
       $("pls").innerHTML=[...spieler.values()].map(s=>`<span class="pl"><span class="av">${avOf(s.av)}</span>${h(s.nm)}${s.tm>=0?` <span class="tbadge" style="background:${TEAMS[s.tm][1]}"></span>`:""}</span>`).join("")||'<span class="muted">Noch niemand da …</span>';
+      $("bSolo").onclick=()=>{location.href=linkFuer(Object.assign({a:ref,solo:"1"},einstPar({aus:[...AUS],skip:SKIP})));};
       $("bTeam").onclick=()=>{teamModus=!teamModus;zustand();mal();};
       m.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{sprintMin=+b.dataset.sp;mal();});
       $("tctl").innerHTML="";
