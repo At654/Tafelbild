@@ -107,7 +107,7 @@ def modulfilm(code, B):
         mehr = {'zeichen': ZEICHEN[i], 'gross': p['gross'], 'frage': p['frage']}
         if 'paare' in p: mehr['paare'] = p['paare']
         S.append(szene(FARBEN[i], ZEICHEN[i], {l: f"{T['merke'][l]} {i+1}/{len(P)}" for l in L}, p['text'], 'a_punkt', **mehr))
-    S.append(szene('#1d3f8f', '🏁', T['ende'], T['mission'], 'a_ende', liste=[p['richtig']['de'] for p in P], foto=foto, ton=TON + '/_alle/mission_{l}.mp3'))
+    S.append(szene('#1d3f8f', '🏁', T['ende'], T['mission'], 'a_ende', liste=[p['richtig']['de'] for p in P], foto=foto, ton=TON + '/gemeinsam/mission_{l}.mp3'))
     return S
 
 def fehlerfilm(fach, module, rnd):
@@ -129,7 +129,7 @@ def fehlerfilm(fach, module, rnd):
         f['q'] = cat(T['stimmt'], f['q'])
         S.append(szene(FARBEN[i % 4], '🕵️', {l: f"{T['fehler'][l]} {i+1}/5" for l in L},
                        cat(T['behauptet'], p['frage']['q'], punkt(falsch)), 'a_fehler', oben=p['frage']['q']['de'], gross=falsch['de'], frage=f))
-    S.append(szene('#1d3f8f', '🏆', T['ende'], T['fende'], 'a_ende', liste=[p['richtig']['de'] for p in wahl], ton=TON + '/_alle/fende_{l}.mp3'))
+    S.append(szene('#1d3f8f', '🏆', T['ende'], T['fende'], 'a_ende', liste=[p['richtig']['de'] for p in wahl], ton=TON + '/gemeinsam/fende_{l}.mp3'))
     return S
 
 def plan():
