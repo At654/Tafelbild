@@ -28,6 +28,10 @@ T = {
 }
 # Oberfläche: [de, vi, ar, tr, uk, es, pt, ru]
 UI = {
+"zeigen":"Meine Antworten ansehen|Xem câu trả lời của tôi|عرض إجاباتي|Cevaplarımı göster|Переглянути мої відповіді|Ver mis respuestas|Ver as minhas respostas|Посмотреть мои ответы",
+"zu":"Antworten ausblenden|Ẩn câu trả lời|إخفاء الإجابات|Cevapları gizle|Сховати відповіді|Ocultar respuestas|Esconder respostas|Скрыть ответы",
+"deine":"Deine Antwort:|Câu trả lời của bạn:|إجابتك:|Senin cevabın:|Твоя відповідь:|Tu respuesta:|A tua resposta:|Твой ответ:",
+"loesung":"Richtig ist:|Đáp án đúng:|الإجابة الصحيحة:|Doğrusu:|Правильно:|Lo correcto es:|O correto é:|Правильно:",
 "vor":"Zuerst: Wie sicher bist du?|Trước tiên: Bạn tự tin đến đâu?|أولًا: ما مدى ثقتك؟|Önce: Ne kadar eminsin?|Спочатку: наскільки ти впевнений?|Primero: ¿qué seguro estás?|Primeiro: quão seguro estás?|Сначала: насколько ты уверен?",
 "vorinfo":"Tippe bei jeder Zeile: 🟢 kann ich · 🟡 ein bisschen · 🔴 noch nicht|Mỗi dòng chọn: 🟢 em làm được · 🟡 một chút · 🔴 chưa|اختر في كل سطر: 🟢 أستطيع · 🟡 قليلًا · 🔴 ليس بعد|Her satırda seç: 🟢 yapabilirim · 🟡 biraz · 🔴 henüz değil|У кожному рядку: 🟢 вмію · 🟡 трохи · 🔴 ще ні|En cada línea: 🟢 sé · 🟡 un poco · 🔴 todavía no|Em cada linha: 🟢 sei · 🟡 um pouco · 🔴 ainda não|В каждой строке: 🟢 умею · 🟡 немного · 🔴 пока нет",
 "weiter":"Weiter zum Test|Tiếp tục làm bài|إلى الاختبار|Teste geç|Далі до тесту|Ir al test|Ir para o teste|Перейти к тесту",
