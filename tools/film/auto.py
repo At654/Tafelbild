@@ -165,6 +165,13 @@ def seiten():
     (R / 'film' / 'auto').mkdir(parents=True, exist_ok=True)
     P = plan()
     for name, a in P.items():
+        # eigene Grafiken eines Lernfelds (modulfilm_<fach>.js): ersetzen die Merk-Szenen
+        eigen = ''
+        if 'code' in a:
+            fach, _, nr = a['code'].rsplit('_', 2); js = R / f'modulfilm_{fach.lower()}.js'
+            if js.exists():
+                eigen = f'\n<script src="{js.name}"></script>'
+                for i, s in enumerate(a['szenen'][1:5], 1): s['bild'] = f'{fach.lower()}_{nr}_{i}'
         schreibe(name, [dict(s, dauer=12) for s in a['szenen']])
         art = 'Fehlersuch-Film' if 'fach' in a else 'Videoeinstieg'
         (R / a['html']).write_text(f'''<!DOCTYPE html>
@@ -184,7 +191,7 @@ def seiten():
 <script src="live_net.js"></script>
 <script src="uebersicht_qr.js"></script>
 <script src="film/auto/{name}.js"></script>
-<script src="modulfilm_auto.js"></script>
+<script src="modulfilm_auto.js"></script>{eigen}
 <script src="modulfilm.js"></script>
 </body>
 </html>
