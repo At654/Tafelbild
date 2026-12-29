@@ -30,7 +30,41 @@ var I={
  ask:p('M8 14h84v54H46L22 90V68H8z',W)+p('M38 32q2-12 14-11t9 12q-2 6-11 9v5')+c(50,57,3,K),
  bulb:p('M34 66q-20-16-14-36 8-22 30-22t30 22q6 20-14 36v10H34z',Y)+r(36,76,28,8,W)+r(40,84,20,8,W),
  talk:p('M8 12h84v54H52L28 90V66H8z',M)+p('M28 32h44M28 48h30'),
- pen:r(18,10,56,80,W)+p('M30 28h32M30 42h32M30 56h18')+p('M54 82l4-16 28-28 12 12-28 28z',Y)
+ pen:r(18,10,56,80,W)+p('M30 28h32M30 42h32M30 56h18')+p('M54 82l4-16 28-28 12 12-28 28z',Y),
+ shirt:p('M32 14L8 32l12 18 10-6v44h40V44l10 6 12-18-24-18q-18 16-36 0z',P),
+ up:r(12,58,18,34,C)+r(40,40,18,52,M)+r(68,18,18,74,Y)+p('M12 34l24-16 14 8 30-20M66 6h14v14'),
+ warn:p('M50 8l44 80H6z',Y)+p('M50 38v24')+c(50,75,4,K),
+ cross:c(50,50,42,P)+'<path d="M33 33l34 34M67 33L33 67" fill="none" stroke="#fff" stroke-width="11"/>',
+ check:c(50,50,42,M)+'<path d="M28 52l15 15 30-32" fill="none" stroke="#fff" stroke-width="11"/>',
+ stop:p('M32 8h36l24 24v36L68 92H32L8 68V32z',P)+r(26,43,48,14,W),
+ ear:p('M34 84q-6-12-12-24-8-48 30-48 30 2 28 32-2 16-14 24-8 8-8 18-4 14-24-2z',O)+p('M40 42q0-16 16-16 14 2 12 16-4 8-12 14M42 56q12 0 6 14'),
+ eye:p('M6 50q44-48 88 0-44 48-88 0z',W)+c(50,50,19,C)+c(50,50,8,K),
+ smile:c(50,50,42,Y)+c(36,40,4,K)+c(64,40,4,K)+p('M30 60q20 24 40 0'),
+ angry:c(50,50,42,O)+c(36,48,4,K)+c(64,48,4,K)+p('M26 30l18 9M74 30l-18 9M34 74q16-14 32 0'),
+ mouth:p('M8 50q20-28 42-10 22-18 42 10-20 34-42 34T8 50z',P)+p('M14 52q36 12 72 0'),
+ megaphone:p('M12 40h18l44-26v72L30 60H12z',Y)+p('M22 60l8 30h14l-8-28')+p('M84 36q10 14 0 28'),
+ ruler:r(6,36,88,28,Y)+p('M20 36v12M34 36v18M48 36v12M62 36v18M76 36v12'),
+ person:c(50,26,18,H)+p('M20 94q0-44 30-44t30 44z',C),
+ shop:r(14,42,72,50,W)+p('M10 42l8-28h64l8 28q-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0z',P)+r(22,58,26,22,C)+r(58,58,18,34,Y),
+ book:p('M50 22Q30 8 8 16v66q22-8 42 6 20-14 42-6V16q-22-8-42 6z',W)+p('M50 22v66M18 34h20M18 48h20M62 34h20M62 48h20'),
+ cart:p('M6 14h14l12 50h48l12-36H26',C)+c(38,80,8,K)+c(72,80,8,K),
+ factory:p('M8 90V46l24 14V46l24 14V46l24 14V14h12v76z',V)+r(20,70,14,10,Y)+r(48,70,14,10,Y),
+ cap:p('M4 36l46-20 46 20-46 20z',V)+p('M22 46v26q28 20 56 0V46',C)+p('M90 40v30'),
+ gear:p('M42 8h16l3 12 10 5 11-7 11 11-7 11 5 10 12 3v16l-12 3-5 10 7 11-11 11-11-7-10 5-3 12H42l-3-12-10-5-11 7-11-11 7-11-5-10-12-3V43l12-3 5-10-7-11 11-11 11 7 10-5z',C)+c(50,51,15,W),
+ ring:c(50,62,28,'#FFF3D1')+c(50,62,18,W)+p('M36 24h28l10 12-24 20-24-20z',C),
+ tube:p('M30 18h40l-6 58H36z',C)+r(36,76,28,16,P)+r(28,8,44,10,W),
+ sofa:p('M18 50V30h64v20',V)+p('M6 46h16v16h56V46h16v36H6z',P)+p('M16 82v10M84 82v10'),
+ swap:p('M14 34h58L60 18M72 34L60 50',Y)+p('M86 66H28l12-16M28 66l12 16'),
+ bread:p('M10 46q0-28 40-28t40 28q0 8-8 10v30H18V56q-8-2-8-10z',O)+p('M36 34v14M52 32v14M68 34v14'),
+ letter:r(8,22,84,58,W)+p('M8 26l42 32 42-32')+r(68,30,16,18,P),
+ gift:r(14,40,72,52,P)+r(8,28,84,16,Y)+r(43,28,14,64,C)+p('M50 28q-26-26-26-8 6 10 26 8zM50 28q26-26 26-8-6 10-26 8z',C),
+ speaker:p('M16 58V46q0-34 34-34t34 34v12')+r(8,54,22,36,V,10)+r(70,54,22,36,V,10),
+ cheese:p('M10 62L70 24q20 8 20 30v30H10z',Y)+p('M10 62h80')+c(34,73,6,O)+c(62,72,8,O)+c(64,46,6,O),
+ pan:c(38,54,32,V)+c(38,54,22,'#E8F8FF')+p('M68 46l28-14 4 10-30 16z',O),
+ card:r(8,22,84,58,C,8)+r(8,34,84,12,K)+r(18,58,20,10,Y)+p('M48 63h32'),
+ truck:r(6,24,54,46,Y)+p('M60 40h20l14 18v12H60z',C)+c(24,76,10,K)+c(76,76,10,K),
+ phone:r(28,6,44,88,V,8)+r(34,16,32,62,'#E8F8FF')+c(50,86,3,W),
+ list:r(14,10,72,80,W)+c(30,28,5,M)+c(30,50,5,M)+c(30,72,5,M)+p('M42 28h30M42 50h30M42 72h30')
 };
 var CSS='.bild{display:grid;gap:.7em;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:.6em 0;text-align:center}'
 +'.bild .kc{background:#fff;color:#1B1340;border:4px solid #1B1340;border-top-width:12px;border-radius:20px;box-shadow:5px 5px 0 #1B1340;padding:.6em .4em;display:flex;flex-direction:column;align-items:center;gap:.35em;animation:bildin .45s both}'
@@ -53,7 +87,7 @@ function berg(b,tx){
 }
 window.BILD=function(b,tx){
   if(b.berg)return berg(b,tx);
-  return '<div class="bild n'+b.c.length+'" style="--n:'+(b.c.length===6?3:b.c.length)+'">'+b.c.map(function(it){
+  return '<div class="bild n'+b.c.length+'" style="--n:'+(b.c.length>4?3:b.c.length)+'">'+b.c.map(function(it){
     return '<div class="kc">'+(it.i?'<span class="ico">'+svg(I[it.i])+'</span>':'')+'<span class="h">'+tx(it.t)+'</span>'+(it.s?'<span class="s">'+tx(it.s)+'</span>':'')+'</div>';}).join('')+'</div>';
 };
 })();
