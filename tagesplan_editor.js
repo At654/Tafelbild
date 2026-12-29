@@ -28,6 +28,8 @@ const CSS=`#tpEd{position:fixed;inset:0;z-index:40;background:#0009;display:none
 #tpEd .list{border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;padding:4px 8px}
 #tpEd .list label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:13.5px;padding:3px 0;border-top:1px solid var(--line);cursor:pointer;margin:0}
 #tpEd .list label:first-child{border-top:0}
+#tpEd .list .dig{font-weight:700}
+#tpEd .list .prt{font-weight:300}
 #tpEd .list .tag{font-size:11px;background:var(--c-orbg,#ffe9d6);color:var(--c-or,#a64b00);border-radius:6px;padding:0 6px;white-space:nowrap}
 #tpEd .it{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
 #tpEd .it:first-child{border-top:0}
@@ -224,7 +226,7 @@ function renderAll(){
  <div class="row" id="tpQsug"></div>
  <h3>3 · Material anklicken</h3>
  <div class="row"><select id="tpSrc" style="flex:2;min-width:240px">${srcOptions()}</select><input type="text" id="tpFilter" style="flex:1;min-width:140px" placeholder="Suchen …" value="${e2(ED.filter)}"></div>
- <div class="row"><button class="btn sm" data-tp="allStu">Alle für Schüler anhaken</button><button class="btn sm ghost" data-tp="noneSrc">Alle abwählen</button><span class="small" id="tpCount"></span></div>
+ <div class="row"><button class="btn sm" data-tp="allStu">Alle für Schüler anhaken</button><button class="btn sm ghost" data-tp="noneSrc">Alle abwählen</button><span class="small" id="tpCount"></span><span class="small" style="margin-inline-start:auto"><b>fett</b> = digital · <span style="font-weight:300">dünn = erst ausdrucken</span></span></div>
  <div class="list" id="tpCands"></div>
  <h3>4 · Reihenfolge und Bezeichnung</h3>
  <div class="row"><button class="btn sm" data-tp="autoSort">↕ Automatisch sortieren</button><button class="btn sm" data-tp="seiten">📖 Seiten aus dem Arbeitsblatt</button><span class="small">Einstieg → Einstiegsmaterial → Arbeitsblatt → Arbeitsblatt online → Lösung → Digitales Arbeitsblatt → Bastelbögen → Online-Spiele → … → Selbsttest. Mit ↑ ↓ änderst du selbst.</span></div>
@@ -264,12 +266,18 @@ function loadSMode(){
   SMODE=m;if($('tpCands'))renderCands();if($('tpItems'))renderItems();
  }).catch(()=>{});
 }
+/* Erst ausdrucken (dünn) oder direkt digital nutzbar (fett). PDF/Word und Papierfassungen (?papier=1) sind Druckmaterial; Smartboard-PDFs zeigt man an der Tafel. */
+function needsPrint(x){
+ const u=norm(x.u),path=u.split('?')[0].split('#')[0];
+ if(/[?&]papier=1/.test(u))return true;
+ return /\.(pdf|docx?)$/i.test(path)&&!/smartboard/i.test((x.l||'')+' '+path);
+}
 function sTag(u){return SMODE&&SMODE[sBase(u)]==='team'?'<span class="tag" style="background:#1e3a8a;color:#fff" title="Nicht sinnvoll allein spielbar – Team-/Wettkampfspiel am Smartboard, Live oder in der Gruppe. Nicht zum Alleinlernen einplanen.">👥 nicht allein</span>':'';}
 function renderCands(){
  loadSMode();
  const L=cands(),have=new Set(ED.items.map(i=>norm(i.u)));
  $('tpCount').textContent=L.length+' Dateien'+(L.length>120?' (zeige die ersten 120 – bitte suchen)':'');
- $('tpCands').innerHTML=L.slice(0,120).map((x,i)=>`<label><input type="checkbox" data-tp="cand" data-u="${e2(x.u)}" data-l="${e2(x.l)}" ${have.has(norm(x.u))?'checked':''}><span style="flex:1">${e2(x.l)}<br><span class="small">${e2(x.u)}</span></span>${sTag(x.u)}${TEACHER.test(x.l+' '+x.u)?'<span class="tag">nur Lehrkraft</span>':''}</label>`).join('')||'<p class="small" style="padding:8px">Keine Dateien gefunden.</p>';
+ $('tpCands').innerHTML=L.slice(0,120).map((x,i)=>`<label><input type="checkbox" data-tp="cand" data-u="${e2(x.u)}" data-l="${e2(x.l)}" ${have.has(norm(x.u))?'checked':''}><span style="flex:1"><span class="${needsPrint(x)?'prt':'dig'}">${e2(x.l)}</span><br><span class="small">${e2(x.u)}</span></span>${sTag(x.u)}${TEACHER.test(x.l+' '+x.u)?'<span class="tag">nur Lehrkraft</span>':''}</label>`).join('')||'<p class="small" style="padding:8px">Keine Dateien gefunden.</p>';
 }
 function renderNote(){
  const hid=(()=>{try{return localStorage.getItem('tp_note_hidden')==='1';}catch(e){return false;}})();
