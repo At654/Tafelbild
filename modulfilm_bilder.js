@@ -80,6 +80,15 @@ m10_raetsel:(p,s)=>svg([['A','375 g','2,25 €',.08],['B','500 g','2,75 €',.3]
 m10_schild:p=>svg(R(40,20,320,180,'#fffbeb',{s:'#111'})+G(ein(p,.1),T(60,58,'Fruchtmüsli',{a:'start',g:22}))+G(ein(p,.3),T(60,90,'500 g',{a:'start',g:18,w:600}))+G(ein(p,.5),T(340,142,'2,75 €',{a:'end',g:48})+T(340,162,'inkl. USt.',{a:'end',g:11,w:600}))+G(ein(p,.7),R(56,152,130,34,'#fdba74')+T(121,174,'1 kg = 5,50 €'))),
 m10_rechnung:p=>svg(G(ein(p,.1),T(200,48,'A:  2,25 € : 0,375 kg = 6,00 € je kg',{g:18}))+G(ein(p,.4),T(200,96,'B:  2,75 € : 0,500 kg = 5,50 € je kg',{g:18}))+G(ein(p,.65),R(90,125,220,70,'#dcfce7',{s:'#166534'})+T(200,170,'✅ B ist günstiger',{g:22,f:'#166534'}))),
 m10_falsch:p=>svg(G(ein(p,.08),R(30,30,140,90,'#fef9c3',{s:'#a16207'})+T(100,60,'am Regal',{g:13})+T(100,102,'1,99 €',{g:34}))+G(ein(p,.3),R(230,30,140,90,'#fee2e2',{s:'#b91c1c'})+T(300,60,'an der Kasse',{g:13})+T(300,102,'2,49 €',{g:34}))+G(ein(p,.3),T(200,90,'≠',{g:36}))+G(ein(p,.6),T(200,168,'🙅 kein Anspruch auf 1,99 €',{g:20,f:'#b91c1c'})+T(200,196,'Schild = noch kein Angebot',{g:13,w:600})))
+,
+/* ---- Fehlersuch-Film: die Bilder zeigen den Fehler, benennen ihn aber nicht ---- */
+f_laden:(p,s)=>svg(laden(T(52,44,'📦',{g:24})+T(112,180,'🧴',{g:22})+T(300,36,'🍝',{g:22}))+G(ein(p,.3),T(200,120,'5 × ❓',{g:44}))),
+f_regal:p=>svg(regal()+T(200,45,'💧📦 💧📦 💧📦',{g:28})+T(200,95,'🧴 🧴 🧴 🧴 🧴',{g:28})+T(200,145,'🍪 🍪 🍪 🍪 🍪',{g:28})+[140,200,260].map(x=>chips(x,200,1)).join('')),
+f_preis:p=>svg(T(95,135,'🧃',{g:96})+R(175,40,200,140,'#fffbeb',{s:'#111'})+T(195,76,'Orangensaft',{a:'start',g:21})+T(195,104,'0,75 l',{a:'start',g:17,w:600})+T(360,150,'2,19 €',{a:'end',g:40})+T(360,170,'inkl. USt.',{a:'end',g:11,w:600})),
+f_kasse:p=>svg(R(60,130,280,70,'#f5b301')+T(200,175,'Kasse',{g:24})+[100,165,235,300].map((x,i)=>G(ein(p,.05+i*.06),R(x-24,76,48,56,'#e7d3b0',{s:'#8a6d3b'})+T(x,110,'MEHL',{g:12}))).join('')+T(200,50,'25 kg · 25 kg · 25 kg · 25 kg',{g:13,w:600})),
+f_nudel:p=>svg(R(16,30,110,160,'#f1f5f9')+T(71,90,'🍝🍝',{g:34})+T(71,140,'🍝🍝',{g:34})+T(71,210,'Gang 1',{g:13})+R(274,30,110,160,'#f1f5f9')+T(329,90,'🥫🥫',{g:34})+T(329,140,'🥫🥫',{g:34})+T(329,210,'Gang 9',{g:13})+`<line x1="134" y1="110" x2="${134+132*ein(p,.2,.4)}" y2="110" stroke="#e11d48" stroke-width="4" stroke-dasharray="9 7"/>`+T(200,95,'40 m',{g:18,o:ein(p,.5)})),
+f_joghurt:p=>svg(R(30,20,340,185,'#e0f2fe')+T(48,45,'hinten',{a:'start',g:13})+[80,160,240,320].map(x=>R(x-28,52,56,48,'#fff',{s:'#0369a1'})+T(x,71,'Joghurt',{g:11})+T(x,91,'03.01.',{g:14,f:'#b91c1c'})).join('')+[80,160,320].map(x=>R(x-28,128,56,48,'#fff',{s:'#0369a1'})+T(x,147,'Joghurt',{g:11})+T(x,167,'28.01.',{g:14,f:'#166534'})).join('')+T(48,198,'vorne',{a:'start',g:13})),
+f_ende:p=>svg(['📦 ⬇ Schweres nach unten','🧮 Grundpreis angeben','🍬 Impulsartikel an die Kasse','🤝 Verbundplatzierung','📅 Älteres nach vorne'].map((x,i)=>G(ein(p,.1+i*.13),R(40,10+i*41,320,34,'#dcfce7')+T(56,33+i*41,'✅ '+x,{a:'start',g:16}))).join(''))
 };
 function regal(){let o='';for(let i=0;i<4;i++)o+=R(30,12+i*50,340,46,i===1||i===2?'#ffedd5':'#f1f5f9',{r:4})+R(30,56+i*50,340,4,'#475569',{r:1});return o;}
 window.FILMBILD=B;
