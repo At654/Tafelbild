@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fachgespräch – Würfelrunde LF 1–10</title>
+<style>
+:root{--ink:#1d2533;--muted:#5b6475;--bg:#f3f1ea;--gold:#e8a317;--ok:#1a8f4c;--mid:#d18b00;--no:#c4352d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:#e3e6ec;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.hidden{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h1{margin:6px 0;font-size:1.6em}h2{margin:0 0 10px;font-size:1.05em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.on{background:var(--ink)!important;color:#fff!important}
+.big{background:var(--gold);font-weight:800;font-size:1.15em;padding:14px 26px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+input,select{padding:10px;border:2px solid #dfe3ea;border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:16px;padding:10px}
+.bar b.t{font-size:1.5em;font-variant-numeric:tabular-nums;margin-right:auto}
+.bar button{background:#33405a;color:#fff}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.pl{background:#fff;border-radius:14px;padding:10px;border:4px solid transparent}
+.pl.cur{border-color:var(--c);box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.pl b{display:block;color:var(--c)}
+.say{text-align:center;font-size:1.15em;margin:10px 0}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.field{background:#fff;min-height:110px;border:4px solid #cfd6e4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.field svg{width:48px;height:48px}
+.field small{color:var(--muted)}
+.field.hit{border-color:var(--gold);background:#fff3c4;transform:scale(1.04)}
+.field.choose{border-color:var(--gold);border-style:dashed}
+.dicerow{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}
+#die{background:none;padding:0;width:92px;height:92px}
+#die svg{width:92px;height:92px}
+#die.roll{animation:r .7s linear}
+@keyframes r{50%{transform:rotate(180deg) scale(1.15)}100%{transform:rotate(360deg)}}
+.real{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;color:var(--muted)}
+.real button{width:44px;padding:0}
+.ov{position:fixed;inset:0;background:rgba(10,14,24,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;z-index:9}
+.mo{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:18px;border-top:12px solid var(--c)}
+.q{font-size:1.3em;font-weight:700;margin:8px 0}
+.tr{background:#eef3ff;border-radius:10px;padding:10px;font-size:1.1em}
+.sol{background:#eaf7ee;border-radius:12px;padding:4px 14px;margin:10px 0}
+.hint{color:var(--muted);font-size:.93em}
+.rate{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rate button{flex:1;min-width:130px;color:#fff;font-size:1.1em}
+.r2{background:var(--ok)}.r1{background:var(--mid)}.r0{background:var(--no)}
+li{margin:4px 0}
+#print{display:none}
+@media (max-width:520px){.fields{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}#start,#game,#result,.ov,.noprint{display:none!important}body.paper #print{display:block}body.res #result{display:block!important}
+.sheet{page-break-after:always}.cards{display:grid;grid-template-columns:1fr 1fr}.card{border:1px dashed #555;padding:8px;font-size:11pt;break-inside:avoid;min-height:42mm}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px;height:11mm}}
+</style>
+<link rel="stylesheet" href="../../ipad_touch.css">
+</head>
+<body>
+
+<section id="start" class="wrap">
+ <h1>🎲 Fachgespräch – Würfelrunde</h1>
+ <p class="hint">Für 2–4 Personen an einem Tisch mit einem iPad. Eine Person antwortet, die anderen sind der Prüfungsausschuss.</p>
+ <div id="resume" class="box hidden"><b>Es gibt eine angefangene Runde.</b> <button id="bResume" class="big">Weiterspielen</button></div>
+ <div class="box"><h2>1 · Klasse &amp; Sprache</h2><div class="chips" id="cls"></div></div>
+ <div class="box"><h2>2 · Lernfelder (eins oder mehrere)</h2><div class="chips" id="lfs"></div></div>
+ <div class="box"><h2>3 · Wer sitzt am Tisch?</h2><div class="chips" id="num"></div><div class="names" id="names"></div></div>
+ <div class="box"><h2>4 · Zeit</h2><select id="mins"><option value="20">20 Minuten</option><option value="30" selected>30 Minuten</option><option value="45">45 Minuten</option></select></div>
+ <button class="big" id="go">▶ Los geht’s</button>
+ <button id="paper">🖨 Papier-Version drucken</button>
+</section>
+
+<section id="game" class="wrap hidden">
+ <div class="bar"><b class="t" id="tm"></b><button id="pause">⏸ Pause</button><button id="end">🏁 Auswertung</button></div>
+ <div class="players" id="players"></div>
+ <p class="say" id="say" aria-live="polite"></p>
+ <div class="fields" id="fields"></div>
+ <div class="dicerow">
+  <button id="die" aria-label="Würfeln"></button>
+  <div class="real">Echter Würfel? Zahl antippen: <span id="nums"></span></div>
+ </div>
+</section>
+
+<div class="ov hidden" id="ov"><div class="mo" id="mo" role="dialog" aria-modal="true">
+ <div class="hint" id="mHead"></div>
+ <p class="q" id="mQ"></p>
+ <div class="tr hidden" id="mTr"></div>
+ <p class="hint">Erst frei antworten. Dann schaut nur der Prüfungsausschuss in die Lösung.</p>
+ <button id="mShow">👁 Lösung für den Prüfungsausschuss</button>
+ <div id="mAfter" class="hidden">
+  <div class="sol"><ul id="mSol"></ul></div>
+  <p class="hint"><b>Nachfragen wie in der Prüfung:</b> „Nennen Sie ein Beispiel aus Ihrem Betrieb.“ · „Warum ist das so?“ · „Was sagen Sie dann zur Kundin?“</p>
+  <p class="hint">✓ richtig = 2 Punkte · ~ halb = 1 Punkt · ✗ falsch = 0 Punkte. Sagt eine Sache, die gut war, und eine, die fehlt.</p>
+  <div class="rate"><button class="r2" data-r="2">✓ richtig</button><button class="r1" data-r="1">~ halb richtig</button><button class="r0" data-r="0">✗ falsch</button></div>
+ </div>
+</div></div>
+
+<section id="result" class="wrap hidden">
+ <div class="noprint"><button id="back">← weiterspielen</button> <button id="pr">🖨 Drucken / PDF</button> <button id="neu">Neue Runde</button></div>
+ <h1>Auswertung</h1><div id="res"></div>
+</section>
+
+<div id="print"></div>
+
+<script>
+"use strict";
+const DATA=__DATA__;
+const CLS=[{id:"V26/1",l:["es","pt","ru"],n:"ES · PT · RU"},{id:"V26/2",l:["vi","ar","tr"],n:"VI · AR · TR"},{id:"Nur Deutsch",l:[],n:"ohne Übersetzung"}];
+const LN={es:"Español",pt:"Português",ru:"Русский",vi:"Tiếng Việt",ar:"العربية",tr:"Türkçe"};
+const COL=["#1f6feb","#d1497b","#1a8f4c","#7a3fc4"];
+const KEY="fg_wuerfel_v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PIPS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const dice=n=>`<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="2" y="2" width="56" height="56" rx="12" fill="#fff" stroke="#1d2533" stroke-width="3"/>${PIPS[n-1].map(p=>`<circle cx="${15+15*(p%3)}" cy="${15+15*Math.floor(p/3)}" r="5.5" fill="#1d2533"/>`).join("")}</svg>`;
+const Q=id=>{const [l,i]=id.split("-").map(Number);return Object.assign({lf:DATA[l].lf},DATA[l].q[i])};
+
+let set={cls:0,lfs:[0],n:3,names:["","","",""]}, G=null, busy=false;
+
+function renderStart(){
+ $("cls").innerHTML=CLS.map((c,i)=>`<button data-i="${i}" class="${i==set.cls?'on':''}">${c.id}<br><small>${c.n}</small></button>`).join("");
+ $("lfs").innerHTML=DATA.map((d,i)=>`<button data-i="${i}" class="${set.lfs.includes(i)?'on':''}" title="${esc(d.title)}">LF ${d.lf}</button>`).join("");
+ $("num").innerHTML=[2,3,4].map(n=>`<button data-n="${n}" class="${n==set.n?'on':''}">${n} Personen</button>`).join("");
+ $("names").innerHTML=Array.from({length:set.n},(_,i)=>`<input data-i="${i}" placeholder="Vorname ${i+1}" value="${esc(set.names[i])}" style="border-color:${COL[i]}">`).join("");
+ $("go").disabled=!set.lfs.length;$("paper").disabled=!set.lfs.length;
+}
+$("cls").onclick=e=>{const b=e.target.closest("button");if(b){set.cls=+b.dataset.i;renderStart()}};
+$("lfs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;set.lfs=set.lfs.includes(i)?set.lfs.filter(x=>x!==i):[...set.lfs,i].sort((a,b)=>a-b);renderStart()};
+$("num").onclick=e=>{const b=e.target.closest("button");if(b){set.n=+b.dataset.n;renderStart()}};
+$("names").oninput=e=>{set.names[+e.target.dataset.i]=e.target.value};
+const pool=(lfs=set.lfs)=>shuffle(lfs.flatMap(l=>DATA[l].q.map((_,i)=>l+"-"+i)));
+
+/* ---------- Spiel ---------- */
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+$("go").onclick=()=>{
+ const p=pool();
+ G={lang:CLS[set.cls].l, players:Array.from({length:set.n},(_,i)=>({name:set.names[i].trim()||"Person "+(i+1),log:[],lg:""})),
+    lfs:set.lfs.slice(), fields:p.splice(0,6), pool:p, again:[], cur:0, turn:0, left:+$("mins").value*60, paused:false, open:null};
+ save();play();
+};
+function play(){show("game");draw();if(G.open!==null)openQ()}
+const points=p=>p.log.reduce((a,x)=>a+x.r,0);
+const equal=()=>G.players.every(p=>p.log.length===G.players[0].log.length);
+function draw(){
+ $("players").innerHTML=G.players.map((p,i)=>`<div class="pl ${i==G.cur?'cur':''}" style="--c:${COL[i]}"><b>${esc(p.name)}</b>${points(p)} Punkte · ${p.log.length} ${p.log.length===1?"Frage":"Fragen"}</div>`).join("");
+ const me=esc(G.players[G.cur].name);
+ $("say").innerHTML=G.choose?`🌟 Eine 6! <b>${me}</b> sucht selbst ein Feld aus.`:`<b style="color:${COL[G.cur]}">${me}</b> ist dran: würfeln!`+(G.left<=0?(equal()?"<br>⏰ Zeit ist um. Alle hatten gleich viele Fragen: 🏁 Auswertung":"<br>⏰ Zeit ist um. Nur noch diese Runde zu Ende."):"");
+ $("fields").innerHTML=G.fields.map((id,i)=>`<button class="field ${G.choose?'choose':''}" data-i="${i}" ${G.choose?'':'tabindex="-1"'}>${dice(i+1)}<small>LF ${Q(id).lf}${G.again.includes(id)?" · 🔁 nochmal":""}</small></button>`).join("");
+ $("pause").textContent=G.paused?"▶ Weiter":"⏸ Pause";$("die").disabled=!!G.choose;clock();
+}
+function clock(){const s=Math.max(0,G.left);$("tm").textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+setInterval(()=>{if(!G||G.paused||G.left<=0||$("game").classList.contains("hidden"))return;G.left--;clock();if(G.left===0)draw();if(G.left%5===0)save()},1000);
+$("die").innerHTML=dice(5);
+$("nums").innerHTML=[1,2,3,4,5,6].map(n=>`<button data-n="${n}">${n}</button>`).join(" ");
+$("nums").onclick=e=>{const b=e.target.closest("button");if(b&&!busy&&!G.choose)land(+b.dataset.n)};
+$("die").onclick=()=>{
+ if(busy)return;busy=true;$("die").classList.add("roll");
+ let k=0;const t=setInterval(()=>{const n=1+Math.floor(Math.random()*6);$("die").innerHTML=dice(n);if(++k>7){clearInterval(t);$("die").classList.remove("roll");busy=false;land(n)}},90);
+};
+function land(n){
+ $("die").innerHTML=dice(n);
+ if(n===6){G.choose=true;save();draw();return}
+ hit(n-1);
+}
+function hit(i){
+ busy=true;G.choose=false;draw();$("fields").children[i].classList.add("hit");
+ setTimeout(()=>{busy=false;G.open=i;save();openQ()},600);
+}
+$("fields").onclick=e=>{const b=e.target.closest("button");if(b&&G.choose&&!busy)hit(+b.dataset.i)};
+function openQ(){
+ const q=Q(G.fields[G.open]),p=G.players[G.cur];
+ $("mo").style.setProperty("--c",COL[G.cur]);
+ $("mHead").textContent=`Feld ${G.open+1} · LF ${q.lf} · Es antwortet: ${p.name}`;
+ $("mQ").textContent=q.q;drawTr();
+ $("mSol").innerHTML=q.a.map(x=>`<li>${esc(x)}</li>`).join("");
+ $("mAfter").classList.add("hidden");$("mShow").classList.remove("hidden");$("ov").classList.remove("hidden");$("ov").scrollTop=0;
+}
+function drawTr(){
+ const q=Q(G.fields[G.open]),p=G.players[G.cur];
+ let old=$("mLang");if(old)old.remove();
+ if(G.lang.length){const d=document.createElement("div");d.id="mLang";d.className="chips";
+  d.innerHTML=["",...G.lang].map(l=>`<button data-l="${l}" class="${l===p.lg?'on':''}">${l?"🌐 "+LN[l]:"nur Deutsch"}</button>`).join("");
+  d.onclick=e=>{const b=e.target.closest("button");if(b){p.lg=b.dataset.l;save();drawTr()}};$("mQ").after(d)}
+ const t=$("mTr"),l=G.lang.includes(p.lg)?p.lg:"";
+ t.classList.toggle("hidden",!l);t.textContent=l?q.t[l]:"";t.dir=l==="ar"?"rtl":"ltr";t.lang=l||"de";
+}
+$("mShow").onclick=()=>{$("mShow").classList.add("hidden");$("mAfter").classList.remove("hidden")};
+document.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{
+ if(G.open===null)return;
+ const id=G.fields[G.open],r=+b.dataset.r;
+ G.players[G.cur].log.push({id,r});
+ G.again=G.again.filter(x=>x!==id);
+ /* neue Frage aufs Feld; nicht gekonnte Fragen kommen später noch einmal */
+ if(r<2){G.pool.splice(Math.min(G.pool.length,6),0,id);G.again.push(id)}
+ if(!G.pool.length)G.pool=pool(G.lfs).filter(x=>x!==id&&!G.fields.includes(x)); /* alle durch: neu mischen */
+ G.fields[G.open]=G.pool.shift();
+ G.open=null;G.cur=(G.cur+1)%G.players.length;
+ $("ov").classList.add("hidden");save();draw();
+});
+
+/* ---------- Auswertung ---------- */
+$("end").onclick=()=>{
+ $("res").innerHTML=G.players.map((p,i)=>{
+  const max=p.log.length*2,pc=max?Math.round(points(p)/max*100):0;
+  const weak=[...new Map(p.log.map(x=>[x.id,x])).values()].filter(x=>x.r<2);
+  return `<div class="box" style="border-left:10px solid ${COL[i]}"><h2>${esc(p.name)}: ${points(p)} von ${max} Punkten (${pc} %)</h2>`+
+   (weak.length?`<b>Das übst du noch:</b><ol>${weak.map(x=>{const q=Q(x.id);return `<li><b>LF ${q.lf}:</b> ${esc(q.q)}<br><span class="hint">${q.a.map(esc).join(" · ")}</span></li>`}).join("")}</ol>`:max?"<p>Alles gewusst. Stark!</p>":"<p>Noch keine Frage.</p>")+
+   `<p>Mein Vorsatz bis zum nächsten Mal: ______________________________</p></div>`}).join("");
+ document.body.classList.add("res");show("result");
+};
+$("back").onclick=()=>{document.body.classList.remove("res");show("game");draw()};
+$("pr").onclick=()=>window.print();
+$("neu").onclick=()=>{if(!confirm("Diese Runde löschen und neu beginnen?"))return;try{localStorage.removeItem(KEY)}catch(e){}G=null;document.body.classList.remove("res");$("resume").classList.add("hidden");show("start")};
+$("pause").onclick=()=>{G.paused=!G.paused;save();draw()};
+
+/* ---------- Papier ---------- */
+$("paper").onclick=()=>{
+ const lg=CLS[set.cls].l, ids=set.lfs.flatMap(l=>DATA[l].q.map((_,i)=>l+"-"+i));
+ $("print").innerHTML=`<div class="sheet"><h1>🎲 Fachgespräch – Würfelrunde</h1><ol><li>Karten ausschneiden, mischen. 6 Karten verdeckt auf die Felder 1–6 legen.</li><li>Würfeln. Die Person links neben dir nimmt die Karte und liest die Frage vor. Bei einer 6 suchst du selbst aus.</li><li>Antworten. Dann prüfen die anderen mit der Lösung auf der Karte: richtig 2 · halb 1 · falsch 0.</li><li>Neue Karte auf das Feld. Falsche Karten kommen unter den Stapel.</li></ol>
+ <table><tr>${[1,2,3].map(n=>`<th style="height:45mm">Feld ${n}<br>${dice(n).replace("<svg",'<svg width="50" height="50"')}</th>`).join("")}</tr><tr>${[4,5,6].map(n=>`<th style="height:45mm">Feld ${n}<br>${dice(n).replace("<svg",'<svg width="50" height="50"')}</th>`).join("")}</tr></table>
+ <h2>Punktezettel (pro Frage 2, 1 oder 0)</h2><table><tr><th>Name</th>${"<th></th>".repeat(10)}<th>Summe</th></tr>${("<tr><td style='width:30mm'></td>"+"<td></td>".repeat(11)+"</tr>").repeat(4)}</table></div>
+ <p>Die Lösung steht unten auf der Karte: Wer antwortet, schaut nicht hin.</p><div class="cards">${ids.map(id=>{const q=Q(id);return `<div class="card"><b>LF ${q.lf}</b> ${esc(q.q)}${lg.map(l=>`<div ${l==="ar"?'dir="rtl"':''} style="font-size:9pt;color:#444">${l.toUpperCase()}: ${esc(q.t[l])}</div>`).join("")}<hr><small>${q.a.map(esc).join(" · ")}</small></div>`}).join("")}</div>`;
+ document.body.classList.remove("res");document.body.classList.add("paper");window.print();
+};
+window.onafterprint=()=>document.body.classList.remove("paper");
+
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.players){$("resume").classList.remove("hidden");$("bResume").onclick=()=>{G=s;play()}}}catch(e){}
+renderStart();
+</script>
+</body>
+</html>
