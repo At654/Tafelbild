@@ -48,8 +48,16 @@ for n, (titel, raetsel, aufgaben) in BLAETTER.items():
         ''.join('<tr><td><b>'+html.escape(b['l']['de'])+'</b></td>' + ''.join(
             f'<td dir="{"rtl" if k=="ar" else "ltr"}">{html.escape(b["l"][k])}</td>' for k in SPR) + '</tr>' for b in begriffe) + '</table>')
     (R/f'LF4_M_{n}_Filmblatt.html').write_text(f'<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>LF 4 M {n} Filmblatt</title><style>{CSS}</style>{"".join(teile)}', encoding='utf-8')
+# Fehlersuch-Film: Blatt zum Mitschreiben
+fs = json.loads((R/'tools'/'film'/'lf4fehler.json').read_text(encoding='utf-8'))
+teile = ['<div class="kopf"><h1>LF 4 · Fehlersuch-Film<br><small>Wiederholung vor der Klausur</small></h1><div>Name: ……………………<br>Datum: ……………………</div></div>',
+         '<div class="kasten">Im Laden sind <b>fünf Fehler</b>. Schreibe zu jeder Station den Fehler und deine Verbesserung auf.</div>']
+for i in range(1, 6):
+    teile.append(f'<h2>Station {i}</h2><div>Fehler:</div><div class="z"></div><div class="z"></div><div>So ist es richtig:</div><div class="z"></div><div class="z"></div>')
+(R/'LF4_Fehlersuch_Filmblatt.html').write_text(f'<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Fehlerblatt</title><style>{CSS}</style>{"".join(teile)}', encoding='utf-8')
 js = """const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();
 for(const n of [6,7,8,9,10]){await p.goto('file://'+process.argv[1]+'/LF4_M_'+n+'_Filmblatt.html');
-await p.pdf({path:process.argv[1]+'/LF4_M_'+n+'_Filmblatt.pdf',preferCSSPageSize:true,printBackground:true});}await b.close();})();"""
+await p.pdf({path:process.argv[1]+'/LF4_M_'+n+'_Filmblatt.pdf',preferCSSPageSize:true,printBackground:true});}await p.goto('file://'+process.argv[1]+'/LF4_Fehlersuch_Filmblatt.html');await p.pdf({path:process.argv[1]+'/LF4_Fehlersuch_Filmblatt.pdf',preferCSSPageSize:true});await b.close();})();"""
 subprocess.run(['node', '-e', js, str(R)], check=True)
 for n in BLAETTER: (R/f'LF4_M_{n}_Filmblatt.html').unlink()
+(R/'LF4_Fehlersuch_Filmblatt.html').unlink()
