@@ -30,7 +30,7 @@ let ph=0,frageSig="",hatTon=true;
 const meine={},spieler=new Map(),stimmen=[],ich=Math.random().toString(36).slice(2,10);
 let bildBox=null,rateBox=null,bildAlt="",allein=false,sprache="de",i=0,laeuft=false,t=0,zuletzt=performance.now(),tonAn=true,netz=null,raum=gast,gesendet=0;
 const ton=new Audio();ton.preload="auto";
-const url=n=>"audio/film/"+F.name+"/"+sprache+"_"+n+".mp3";
+const url=n=>SZ[n].ton?SZ[n].ton.replace("{l}",sprache):"audio/film/"+F.name+"/"+sprache+"_"+n+".mp3";
 
 const stage=el("div","stage"),balken=el("div","balken"),fill=el("i"),leiste=el("div","leiste"),nr=el("span","nr"),tonHinweis=knopf("",()=>spiele(),"haupt");
 balken.appendChild(fill);tonHinweis.hidden=true;
@@ -60,7 +60,7 @@ function zeige(){
 function male(){
  if(!bildBox)return;
  const s=SZ[i],sek=laeuft?Math.min(s.dauer,t+(performance.now()-zuletzt)/1000):t;
- const svg=FILMBILD[s.bild](!laeuft&&t===0&&i>0?1:sek/s.dauer,sek);
+ const svg=FILMBILD[s.bild](!laeuft&&t===0&&i>0?1:sek/s.dauer,sek,s);
  if(svg!==bildAlt){bildBox.innerHTML=svg;bildAlt=svg;}
 }
 function spiele(){
