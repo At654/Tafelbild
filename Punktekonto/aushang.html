@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aushang – Punktekonto: Sterne und Punkte</title>
+<link rel="stylesheet" href="../ipad_touch.css">
+<style>
+body{margin:0;font:17px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#e8ebf3}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px}
+nav button{font:700 16px system-ui,Arial,sans-serif;padding:10px 16px;border:2px solid #13275a;border-radius:10px;background:#fff;color:#13275a;cursor:pointer;min-height:44px}
+nav button[aria-pressed=true]{background:#13275a;color:#fff}
+.blatt{background:#fff;width:210mm;max-width:100%;margin:0 auto 16px;padding:12mm 13mm;box-sizing:border-box}
+h1{margin:0;color:#13275a;font-size:27px}h2{margin:12px 0 4px;color:#13275a;font-size:20px;border-bottom:3px solid #d9a400;padding-bottom:3px}
+.u{display:block;color:#3b4a73;font-weight:400;font-size:.92em}
+h1 .u,h2 .u{font-weight:700}
+p{margin:5px 0}
+table{width:100%;border-collapse:collapse;margin-top:4px}td{border:1px solid #c5cde0;padding:4px 9px;vertical-align:middle}td.p{text-align:center;font-weight:800;font-size:21px;white-space:nowrap;width:22%}
+.gelb{background:#fff3b0;border-radius:10px;padding:7px 12px}
+.fuss{display:flex;gap:14px;align-items:center;margin-top:12px}.fuss canvas{width:30mm;height:30mm;flex:none}.url{font-size:13px;word-break:break-all}
+.klein{font-size:14px}
+@page{size:A4;margin:0}
+@media print{body{background:#fff;font-size:15.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav{display:none}.blatt{margin:0;width:210mm;height:296mm;overflow:hidden;break-after:page}.blatt[hidden]{display:none}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="seiten"></main>
+<script src="../qrlib.js"></script>
+<script>
+(function(){
+var URL_PK='https://at654.github.io/Tafelbild/Punktekonto/';
+/* 0 Titel, 1 Sterne, 2 Test wiederholen, 3 nach 3 Tagen und 80 %, 4 5 Sterne = 1 Punkt (max. 10), 5 Stufen,
+   6 Punkte je Modul, 7 gilt für, 8 Arbeitsblatt und Heft, 9 Selbsttest, 10 Spiele, 11 höchstens, 12 Arbeitshaltung, 13 Hinweis Selbsttest, 14 Konto öffnen, 15 Code, 16 Spiele-Sterne */
+var TX={
+de:['Üben lohnt sich!','⭐ Sterne: Wiederholen bringt Punkte','Mach einen Selbsttest, der schon in deinem Konto steht, noch einmal.','Warte mindestens 3 Tage und schaffe mindestens 80 %. Dann bekommst du 1 Stern.','5 Sterne in einem Lernfeld = 1 Punkt (höchstens 10 Punkte je Lernfeld).','Deine Stufen: Praktikum → Azubi → Verkaufsprofi → Abteilungsleitung → Filialleitung','Deine Punkte pro Modul','Gilt für V26/1 ab Lernfeld 5 und für V26/2 ab Lernfeld 3.','Arbeitsblatt und Arbeitsheft','Selbsttest','Spiele','höchstens','Arbeitshaltung (Anwesenheit und Mitarbeit): 20 % vom Lerneinsatz','Der Selbsttest zählt jetzt mehr als die Spiele.','Dein Punktekonto','Du brauchst deinen Code.','Sterne gibt es auch für Spiele, wenn deine Lehrerin das Buchen freigibt.'],
+ar:['التدرّب مفيد!','⭐ النجوم: التكرار يمنحك نقاطًا','أعد اختبارًا ذاتيًا مسجَّلًا في حسابك.','انتظر 3 أيام على الأقل وحقّق 80٪ على الأقل، فتحصل على نجمة واحدة.','5 نجوم في مجال تعلّم واحد = نقطة واحدة (10 نقاط كحد أقصى لكل مجال).','مستوياتك: تدريب ← متدرّب مهني ← محترف البيع ← رئاسة القسم ← إدارة الفرع','نقاطك في كل وحدة','يسري على V26/1 من مجال التعلّم 5 وعلى V26/2 من مجال التعلّم 3.','ورقة العمل ودفتر العمل','الاختبار الذاتي','الألعاب','كحد أقصى','السلوك المهني (الحضور والمشاركة): 20٪ من الجهد التعليمي','الاختبار الذاتي الآن أهم من الألعاب.','رصيد نقاطك','تحتاج إلى رمزك.','تحصل على نجوم في الألعاب أيضًا عندما تسمح معلّمتك بالتسجيل.'],
+vi:['Luyện tập rất đáng!','⭐ Sao: Ôn lại giúp bạn có điểm','Làm lại một bài tự kiểm tra đã có trong tài khoản của bạn.','Đợi ít nhất 3 ngày và đạt ít nhất 80 %. Bạn sẽ được 1 sao.','5 sao trong một lĩnh vực học tập = 1 điểm (tối đa 10 điểm cho mỗi lĩnh vực).','Các cấp của bạn: Thực tập → Học viên nghề → Chuyên gia bán hàng → Trưởng bộ phận → Quản lý cửa hàng','Điểm của bạn cho mỗi mô-đun','Áp dụng cho V26/1 từ lĩnh vực học tập 5 và V26/2 từ lĩnh vực học tập 3.','Phiếu bài tập và vở bài tập','Bài tự kiểm tra','Trò chơi','tối đa','Thái độ làm việc (chuyên cần và tham gia): 20 % điểm quá trình học tập','Bài tự kiểm tra giờ được tính nhiều hơn trò chơi.','Tài khoản điểm của bạn','Bạn cần mã của mình.','Trò chơi cũng được sao khi cô giáo cho phép ghi điểm.'],
+pt:['Vale a pena praticar!','⭐ Estrelas: repetir dá pontos','Repete um autoteste que já está na tua conta.','Espera pelo menos 3 dias e alcança pelo menos 80 %. Ganhas 1 estrela.','5 estrelas num campo de aprendizagem = 1 ponto (no máximo 10 por campo).','Os teus níveis: Estágio → Aprendiz → Profissional de vendas → Chefia de secção → Gerência de loja','Os teus pontos por módulo','Vale para a V26/1 a partir do campo de aprendizagem 5 e para a V26/2 a partir do 3.','Ficha de trabalho e caderno','Autoteste','Jogos','no máximo','Atitude no trabalho (presença e participação): 20 % do esforço de aprendizagem','O autoteste agora conta mais do que os jogos.','A tua conta de pontos','Precisas do teu código.','Também há estrelas nos jogos quando a professora permite registar.'],
+es:['¡Practicar vale la pena!','⭐ Estrellas: repetir da puntos','Repite un autotest que ya está en tu cuenta.','Espera al menos 3 días y logra al menos un 80 %. Recibes 1 estrella.','5 estrellas en un campo de aprendizaje = 1 punto (máximo 10 por campo).','Tus niveles: Prácticas → Aprendiz → Profesional de ventas → Jefatura de sección → Gerencia de tienda','Tus puntos por módulo','Vale para V26/1 desde el campo de aprendizaje 5 y para V26/2 desde el 3.','Ficha de trabajo y cuaderno','Autotest','Juegos','máximo','Actitud de trabajo (asistencia y participación): 20 % del trabajo de aprendizaje','El autotest ahora cuenta más que los juegos.','Tu cuenta de puntos','Necesitas tu código.','También hay estrellas en los juegos cuando tu profesora permite registrar.'],
+uk:['Тренуватися варто!','⭐ Зірки: повторення дає бали','Пройди ще раз тест для самоперевірки, який уже є у твоєму рахунку.','Зачекай щонайменше 3 дні й набери щонайменше 80 %. Ти отримаєш 1 зірку.','5 зірок в одному навчальному полі = 1 бал (не більше 10 балів за поле).','Твої рівні: Практика → Учень → Профі з продажу → Керівництво відділу → Керівництво філії','Твої бали за кожен модуль','Діє для V26/1 з навчального поля 5 і для V26/2 з навчального поля 3.','Робочий аркуш і зошит','Тест для самоперевірки','Ігри','не більше','Ставлення до роботи (відвідуваність і участь): 20 % навчальної роботи','Тест тепер важить більше, ніж ігри.','Твій рахунок балів','Тобі потрібен твій код.','Зірки є й за ігри, коли вчителька дозволяє записувати бали.'],
+ru:['Тренироваться стоит!','⭐ Звёзды: повторение приносит баллы','Пройди ещё раз тест для самопроверки, который уже есть в твоём счёте.','Подожди не меньше 3 дней и набери не меньше 80 %. Ты получишь 1 звезду.','5 звёзд в одном учебном поле = 1 балл (не больше 10 баллов за поле).','Твои уровни: Практика → Ученик → Профи продаж → Руководство отдела → Руководство филиала','Твои баллы за каждый модуль','Действует для V26/1 с учебного поля 5 и для V26/2 с учебного поля 3.','Рабочий лист и тетрадь','Тест для самопроверки','Игры','не больше','Отношение к работе (посещаемость и участие): 20 % учебной работы','Тест теперь значит больше, чем игры.','Твой счёт баллов','Тебе нужен твой код.','Звёзды есть и за игры, когда учительница разрешает записывать баллы.'],
+tr:['Alıştırma yapmaya değer!','⭐ Yıldızlar: tekrar puan kazandırır','Hesabında olan bir kendini sınama testini tekrar çöz.','En az 3 gün bekle ve en az %80 yap. 1 yıldız kazanırsın.','Bir öğrenme alanında 5 yıldız = 1 puan (alan başına en fazla 10 puan).','Seviyelerin: Staj → Çırak → Satış uzmanı → Bölüm yöneticiliği → Şube yöneticiliği','Her modülde puanların','V26/1 için 5. öğrenme alanından, V26/2 için 3. öğrenme alanından itibaren geçerlidir.','Çalışma kâğıdı ve defter','Kendini sınama testi','Oyunlar','en fazla','Çalışma tutumu (devam ve katılım): öğrenme çalışmasının %20’si','Test artık oyunlardan daha önemli.','Puan hesabın','Kodun gerekli.','Öğretmenin kayda izin verirse oyunlarda da yıldız kazanırsın.']
+};
+var NAMEN={de:'Deutsch',ar:'العربية',vi:'Tiếng Việt',pt:'Português',es:'Español',uk:'Українська',ru:'Русский',tr:'Türkçe'};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function blatt(l){
+  function z(i){return esc(TX.de[i])+(l==='de'?'':'<span class="u" lang="'+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(TX[l][i])+'</span>');}
+  return '<section class="blatt" data-l="'+l+'"><h1>'+z(0)+'</h1><h2>'+z(1)+'</h2><p>'+z(2)+'</p><p class="gelb"><b>'+z(3)+'</b></p><p>'+z(4)+'</p><p class="klein">'+z(16)+'</p><p class="klein">'+z(5)+'</p>'+
+    '<h2>'+z(6)+'</h2><p class="klein">'+z(7)+'</p><table><tr><td>📄 '+z(8)+'</td><td class="p">5</td></tr><tr><td>✅ '+z(9)+'</td><td class="p">5</td></tr><tr><td>🎲 '+z(10)+'</td><td class="p">max. 3</td></tr></table>'+
+    '<p>✋ '+z(12)+'</p><p class="gelb">'+z(13)+'</p><div class="fuss"><canvas width="300" height="300"></canvas><div><b>'+z(14)+'</b><p>'+z(15)+'</p><p class="url">'+URL_PK+'</p></div></div></section>';
+}
+document.getElementById('seiten').innerHTML=Object.keys(TX).map(blatt).join('');
+var q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(URL_PK);q.make();
+var n=q.getModuleCount();
+[].forEach.call(document.querySelectorAll('canvas'),function(c){var g=c.getContext('2d'),s=Math.floor(c.width/(n+4)),o=Math.floor((c.width-s*n)/2);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(o+x*s,o+y*s,s,s);});
+var nav=document.getElementById('nav');
+nav.innerHTML=['alle'].concat(Object.keys(TX)).map(function(l){return '<button type="button" data-l="'+l+'">'+(l==='alle'?'Alle':NAMEN[l])+'</button>';}).join('')+'<button type="button" id="druck">🖨 Drucken</button>';
+function zeige(w){[].forEach.call(document.querySelectorAll('.blatt'),function(b){b.hidden=w!=='alle'&&b.dataset.l!==w;});[].forEach.call(nav.querySelectorAll('[data-l]'),function(b){b.setAttribute('aria-pressed',b.dataset.l===w);});}
+nav.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='druck')window.print();else zeige(b.dataset.l);};
+zeige('de');
+window.alleZeigen=function(){zeige('alle');};
+})();
+</script>
+</body>
+</html>
