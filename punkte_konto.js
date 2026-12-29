@@ -265,12 +265,22 @@
     },800);
   }
 
+  /* Für „Mein Stand“ im Tagesplan: auf diesem Gerät merken, dass das Spiel bzw. der Einstieg beendet wurde. */
+  var gemerkt=false;
+  function fertigMerken(){
+    if(gemerkt)return;gemerkt=true;
+    try{var m=JSON.parse(localStorage.getItem('tp_fertig')||'{}')||{},d=new Date();
+      m[datei.replace(/(_(mehrsprachig|uebersetzt|ES|PT))+$/i,'')]=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+      localStorage.setItem('tp_fertig',JSON.stringify(m));}catch(e){}
+  }
+
   /* ---------- Beobachten: Leiste am Spielende ---------- */
   var geber=null,bar=null,zuFuer=null,stand=null;
   function melde(fn){geber=fn;}
   setInterval(function(){
     if(!geber||!document.body)return;
     var s=null;try{s=geber();}catch(e){}
+    if(s&&s.ende&&s.n>0)fertigMerken();
     if(!s||!s.ende||!(s.n>0)||!an()){if(bar)bar.style.display='none';return;}
     var sig=s.r+'/'+s.n;
     if(zuFuer===sig)return;

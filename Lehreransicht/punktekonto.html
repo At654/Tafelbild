@@ -194,6 +194,7 @@ function zeichne(){
   if(ansicht.typ==='lf3')return zeichneLF3();
   if(ansicht.typ==='noten')return zeichneNoten();
   if(ansicht.typ==='sterne')return zeichneSterne();
+  if(ansicht.typ==='stand')return zeichneStand();
   if(ansicht.typ==='schnell')return zeichneSchnell();
   if(ansicht.typ==='klausur')return zeichneKlausur();
   if(ansicht.typ==='abgaben')return zeichneAbgaben();
@@ -205,6 +206,7 @@ function zeichne(){
     '<button class="btn zweit" id="bklk"'+(li.length?'':' disabled')+'>📝 Klausuren übernehmen</button>'+
     '<button class="btn" id="babg" style="background:#5b2a86">📷 Foto-Abgaben &amp; KI-Schalter</button>'+
     '<button class="btn zweit" id="bste">⭐ Sterne &amp; Klassenziel</button>'+
+    '<button class="btn zweit" id="bsta">📊 Tagesplan-Stand</button>'+
     '<button class="btn zweit" id="bsch">⚡ Einzeln eintragen (Name/Code)</button>'+
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
@@ -221,6 +223,7 @@ function zeichne(){
   document.getElementById('bklk').onclick=function(){ansicht={typ:'klausur'};zeichne();};
   document.getElementById('babg').onclick=function(){ansicht={typ:'abgaben'};zeichne();};
   document.getElementById('bste').onclick=function(){ansicht={typ:'sterne'};zeichne();};
+  document.getElementById('bsta').onclick=function(){ansicht={typ:'stand'};zeichne();};
   document.getElementById('bsch').onclick=function(){ansicht={typ:'schnell',q:'',lf:'LF3',kat:'fachgespraech',titel:'Fachgespräch',max:'10',datum:heute()};zeichne();};
   document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
   document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
@@ -228,6 +231,37 @@ function zeichne(){
   Array.prototype.forEach.call(app.querySelectorAll('tr.klick'),function(tr){tr.onclick=function(){ansicht={typ:'schueler',id:tr.dataset.id};zeichne();};});
 }
 
+
+/* ---------- Tagesplan „Mein Stand“ (Punktekonto/update_9.sql) ---------- */
+function zeichneStand(){
+  var kopf='<div class="karte"><div class="leiste">'+klassenWahl()+'<button class="btn zweit" id="tz">← zur Klassenübersicht</button></div><h2>📊 Tagesplan-Stand – '+esc(klasse)+'</h2>';
+  function zurueck(){bindeKlasse();document.getElementById('tz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+    var w=document.getElementById('kl');if(w)w.onchange=function(){klasse=this.value;try{localStorage.setItem('pkKlasse',klasse);}catch(e){}ansicht.datum='';zeichneStand();};}
+  app.innerHTML=kopf+'<p class="leer">Lade …</p></div>';zurueck();
+  holeAlles('pk_stand','datum.desc,schueler_id.asc,k.asc').then(function(alle){
+    if(ansicht.typ!=='stand')return;
+    var li=klassenSchueler(),ids={},fertig={};li.forEach(function(s){ids[s.id]=1;});
+    var meine=alle.filter(function(x){return ids[x.schueler_id];});
+    meine.forEach(function(x){if(x.erledigt)fertig[x.schueler_id+'|'+x.k]=1;});
+    var tage=meine.map(function(x){return x.datum;}).filter(function(d,i,a){return a.indexOf(d)===i;});
+    if(!tage.length){app.innerHTML=kopf+'<p class="leer">Noch nichts gespeichert. Die Schüler scannen am Ende der Stunde im Tagesplan den Code bei „Mein Stand“.</p></div>';return zurueck();}
+    var tag=tage.indexOf(ansicht.datum)>=0?ansicht.datum:tage[0],offen={},ohne=[],zeilen='';
+    li.forEach(function(s){
+      var m=meine.filter(function(x){return x.schueler_id===s.id&&x.datum===tag;});
+      if(!m.length){ohne.push(s.kuerzel);return;}
+      var f=m.filter(function(x){return !fertig[s.id+'|'+x.k];});
+      f.forEach(function(x){offen[x.titel]=(offen[x.titel]||0)+1;});
+      zeilen+='<tr><td><b>'+esc(s.kuerzel)+'</b></td><td class="num">'+(m.length-f.length)+' / '+m.length+'</td><td>'+(f.length?f.map(function(x){return esc(x.titel);}).join('<br>'):'✅ alles erledigt')+'</td></tr>';
+    });
+    var top=Object.keys(offen).sort(function(a,b){return offen[b]-offen[a];}).slice(0,3);
+    app.innerHTML=kopf+'<div class="leiste"><label>Stunde<select id="td">'+tage.map(function(d){return '<option value="'+esc(d)+'"'+(d===tag?' selected':'')+'>'+esc(d.split('-').reverse().join('.'))+'</option>';}).join('')+'</select></label></div>'+
+      (top.length?'<p><b>Am häufigsten offen:</b> '+top.map(function(t){return esc(t)+' ('+offen[t]+')';}).join(' · ')+'</p>':'')+
+      '<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th class="num">erledigt</th><th>fehlt noch</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>'+
+      (ohne.length?'<p class="hinweis"><b>Nicht gespeichert:</b> '+ohne.map(esc).join(', ')+'</p>':'')+
+      '<p class="hinweis">Selbsttests und viele Spiele werden automatisch abgehakt, alles andere haken die Schüler selbst ab.</p></div>';
+    zurueck();document.getElementById('td').onchange=function(){ansicht.datum=this.value;zeichneStand();};
+  }).catch(function(){app.innerHTML=kopf+'<p class="fehler">Noch nicht eingerichtet: Bitte Punktekonto/update_9.sql in Supabase ausführen.</p></div>';zurueck();});
+}
 
 /* ---------- Sterne und Klassenziel (Punktekonto/update_8.sql) ---------- */
 function zeichneSterne(){
