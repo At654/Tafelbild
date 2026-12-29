@@ -50,6 +50,14 @@
   var erg=document.getElementById('ergebnis');
   if(!erg)return;
 
+  /* Für „Mein Stand“ im Tagesplan: auf diesem Gerät merken, dass der Test ausgewertet wurde. */
+  var warte=setInterval(function(){
+    if(!erg.getClientRects().length)return;clearInterval(warte);
+    try{var n=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'').replace(/(_(mehrsprachig|uebersetzt|ES|PT))+$/i,'');
+      var m=JSON.parse(localStorage.getItem('tp_fertig')||'{}')||{},d=new Date();
+      m[n]=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);localStorage.setItem('tp_fertig',JSON.stringify(m));}catch(e){}
+  },1500);
+
   /* Reihenfolge: titel, klasse, anonym, mitname, vorname, senden, gesendet, danke, fKlasse, fName, fNetz, info, wird */
   var K=['titel','klasse','anonym','mitname','vorname','senden','gesendet','danke','fKlasse','fName','fNetz','info','wird','nachricht','nachrichtph'];
   var TX={
