@@ -227,5 +227,11 @@ function papier(){
   var liste=blattAufgaben();main.appendChild(blatt(liste,false));main.appendChild(blatt(liste,true));
   einpassen();
 }
+/* Hintergrundfoto mit Fotonachweis */
+if(D.foto){
+  document.body.classList.add('foto');
+  document.body.style.setProperty('--foto','url("https://images.unsplash.com/'+D.foto.p+'?auto=format&fit=crop&w=1600&q=70")');
+  document.body.appendChild(el('div','nachweis','Foto: <a href="https://unsplash.com/@'+D.foto.u+'?utm_source=tafelbild&utm_medium=referral" target="_blank" rel="noopener">'+esc(D.foto.n)+'</a> / Unsplash'));
+}
 if(params.has('papier')&&!params.has('s'))papier();else start();
 })();

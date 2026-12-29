@@ -78,6 +78,7 @@ SEITE = '''<!DOCTYPE html>
 <script src="../../qrlib.js"></script>
 <script>window.BLITZ={daten};</script>
 {gen}<script src="blitz.js"></script>
+<script src="../../tafel_zoom.js"></script>
 </body>
 </html>
 '''
@@ -96,6 +97,9 @@ def uebersetzen(o):
     if isinstance(o, list):
         for v in o:
             uebersetzen(v)
+
+# Hintergrundfoto je Seite (Unsplash)
+FOTOS = json.loads((pathlib.Path(__file__).parent / 'fotos.json').read_text(encoding='utf-8'))
 
 jetzt = int(time.time())
 ziel, fehlt = [], []
@@ -123,6 +127,7 @@ for (sec, mid), m in MOD.items():
         continue
     d.update(code=code, titel=dict(de=m['title']))
     uebersetzen(d)
+    d['foto'] = FOTOS.get(stamm[:-1])
     if 'q' in d:
         d['langs'] = [l for l in REIHE if l == 'de' or all(l in q['q'] for q in d['q'])]
     name = stamm + 'Vorstunden-Blitz.html'
