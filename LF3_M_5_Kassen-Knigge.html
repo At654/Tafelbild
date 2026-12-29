@@ -83,7 +83,7 @@ input.nm{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1px sol
 .btn.light{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;margin:6px 0}
 .found{background:#fff;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
 .found div{margin:3px 0}
-.calc{display:flex;gap:8px;align-items:center;margin:10px 0}
+.calc{display:flex;gap:8px;align-items:center;margin:10px 0}.calc input{min-width:0}
 .calc input{flex:1;font:inherit;font-size:22px;padding:10px 12px;border:2px solid #bdb5a2;border-radius:10px}
 .unit{font-size:20px;font-weight:700}
 .ladder{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
@@ -100,8 +100,10 @@ input.nm{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1px sol
  <div class="top"><h1>Kassen-Knigge</h1><div class="sub" id="sub"></div><div class="langs" id="langs"></div></div>
  <div class="main" id="main"></div>
 </div>
+<script src="tr_seiten/x4_gemein.js"></script>
+<script src="tr_seiten/x4_LF3_M_5_Kassen-Knigge.js"></script>
 <script>
-const LANGSET=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"]];
+const LANGSET=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"],["uk","Українська"],["es","Español"],["pt","Português"],["ru","Русский"]];
 /* gemeinsame Oberflächentexte: [de, tr, vi, ar] */
 const U={
  name:["Dein Name (oder eure Namen)","Adın (veya adlarınız)","Tên của bạn (hoặc tên các bạn)","اسمك (أو أسماؤكم)"],
@@ -189,7 +191,7 @@ const LI={};LANGS.slice(1).forEach((l,i)=>LI[l[0]]=i);
 let lang="de";
 try{const s=localStorage.getItem(LSKEY);if(s&&LANGS.some(l=>l[0]===s))lang=s;}catch(e){}
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const tl=a=>{if(lang==="de"||!a)return "";const s=a[LI[lang]+1];return s?`<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`:"";};
+const tl=a=>{if(lang==="de"||!a)return "";const s=a[LI[lang]+1]||((window.X4||{})[a[0]]||[])[LI[lang]-3];return s?`<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`:"";};
 const L=a=>esc(a[0])+tl(a);
 const T=k=>L(U[k]);
 const D=k=>U[k][0];

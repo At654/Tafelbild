@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lehreransicht – Punktekonto</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PK Lehrer">
+<meta name="theme-color" content="#7a3d00">
+<link rel="apple-touch-icon" href="lehrer-icon-180.png">
+<link rel="manifest" href="lehrer.webmanifest">
 <style>
 :root{--navy:#13275a;--rot:#b3261e;--gelb:#b26a00;--gruen:#1b7a3a;--grau:#5b6478;--hell:#f2f5fc;--linie:#d6dcea}
 *{box-sizing:border-box}
@@ -54,6 +60,7 @@ tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
 [hidden]{display:none!important}
 @media print{header,.leiste,.nodruck,.btn{display:none!important}body{background:#fff}main{padding:0}.karte{border:0;padding:0}}
 </style>
+<link rel="stylesheet" href="../ipad_touch.css">
 </head>
 <body>
 <header><h1>🎯 Lehreransicht – Punktekonto</h1><a href="index.html">Selbsttests</a><span id="wer"></span><button id="neu" hidden>Neu laden</button><button id="abmelden" hidden>Abmelden</button></header>
@@ -64,13 +71,13 @@ tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
 "use strict";
 var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
 var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
-var KLASSEN=['V26/1','V26/2','V26/4'];
+var KLASSEN=['V26/1','V26/2','V26/4','V25/1','V25/3'];
 var KATS=[['arbeitsblatt','Arbeitsblätter'],['arbeitsheft','Arbeitsheft'],['selbsttest','Selbsttests'],['spiel','Lernspiele'],['fachgespraech','Fachgespräche'],['klausur','Klausuren'],['arbeitshaltung','Arbeitshaltung']];
 /* Arbeitsheft steht in der Datenbank als „arbeitsblatt“ mit „Arbeitsheft“ im Titel */
 function spalte(e){return e.kategorie==='arbeitsblatt'&&/arbeitsheft/i.test(e.titel)?'arbeitsheft':e.kategorie;}
 function dbKat(k){return k==='arbeitsheft'?'arbeitsblatt':k;}
 function dbTitel(k,t){return k==='arbeitsheft'&&!/arbeitsheft/i.test(t)?t.slice(0,104)+' · Arbeitsheft':t;}
-var LFS=['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10'];
+var LFS=['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10','ENG'];
 /* Notenberechnung: gemeinsam mit der Schüleransicht in ../Punktekonto/note.js */
 var KL_FEST=PKNote.KL_FEST,LE_MAX=PKNote.LE_MAX,GEW=PKNote.GEW,noteVon=PKNote.noteVon,lfVon=PKNote.lfVon;
 var SITE='https://at654.github.io/Tafelbild/Punktekonto/';
@@ -98,7 +105,7 @@ var LF3={kurz:'LF3',name:'Kunden im Servicebereich Kasse betreuen',bloecke:[
   [16,'Durchschnitt',[['ab','Arbeitsblatt',3],['ab','Arbeitsheft',2],['st','Selbsttest',3]]],
   [17,'Verteilungsrechnung',[['ab','Arbeitsblatt',3],['ab','Arbeitsheft',2],['st','Selbsttest',3]]],
   [18,'Rechnen an der Kasse – Prüfungsmix',[['ab','Arbeitsblatt',3],['ab','Arbeitsheft',2],['st','Selbsttest',3]]]]],
- ['Arbeitshaltung (50 P)',[
+ ['Arbeitshaltung (Eingabe 20 + 30; nach der neuen Regel zählt sie 20 % des Lerneinsatzes)',[
   ['AH1','Anwesenheit und Pünktlichkeit',[['ah','Anwesenheit',20]]],
   ['AH2','Verhalten und Mitarbeit (auch Rollenspiel, Gruppenarbeit)',[['ah','Mitarbeit',30]]]]]
 ]};
@@ -170,7 +177,7 @@ function laden(){
 function eintraegeVon(id){return E.filter(function(e){return e.schueler_id===id;});}
 function summenVon(id){
   var s={gesamt:0,max:0,hatMax:true};KATS.forEach(function(k){s[k[0]]=0;});
-  eintraegeVon(id).forEach(function(e){var sp=spalte(e);s[sp]=(s[sp]||0)+Number(e.punkte);if(e.kategorie==='klausur')return;s.gesamt+=Number(e.punkte);if(e.max_punkte!=null)s.max+=Number(e.max_punkte);});
+  PKNote.deckeln(eintraegeVon(id)).forEach(function(e){var sp=spalte(e);s[sp]=(s[sp]||0)+Number(e.punkte);if(e.kategorie==='klausur')return;s.gesamt+=Number(e.punkte);if(e.max_punkte!=null)s.max+=Number(e.max_punkte);});
   return s;
 }
 function klassenSchueler(){return S.filter(function(s){return s.klasse===klasse;}).sort(function(a,b){return a.kuerzel.localeCompare(b.kuerzel,'de');});}
@@ -186,6 +193,8 @@ function zeichne(){
   if(ansicht.typ==='karten')return zeichneKarten();
   if(ansicht.typ==='lf3')return zeichneLF3();
   if(ansicht.typ==='noten')return zeichneNoten();
+  if(ansicht.typ==='sterne')return zeichneSterne();
+  if(ansicht.typ==='stand')return zeichneStand();
   if(ansicht.typ==='schnell')return zeichneSchnell();
   if(ansicht.typ==='klausur')return zeichneKlausur();
   if(ansicht.typ==='abgaben')return zeichneAbgaben();
@@ -196,6 +205,8 @@ function zeichne(){
     '<button class="btn" id="bnot"'+(li.length?'':' disabled')+' style="background:#7a3d00">🎓 Zeugnisnoten</button>'+
     '<button class="btn zweit" id="bklk"'+(li.length?'':' disabled')+'>📝 Klausuren übernehmen</button>'+
     '<button class="btn" id="babg" style="background:#5b2a86">📷 Foto-Abgaben &amp; KI-Schalter</button>'+
+    '<button class="btn zweit" id="bste">⭐ Sterne &amp; Klassenziel</button>'+
+    '<button class="btn zweit" id="bsta">📊 Tagesplan-Stand</button>'+
     '<button class="btn zweit" id="bsch">⚡ Einzeln eintragen (Name/Code)</button>'+
     '<button class="btn zweit" id="bneu">＋ Schüler anlegen</button>'+
     '<button class="btn zweit" id="bkar"'+(li.length?'':' disabled')+'>🖨 Codekarten</button>'+
@@ -211,6 +222,8 @@ function zeichne(){
   document.getElementById('bnot').onclick=function(){ansicht={typ:'noten',lf:(ansicht&&ansicht.lf)||'LF3'};zeichne();};
   document.getElementById('bklk').onclick=function(){ansicht={typ:'klausur'};zeichne();};
   document.getElementById('babg').onclick=function(){ansicht={typ:'abgaben'};zeichne();};
+  document.getElementById('bste').onclick=function(){ansicht={typ:'sterne'};zeichne();};
+  document.getElementById('bsta').onclick=function(){ansicht={typ:'stand'};zeichne();};
   document.getElementById('bsch').onclick=function(){ansicht={typ:'schnell',q:'',lf:'LF3',kat:'fachgespraech',titel:'Fachgespräch',max:'10',datum:heute()};zeichne();};
   document.getElementById('bneu').onclick=function(){ansicht={typ:'neu'};zeichne();};
   document.getElementById('bkar').onclick=function(){ansicht={typ:'karten'};zeichne();};
@@ -218,6 +231,67 @@ function zeichne(){
   Array.prototype.forEach.call(app.querySelectorAll('tr.klick'),function(tr){tr.onclick=function(){ansicht={typ:'schueler',id:tr.dataset.id};zeichne();};});
 }
 
+
+/* ---------- Tagesplan „Mein Stand“ (Punktekonto/update_9.sql) ---------- */
+function zeichneStand(){
+  var kopf='<div class="karte"><div class="leiste">'+klassenWahl()+'<button class="btn zweit" id="tz">← zur Klassenübersicht</button></div><h2>📊 Tagesplan-Stand – '+esc(klasse)+'</h2>';
+  function zurueck(){bindeKlasse();document.getElementById('tz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+    var w=document.getElementById('kl');if(w)w.onchange=function(){klasse=this.value;try{localStorage.setItem('pkKlasse',klasse);}catch(e){}ansicht.datum='';zeichneStand();};}
+  app.innerHTML=kopf+'<p class="leer">Lade …</p></div>';zurueck();
+  Promise.all([holeAlles('pk_stand','datum.desc,schueler_id.asc,k.asc'),holeAlles('pk_stimmung','datum.desc,schueler_id.asc')]).then(function(r){
+    var alle=r[0];if(ansicht.typ!=='stand')return;
+    var li=klassenSchueler(),ids={},fertig={};li.forEach(function(s){ids[s.id]=1;});
+    var meine=alle.filter(function(x){return ids[x.schueler_id];});
+    meine.forEach(function(x){if(x.erledigt)fertig[x.schueler_id+'|'+x.k]=1;});
+    var tage=meine.map(function(x){return x.datum;}).filter(function(d,i,a){return a.indexOf(d)===i;});
+    if(!tage.length){app.innerHTML=kopf+'<p class="leer">Noch nichts gespeichert. Die Schüler scannen am Ende der Stunde im Tagesplan den Code bei „Mein Stand“.</p></div>';return zurueck();}
+    var tag=tage.indexOf(ansicht.datum)>=0?ansicht.datum:tage[0],offen={},ohne=[],zeilen='';
+    li.forEach(function(s){
+      var m=meine.filter(function(x){return x.schueler_id===s.id&&x.datum===tag;});
+      if(!m.length){ohne.push(s.kuerzel);return;}
+      var f=m.filter(function(x){return !fertig[s.id+'|'+x.k];});
+      f.forEach(function(x){offen[x.titel]=(offen[x.titel]||0)+1;});
+      zeilen+='<tr><td><b>'+esc(s.kuerzel)+'</b></td><td class="num">'+(m.length-f.length)+' / '+m.length+'</td><td>'+(f.length?f.map(function(x){return esc(x.titel);}).join('<br>'):'✅ alles erledigt')+'</td></tr>';
+    });
+    var top=Object.keys(offen).sort(function(a,b){return offen[b]-offen[a];}).slice(0,3);
+    var sm=[0,0,0,0,0],smn=0;r[1].forEach(function(x){if(ids[x.schueler_id]&&x.datum===tag){sm[x.wert]++;smn++;}});
+    var smiley=smn?'<p><b>Verstanden?</b> 😀 '+sm[4]+' · 🙂 '+sm[3]+' · 😐 '+sm[2]+' · 🙁 '+sm[1]+(sm[1]+sm[2]>=smn/2?' – <b>am besten noch einmal wiederholen</b>':'')+'</p>':'';
+    app.innerHTML=kopf+'<div class="leiste"><label>Stunde<select id="td">'+tage.map(function(d){return '<option value="'+esc(d)+'"'+(d===tag?' selected':'')+'>'+esc(d.split('-').reverse().join('.'))+'</option>';}).join('')+'</select></label></div>'+
+      smiley+
+      (top.length?'<p><b>Am häufigsten offen:</b> '+top.map(function(t){return esc(t)+' ('+offen[t]+')';}).join(' · ')+'</p>':'')+
+      '<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th class="num">erledigt</th><th>fehlt noch</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>'+
+      (ohne.length?'<p class="hinweis"><b>Nicht gespeichert:</b> '+ohne.map(esc).join(', ')+'</p>':'')+
+      '<p class="hinweis">Selbsttests und viele Spiele werden automatisch abgehakt, alles andere haken die Schüler selbst ab.</p></div>';
+    zurueck();document.getElementById('td').onchange=function(){ansicht.datum=this.value;zeichneStand();};
+  }).catch(function(){app.innerHTML=kopf+'<p class="fehler">Noch nicht eingerichtet: Bitte Punktekonto/update_9.sql in Supabase ausführen.</p></div>';zurueck();});
+}
+
+/* ---------- Sterne und Klassenziel (Punktekonto/update_8.sql) ---------- */
+function zeichneSterne(){
+  var kopf='<div class="karte"><div class="leiste">'+klassenWahl()+'<button class="btn zweit" id="sz">← zur Klassenübersicht</button></div><h2>⭐ Sterne – '+esc(klasse)+'</h2>';
+  function zurueck(){bindeKlasse();document.getElementById('sz').onclick=function(){ansicht={typ:'liste'};zeichne();};
+    var w=document.getElementById('kl');if(w)w.onchange=function(){klasse=this.value;try{localStorage.setItem('pkKlasse',klasse);}catch(e){}zeichneSterne();};}
+  app.innerHTML=kopf+'<p class="leer">Lade …</p></div>';zurueck();
+  Promise.all([holeAlles('pk_sterne','datum.desc'),holeAlles('pk_ziel','klasse.asc')]).then(function(r){
+    if(ansicht.typ!=='sterne')return;
+    var z=r[1].filter(function(x){return x.klasse===klasse;})[0],vor7=new Date(Date.now()-7*864e5).toISOString().slice(0,10),stand=0;
+    var li=klassenSchueler().map(function(s){var m=r[0].filter(function(x){return x.schueler_id===s.id;});
+      if(z)stand+=m.filter(function(x){return x.datum>=z.seit;}).length;
+      return {k:s.kuerzel,w:m.filter(function(x){return x.datum>vor7;}).length,g:m.length};}).sort(function(a,b){return b.w-a.w||b.g-a.g;});
+    var h=kopf+'<p class="hinweis">Ein Stern: ein schon gebuchter Test oder ein Spiel wurde nach mindestens 3 Tagen mit mindestens 80 % wiederholt. 5 Sterne in einem Lernfeld = 1 Punkt, höchstens 10. Diese Liste siehst nur du.</p>'+
+      '<table><thead><tr><th>Kürzel</th><th class="num">letzte 7 Tage</th><th class="num">insgesamt</th></tr></thead><tbody>'+li.map(function(x){return '<tr><td>'+esc(x.k)+'</td><td class="num">'+x.w+'</td><td class="num">'+x.g+'</td></tr>';}).join('')+'</tbody></table></div>'+
+      '<div class="karte"><h2>🎯 Klassenziel</h2>'+(z?'<p><b>'+stand+' von '+z.ziel+' Sternen</b> seit '+esc(z.seit)+'</p>':'<p class="hinweis">Noch kein Ziel.</p>')+
+      '<div class="leiste"><label>Sterne<input id="szz" type="number" min="1" value="'+(z?z.ziel:100)+'"></label><label>Belohnung (sehen die Schüler)<input id="szb" maxlength="100" value="'+esc(z?z.belohnung:'')+'"></label></div>'+
+      '<label><input type="checkbox" id="szn"'+(z?'':' checked')+'> ab heute neu zählen</label><p><button class="btn" id="szs">Ziel speichern</button></p></div>';
+    app.innerHTML=h;zurueck();
+    document.getElementById('szs').onclick=function(){
+      var n=parseInt(document.getElementById('szz').value,10);if(!(n>0))return;
+      var row={klasse:klasse,ziel:n,belohnung:document.getElementById('szb').value.trim(),seit:(!z||document.getElementById('szn').checked)?heute():z.seit};
+      api('pk_ziel?on_conflict=klasse',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([row])})
+        .then(zeichneSterne).catch(function(){alert('Speichern hat nicht geklappt.');});
+    };
+  }).catch(function(){app.innerHTML=kopf+'<p class="fehler">Die Sterne sind noch nicht eingerichtet: Bitte Punktekonto/update_8.sql in Supabase ausführen.</p></div>';zurueck();});
+}
 
 /* ---------- Foto-Abgaben prüfen und KI-Prüfung schalten (Punktekonto/abgabe.sql) ---------- */
 var KI_MODI=[['aus','Aus'],['test','Nur Test'],['an','An']];
@@ -241,7 +315,7 @@ function zeichneAbgaben(){
     var s=li.filter(function(x){return x.id===g.schueler_id;})[0]||{kuerzel:'?'},blatt=g.art==='arbeitsblatt',stufen=blatt?[0,1,1.5,2,2.5,3]:[0,0.5,1,1.5,2];
     h+='<div class="karte"><h2>'+esc(s.kuerzel)+' · '+esc(g.lf)+' M'+g.modul+' · '+(blatt?'Arbeitsblatt':'Arbeitsheft')+'</h2>'+
       (g.status==='bewertet'?'<p>🤖 Die KI hat <b>'+zahl(g.punkte)+' Punkte</b> gebucht.</p>':'')+(g.hinweis?'<p class="hinweis">KI-Hinweis: '+esc(g.hinweis)+'</p>':'')+
-      (blatt?'<p><a href="../'+esc(g.lf)+'_M_'+g.modul+'_Loesungen.pdf" target="_blank" rel="noopener">Musterlösung öffnen</a></p>':'')+
+      (blatt?'<p><a href="../'+esc(g.lf)+'_M_'+g.modul+'_Loesungen'+(/^LF/.test(g.lf)?'_mehrsprachig.html':'.pdf')+'" target="_blank" rel="noopener">Musterlösung öffnen</a></p>':'')+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">'+(g.bilder||[]).map(function(b){return /^[A-Za-z0-9+\/=]+$/.test(b)?'<img alt="Foto der Abgabe" data-gross src="data:image/jpeg;base64,'+b+'" style="width:180px;cursor:zoom-in;border:1px solid #d6dcea;border-radius:8px">':'';}).join('')+'</div>'+
       '<div class="leiste">'+(g.status==='bewertet'?'<button class="btn" data-ok="'+i+'">✓ passt so, Foto löschen</button><span>oder ändern:</span>':'<span>Punkte:</span>')+
       stufen.map(function(p){return '<button class="btn zweit" data-pkt="'+p+'" data-i="'+i+'">'+zahl(p)+'</button>';}).join('')+
@@ -315,7 +389,7 @@ function zeichneNoten(){
     (fest?'<label>Klausuren<span style="padding:9px 0;font-weight:700;color:var(--navy)">'+n+' (fest)</span></label>':'<label>Klausuren in '+lf+'<select id="nkl"><option value="1"'+(n===1?' selected':'')+'>1 Klausur</option><option value="2"'+(n===2?' selected':'')+'>2 Klausuren</option></select></label>')+
     '<button class="btn zweit" id="nz">← zur Klassenübersicht</button><button class="btn zweit" id="ncsv">⬇ CSV</button><button class="btn zweit" onclick="window.print()">🖨 Drucken</button></div>';
   if(!fest&&!EINST_OK)h+='<p class="fehler">Die Einstellung „1 oder 2 Klausuren“ lässt sich erst speichern, wenn „Update 3“ aus Punktekonto/setup.sql in Supabase ausgeführt wurde.</p>';
-  h+='<h2>Zeugnisnote '+esc(lf)+' · '+esc(klasse)+'</h2><p class="hinweis">Gewichtung: Klausuren '+GEW.klausur+' % · Fachgespräch '+GEW.fg+' % · Lerneinsatz '+GEW.le+' % (Arbeitsblätter, Arbeitsheft, Selbsttests, Lernspiele, Arbeitshaltung u. a., von '+PKNote.leMax(klasse,lf)+' P, höchstens 100 %'+(PKNote.neu(klasse,lf)?'; neue Regel: je Modul 13 Punkte, Einträge werden anteilig umgerechnet':'')+'). Zeugnispunkte = gewichtete Prozentpunkte (von 100). Note: ab 92 % = 1 · 81 = 2 · 67 = 3 · 50 = 4 · 30 = 5 · darunter 6. <b>*</b> = vorläufig, es fehlen noch Teile (Berechnung aus den vorhandenen Teilen).</p>';
+  h+='<h2>Zeugnisnote '+esc(lf)+' · '+esc(klasse)+'</h2><p class="hinweis">Gewichtung: Klausuren '+GEW.klausur+' % · Fachgespräch '+GEW.fg+' % · Lerneinsatz '+GEW.le+' % (Arbeitsblätter, Arbeitsheft, Selbsttests, Lernspiele, Arbeitshaltung u. a., von '+PKNote.leMax(klasse,lf)+' P, höchstens 100 %'+(PKNote.neu(klasse,lf)?'; neue Regel: je Modul Arbeitsblatt und Heft 5, Selbsttest 5, Spiele 3; Arbeitshaltung 20 % des Lerneinsatzes; Einträge werden anteilig umgerechnet':'')+'). Zeugnispunkte = gewichtete Prozentpunkte (von 100). Note: ab 92 % = 1 · 81 = 2 · 67 = 3 · 50 = 4 · 30 = 5 · darunter 6. <b>*</b> = vorläufig, es fehlen noch Teile (Berechnung aus den vorhandenen Teilen).</p>';
   h+='<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th>'+(n>=1?'<th class="num">Klausur 1</th>':'')+(n>=2?'<th class="num">Klausur 2</th>':'')+'<th class="num">Klausuren ('+GEW.klausur+' %)</th><th class="num">Fachgespräch ('+GEW.fg+' %)</th><th class="num">Lerneinsatz ('+GEW.le+' %)</th><th class="num">Zeugnispunkte</th><th class="num">Note</th></tr></thead><tbody>';
   li.forEach(function(x){var b=noteBerechnen(x.id,lf);
     h+='<tr'+(b.voll?'':' style="color:#6b7388"')+'><td><b>'+esc(x.kuerzel)+'</b></td>'+b.kp.map(function(k){return '<td class="num">'+pz(k)+'</td>';}).join('')+'<td class="num">'+pz(b.klP)+'</td><td class="num">'+pz(b.fgP)+'</td><td class="num">'+(b.leP===null?'–':zahl(r1(b.lep))+' / '+b.max+' P ('+pz(b.leP)+')')+'</td><td class="num"><b>'+(b.punkte===null?'–':zahl(b.punkte))+'</b></td><td class="num" style="font-size:18px"><b>'+(b.note===null?'–':b.note+(b.voll?'':'*'))+'</b></td></tr>';});

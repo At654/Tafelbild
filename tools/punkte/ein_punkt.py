@@ -40,11 +40,7 @@ P['LF10_Situations-Trainer.html'] = [('var ok=x.o[k][1]===null;', 'ALT' + u("'s'
 P['LF5_Werbe-Trainer.html'] = [('function result(ok,text,exam){', 'ALT' + t('ok'))]
 P['LF6_Kaufvertrags-Trainer.html'] = [('var alle = okA && okN && okV;\n', 'ALT    if (!cur.done) ' + t('alle') + '\n')]
 P['LF8_Zahlen-Trainer.html'] = [('function geschafft(ok,msg){', 'ALT' + t('ok'))]
-for f in ('LF6_Beschaffungs-Rechentrainer.html', 'LF9_Kalkulations-Trainer.html'):
-    P[f] = [("    versuche++;\n", 'ALT    if (versuche === 1 && !geloest) ' + t('Math.abs(v - cur.loesung) <= cur.tol && tippStufe === 0') + '\n')]
-P['LF9_Kalkulations-Trainer.html'] += [
-    ("if (!geloest) { st.v++; st.s = 0;", "if (!geloest && !versuche) " + t('false') + " ALT"),
-    ("$('dFb').className = 'fb show ' + (p === 5 ? 'ok' : 'hint');", "for (var pk = 0; pk < 5; pk++) " + t('pk < p') + " ALT")]
+# LF6- und LF9-Rechentrainer: eigene Regel (20 richtige = 1 Punkt, PKK.ziel)
 P['LF7_M_14_LF7_Lagerkennzahlen-Trainer.html'] = [
     ("msg('bad','Bitte eine Zahl eingeben.');return;}\n", 'ALT  if(!a.z){a.z=1;' + t('Math.abs(v-a.r)<tol(a)') + '}\n'),
     ('function weg(){', 'ALTif(!S.a.z){S.a.z=1;' + t('false') + '}')]

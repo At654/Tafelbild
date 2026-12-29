@@ -1341,6 +1341,7 @@ module.exports = QRCode;
 return {QRCode:R("./index"),ECL:R("./QRErrorCorrectLevel")};})();
 
 </script>
+<script src="tr_seiten/x4_LF3_M_1-2_Kassen-Quiz_live.js"></script>
 <script>
 "use strict";
 /* ---------------- Netz: MQTT über WebSocket (wie Ecken-Sortierer), Ausweich: BroadcastChannel ---------------- */
@@ -1453,7 +1454,7 @@ const Q=[
   x:["Der Schein bleibt bis zum Rückgeld sichtbar. So sehen beide, welcher Schein es war.","Banknot para üstüne kadar görünür kalır. İkisi de hangi banknot olduğunu görür.","Tờ tiền luôn nhìn thấy đến khi thối tiền. Cả hai cùng thấy đó là tờ nào.","تبقى الورقة ظاهرة حتى الباقي. فيرى الاثنان أي ورقة كانت."]}
 ];
 
-const LANGS=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"]];
+const LANGS=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"],["uk","Українська"],["es","Español"],["pt","Português"],["ru","Русский"]];
 const NQ=Q.length;
 const TEAMS=["Scanner","Bondrucker"];
 const DUR=(q)=>q.pro?30:20;
@@ -1475,8 +1476,9 @@ const UI={ /* [de,tr,vi,ar] */
 };
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 let lang=(store("lf3q_lang")||"de");if(!LANGS.some(l=>l[0]===lang))lang="de";
-const LI={de:0,tr:1,vi:2,ar:3};
-const tl=(a)=>{if(lang==="de")return null;const s=a[LI[lang]];return s?h("span",{class:"tl",lang:lang,dir:lang==="ar"?"rtl":"ltr"},s):null;};
+const LI={de:0,tr:1,vi:2,ar:3,uk:4,es:5,pt:6,ru:7};
+const X5=a=>a[LI[lang]]||((window.X4||{})[a[1]]||[])[LI[lang]-4];
+const tl=(a)=>{if(lang==="de")return null;const s=X5(a);return s?h("span",{class:"tl",lang:lang,dir:lang==="ar"?"rtl":"ltr"},s):null;};
 const L=(a)=>[a[0],tl(a)];
 const joinUrl=(code)=>location.protocol.startsWith("http")?location.origin+location.pathname+"?s="+code+(window.PKK?PKK.q():"")+(BR?"&broker="+encodeURIComponent(BR):""):"";
 const root=$("app");
@@ -1639,7 +1641,7 @@ function phoneApp(){
     const opts=(rev)=>q.o.map((o,i)=>{let c="ob c"+i;if(mine[ST.qi]===i)c+=" mine";if(rev&&i===ST.r)c+=" ok";
       return h("button",{class:c,disabled:rev||mine[ST.qi]!=null,onclick:()=>{if(mine[ST.qi]!=null||ST.ph!=="q")return;mine[ST.qi]=i;net.pub(code+"/in",{k:"a",id,q:ST.qi,v:i});sig="";frame();}},
         h("b",null,"ABCD"[i]+"  "),o[0],tl(o));});
-    const qhead=h("div",null,h("span",{class:"chip"},ST.qi+1+" / "+ST.nq),q.pro?h("span",{class:"chip pro"},UI.pro[LI[lang]]):null,h("div",{class:"q"},q.t[0]),tl(q.t));
+    const qhead=h("div",null,h("span",{class:"chip"},ST.qi+1+" / "+ST.nq),q.pro?h("span",{class:"chip pro"},X5(UI.pro)):null,h("div",{class:"q"},q.t[0]),tl(q.t));
     if(ST.ph==="q"){
       const bar=h("i"),d=ST.dur;const left=Math.max(0,d-(Date.now()-qStart)/1000);
       const tm=h("div",{class:"timer"},bar);bar.style.width=(left/d*100)+"%";

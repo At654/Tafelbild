@@ -129,6 +129,7 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     </form>
     <div class="fb" id="fb"></div>
   </section>
+  <div id="pkZiel"></div>
 
   <details class="tool">
     <summary>Werkzeug: die Schemas</summary>
@@ -273,7 +274,8 @@ details.tool summary { cursor: pointer; font-weight: 700; }
   var st = { r: 0, v: 0, s: 0, ok: [], name: '' };
   try { var saved = JSON.parse(localStorage.getItem('lf6_rechentrainer') || 'null'); if (saved) { st = saved; st.ok = st.ok || []; st.name = st.name || ''; } } catch (e) {}
   function saveSt() { try { localStorage.setItem('lf6_rechentrainer', JSON.stringify(st)); } catch (e) {} }
-  function showSt() { document.getElementById('sRichtig').textContent = st.r; document.getElementById('sVersucht').textContent = st.v; document.getElementById('sSerie').textContent = st.s; }
+  function zeigeZahlen() { document.getElementById('sRichtig').textContent = st.r; document.getElementById('sVersucht').textContent = st.v; document.getElementById('sSerie').textContent = st.s; }
+  function showSt() { zeigeZahlen(); window.PKK && PKK.ziel(document.getElementById('pkZiel'), st.r, 20, function () { st.r = Math.max(0, st.r - 20); st.v = Math.max(st.r, st.v - 20); saveSt(); zeigeZahlen(); }); }
 
   var $ = function (id) { return document.getElementById(id); };
   var typesBox = $('types');
@@ -299,7 +301,6 @@ details.tool summary { cursor: pointer; font-weight: 700; }
     var v = parse($('antwort').value);
     if (v === null) { fb('hint', 'Keine Zahl erkannt', '<p>Gib dein Ergebnis als Zahl ein, zum Beispiel 27,69.</p>'); return; }
     versuche++;
-    if (versuche === 1 && !geloest) window.PKK&&(PKK.tipp(Math.abs(v - cur.loesung) <= cur.tol && tippStufe === 0),PKK.serie(10));
     if (Math.abs(v - cur.loesung) <= cur.tol) {
       if (!geloest) { st.v++; if (versuche === 1 && tippStufe === 0) { st.r++; st.s++; } else { st.s = 0; } var d = new Date(); st.ok.push({ t: cur.tag, l: (cur.unit === '€' ? eur(cur.loesung) : de(cur.loesung, cur.stellen) + ' ' + cur.unit), d: d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) }); saveSt(); showSt(); liste(); }
       geloest = true;

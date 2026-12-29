@@ -256,14 +256,16 @@ const CUST=[
 ];
 
 </script>
+<script src="tr_seiten/x4_LF2_M_7_Kunden-Chat.js"></script>
 <script>
 "use strict";
-const LI={tr:0,vi:1,ar:2};
-const LANGS=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"]];
+const LI={tr:0,vi:1,ar:2,uk:3,es:4,pt:5,ru:6};
+const X=a=>a[LI[lang]+1]||((window.X4||{})[a[0]]||[])[LI[lang]-3];
+const LANGS=[["de","Deutsch"],["tr","Türkçe"],["vi","Tiếng Việt"],["ar","العربية"],["uk","Українська"],["es","Español"],["pt","Português"],["ru","Русский"]];
 let lang="de";
 try{const s=localStorage.getItem("kc_lang");if(s&&LANGS.some(l=>l[0]===s))lang=s;}catch(e){}
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const tl=a=>{if(lang==="de"||!a)return "";const s=a[LI[lang]+1];return s?`<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`:"";};
+const tl=a=>{if(lang==="de"||!a)return "";const s=X(a);return s?`<span class="tl" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(s)}</span>`:"";};
 const L=a=>esc(a[0])+tl(a);           /* a = [de,tr,vi,ar] */
 const T=k=>L(U[k]);
 const D=k=>U[k][0];
@@ -307,7 +309,7 @@ function moodFace(m){return m>=85?"😄":m>=60?"🙂":m>=40?"😐":m>=20?"😕":
 
 function renderGame(){
   const c=C();
-  let h=`<div class="chead"><div class="av" style="background:${c.bg}">${c.av}</div><div><div class="nm">${esc(c.nm)}</div><small>${esc(c.ort[0])}${lang!=="de"?" · "+esc(c.ort[LI[lang]+1]):""}</small></div>
+  let h=`<div class="chead"><div class="av" style="background:${c.bg}">${c.av}</div><div><div class="nm">${esc(c.nm)}</div><small>${esc(c.ort[0])}${lang!=="de"?" · "+esc(X(c.ort)||""):""}</small></div>
    <div class="mood"><small>${D("stimmung")} ${moodFace(S.mood)}</small><div class="bar"><i style="width:${S.mood}%;background:${moodColor(S.mood)}"></i></div><div class="prog">${D("kunde")} ${S.ci+1} ${D("von")} ${CUST.length}</div></div></div>`;
   h+=`<div class="chat" id="chat">`;
   for(const m of S.log){

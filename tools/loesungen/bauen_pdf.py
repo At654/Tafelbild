@@ -55,7 +55,7 @@ def main():
                 n += 1; T[f'k{n}'] = dict(zip(ORD, v))
                 a += f' data-k="k{n}"'
             return f'<{tag}{a}>{html.escape(de)}</{tag}>'
-        zeilen = [z for z in open(f'{HIER}/pdf/lf{lf}_m{int(m):02d}.txt', encoding='utf-8').read().split('\n') if z.strip()]
+        zeilen = [z for z in open(f'{HIER}/pdf/lf{lf}_m{m.zfill(2) if m.isdigit() else m.lower()}.txt', encoding='utf-8').read().split('\n') if z.strip()]
         titel = zeilen[0][2:]
         offene = None
         def zu(neu):

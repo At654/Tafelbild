@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script src="punkte_konto.js" data-pkk-live></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LF 2 · Verkaufstreppen-Duell – Phasen des Verkaufsgesprächs</title>
+<style>
+:root{--bg:#101a33;--panel:#1b294d;--line:#33477a;--ink:#f4f7ff;--mut:#aebbe0;--gold:#ffc83d;--ok:#35c48d;--no:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 700px at 50% -10%,#2a3d73,var(--bg));background-attachment:fixed;color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:clamp(15px,1.25vw,26px);min-height:100vh;user-select:none;-webkit-user-select:none}
+header{position:relative;z-index:6;display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.5em 1em}
+h1{font-size:1.25em}h2{font-size:1.5em;text-align:center;margin:.2em 0 .5em}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel);border:2px solid var(--line);border-radius:.6em;padding:.4em .8em;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.big{background:var(--gold);border-color:var(--gold);color:#241a00;font-weight:800;font-size:1.25em;padding:.5em 1.6em}
+button.on{background:#3b62d6;border-color:#8aa6ff}
+.row{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;align-items:center;margin:.7em 0}
+main{max-width:1900px;margin:0 auto;padding:0 1em 2em}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:1em;padding:1em;max-width:60em;margin:.8em auto}
+input{background:#0d1530;border:2px solid var(--line);border-radius:.5em;padding:.35em .6em;width:11em;user-select:text;-webkit-user-select:text}
+.tr{display:block;font-size:.78em;color:var(--mut);font-weight:400;line-height:1.3}
+.scores{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin-bottom:.6em}
+.team{border-radius:.7em;padding:.25em .9em;background:var(--panel);border:3px solid var(--c);font-weight:700}
+.team b{font-size:1.4em;margin-left:.4em}
+.team.turn{background:var(--c);color:#0b1020}
+.team button{padding:0 .5em;font-size:.8em;margin-left:.3em;background:transparent}
+/* Stufe 1 */
+.arena{display:grid;gap:1em;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.lane{border:3px solid var(--c);border-radius:1em;padding:.5em;background:#14203f}
+.lane h3{display:flex;justify-content:space-between;color:var(--c);font-size:1.2em;margin-bottom:.3em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.ladder,.pile{display:flex;flex-direction:column;gap:.35em}
+.ladder{flex-direction:column-reverse;justify-content:flex-start}
+.slot,.card{min-height:3.7em;border-radius:.6em;padding:.25em .5em;display:flex;align-items:center;gap:.5em;line-height:1.2}
+.slot{border:2px dashed var(--line);color:var(--mut)}
+.slot.full{border:2px solid var(--ok);background:#14503f;color:var(--ink);animation:pop .35s}
+.slot i{font-style:normal;font-weight:800;color:var(--gold);min-width:1em}
+.card{text-align:left;background:#f4f7ff;color:#14203f;border-color:#fff;font-weight:700;width:100%}
+.card .tr{color:#4a5680}
+.card.used{visibility:hidden}
+.card.wrong{background:var(--no);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes pop{from{transform:scale(1.12)}}
+.arena{font-size:min(1.15vw,1.85vh)}
+.arena .lane h3{margin:0}
+[hidden]{display:none!important}
+.spieler{position:relative;display:flex;justify-content:space-between;gap:.5em;width:100%;margin-top:.25em;padding:.2em .5em;font-size:.9em;overflow:hidden}
+.spieler i{position:absolute;left:0;bottom:0;height:5px;background:var(--ok)}
+.einzel{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:.3em}
+.einzel div{display:flex;justify-content:space-between;border-left:6px solid;padding:.1em .5em;background:#0d1530;border-radius:.3em}
+body.handy{font-size:16px}
+.handy header h1{display:none}
+.handy header{justify-content:center;padding:.3em}
+.handy #langs button{padding:.3em .5em}
+.handy main{padding:0 .6em 3em}
+.hladder{display:flex;flex-direction:column;gap:3px;margin-bottom:.6em}
+.hladder .slot{min-height:1.9em;font-size:.9em}
+.handy .pile .card{min-height:2.9em;line-height:1.15}
+.handy .pile{gap:.25em}
+/* Stufe 2 */
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.4em;overflow-x:auto}
+.ph{font-size:.8em;font-weight:700;text-align:center;padding:.4em .2em;border-bottom:4px solid var(--gold);hyphens:auto;overflow-wrap:break-word}
+.ph em{display:block;font-style:normal;font-size:1.8em}
+.tile{font-size:1.5em;font-weight:800;padding:.6em 0;color:var(--gold)}
+.tile small{display:block;font-size:.45em;color:var(--mut)}
+.tile:disabled{opacity:.2;cursor:default}
+.modal{position:fixed;inset:0;background:#060b1ae6;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:4.5em 1em 1em;z-index:5}
+.modal .box{width:100%;margin:auto;text-align:center}
+.q{font-size:1.7em;font-weight:800;margin:.4em 0;line-height:1.3}
+.sol{background:#0d1530;border-left:6px solid var(--ok);border-radius:.4em;padding:.7em 1em;text-align:left;margin:.6em 0}
+.sol li{margin:.25em 0 .25em 1.2em}
+.kunde{background:#2d2450;border:2px solid #8e7ae0;border-radius:.8em;padding:.5em .9em;text-align:center;margin:0 auto .6em;max-width:60em}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold);font-size:1.4em}
+/* Finale */
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:.5em}
+.check button{text-align:left;min-height:3.6em}
+.check button.on{background:#14503f;border-color:var(--ok)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1em;margin:1em 0;min-height:14em}
+.pod{width:11em;text-align:center;background:var(--c);color:#0b1020;border-radius:.8em .8em 0 0;padding:.5em;font-weight:800}
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+.count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:30vh;font-weight:900;color:var(--gold);background:#060b1acc;z-index:8}
+[dir=rtl]{text-align:right}
+@media(max-width:800px){.arena{grid-template-columns:1fr}.grid{grid-template-columns:repeat(8,7em)}}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header>
+  <h1>🪜 Verkaufstreppen-Duell <small style="color:var(--mut)">LF 2</small></h1>
+  <div class="row" style="margin:0">
+    <span id="langs"></span>
+    <button id="snd" title="Ton">🔊</button>
+    <button id="full" title="Vollbild">⛶</button>
+    <button id="reset">↺ Neues Spiel</button>
+  </div>
+</header>
+<main id="app"></main>
+<div id="modal"></div>
+
+<script src="qrlib.js"></script>
+<script>
+"use strict";
+/* MQTT-Verbindung wie in der Kranich-Rallye (zwei öffentliche Broker, ?bc=1 = Test ohne Internet) */
+const TE=new TextEncoder(), TD=new TextDecoder();
+function mqStr(s){const b=TE.encode(s);return [b.length>>8,b.length&255,...b];}
+function mqLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d);}while(n>0);return o;}
+function mqPacket(h,body){return new Uint8Array([h,...mqLen(body.length),...body]);}
+class MqttLink{
+  constructor(url,cid,onMsg,onStatus){this.url=url;this.cid=cid;this.onMsg=onMsg;this.onStatus=onStatus;this.subs=new Set();this.up=false;this.buf=new Uint8Array(0);this.pid=1;this.tries=0;this.connect();}
+  connect(){
+    clearTimeout(this.rt);clearInterval(this.ping);let ws;
+    try{ws=new WebSocket(this.url,["mqtt"]);}catch(e){this.retry();return;}
+    this.ws=ws;ws.binaryType="arraybuffer";
+    const guard=setTimeout(()=>{if(!this.up){try{ws.close();}catch(e){}}},9000);
+    ws.onopen=()=>{ws.send(mqPacket(0x10,[...mqStr("MQTT"),4,0x02,0,30,...mqStr(this.cid+"-"+Math.random().toString(36).slice(2,6))]));};
+    ws.onmessage=(ev)=>{const d=new Uint8Array(ev.data);const nb=new Uint8Array(this.buf.length+d.length);nb.set(this.buf);nb.set(d,this.buf.length);this.buf=nb;this.parse();};
+    ws.onclose=()=>{clearTimeout(guard);this.up=false;clearInterval(this.ping);this.onStatus();this.retry();};
+    ws.onerror=()=>{};
+  }
+  retry(){this.tries++;this.rt=setTimeout(()=>this.connect(),Math.min(15000,800*Math.pow(1.6,this.tries)));}
+  parse(){
+    while(this.buf.length>=2){
+      let mult=1,len=0,i=1,b;
+      do{if(i>=this.buf.length)return;b=this.buf[i++];len+=(b&127)*mult;mult*=128;}while(b&128);
+      if(this.buf.length<i+len)return;
+      const type=this.buf[0]>>4,flags=this.buf[0]&15,body=this.buf.subarray(i,i+len);this.buf=this.buf.slice(i+len);
+      if(type===2){if(body[1]===0){this.up=true;this.tries=0;for(const t of this.subs)this.sendSub(t);
+          this.ping=setInterval(()=>{try{this.ws.send(new Uint8Array([0xC0,0]));}catch(e){}},20000);this.onStatus(true);}else{try{this.ws.close();}catch(e){}}}
+      else if(type===3){const tl=(body[0]<<8)|body[1];const topic=TD.decode(body.subarray(2,2+tl));let p=2+tl;const qos=(flags>>1)&3;
+        if(qos>0){const id=(body[p]<<8)|body[p+1];p+=2;if(qos===1){try{this.ws.send(new Uint8Array([0x40,2,id>>8,id&255]));}catch(e){}}}
+        let payload=null;try{payload=JSON.parse(TD.decode(body.subarray(p)));}catch(e){}
+        if(payload!==null)this.onMsg(topic,payload,(flags&1)===1);}
+    }
+  }
+  sendSub(t){const id=this.pid=(this.pid%60000)+1;try{this.ws.send(mqPacket(0x82,[id>>8,id&255,...mqStr(t),0]));}catch(e){}}
+  subscribe(t){this.subs.add(t);if(this.up)this.sendSub(t);}
+  publish(t,obj,retain){if(!this.up)return false;const body=[...mqStr(t),...TE.encode(obj===null?"":JSON.stringify(obj))];
+    try{this.ws.send(mqPacket(retain?0x31:0x30,body));return true;}catch(e){return false;}}
+}
+class LocalLink{
+ constructor(onMsg,onStatus){this.up=true;this.subs=new Set();this.bc=new BroadcastChannel("vtduell");this.bc.onmessage=e=>{const m=e.data;if(this.subs.has(m.t))onMsg(m.t,m.p)};setTimeout(onStatus,50)}
+ subscribe(t){this.subs.add(t)} publish(t,obj){this.bc.postMessage({t,p:JSON.parse(JSON.stringify(obj))});return true}}
+const params=new URLSearchParams(location.search), LOCAL=params.get("bc")==="1", RAUM=(params.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const HANDY=!!RAUM, NS="vtduell1/";
+const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");
+let net=null;
+function verbinden(raum,kanal,onMsg,onStatus){
+ const seen=new Set(), recv=(t,p)=>{if(!p||seen.has(p.mid))return;seen.add(p.mid);if(seen.size>4000)seen.clear();onMsg(p)};
+ const st=()=>onStatus(net?net.links.some(l=>l.up):false);
+ const links=LOCAL?[new LocalLink(recv,st)]:(params.get("broker")?[params.get("broker")]:["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"]).map(u=>new MqttLink(u,"v"+rnd(8),recv,st));
+ net={raum,links,pub(k,obj,retain){obj.mid=rnd(12);links.forEach(l=>l.publish(NS+raum+"/"+k,obj,retain))}};
+ links.forEach(l=>l.subscribe(NS+raum+"/"+kanal));
+}
+const LANGS=["vi","ar","tr","uk","ru","es","pt"];
+const ICON=["👋","🔍","🧥","💬","💶","🤔","🎁","🛍️"];
+const PHASEN=[
+["Begrüßung und Kontaktaufnahme","Chào hỏi và tiếp xúc","الترحيب وبدء التواصل","Selamlama ve iletişim kurma","Привітання та встановлення контакту","Приветствие и установление контакта","Saludo y toma de contacto","Saudação e primeiro contacto"],
+["Bedarfsermittlung","Tìm hiểu nhu cầu","تحديد الحاجة","İhtiyaç belirleme","Визначення потреб","Выявление потребности","Análisis de necesidades","Identificação das necessidades"],
+["Warenvorlage","Giới thiệu hàng hóa","عرض السلعة","Ürün sunumu","Показ товару","Показ товара","Presentación del producto","Apresentação do produto"],
+["Verkaufsargumentation","Lập luận bán hàng","حجج البيع","Satış argümanları","Аргументація продажу","Аргументация продажи","Argumentación de venta","Argumentação de venda"],
+["Preisnennung","Nói giá","ذكر السعر","Fiyatı söyleme","Називання ціни","Называние цены","Indicación del precio","Indicação do preço"],
+["Kundeneinwände","Phản đối của khách hàng","اعتراضات الزبون","Müşteri itirazları","Заперечення клієнта","Возражения клиента","Objeciones del cliente","Objeções do cliente"],
+["Ergänzungs-, Zusatz- und Alternativangebote","Đề xuất bổ sung, thêm và thay thế","عروض مكمّلة وإضافية وبديلة","Tamamlayıcı, ek ve alternatif teklifler","Додаткові та альтернативні пропозиції","Дополнительные и альтернативные предложения","Ofertas complementarias, adicionales y alternativas","Ofertas complementares, adicionais e alternativas"],
+["Kaufabschluss, Service und Verabschiedung","Chốt đơn, dịch vụ và chào tạm biệt","إتمام البيع والخدمة والوداع","Satışı tamamlama, hizmet ve veda","Завершення покупки, сервіс і прощання","Завершение покупки, сервис и прощание","Cierre de la venta, servicio y despedida","Fecho da venda, serviço e despedida"]];
+
+/* Kartentyp 1: Beispiel (für alle Phasen dieselbe Aufgabe) */
+const BEISPIEL=["Nenne ein Beispiel: Was sagst oder tust du in dieser Phase?","Nêu một ví dụ: Bạn nói hoặc làm gì ở giai đoạn này?","اذكر مثالاً: ماذا تقول أو تفعل في هذه المرحلة؟","Bir örnek ver: Bu aşamada ne söylersin ya da ne yaparsın?","Наведи приклад: що ти кажеш або робиш на цьому етапі?","Приведи пример: что ты говоришь или делаешь на этом этапе?","Da un ejemplo: ¿qué dices o haces en esta fase?","Dá um exemplo: o que dizes ou fazes nesta fase?"];
+const L1=[
+["„Guten Tag! Schauen Sie sich gern in Ruhe um.“","Blickkontakt und Lächeln, kurz grüßen"],
+["„Wofür brauchen Sie die Jacke?“","Zuhören, nicken, nachfragen"],
+["„Ich zeige Ihnen diese zwei Modelle. Probieren Sie sie gern an.“","Ware in die Hand geben"],
+["„Die Jacke ist wasserdicht. So bleiben Sie auch bei Regen trocken.“","Merkmal + Vorteil/Nutzen"],
+["„Diese wasserdichte Jacke kostet 129 € und hält viele Jahre.“","Sandwich-Methode: Vorteil – Preis – Vorteil"],
+["Kunde: „Das ist mir zu teuer.“ – „Ich verstehe. Dafür hält die Jacke viele Winter.“","Ja-aber-Methode oder Gegenfrage"],
+["„Passend dazu haben wir Handschuhe.“ (Zusatz)","„Die blaue Jacke gibt es nicht in M, aber dieses Modell.“ (Alternative)"],
+["„Möchten Sie die Jacke mitnehmen?“","„Vielen Dank für Ihren Einkauf. Auf Wiedersehen!“"]];
+
+/* Kartentyp 2: Fragen an die Kundin / den Kunden */
+const L2=[
+["Mit welchem Satz sprichst du den Kunden an – ohne „Kann ich Ihnen helfen?“","Bạn bắt chuyện với khách bằng câu nào – không dùng câu “Tôi giúp gì được ạ?”","بأي جملة تخاطب الزبون دون أن تقول «هل يمكنني مساعدتك؟»","“Yardımcı olabilir miyim?” demeden müşteriye hangi cümleyle yaklaşırsın?","Якою фразою ти звернешся до клієнта без «Чим можу допомогти?»","Какой фразой ты обратишься к клиенту без «Чем могу помочь?»","¿Con qué frase te diriges al cliente sin decir «¿Puedo ayudarle?»?","Com que frase abordas o cliente sem dizer «Posso ajudar?»?",
+ ["„Guten Tag, Sie schauen sich die Winterjacken an – die sind neu eingetroffen.“","„Guten Morgen! Wenn Sie Fragen haben, bin ich gleich hier.“","Warum? Auf „Kann ich helfen?“ kommt oft nur „Nein, danke“."]],
+["Stelle 2 offene Fragen (W-Fragen), um den Bedarf zu erfahren.","Đặt 2 câu hỏi mở (câu hỏi W) để biết nhu cầu.","اطرح سؤالين مفتوحين (بأدوات الاستفهام) لمعرفة الحاجة.","İhtiyacı öğrenmek için 2 açık uçlu soru (W sorusu) sor.","Постав 2 відкриті запитання, щоб дізнатися про потребу.","Задай 2 открытых вопроса, чтобы узнать потребность.","Haz 2 preguntas abiertas para conocer la necesidad.","Faz 2 perguntas abertas para saber a necessidade.",
+ ["„Wofür möchten Sie die Jacke tragen?“","„Welche Farbe gefällt Ihnen?“","„Was ist Ihnen bei einer Jacke besonders wichtig?“","„Wann tragen Sie die Jacke meistens?“"]],
+["Stelle eine Frage, während der Kunde die Ware anprobiert.","Đặt một câu hỏi khi khách đang thử hàng.","اطرح سؤالاً بينما يجرّب الزبون السلعة.","Müşteri ürünü denerken bir soru sor.","Постав запитання, поки клієнт приміряє товар.","Задай вопрос, пока клиент примеряет товар.","Haz una pregunta mientras el cliente se prueba el producto.","Faz uma pergunta enquanto o cliente experimenta o produto.",
+ ["„Wie fühlt sich die Jacke an?“","„Wie gefällt Ihnen die Passform?“","„Spüren Sie, wie leicht sie ist?“"]],
+["Stelle eine Kontrollfrage nach deinem Argument.","Đặt một câu hỏi kiểm tra sau khi đưa ra lý lẽ.","اطرح سؤال تأكّد بعد حجّتك.","Argümanından sonra bir kontrol sorusu sor.","Постав контрольне запитання після свого аргументу.","Задай контрольный вопрос после своего аргумента.","Haz una pregunta de control después de tu argumento.","Faz uma pergunta de controlo depois do teu argumento.",
+ ["„Ist Ihnen das bei Regen wichtig?“","„Wäre das etwas für Ihren Arbeitsweg?“","„Gefällt Ihnen das?“"]],
+["Der Kunde fragt: „Was kostet die?“ – Antworte mit der Sandwich-Methode.","Khách hỏi: “Cái này giá bao nhiêu?” – Trả lời bằng phương pháp bánh mì kẹp.","يسأل الزبون: «كم سعرها؟» – أجب بطريقة الشطيرة.","Müşteri soruyor: “Bu kaç para?” – Sandviç yöntemiyle cevap ver.","Клієнт питає: «Скільки коштує?» – відповідай методом «сендвіча».","Клиент спрашивает: «Сколько стоит?» – ответь методом «сэндвича».","El cliente pregunta: «¿Cuánto cuesta?» Responde con el método sándwich.","O cliente pergunta: «Quanto custa?» Responde com o método sanduíche.",
+ ["„Die warme, wasserdichte Jacke kostet 129 € – und Sie können sie in der Maschine waschen.“","Vorteil → Preis → Vorteil"]],
+["Der Kunde sagt: „Zu teuer!“ – Welche Gegenfrage stellst du?","Khách nói: “Đắt quá!” – Bạn hỏi ngược lại câu gì?","يقول الزبون: «غالية جداً!» – ما السؤال المضاد الذي تطرحه؟","Müşteri “Çok pahalı!” diyor. Hangi karşı soruyu sorarsın?","Клієнт каже: «Задорого!» – яке зустрічне запитання ти поставиш?","Клиент говорит: «Слишком дорого!» – какой встречный вопрос ты задашь?","El cliente dice: «¡Demasiado caro!» ¿Qué contrapregunta haces?","O cliente diz: «Muito caro!» Que contrapergunta fazes?",
+ ["„Womit vergleichen Sie den Preis?“","„Was wäre Ihnen die Jacke denn wert?“","„Wie lange soll Ihre Jacke halten?“"]],
+["Biete einen Zusatzartikel mit einer Frage an.","Mời mua thêm một món bằng một câu hỏi.","اعرض منتجاً إضافياً بصيغة سؤال.","Ek bir ürünü soru sorarak öner.","Запропонуй додатковий товар у формі запитання.","Предложи дополнительный товар в форме вопроса.","Ofrece un artículo adicional con una pregunta.","Oferece um artigo adicional com uma pergunta.",
+ ["„Haben Sie schon eine passende Mütze zur Jacke?“","„Möchten Sie auch ein Imprägnierspray, damit die Jacke lange dicht bleibt?“"]],
+["Stelle eine Alternativfrage, die zum Kaufabschluss führt.","Đặt câu hỏi lựa chọn (A hay B) để chốt đơn.","اطرح سؤال تخيير يؤدي إلى إتمام الشراء.","Satışı tamamlamaya götüren seçenekli bir soru sor.","Постав альтернативне запитання, яке веде до покупки.","Задай альтернативный вопрос, ведущий к покупке.","Haz una pregunta alternativa que lleve al cierre de la venta.","Faz uma pergunta de alternativa que leve ao fecho da venda.",
+ ["„Nehmen Sie die blaue oder die schwarze Jacke?“","„Zahlen Sie bar oder mit Karte?“"]]];
+
+/* Kartentyp 3: Profi-Wissen */
+const L3=[
+["Nenne 3 Dinge der Körpersprache, die freundlich wirken.","Nêu 3 điều trong ngôn ngữ cơ thể tạo cảm giác thân thiện.","اذكر 3 أمور في لغة الجسد تبدو ودودة.","Beden dilinde samimi görünen 3 şey söyle.","Назви 3 прояви мови тіла, які здаються приязними.","Назови 3 проявления языка тела, которые выглядят дружелюбно.","Nombra 3 gestos del lenguaje corporal que parecen amables.","Indica 3 sinais de linguagem corporal que parecem simpáticos.",
+ ["Blickkontakt","Lächeln","offene Haltung (Arme nicht verschränken)","dem Kunden zugewandt stehen, Abstand halten"]],
+["Was ist der Unterschied zwischen offener und geschlossener Frage?","Câu hỏi mở và câu hỏi đóng khác nhau thế nào?","ما الفرق بين السؤال المفتوح والسؤال المغلق؟","Açık uçlu ve kapalı uçlu soru arasındaki fark nedir?","Чим відрізняється відкрите запитання від закритого?","Чем отличается открытый вопрос от закрытого?","¿Qué diferencia hay entre una pregunta abierta y una cerrada?","Qual é a diferença entre pergunta aberta e fechada?",
+ ["Offene Frage: beginnt mit einem W-Wort, der Kunde erzählt. („Wofür …?“)","Geschlossene Frage: Antwort nur Ja oder Nein. („Suchen Sie eine Jacke?“)"]],
+["Wie viele Artikel legst du vor – und aus welcher Preislage zuerst?","Bạn đưa ra mấy món hàng – và mức giá nào trước?","كم سلعة تعرض، ومن أي فئة سعرية تبدأ؟","Kaç ürün gösterirsin ve önce hangi fiyat grubundan?","Скільки товарів ти показуєш і з якої цінової категорії спочатку?","Сколько товаров ты показываешь и из какой ценовой категории сначала?","¿Cuántos artículos muestras y de qué nivel de precio primero?","Quantos artigos mostras e de que nível de preço primeiro?",
+ ["Höchstens 2–3 Artikel gleichzeitig","Zuerst aus der mittleren Preislage"]],
+["Mache aus dem Merkmal „Kapuze abnehmbar“ einen Kundennutzen.","Biến đặc điểm “mũ tháo rời được” thành lợi ích cho khách.","حوّل الخاصية «غطاء رأس قابل للفك» إلى فائدة للزبون.","“Kapüşon çıkarılabilir” özelliğini müşteri faydasına dönüştür.","Перетвори ознаку «капюшон знімається» на користь для клієнта.","Преврати свойство «съёмный капюшон» в пользу для клиента.","Convierte la característica «capucha desmontable» en un beneficio para el cliente.","Transforma a característica «capuz amovível» num benefício para o cliente.",
+ ["„Die Kapuze ist abnehmbar – so können Sie die Jacke auch schick in der Stadt tragen.“","Merkmal → Vorteil → Nutzen"]],
+["Nenne 2 Fehler, die man bei der Preisnennung vermeiden soll.","Nêu 2 lỗi cần tránh khi nói giá.","اذكر خطأين يجب تجنّبهما عند ذكر السعر.","Fiyat söylerken kaçınılması gereken 2 hata söyle.","Назви 2 помилки, яких слід уникати, називаючи ціну.","Назови 2 ошибки, которых следует избегать при назывании цены.","Nombra 2 errores que se deben evitar al decir el precio.","Indica 2 erros a evitar ao dizer o preço.",
+ ["den Preis allein nennen (ohne Vorteil)","„nur“ oder „leider“ sagen: „Die kostet leider 129 €.“","„teuer“ oder „billig“ sagen (besser: preisintensiv / preisgünstig)","den Preis zu früh nennen"]],
+["Nenne 2 Methoden, um Einwände zu behandeln.","Nêu 2 phương pháp xử lý lời phản đối.","اذكر طريقتين للتعامل مع الاعتراضات.","İtirazları karşılamak için 2 yöntem söyle.","Назви 2 методи роботи із запереченнями.","Назови 2 метода работы с возражениями.","Nombra 2 métodos para tratar las objeciones.","Indica 2 métodos para tratar objeções.",
+ ["Ja-aber-Methode","Gegenfrage-Methode","Vorteil-Nachteil-Methode (Plus-Minus)","Bumerang-Methode"]],
+["Was ist der Unterschied zwischen Ergänzungs-, Zusatz- und Alternativangebot?","Đề xuất bổ sung, mua thêm và thay thế khác nhau thế nào?","ما الفرق بين العرض المكمّل والإضافي والبديل؟","Tamamlayıcı, ek ve alternatif teklif arasındaki fark nedir?","Чим відрізняються доповнювальна, додаткова та альтернативна пропозиції?","Чем отличаются дополняющее, дополнительное и альтернативное предложения?","¿Qué diferencia hay entre oferta complementaria, adicional y alternativa?","Qual é a diferença entre oferta complementar, adicional e alternativa?",
+ ["Ergänzung: wird gebraucht, um die Ware zu nutzen/zu pflegen (Schuhe → Schuhcreme)","Zusatz: passt gut dazu, nicht nötig (Jacke → Schal)","Alternative: ersetzt die gewünschte Ware (anderes Modell)"]],
+["Nenne 2 Kaufsignale und 1 Serviceleistung.","Nêu 2 tín hiệu mua hàng và 1 dịch vụ.","اذكر إشارتين للشراء وخدمة واحدة.","2 satın alma sinyali ve 1 hizmet söyle.","Назви 2 сигнали готовності купити та 1 послугу.","Назови 2 сигнала готовности купить и 1 услугу.","Nombra 2 señales de compra y 1 servicio.","Indica 2 sinais de compra e 1 serviço.",
+ ["Kaufsignale: Kunde nickt, nimmt die Ware immer wieder, fragt nach Pflege oder Umtausch, greift zum Geld","Service: Geschenkverpackung, Änderung, Lieferung, Umtausch"]]];
+
+const KUNDEN=[
+["👟","Herr Becker sucht Laufschuhe. Er will 2-mal pro Woche joggen."],
+["☕","Frau Nguyen möchte eine Kaffeemaschine. Sie hat wenig Platz in der Küche."],
+["🎒","Lina (17) braucht einen Rucksack für die Berufsschule."],
+["📱","Herr Haddad sucht ein Smartphone mit guter Kamera."],
+["🎁","Frau Silva sucht ein Geschenk für ihren Vater. Er kocht gern."],
+["🚲","Herr Kowalski braucht einen Fahrradhelm für sein Kind."]];
+
+const FARBEN=["#ff8a5c","#4fd1ff","#b7e35a","#e58cff"];
+const DEFNAMES=["Team Orange","Team Blau","Team Grün","Team Lila"];
+const KEY="verkaufstreppen-duell-v1";
+const neu=()=>({step:"start",n:2,modus:"handy",h:null,teams:[],times:[],turn:0,used:{},lang:"",sound:true,fin:null,order:[]});
+let S=neu();
+try{S=Object.assign(neu(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{if(HANDY)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s), app=$("#app"), modal=$("#modal");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tr=a=>{const i=LANGS.indexOf(S.lang);return i<0?"":`<span class="tr" lang="${S.lang}" dir="${S.lang=="ar"?"rtl":"ltr"}">${a[i+1]}</span>`};
+const shuffle=a=>{a=a.slice();do{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}}while(a.length>2&&a.every((v,i)=>v===i));return a};
+let ticks=[];const every=(f,ms)=>{const id=setInterval(f,ms);ticks.push(id);return id};
+const stopTicks=()=>{ticks.forEach(clearInterval);ticks=[]};
+
+let AC;
+function beep(f,d=.12,t=0,type="triangle"){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+d)}catch(e){}}
+const gut=()=>{beep(660);beep(880,.18,.1)}, schlecht=()=>beep(150,.3,0,"sawtooth"), tusch=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.35,i*.13));
+function konfetti(){for(let i=0;i<120;i++){const e=document.createElement("div");e.className="conf";e.style.cssText=`left:${Math.random()*100}vw;background:${FARBEN[i%4]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),5600)}}
+
+function scores(turn){return `<div class="scores">${S.teams.map((t,i)=>`<span class="team${i===turn?" turn":""}" style="--c:${FARBEN[i]}">${esc(t.name)}<b>${t.p}</b><button data-adj="${i}" data-d="-1" aria-label="Punkt abziehen">−</button><button data-adj="${i}" data-d="1" aria-label="Punkt dazu">+</button></span>`).join("")}</div>`}
+
+function render(){stopTicks();modal.innerHTML="";save();
+ $("#langs").innerHTML=["",...LANGS].map(l=>`<button data-lang="${l}" class="${S.lang==l?"on":""}">${l?l.toUpperCase():"DE"}</button>`).join(" ");
+ $("#snd").textContent=S.sound?"🔊":"🔇";
+ ({start,sortieren,grid,finale,ende})[S.step]();window.scrollTo(0,0);if(S.h){hostNetz();senden()}}
+
+/* ---------- Start ---------- */
+function start(){
+ app.innerHTML=`<div class="box"><h2>Die Phasen des Verkaufsgesprächs</h2>
+ <p style="text-align:center">🏁 <b>Stufe 1</b> Sortier-Rennen → 🎯 <b>Stufe 2</b> Fragen zuteilen → 🎭 <b>Stufe 3</b> Verkaufsgespräch spielen</p>
+ <div class="row">Teams: ${[2,3,4].map(n=>`<button data-n="${n}" class="${S.n==n?"on":""}">${n}</button>`).join("")}</div>
+ <div class="row">${Array.from({length:S.n},(_,i)=>`<input id="name${i}" style="border-color:${FARBEN[i]}" value="${esc(S.teams[i]?.name||DEFNAMES[i])}" maxlength="18" aria-label="Teamname ${i+1}">`).join("")}</div>
+ <div class="row">Stufe 1: <button data-mod="handy" class="${S.modus=="handy"?"on":""}">📱 Jeder am eigenen Handy (QR-Code)</button>${S.n==2?`<button data-mod="duell" class="${S.modus=="duell"?"on":""}">⚔️ Tafel: gleichzeitig</button>`:""}<button data-mod="nach" class="${S.modus=="nach"||(S.modus=="duell"&&S.n>2)?"on":""}">⏱️ Tafel: nacheinander</button></div>
+ <div class="row"><button class="big" data-go="neu">Los geht’s ▶</button></div></div>`;}
+function merkeNamen(){for(let i=0;i<S.n;i++){const e=$("#name"+i);if(e){S.teams[i]=S.teams[i]||{p:0};S.teams[i].name=e.value.trim()||DEFNAMES[i]}}}
+
+/* ---------- Stufe 1 ---------- */
+let R=null;
+function sortieren(){
+ if(S.modus=="handy")return lobby();
+ const duell=S.n==2&&S.modus=="duell";
+ const wer=duell?[0,1]:[S.times.filter(x=>x!=null).length];
+ R={wer,lauf:false,t0:0,lanes:wer.map(i=>({i,next:0,straf:0,zeit:null,order:shuffle([0,1,2,3,4,5,6,7])}))};
+ app.innerHTML=`<h2 style="margin:0;font-size:1.2em">🏁 Stufe 1: Baut die Verkaufstreppe!<span class="tr">Tippt die Karten in der richtigen Reihenfolge an. Unten ist Schritt 1. Falsch = 5 Strafsekunden.</span></h2>
+ <div class="row" style="margin:.3em 0"><button class="big" data-go="startrennen">${duell?"Start für beide":"Start für "+esc(S.teams[wer[0]].name)} ▶</button></div>
+ <div class="arena" style="--n:${wer.length};${wer.length==1?"max-width:60em;margin:auto":""}">${R.lanes.map((l,k)=>`<section class="lane" style="--c:${FARBEN[l.i]}" id="lane${k}"><h3><span>${esc(S.teams[l.i].name)}</span><span class="timer" id="t${k}">0,0 s</span></h3>
+ <div class="cols"><div class="ladder">${PHASEN.map((_,s)=>`<div class="slot" style="margin-left:${s*.35}em" data-slot="${s}"><i>${s+1}</i></div>`).join("")}</div>
+ <div class="pile" style="visibility:hidden">${l.order.map(p=>`<button class="card" data-lane="${k}" data-p="${p}"><span>${ICON[p]}</span><span>${PHASEN[p][0]}${tr(PHASEN[p])}</span></button>`).join("")}</div></div></section>`).join("")}</div>
+ <div class="row"><button data-go="skip">Stufe 1 überspringen</button></div>`;}
+const sek=l=>(l.zeit??((performance.now()-R.t0)/1000+l.straf));
+const fmt=s=>s.toFixed(1).replace(".",",")+" s";
+function startrennen(btn){btn.disabled=true;btn.parentElement.hidden=true;let n=3;const c=document.createElement("div");c.className="count";document.body.appendChild(c);
+ const step=()=>{if(!btn.isConnected){c.remove();return}if(n>0){c.textContent=n--;beep(440);setTimeout(step,800)}else{c.remove();beep(880,.4);R.lauf=true;R.t0=performance.now();document.querySelectorAll(".pile").forEach(p=>p.style.visibility="visible");every(()=>R.lanes.forEach((l,k)=>$("#t"+k).textContent=fmt(sek(l))),100)}};step();}
+function legen(btn){const k=+btn.dataset.lane,l=R.lanes[k],p=+btn.dataset.p;if(!R.lauf||l.zeit!=null)return;
+ if(p!==l.next){l.straf+=5;schlecht();btn.classList.add("wrong");setTimeout(()=>btn.classList.remove("wrong"),450);return}
+ const slot=$(`#lane${k} [data-slot="${p}"]`);slot.classList.add("full");slot.innerHTML=`<i>${p+1}</i><span>${ICON[p]} <b>${PHASEN[p][0]}</b>${tr(PHASEN[p])}</span>`;
+ btn.classList.add("used");gut();
+ if(++l.next===8){l.zeit=sek(l);$("#t"+k).textContent=fmt(l.zeit);S.times[l.i]=l.zeit;tusch();save();
+  if(R.lanes.every(x=>x.zeit!=null)){R.lauf=false;stopTicks();setTimeout(rennenEnde,900)}}}
+function rennenEnde(){const fertig=S.teams.slice(0,S.n).every((_,i)=>S.times[i]!=null);
+ if(!fertig){modal.innerHTML=`<div class="modal"><div class="box"><div class="q">${esc(S.teams[R.wer[0]].name)}: ${fmt(S.times[R.wer[0]])}</div><p>Nächstes Team an die Tafel!</p><div class="row"><button class="big" data-go="naechstes">Weiter ▶</button></div></div></div>`;return}
+ const rang=S.teams.map((_,i)=>i).sort((a,b)=>S.times[a]-S.times[b]);
+ rang.forEach((i,r)=>S.teams[i].p+=Math.max(0,3-r));S.turn=rang[0];S.step="grid";save();konfetti();tusch();
+ modal.innerHTML=`<div class="modal"><div class="box"><div class="q">🏆 ${esc(S.teams[rang[0]].name)} ist am schnellsten!</div>${rang.map((i,r)=>`<p>${r+1}. ${esc(S.teams[i].name)} – ${fmt(S.times[i])} (+${Math.max(0,3-r)} Punkte)</p>`).join("")}<p><b>Preis:</b> Ihr dürft als Erste eine Frage zuteilen.</p><div class="row"><button class="big" data-go="weiter">Zu Stufe 2 ▶</button></div></div></div>`;}
+
+/* ---------- Stufe 2 ---------- */
+const TYP=[["Beispiel",1],["Kundenfrage",2],["Profi",3]];
+const KUNDE1=`<div class="kunde">🧥 <b>Unser Kunde:</b> Herr Demir sucht eine warme Winterjacke. Er fährt jeden Tag mit dem Fahrrad zur Arbeit.</div>`;
+let Q=null;
+function grid(){
+ const alle=Object.keys(S.used).length>=24;
+ app.innerHTML=`${scores(S.turn)}<h2>🎯 Stufe 2: ${esc(S.teams[S.turn].name)} wählt ein Feld – und bestimmt, wer antwortet!</h2>${KUNDE1}
+ <div class="grid">${PHASEN.map((p,i)=>`<div class="ph" lang="de"><em>${ICON[i]}</em>${i+1}. ${p[0]}${tr(p)}</div>`).join("")}
+ ${TYP.map(([n,w],t)=>PHASEN.map((_,i)=>`<button class="tile" data-tile="${i}-${t}" ${S.used[i+"-"+t]?"disabled":""}>${w}<small>${n}</small></button>`).join("")).join("")}</div>
+ <div class="row"><button class="${alle?"big":""}" data-go="finale">Weiter zu Stufe 3: Finale ▶</button></div>`;}
+function waehlen(id){Q={id,an:null,steal:false};const [p,t]=id.split("-").map(Number);
+ modal.innerHTML=`<div class="modal"><div class="box"><div class="q">${ICON[p]} ${PHASEN[p][0]} – ${TYP[t][0]} (${TYP[t][1]} P.)</div><p>${esc(S.teams[S.turn].name)}: Wer soll diese Frage beantworten?</p><div class="row">${S.teams.slice(0,S.n).map((tm,i)=>`<button class="team" style="--c:${FARBEN[i]}" data-an="${i}">${esc(tm.name)}${i==S.turn?" (wir selbst)":""}</button>`).join("")}</div><div class="row"><button data-go="zu">Zurück</button></div></div></div>`;}
+function frage(){const [p,t]=Q.id.split("-").map(Number),w=TYP[t][1];
+ const text=t==0?BEISPIEL:(t==1?L2:L3)[p], loes=t==0?L1[p]:text[8];
+ const halb=Math.floor(w/2);
+ modal.innerHTML=`<div class="modal"><div class="box">${KUNDE1}<p><b style="color:${FARBEN[Q.an]}">${esc(S.teams[Q.an].name)}</b> antwortet${Q.steal?" (Klau-Chance!)":""} · ${ICON[p]} ${PHASEN[p][0]} · ${w} Punkt${w>1?"e":""}</p>
+ <div class="q">${text[0]}${tr(text)}</div>
+ <div class="row"><span class="timer" id="qt">45</span><button data-go="uhr">⏱️ Uhr starten</button><button data-go="loesung">💡 Musterlösung</button></div>
+ <ul class="sol" id="sol" hidden>${loes.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <div class="row"><button style="border-color:var(--ok)" data-wert="${w}">✅ Richtig (+${w})</button>${halb?`<button style="border-color:var(--gold)" data-wert="${halb}">🟡 Halb (+${halb})</button>`:""}<button style="border-color:var(--no)" data-wert="0">❌ Falsch</button></div></div></div>`;}
+function werten(n){stopTicks();
+ if(n){S.teams[Q.an].p+=n;gut()}else{schlecht();
+  if(!Q.steal&&Q.an!==S.turn){Q.an=S.turn;Q.steal=true;frage();return}}
+ S.used[Q.id]=1;S.turn=(S.turn+1)%S.n;render();}
+
+/* ---------- Finale ---------- */
+function finale(){
+ if(!S.fin){S.fin={team:0,hit:[],kunden:shuffle([0,1,2,3,4,5]).slice(0,S.n)};save()}
+ const f=S.fin,k=KUNDEN[f.kunden[f.team]];
+ app.innerHTML=`${scores(f.team)}<h2>🎭 Stufe 3: ${esc(S.teams[f.team].name)} spielt ein Verkaufsgespräch<span class="tr">Eine Person verkauft, eine ist Kunde. Die anderen Teams hören zu: Welche Phasen waren dabei? Jede Phase = 1 Punkt.</span></h2>
+ <div class="kunde" style="font-size:1.3em">${k[0]} <b>${k[1]}</b></div>
+ <div class="row"><span class="timer" id="qt">3:00</span><button data-go="uhr3">⏱️ 3 Minuten starten</button></div>
+ <div class="check">${PHASEN.map((p,i)=>`<button data-hit="${i}" class="${f.hit[i]?"on":""}">${f.hit[i]?"✅":"⬜"} ${ICON[i]} <b>${i+1}. ${p[0]}</b>${tr(p)}</button>`).join("")}</div>
+ <div class="row"><button class="big" data-go="fertig">${f.team<S.n-1?"Punkte geben – nächstes Team ▶":"Punkte geben – Siegerehrung 🏆"}</button></div>`;}
+
+/* ---------- Ende ---------- */
+function ende(){const rang=S.teams.slice(0,S.n).map((t,i)=>({...t,i})).sort((a,b)=>b.p-a.p);
+ const platz=t=>1+rang.filter(x=>x.p>t.p).length, hoehe={1:12,2:9,3:7,4:5.5};
+ const sieger=rang.filter(t=>platz(t)==1).map(t=>esc(t.name)).join(" und ");
+ app.innerHTML=`<h2>🏆 ${sieger} ${rang.filter(t=>platz(t)==1).length>1?"gewinnen":"gewinnt"}!</h2>
+ <div class="podium">${rang.map(t=>`<div class="pod" style="--c:${FARBEN[t.i]};height:${hoehe[platz(t)]}em">${platz(t)==1?"👑":platz(t)+"."}<br>${esc(t.name)}<br>${t.p} Punkte</div>`).join("")}</div>
+ ${einzel()}
+ <div class="box"><h2>Die Verkaufstreppe</h2>${PHASEN.map((p,i)=>`<p style="margin-left:${i*1.2}em">${i+1}. ${ICON[i]} <b>${p[0]}</b>${tr(p)}</p>`).join("")}<p style="margin-top:.8em">🗣️ <b>Exit-Frage:</b> Welche Phase findest du am schwersten? Warum?</p></div>
+ <div class="row"><button data-go="zurueck">Zurück zum Finale</button></div>`;}
+
+
+/* ---------- Stufe 1 mit Handys: Tafel ---------- */
+function joinUrl(){return location.origin+location.pathname+"?s="+S.h.room+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"")+(params.get("broker")?"&broker="+encodeURIComponent(params.get("broker")):"")}
+function malQR(c=$("#qr")){if(!c||!window.QRLib)return;const x=c.getContext("2d"),q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(joinUrl());q.make();const n=q.getModuleCount(),z=Math.floor(c.width/(n+4)),o=Math.floor((c.width-z*n)/2);
+ x.fillStyle="#fff";x.fillRect(0,0,c.width,c.width);x.fillStyle="#000";for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(o+j*z,o+i*z,z,z)}
+const mitglieder=t=>Object.entries(S.h.players).filter(([,p])=>p.team==t);
+function lobby(){const h=S.h,alle=Object.values(h.players),lauf=h.ph=="run";
+ app.innerHTML=`<h2>${lauf?"🏁 Das Rennen läuft!":"📱 Scannt den QR-Code und gebt euren Namen ein"}<span class="tr" id="netz">${net&&net.links.some(l=>l.up)?"":"Verbinde …"}</span></h2>
+ <div class="row" style="align-items:flex-start"><div style="text-align:center"><canvas id="qr" width="600" height="600" data-go="qrgross" style="width:${lauf?"9em":"min(46vh,90vw)"};height:auto;border-radius:.5em;cursor:pointer"></canvas><div class="tr">Code ${h.room} · antippen = groß</div></div>
+ <div style="flex:1;min-width:18em;display:grid;gap:.6em;grid-template-columns:repeat(${S.n},minmax(0,1fr))">${S.teams.slice(0,S.n).map((t,i)=>`<section class="lane" style="--c:${FARBEN[i]}"><h3><span>${esc(t.name)}</span><span>${mitglieder(i).length}</span></h3>${mitglieder(i).map(([id,p])=>`<button class="spieler" data-kick="${id}"><span>${esc(p.n)}</span><span>${p.time!=null?"✅ "+fmt(p.time):lauf?p.next+"/8":""}</span><i style="width:${p.next/8*100}%"></i></button>`).join("")}</section>`).join("")}</div></div>
+ <div class="row">${lauf?`<span>${alle.filter(p=>p.time!=null).length} von ${alle.length} fertig</span><button class="big" data-go="hende">Rennen beenden & werten ▶</button>`:`<button class="big" data-go="hstart">Start für alle (${alle.length}) ▶</button>`}<button data-go="skip">Stufe 1 überspringen</button></div>
+ <p style="text-align:center">🏅 Punktekonto: ${window.PKK&&PKK.q()?"<b>Buchen ist AN</b> – nach dem Rennen bucht jeder mit seinem Code am Handy.":"<b>Buchen ist AUS</b> – zum Einschalten unten links auf „Buchen“ tippen (PIN)."}</p>
+ ${location.protocol.startsWith("http")?"":`<p style="text-align:center">⚠️ Der QR-Code funktioniert nur, wenn die Seite online geöffnet ist (at654.github.io).</p>`}`;
+ malQR()}
+let malen=0;
+function neuZeichnen(){if(malen)return;malen=setTimeout(()=>{malen=0;if(S.step=="sortieren"&&S.h)lobby();senden()},250)}
+function senden(){if(!net||!S.h)return;const h=S.h;
+ net.pub("state",{ts:Date.now(),pk:window.PKK?PKK.q().slice(4):"",ph:S.step=="ende"?"ende":S.step=="sortieren"?h.ph:"tafel",rd:h.rd,banned:h.banned,teams:S.teams.slice(0,S.n).map(t=>[t.name,t.p]),
+  players:Object.fromEntries(Object.entries(h.players).map(([id,p])=>[id,[p.n,p.team,p.time!=null?1:0,p.pts??null,p.rang??null]]))},true)}
+function hostNetz(){if(net&&net.raum==S.h.room)return;
+ verbinden(S.h.room,"up",empfang,up=>{const e=$("#netz");if(e)e.textContent=up?"":"Keine Verbindung – WLAN prüfen";if(up)senden()});
+}
+function empfang(m){const h=S.h;if(!h)return;const id=String(m.id||"").replace(/[^A-Z0-9]/g,"").slice(0,12);if(!id||h.banned.includes(id))return;
+ let p=h.players[id];
+ if(m.t=="join"){if(!p){let n=String(m.name||"").replace(/[\u0000-\u001f\u202a-\u202e]/g,"").trim().slice(0,16)||"Gast",basis=n,z=2;while(Object.values(h.players).some(x=>x.n==n))n=basis+" "+z++;
+   const anz=Array.from({length:S.n},(_,i)=>mitglieder(i).length);p=h.players[id]={n,team:anz.indexOf(Math.min(...anz)),next:0,err:0,time:null};beep(700);save();neuZeichnen()}else senden();return}
+ if(!p||h.ph!="run"||m.rd!=h.rd||p.time!=null)return;
+ p.next=Math.max(p.next,Math.min(8,+m.next||0));p.err=Math.max(p.err,Math.min(8,+m.err||0));
+ if(m.t=="done"&&p.next==8){p.time=Math.max(1,+m.time||999);gut()}
+ save();neuZeichnen();
+ if(Object.values(h.players).every(x=>x.time!=null))setTimeout(()=>{if(S.h===h&&h.ph=="run")auswerten()},900)}
+/* Punkte: 1 je Karte ohne Fehler (max. 8), dazu 3/2/1 für die drei Schnellsten. Team = Durchschnitt (fair bei ungleichen Teams). */
+function auswerten(){const h=S.h;if(!h||h.ph!="run")return;h.ph="done";
+ const l=Object.values(h.players);
+ l.forEach(p=>{p.ok=Math.max(0,p.next-p.err);p.pts=p.ok});
+ l.filter(p=>p.time!=null).sort((a,b)=>a.time-b.time).slice(0,3).forEach((p,i)=>p.pts+=3-i);
+ [...l].sort((a,b)=>b.pts-a.pts||(a.time??1e9)-(b.time??1e9)).forEach((p,i)=>p.rang=i+1);
+ const schnitt=S.teams.slice(0,S.n).map((_,i)=>{const m=mitglieder(i).map(x=>x[1]);return m.length?m.reduce((a,p)=>a+p.pts,0)/m.length:0});
+ const zeit=i=>{const m=mitglieder(i).map(x=>x[1].time??999);return m.length?m.reduce((a,b)=>a+b,0)/m.length:1e9};
+ const rang=schnitt.map((_,i)=>i).sort((a,b)=>schnitt[b]-schnitt[a]||zeit(a)-zeit(b));
+ rang.forEach(i=>S.teams[i].p+=Math.round(schnitt[i]));S.turn=rang[0];S.step="grid";render();konfetti();tusch();
+ modal.innerHTML=`<div class="modal"><div class="box"><div class="q">🏆 ${esc(S.teams[rang[0]].name)} gewinnt Stufe 1!</div>${rang.map((i,r)=>`<p>${r+1}. ${esc(S.teams[i].name)} – <b>${Math.round(schnitt[i])} Punkte</b> (Durchschnitt)</p>`).join("")}${einzel()}<p><b>Preis:</b> Ihr dürft als Erste eine Frage zuteilen.</p><div class="row"><button class="big" data-go="zu">Zu Stufe 2 ▶</button></div></div></div>`}
+function einzel(){if(!S.h)return "";const l=Object.values(S.h.players).filter(p=>p.rang).sort((a,b)=>a.rang-b.rang);if(!l.length)return "";
+ return `<div class="box"><h2>Stufe 1 – Einzelwertung</h2><div class="einzel">${l.map(p=>`<div style="border-color:${FARBEN[p.team]}"><span>${p.rang<4?["🥇","🥈","🥉"][p.rang-1]:p.rang+"."} ${esc(p.n)}</span><b>${p.pts} P.</b></div>`).join("")}</div></div>`}
+
+/* ---------- Stufe 1: Handy der Schüler ---------- */
+const HT={
+ name:["Dein Vorname oder Spitzname","Tên hoặc biệt danh của bạn","اسمك الأول أو لقبك","Adın veya takma adın","Твоє ім’я або прізвисько","Твоё имя или прозвище","Tu nombre o apodo","O teu nome ou alcunha"],
+ mit:["Mitmachen","Tham gia","انضم","Katıl","Приєднатися","Присоединиться","Participar","Participar"],
+ warte:["Warte auf den Start …","Chờ bắt đầu …","انتظر البداية …","Başlamayı bekle …","Чекай на старт …","Жди старта …","Espera el inicio …","Espera pelo início …"],
+ team:["Dein Team","Đội của bạn","فريقك","Takımın","Твоя команда","Твоя команда","Tu equipo","A tua equipa"],
+ tipp:["Tippe die Phasen in der richtigen Reihenfolge an!","Chạm vào các giai đoạn theo đúng thứ tự!","اضغط على المراحل بالترتيب الصحيح!","Aşamalara doğru sırayla dokun!","Торкайся етапів у правильному порядку!","Нажимай этапы в правильном порядке!","¡Toca las fases en el orden correcto!","Toca nas fases pela ordem certa!"],
+ fertig:["Fertig!","Xong!","انتهيت!","Bitti!","Готово!","Готово!","¡Terminado!","Terminado!"],
+ punkte:["Deine Punkte","Điểm của bạn","نقاطك","Puanların","Твої бали","Твои баллы","Tus puntos","Os teus pontos"],
+ tafel:["Schau an die Tafel!","Nhìn lên bảng!","انظر إلى السبورة!","Tahtaya bak!","Дивись на дошку!","Смотри на доску!","¡Mira la pizarra!","Olha para o quadro!"],
+ neu:["Bitte einen anderen Namen eingeben.","Vui lòng nhập tên khác.","الرجاء إدخال اسم آخر.","Lütfen başka bir ad gir.","Введи, будь ласка, інше ім’я.","Введи, пожалуйста, другое имя.","Escribe otro nombre, por favor.","Escreve outro nome, por favor."]};
+const ht=k=>HT[k][0]+tr(HT[k]);
+const HK="vtd-handy-"+RAUM, ablage=LOCAL?sessionStorage:localStorage;
+let H={id:rnd(10),name:"",lang:"",g:null};
+function hsave(){try{ablage.setItem(HK,JSON.stringify(H))}catch(e){}}
+let Z=null,zts=0,online=false,hsig="",abgelehnt=false;
+function handyStart(){try{H=Object.assign(H,JSON.parse(ablage.getItem(HK)||"{}"))}catch(e){}
+ S=neu();S.lang=H.lang;S.sound=false;
+ $("#snd").hidden=$("#full").hidden=$("#reset").hidden=true;document.body.classList.add("handy");
+ verbinden(RAUM,"state",z=>{if(z.ts<=zts)return;zts=z.ts;Z=z;handyBild()},up=>{online=up;handyBild()});
+ setInterval(()=>{if(!H.name)return;const ich=Z&&Z.players[H.id];
+  if(!ich)net.pub("up",{t:"join",id:H.id,name:H.name});
+  else if(H.g&&H.g.rd==Z.rd&&Z.ph=="run"&&!ich[2])melden()},2500);
+ handyBild()}
+function melden(){const g=H.g;net.pub("up",{t:g.time!=null?"done":"prog",id:H.id,rd:g.rd,next:g.next,err:g.falsch.filter(p=>p<g.next).length,time:g.time})}
+function handyBild(neuMalen){
+ $("#langs").innerHTML=["",...LANGS].map(l=>`<button data-lang="${l}" class="${S.lang==l?"on":""}">${l?l.toUpperCase():"DE"}</button>`).join(" ");
+ if(Z&&Z.banned.includes(H.id)){H={id:rnd(10),name:"",lang:H.lang,g:null};hsave();abgelehnt=true}
+ const ich=Z&&Z.players[H.id];
+ if(ich&&Z.ph=="run"&&!ich[2]&&(!H.g||H.g.rd!=Z.rd)){H.g={rd:Z.rd,order:shuffle([0,1,2,3,4,5,6,7]),next:0,falsch:[],t0:Date.now(),time:null};hsave()}
+ const g=H.g&&Z&&H.g.rd==Z.rd?H.g:null;
+ const ans=!H.name?"name":!ich?"verbinde":Z.ph=="run"?(g&&g.time==null?"spiel":"fertig"):Z.ph=="lobby"?"warte":"ergebnis";
+ /* Buchen erst nach dem Scannen eingeschaltet: Seite einmal mit dem Buchungs-Schlüssel neu laden (nie mitten im Rennen) */
+ if(Z&&Z.pk&&!params.has("pk")&&(ans=="warte"||ans=="ergebnis")){location.replace(location.href+"&pk="+encodeURIComponent(Z.pk));return}
+ /* Ergebnisseite nicht bei jedem Tafel-Punkt neu zeichnen, sonst verschwindet die angefangene Buchung */
+ const sig=[ans,S.lang,ans=="ergebnis"||ans=="name"||online,abgelehnt,ich&&ich.join(),Z&&Z.ph=="ende"?JSON.stringify(Z.teams):""].join("|");
+ if(!neuMalen&&sig==hsig)return;hsig=sig;
+ const teamzeile=ich?`<div class="kunde" style="border-color:${FARBEN[ich[1]]}">${ht("team")}: <b style="color:${FARBEN[ich[1]]}">${esc(Z.teams[ich[1]][0])}</b> · ${esc(ich[0])}</div>`:"";
+ const netz=online||ans=="name"?"":`<p style="text-align:center">📡 …</p>`, getippt=$("#hname")?.value||"";
+ if(ans=="name")app.innerHTML=`<div class="box" style="text-align:center"><h2>🪜 ${ht("name")}</h2>${abgelehnt?`<p>${ht("neu")}</p>`:""}<div class="row"><input id="hname" maxlength="16" autocomplete="off" value="${esc(getippt)}"></div><div class="row"><button class="big" data-h="join">${ht("mit")} ▶</button></div></div>${netz}`;
+ else if(ans=="verbinde")app.innerHTML=`<div class="box" style="text-align:center"><h2>📡 ${esc(H.name)} …</h2><p>${ht("warte")}</p></div>`;
+ else if(ans=="warte")app.innerHTML=`${teamzeile}<div class="box" style="text-align:center"><h2>⏳ ${ht("warte")}</h2></div>${netz}`;
+ else if(ans=="spiel")app.innerHTML=`<p style="text-align:center;margin:.3em 0"><b>${ht("tipp")}</b></p>
+  <div class="hladder">${PHASEN.map((p,i)=>`<div class="slot${i<g.next?" full":""}"><i>${i+1}</i>${i<g.next?`<span>${ICON[i]} <b>${p[0]}</b></span>`:""}</div>`).slice(0,g.next+1).reverse().join("")}</div>
+  <div class="pile">${g.order.filter(p=>p>=g.next).map(p=>`<button class="card hcard" data-h="karte" data-p="${p}"><span>${ICON[p]}</span><span>${PHASEN[p][0]}${tr(PHASEN[p])}</span></button>`).join("")}</div>${netz}`;
+ else{const fertigZeit=g&&g.time!=null?`<p>⏱️ ${fmt(g.time)}</p>`:"";
+  app.innerHTML=`${teamzeile}<div class="box" style="text-align:center">${ans=="fertig"?`<h2>✅ ${ht("fertig")}</h2>${fertigZeit}`:""}${ich[3]!=null?`<h2>${ht("punkte")}: ${ich[3]}</h2><p>🏅 ${ich[4]}. / ${Object.keys(Z.players).length}</p>${fertigZeit}`:""}<p>👀 ${ht("tafel")}</p>${Z.ph=="ende"?Z.teams.map((t,i)=>[t,i]).sort((a,b)=>b[0][1]-a[0][1]).map(([t,i])=>`<p style="color:${FARBEN[i]}"><b>${esc(t[0])}: ${t[1]}</b></p>`).join(""):""}<div id="pk"></div></div>
+  ${g&&ans=="ergebnis"?`<div class="box">${PHASEN.map((p,i)=>`<p>${i+1}. ${ICON[i]} <b>${p[0]}</b>${tr(p)}</p>`).join("")}</div>`:""}`;
+  if(g&&ans=="ergebnis"&&window.PKK)PKK.zeige($("#pk"),g.next-g.falsch.filter(p=>p<g.next).length,8)}
+}
+function handyKlick(b){const d=b.dataset;
+ if(d.lang!==undefined){S.lang=H.lang=d.lang;hsave();handyBild()}
+ else if(d.h=="join"){const n=$("#hname").value.trim();if(!n)return;H.name=n;abgelehnt=false;hsave();net.pub("up",{t:"join",id:H.id,name:n});handyBild()}
+ else if(d.h=="karte"){const g=H.g,p=+d.p;if(!g||g.time!=null)return;
+  if(p!==g.next){if(!g.falsch.includes(g.next)){g.falsch.push(g.next)}g.straf=(g.straf||0)+5;hsave();navigator.vibrate?.(150);b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),450);return}
+  if(++g.next==8)g.time=Math.round(((Date.now()-g.t0)/1000+(g.straf||0))*10)/10;
+  hsave();melden();handyBild(true)}
+}
+
+/* ---------- Bedienung ---------- */
+function uhr(sec,min){stopTicks();const el=$("#qt");let s=sec;every(()=>{s--;el.textContent=min?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):s;if(s<=0){stopTicks();schlecht();el.textContent="⏰ Zeit!"}else if(s<=5)beep(600,.08)},1000);}
+const GO={
+ neu(){merkeNamen();S.teams=S.teams.slice(0,S.n).map(t=>({name:t.name,p:0}));S.times=[];S.used={};S.fin=null;S.step="sortieren";
+  S.h=S.modus=="handy"?{room:rnd(5),ph:"lobby",rd:"",players:{},banned:[],ende:false}:null;render()},
+ hstart(){if(!Object.keys(S.h.players).length){alert("Noch niemand ist angemeldet.");return}S.h.ph="run";S.h.rd=rnd(6);render()},
+ hende(){auswerten()},
+ qrgross(){modal.innerHTML=`<div class="modal" data-zu><div class="box"><canvas id="qrb" width="900" height="900" style="width:min(70vh,90vw);height:auto"></canvas><p>${esc(joinUrl())}</p><div class="row"><button data-go="zu">Schließen</button></div></div></div>`;malQR($("#qrb"))},
+ startrennen,naechstes:render,weiter:render,
+ skip(){if(S.h)S.h.ph="done";S.step="grid";S.turn=0;render()},
+ zu(){modal.innerHTML=""},
+ uhr(){uhr(45)},uhr3(){uhr(180,true)},
+ loesung(){$("#sol").hidden=false},
+ finale(){S.step="finale";render()},
+ fertig(){const f=S.fin;S.teams[f.team].p+=f.hit.filter(Boolean).length;gut();if(f.team<S.n-1){f.team++;f.hit=[];render()}else{S.step="ende";render();konfetti();tusch()}},
+ zurueck(){const f=S.fin;S.teams[f.team].p-=f.hit.filter(Boolean).length;S.step="finale";render()}
+};
+/* pointerdown: beim Rennen reagiert jede Berührung sofort, auch wenn beide Teams gleichzeitig tippen */
+document.addEventListener("pointerdown",e=>{const c=e.target.closest(".card:not(.hcard)");if(c){e.preventDefault();legen(c)}});
+document.addEventListener("click",e=>{const b=e.target.closest("button,canvas[data-go]");if(!b||b.closest("#pk,#pkkOv,#pkkSw,.pkk"))return;const d=b.dataset;
+ if(HANDY)return handyKlick(b);
+ if(b.classList.contains("card")){if(e.detail===0)legen(b);return}
+ if(b.id=="snd"){S.sound=!S.sound;b.textContent=S.sound?"🔊":"🔇";save()}
+ else if(b.id=="full"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+ else if(b.id=="reset"){if(confirm("Spiel wirklich neu beginnen? Alle Punkte werden gelöscht.")){const {lang,sound}=S;S=Object.assign(neu(),{lang,sound});save();location.reload()}}
+ else if(d.lang!==undefined)sprache(d.lang);
+ else if(d.kick){if(confirm(S.h.players[d.kick].n+" entfernen?")){S.h.banned.push(d.kick);delete S.h.players[d.kick];render()}}
+ else if(d.n){merkeNamen();S.n=+d.n;render()}
+ else if(d.mod){merkeNamen();S.modus=d.mod;render()}
+ else if(d.go)GO[d.go](b);
+ else if(d.adj){S.teams[+d.adj].p+=+d.d;save();b.parentElement.querySelector("b").textContent=S.teams[+d.adj].p}
+ else if(d.tile)waehlen(d.tile);
+ else if(d.an){Q.an=+d.an;frage()}
+ else if(d.wert)werten(+d.wert);
+ else if(d.hit){S.fin.hit[+d.hit]=!S.fin.hit[+d.hit];render()}
+});
+/* Sprache wechseln, ohne ein laufendes Rennen oder eine offene Frage zu verlieren */
+function sprache(l){S.lang=l;save();
+ if(S.step=="start"){merkeNamen();render()}
+ else if(S.step=="sortieren"&&S.modus!="handy"&&R&&(R.lauf||modal.innerHTML)){document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang==l));
+  document.querySelectorAll(".card").forEach(c=>{const p=+c.dataset.p;c.lastElementChild.innerHTML=PHASEN[p][0]+tr(PHASEN[p])});
+  document.querySelectorAll(".slot.full").forEach(s=>{const p=+s.dataset.slot;s.lastElementChild.innerHTML=`${ICON[p]} <b>${PHASEN[p][0]}</b>${tr(PHASEN[p])}`})}
+ else{const offen=Q&&modal.querySelector("#sol");render();if(offen)frage()}}
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="hname")$("[data-h=join]").click()});
+if(HANDY)handyStart();else render();
+</script>
+</body>
+</html>

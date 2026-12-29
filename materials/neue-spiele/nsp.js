@@ -65,7 +65,7 @@ NSP.setup=function(host,c,cb){
   host.querySelector('#sn').onclick=function(e){var b=e.target.closest('button');if(!b)return;n=+b.dataset.n;draw();};
   host.querySelectorAll('[data-b]').forEach(function(s){s.onclick=function(e){var b=e.target.closest('button');if(!b)return;bots[+s.dataset.b]=+b.dataset.v;draw();};});
   host.querySelectorAll('[data-o]').forEach(function(s){s.onclick=function(e){var b=e.target.closest('button');if(!b)return;var o=(c.optionen||[]).filter(function(x){return x.id===s.dataset.o;})[0];
-    var wv=o.werte.filter(function(w){return String(w[0])===b.dataset.v;})[0][0];opts[o.id]=wv;draw();};});
+    var wv=o.werte.filter(function(w){return String(w[0])===b.dataset.v;})[0][0];opts[o.id]=wv;if(o.onwahl)o.onwahl(wv);draw();};});
   var rg=host.querySelector('#rg');if(rg)rg.onclick=function(){NSP.hilfe(c.titel,c.regeln);};
   host.querySelector('#go').onclick=function(){
    NSP.unlock();var pl=[];for(var k=0;k<n;k++)pl.push({id:k,name:((names[k]||'').trim()||((c.teams?'Team ':'Spieler ')+(k+1))),bot:!!(c.bots&&bots[k]),score:0,av:NSP.AV[k],col:NSP.COL[k]});
@@ -93,11 +93,15 @@ NSP.ende=function(host,pl,opt){opt=opt||{};var s=pl.slice().sort(function(a,b){r
  s.map(function(p,i){return '<div class="score"><div class="pl pc'+p.id+'" style="font-size:1.2rem"><span>'+med[i]+' '+p.av+' '+NSP.esc(p.name)+'</span><b>'+(opt.fmt?opt.fmt(p):p.score)+(opt.einheit||'')+'</b></div></div>';}).join('')+
  (opt.extra||'')+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ok" onclick="location.reload()">🔁 Nochmal spielen</button></div></div>';};
 /* Spielvorlage: Kopf */
-NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</h1><span class="tag">'+tag+'</span><button class="hbtn" id="hrg">📖 Regeln</button><button class="hbtn" onclick="location.reload()">↺ Neu</button></header>');};
+NSP.kopf=function(titel,tag){document.write('<header class="nsp"><h1>'+titel+'</h1><span class="tag">'+tag+'</span><button class="hbtn" id="hrg">📖 Regeln</button><button class="hbtn" onclick="location.reload()">↺ Neu</button></header>');
+ var f=decodeURIComponent(location.pathname.split('/').pop()).replace(/\.html$/,'');
+ if(NSP.MIT_WOERTERBUCH.indexOf(f)>=0){var b=BASIS;document.write('<script src="'+b+'tr/_gemein.js"><\/script><script src="'+b+'tr/'+encodeURIComponent(f)+'.js"><\/script><script src="'+b+'nsp_sprache.js"><\/script>');}};
+var BASIS=(document.currentScript&&document.currentScript.src||'').replace(/nsp\.js.*$/,'');
+NSP.MIT_WOERTERBUCH=['Lagerlauf','Karriereleiter','LF7_M6-9_Lager-Dobble','Fachwort-Dobble','LF9_M4-5_Zuschlags-Kniffel','Kalkulations-Kniffel','Raetsel-Regal','LF10_M4-5_Reklamations-Detektiv','WiSo2_M1-6_Sozialversicherungs-Lauf','Schnaeppchenjagd','LF9_M7_Winterjacken-Runde','LF6_M7-8_Bezugs-Auktion','LF10_M3-5_Reklamations-Lauf'];
 })();
 
 /* Sprachhilfe: Übersetzung unter dem deutschen Text (vi, ar, tr, es, pt, ru) */
-NSP.LANGNAMES={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',pt:'Português',ru:'Русский'};
+NSP.LANGNAMES={vi:'Tiếng Việt',ar:'العربية',tr:'Türkçe',es:'Español',pt:'Português',ru:'Русский',"uk":"Українська"};
 NSP.spr=function(codes){return {id:'sprache',label:'🌍 Übersetzung anzeigen',def:'de',werte:[['de','Nur Deutsch']].concat(codes.map(function(c){return [c,NSP.LANGNAMES[c]];}))};};
 NSP.tl=function(txt,lang){return (txt&&lang&&lang!=='de')?'<div class="tl" lang="'+lang+'"'+(lang==='ar'?' dir="rtl"':'')+'>'+NSP.esc(txt)+'</div>':'';};
 NSP.rl=function(regeln,tr,lang){return regeln.map(function(r,i){return r+((tr&&lang&&lang!=='de'&&tr[lang]&&tr[lang][i])?NSP.tl(tr[lang][i],lang):'');});};
@@ -110,7 +114,9 @@ var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co',SB_KEY='sb_publishable_GVx
 NSP.lang='de';
 /* Sprache merken, sobald im Setup gewählt */
 var _setup=NSP.setup;
-NSP.setup=function(host,c,cb){NSP.teamModus=!!c.teams;return _setup(host,c,function(pl,o){NSP.lang=(o&&o.sprache)||'de';cb(pl,o);});};
+NSP.setup=function(host,c,cb){NSP.teamModus=!!c.teams;
+ if(window.NSPTR&&!(c.optionen||[]).some(function(o){return o.id==='sprache';})){c.optionen=[NSP.spr(['vi','ar','tr','uk','es','pt','ru'])].concat(c.optionen||[]);c.optionen[0].onwahl=NSP.uebersetzen;}
+ return _setup(host,c,function(pl,o){NSP.lang=(o&&o.sprache)||'de';cb(pl,o);});};
 
 /* ---------- Fehlerstatistik (Lehrer-Blick am Ende der Partie) ---------- */
 NSP._st={};
@@ -121,17 +127,26 @@ NSP.statHtml=function(){var a=Object.keys(NSP._st).map(function(k){return [k,NSP
 
 /* ---------- Punktekonto ---------- */
 var TX={
- de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen:','Hier sind schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','weiterer Code','Punkte'],
- ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل:','سُجّلت نقاط هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','رمز آخر','نقاط'],
- vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi:','Đã có điểm ở đây rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','mã khác','điểm'],
- pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado:','Já há pontos registados aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','outro código','pontos'],
- es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado:','Ya hay puntos anotados aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','otro código','puntos'],
- ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано:','Баллы здесь уже записаны.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','ещё код','баллов'],
- tr:['Puanları puan hesabına yaz','Kodun','Yaz','Yazıldı:','Burada zaten puan var.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','başka kod','puan']
-};
+ de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen:','Hier sind schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','weiterer Code','Punkte','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+ ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل:','سُجّلت نقاط هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','رمز آخر','نقاط','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+ vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi:','Đã có điểm ở đây rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','mã khác','điểm','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+ pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado:','Já há pontos registados aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','outro código','pontos','Já registado. Cada jogo e cada teste só conta uma vez.'],
+ es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado:','Ya hay puntos anotados aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','otro código','puntos','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+ ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано:','Баллы здесь уже записаны.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','ещё код','баллов','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+ tr:['Puanları puan hesabına yaz','Kodun','Yaz','Yazıldı:','Burada zaten puan var.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','başka kod','puan','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
+,"uk":["Зарахувати бали на рахунок","Твій код","Зарахувати","Зараховано:","Тут бали вже зараховано.","Код не знайдено. Перевір літери та цифри.","Немає з’єднання. Спробуй ще раз.","ще один код","бали",'Уже записано. Кожна гра й кожен тест враховуються лише один раз.']};
 function X(i){return (TX[NSP.lang]||TX.de)[i];}
 function fmt(x){return String(x).replace('.',',');}
 function spielTitel(){var d=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'');return d.replace(/_/g,' ').slice(0,110);}
+/* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+function einmal(code,titel,senden){
+  function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+  return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+    .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+      var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+      return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+    });
+}
 /* entries: [{name, pts, team}] – pts = vorgeschlagene Punkte (0,5 … 2) */
 NSP.konto=function(card,entries){
  if(!entries.length||!card||!window.PKK||!window.PKK.an())return;
@@ -153,12 +168,12 @@ NSP.konto=function(card,entries){
   btn.disabled=true;msg.className='km';msg.textContent='…';
   var res=[];
   (function nxt(k){
-   if(k>=codes.length){var ok=res.filter(function(r){return r==='ok';}).length,vo=res.filter(function(r){return r==='vorhanden';}).length,bad=res.length-ok-vo;
+   if(k>=codes.length){var ok=res.filter(function(r){return r==='ok';}).length,vo=res.filter(function(r){return r==='vorhanden';}).length,sc=res.filter(function(r){return r==='schon';}).length,bad=res.length-ok-vo-sc;
     if(bad){btn.disabled=false;msg.className='km err';msg.textContent=(res.indexOf('netz')>-1?X(6):X(5));}
-    else{msg.className='km ok';msg.textContent=ok?('✅ '+X(3)+' +'+fmt(e.pts)+' '+X(8)):('ℹ️ '+X(4));try{localStorage.setItem('pkCode',codes[0]);}catch(_){}}
+    else{msg.className='km ok';msg.textContent=ok?('✅ '+X(3)+' +'+fmt(e.pts)+' '+X(8)):('ℹ️ '+X(sc?9:4));try{localStorage.setItem('pkCode',codes[0]);}catch(_){}}
     return;}
-   fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:codes[k],p_titel:spielTitel(),p_kategorie:'spiel',p_punkte:e.pts,p_max:e.max||SPIEL_MAX})})
-   .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(r){res.push(r);nxt(k+1);}).catch(function(){res.push('netz');nxt(k+1);});
+   einmal(codes[k],spielTitel(),function(){return fetch(SB_URL+'/rest/v1/rpc/pk_auto_buchen',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:codes[k],p_titel:spielTitel(),p_kategorie:'spiel',p_punkte:e.pts,p_max:e.max||SPIEL_MAX})}).then(function(r){if(!r.ok)throw 0;return r.json();});})
+   .then(function(r){res.push(r);nxt(k+1);}).catch(function(){res.push('netz');nxt(k+1);});
   })(0);
  };
 };
@@ -201,7 +216,7 @@ var tzAusgeschaltet=false;try{tzAusgeschaltet=localStorage.getItem('tafelleiste:
 if(!tzAusgeschaltet)window.addEventListener('DOMContentLoaded',tools);
 
 /* ---------- Vorlesen: Tipp auf eine Übersetzung liest sie vor ---------- */
-var VL={vi:'vi-VN',ar:'ar-SA',tr:'tr-TR',es:'es-ES',pt:'pt-PT',ru:'ru-RU'};
+var VL={vi:'vi-VN',ar:'ar-SA',tr:'tr-TR',es:'es-ES',pt:'pt-PT',ru:'ru-RU',"uk":"uk-UK"};
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.tl[lang]');if(!t||t.closest('button'))return;
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){NSP.toast('🔇 Vorlesen geht auf diesem Gerät nicht.');return;}
  var l=t.getAttribute('lang'),code=VL[l]||l,u=new SpeechSynthesisUtterance(t.textContent);u.lang=code;u.rate=.9;

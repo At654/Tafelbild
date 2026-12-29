@@ -7,6 +7,14 @@
    Die Lehrkraft schaltet am Anfang ein, ob gebucht werden darf (Knopf „🏅 Buchen: AUS“ unten links, PIN).
    Standard ist AUS. „AN“ gilt nur am selben Tag: Der QR-Code bzw. Link für die Klasse bekommt dann &pk=… angehängt.
 
+   Vorstunden-Blitz: mindestens 80 % richtig = 1 Punkt im Bereich Selbsttest des wiederholten Moduls;
+   Selbsttest und Blitz bringen zusammen höchstens 3 Punkte je Modul.
+
+   Jedes Spiel und jeder Test wird nur einmal gebucht (das erste Ergebnis mit Punkten zählt).
+   Ausnahme Rechentrainer: jede 20er-Runde zählt.
+
+   Rechentrainer: 20 richtige Aufgaben = 1 Punkt, selbst buchbar (ohne Schalter).
+
    Für Seiten: <script src="punkte_konto.js"></script> (im <head>, vor den Spiel-Skripten)
      PKK.q()              -> "&pk=…" für den Beitritts-Link (oder "")
      PKK.melde(fn)        -> fn() liefert {r: richtig, n: Aufgaben, ende: true/false}; am Ende erscheint „Punkte buchen“
@@ -24,7 +32,7 @@
   var datei=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html?$/i,'')||'index';
   if(datei==='index'){var teile=decodeURIComponent(location.pathname).split('/').filter(Boolean);if(/^index\.html?$/i.test(teile[teile.length-1]||''))teile.pop();datei=teile.slice(-1)[0]||'index';}
   /* ---------- lange Spiele ---------- */
-  var LANG_SPIELE=['LF1_Modul_1-12_-_Rettet_Kaje_7','LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag','LF2_Kranich-Rallye_Live-Spiel','LF2_QR-Rallye','LF2_Satzbaukasten','LF2_Stopp-Szene',
+  var LANG_SPIELE=['LF9_M_9_Der_Preis-Tresor','LF7_M_14_Nachtschicht_im_Zentrallager','LF1_Modul_1-12_-_Rettet_Kaje_7','LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag','LF2_Kranich-Rallye_Live-Spiel','LF2_QR-Rallye','LF2_Satzbaukasten','LF2_Stopp-Szene',
     'LF2_Stufe_fuer_Stufe_-_Phasen_des_Verkaufsgespraechs','LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse','LF3_Blitzkasse_Live','LF3_Modul_1-10_-_Festival-Kasse_Deichbeat','LF3_Kassen-Rallye_Bremerhaven',
     'LF4_Module_1-11_-_Das_Erdbeer-Imperium','LF4_Klingel-Alarm_Live-App','LF4_Nachtschicht_im_Kaufhaus_Hansa','LF5_-_Countdown_Hafenstrasse','LF6_-_Das_Phantom_der_Geeste',
     'LF7_Module_1-14_-_Das_Vermaechtnis_der_Weserforts','LF8_Abschlussspiel_-_Der_Inventur-Krimi','LF8_-_Projekt_Eiszeit','LF9_Modul_1-9_-_Sturm_ueber_dem_Hafenstore',
@@ -34,8 +42,9 @@
   var stamm=datei.replace(/_mehrsprachig$/,'');
   var lange=/Escape[-_ ]?Room/i.test(datei)||LANG_SPIELE.indexOf(stamm)>=0;
   var eins=/Trainer|Karteikasten|Lerntandem|^LF2.*Einstieg[ _]live[ _]uebersetzt|Legespiel|_Spiel_|Trimino|Lernkartei-Box|Ladenmacher|Fachgespraech_Lotto|Loop_Prozentrechnung|Wett-Quiz|WiSo-Activity|Weihnachts|Raetselkalender|Sudoku/i.test(datei);
-  if(eins)lange=false;
-  var MAX=eins?1:lange?3:2;
+  var blitz=/Vorstunden-Blitz$/.test(datei),TEST_MAX=3;
+  if(eins||blitz)lange=false;
+  var MAX=eins||blitz?1:lange?3:2;
   var ANZ={LF1:13,LF2:15,LF3:18,LF4:11,LF5:11,LF6:14,LF7:14,LF8:4,LF9:9,LF10:10,WiSo1:12,WiSo2:11,'WPF-Methoden':8,'WPF-Grafiken':6,LFX:6};
   var mFach=datei.match(/^(LF\d+|LFX|WiSo\d|WPF-[A-Za-z]+)_/),FACH=mFach?mFach[1]:'';
   /* Module zur Auswahl (leer = keine Auswahl: kurzes Spiel, festes Modul oder kein Lernfeld) */
@@ -61,19 +70,19 @@
   function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
-  function punkte(a){if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
+  function punkte(a){if(blitz)return a>=0.8-1e-9?1:0;if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
 
   /* ---------- Texte ---------- */
   var TX={
-    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul'],
-    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module'],
-    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة'],
-    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun'],
-    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo'],
-    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo'],
-    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі'],
-    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле'],
-    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde']
+    de:['Punkte ins Punktekonto buchen','Dein Code','Buchen','Eingetragen im Punktekonto:','Deine Lehrerin hat hier schon Punkte eingetragen.','Code nicht gefunden. Prüfe Buchstaben und Zahlen.','Keine Verbindung. Versuche es noch einmal.','richtig','Punkte','Schließen','Modul wählen','Dieses Spiel zählt nur einmal. Deine Punkte stehen bei Modul','Für dieses Modul hast du beim Selbsttest schon die volle Punktzahl (3).','Schon gebucht. Jedes Spiel und jeder Test zählt nur einmal.'],
+    en:['Add points to your points account','Your code','Add','Added to your points account:','Your teacher has already entered points here.','Code not found. Check letters and numbers.','No connection. Please try again.','correct','points','Close','Choose module','This game only counts once. Your points are listed under module','You already have full self-test points (3) for this module.','Already added. Each game and test counts only once.'],
+    ar:['سجّل النقاط في رصيد النقاط','رمزك','تسجيل','تم التسجيل في رصيد النقاط:','سجّلت معلّمتك نقاطًا هنا بالفعل.','لم يتم العثور على الرمز. تحقق من الحروف والأرقام.','لا يوجد اتصال. حاول مرة أخرى.','صحيح','نقاط','إغلاق','اختر الوحدة','هذه اللعبة تُحتسب مرة واحدة فقط. نقاطك مسجّلة في الوحدة','لديك بالفعل الدرجة الكاملة (3) في الاختبار الذاتي لهذه الوحدة.','تم التسجيل من قبل. كل لعبة وكل اختبار يُحتسب مرة واحدة فقط.'],
+    vi:['Ghi điểm vào tài khoản điểm','Mã của bạn','Ghi','Đã ghi vào tài khoản điểm:','Cô giáo đã ghi điểm cho phần này rồi.','Không tìm thấy mã. Hãy kiểm tra chữ cái và số.','Không có kết nối. Hãy thử lại.','đúng','điểm','Đóng','Chọn mô-đun','Trò chơi này chỉ tính một lần. Điểm của bạn nằm ở mô-đun','Bạn đã đạt tối đa điểm tự kiểm tra (3) cho mô-đun này.','Đã ghi rồi. Mỗi trò chơi và bài kiểm tra chỉ tính một lần.'],
+    pt:['Registar pontos na conta de pontos','O teu código','Registar','Registado na conta de pontos:','A tua professora já registou pontos aqui.','Código não encontrado. Verifica as letras e os números.','Sem ligação. Tenta outra vez.','certo','pontos','Fechar','Escolher módulo','Este jogo só conta uma vez. Os teus pontos estão no módulo','Já tens a pontuação máxima do autoteste (3) neste módulo.','Já registado. Cada jogo e cada teste só conta uma vez.'],
+    es:['Anotar puntos en la cuenta de puntos','Tu código','Anotar','Anotado en la cuenta de puntos:','Tu profesora ya ha anotado puntos aquí.','Código no encontrado. Revisa las letras y los números.','Sin conexión. Inténtalo de nuevo.','correcto','puntos','Cerrar','Elegir módulo','Este juego solo cuenta una vez. Tus puntos están en el módulo','Ya tienes la puntuación máxima del autotest (3) en este módulo.','Ya está anotado. Cada juego y cada test solo cuenta una vez.'],
+    uk:['Записати бали в рахунок балів','Твій код','Записати','Записано в рахунок балів:','Вчителька вже записала тут бали.','Код не знайдено. Перевір літери й цифри.','Немає з’єднання. Спробуй ще раз.','правильно','балів','Закрити','Обери модуль','Ця гра враховується лише один раз. Твої бали записані в модулі','За цей модуль у тебе вже максимум балів за самоперевірку (3).','Уже записано. Кожна гра й кожен тест враховуються лише один раз.'],
+    ru:['Записать баллы в счёт баллов','Твой код','Записать','Записано в счёт баллов:','Учительница уже записала здесь баллы.','Код не найден. Проверь буквы и цифры.','Нет соединения. Попробуй ещё раз.','верно','баллов','Закрыть','Выбери модуль','Эта игра засчитывается только один раз. Твои баллы записаны в модуле','За этот модуль у тебя уже максимум баллов за самопроверку (3).','Уже записано. Каждая игра и каждый тест засчитываются только один раз.'],
+    tr:['Puanları puan hesabına yaz','Kodun','Yaz','Puan hesabına yazıldı:','Öğretmenin burada zaten puan girmiş.','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','doğru','puan','Kapat','Modül seç','Bu oyun yalnızca bir kez sayılır. Puanların şu modülde','Bu modülde öz testten en yüksek puanı (3) zaten aldın.','Zaten yazıldı. Her oyun ve test yalnızca bir kez sayılır.']
   };
   function sprache(){
     var l='';
@@ -86,6 +95,14 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
   function titel(){
+    /* Englisch Termin 13–20: Titel beginnt mit „ENG M..“, damit er im Punktekonto unter Englisch zählt */
+    var en=datei.match(/^Englisch_M_(\d+)_(.+)$/);
+    if(en&&blitz)return 'ENG M'+en[1]+' · Vorstunden-Blitz';
+    if(en&&+en[1]>=13)return 'ENG M'+en[1]+' · '+en[2].replace(/_/g,' ');
+    if(/^Englisch_Live-Quiz_Shop_Boss$/.test(datei))return 'ENG M19 · Shop Boss';
+    if(/^Englisch_Team_Spiel_Delivery_Race$/.test(datei))return 'ENG M19 · Delivery Race';
+    if(/^Englisch_Escape_Room_1_/.test(datei))return 'ENG M15 · Escape Room 1';
+    if(/^Englisch_Escape_Room_2_/.test(datei))return 'ENG M18 · Escape Room 2';
     var m=datei.match(/^(LF\d+|WiSo\d|WPF-[A-Za-z]+)_([MC])_(\d+)_(.+)$/);
     return (m?m[1]+' '+m[2]+m[3]+' · '+m[4].replace(/_/g,' '):datei.replace(/_/g,' ')).slice(0,110);
   }
@@ -105,6 +122,48 @@
         return x.kategorie==='spiel'&&(t===neu||alt.indexOf(t)>=0||(!!m&&m[1]===FACH&&m[2]===spielName));
       })[0];
       return e?e.titel:neu;
+    });
+  }
+
+  /* Blitz: ist der Selbsttest-Bereich des Moduls schon voll (3 Punkte), wird nichts mehr gebucht. */
+  function testVoll(code,titelNeu){
+    var vorn=titelNeu.split(' · ')[0]+' · ';
+    return sbRpc('pk_konto',{p_code:code}).then(function(k){
+      return ((k&&k.eintraege)||[]).reduce(function(s,x){var t=String(x.titel||'');
+        return x.kategorie==='selbsttest'&&t!==titelNeu&&t.indexOf(vorn)===0?s+Math.min(TEST_MAX,Number(x.punkte)||0):s;},0)>=TEST_MAX;
+    });
+  }
+
+  /* Wiederholung eines selbst gebuchten Tests oder Spiels: Der Server vergibt ggf. einen Stern (Punktekonto/update_8.sql). */
+  function stern(code,titel,anteil){
+    if(!(anteil>=0.8))return;
+    fetch(SB_URL+'/rest/v1/rpc/pk_ueben',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_titel:titel,p_anteil:Math.min(1,anteil)})})
+      .then(function(x){return x.ok?x.json():null;}).then(function(r){
+        if(r!=='stern'&&r!=='punkt')return;
+        var d=document.createElement('div');d.setAttribute('role','status');d.textContent=r==='punkt'?'⭐ +1  →  🏅 +1':'⭐ +1';
+        d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483647;background:#fff3b0;color:#13275a;border:3px solid #d9a400;border-radius:18px;padding:18px 30px;font:800 34px system-ui,Arial,sans-serif;white-space:pre;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+        document.body.appendChild(d);setTimeout(function(){d.remove();},4000);
+      }).catch(function(){});
+  }
+
+  /* Jedes Spiel und jeder Test zählt nur einmal: steht der Titel schon im Konto, wird nichts gebucht. */
+  function einmal(code,titel,senden,anteil){
+    function n(t){return String(t||'').slice(0,120).replace(/ (mehrsprachig|uebersetzt|ES|PT)(?= |$)/gi,'').trim();}
+    return fetch(SB_URL+'/rest/v1/rpc/pk_konto',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code})})
+      .then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(k){
+        var e=((k&&k.eintraege)||[]).filter(function(x){return n(x.titel)===n(titel);})[0];
+        if(e&&e.quelle==='auto')stern(code,e.titel,anteil);
+        return e?(e.quelle==='auto'?'schon':'vorhanden'):senden();
+      });
+  }
+
+  /* Jede 20er-Runde bekommt einen eigenen Titel („… · 2“), sonst zählt der Server sie nur einmal. */
+  function rundenTitel(code){
+    var basis=titel();
+    return sbRpc('pk_konto',{p_code:code}).then(function(k){
+      var da=((k&&k.eintraege)||[]).map(function(x){return String(x.titel||'');}),t=basis,i=1;
+      while(da.indexOf(t)>=0)t=basis+' · '+(++i);
+      return t;
     });
   }
 
@@ -131,14 +190,15 @@
   }
 
   /* ---------- Buchungsfeld ---------- */
-  function feld(box,r,n,team,sieg){
+  function feld(box,r,n,team,sieg,opt){
     var pp=sieg?1:punkte(n>0?r/n:0),rtl=sprache()==='ar',gespeichert='';
     try{if(!team)gespeichert=localStorage.getItem('pkCode')||'';}catch(e){}
     box.dir=rtl?'rtl':'ltr';
-    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+(sieg?'🏆 Gewonnen':Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %)')+' → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
+    box.innerHTML='<b>🏅 '+esc(team?team:T(0))+'</b><div>'+(opt?esc(opt.info):sieg?'🏆 Gewonnen':Math.round(r*10)/10+' / '+n+' '+esc(T(7))+' ('+Math.floor(n>0?100*r/n:0)+' %)')+' → <strong>'+pp+' '+esc(pp===1&&sprache()==='de'?'Punkt':T(8))+'</strong></div>'+
       '<div class="pr">'+(module.length?'<select aria-label="'+esc(T(10))+'"><option value="">'+esc(T(10))+'</option>'+module.map(function(m){return '<option value="'+m+'">M '+m+'</option>';}).join('')+'</select>':'')+'<input type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX" aria-label="'+esc(T(1))+'" value="'+esc(gespeichert)+'"><button type="button" class="los">'+esc(T(2))+'</button></div><div class="m" role="status"></div>';
     var inp=box.querySelector('input'),btn=box.querySelector('.los'),msg=box.querySelector('.m'),sel=box.querySelector('select');
     function meld(t,c){msg.className='m '+(c||'');msg.textContent=t;}
+    if(!pp){box.querySelector('.pr').remove();return;}   /* 0 Punkte werden nicht gebucht, sonst wäre der eine Versuch verbraucht */
     function los(){
       var c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!c){meld(T(5),'err');return;}
@@ -146,15 +206,18 @@
       if(sel&&!modul){meld(T(10),'err');sel.focus();return;}
       btn.disabled=true;meld('…');
       var ziel='';
-      zielTitel(c,modul).then(function(t){ziel=t;return sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:'spiel',p_punkte:pp,p_max:MAX});})
+      (opt&&opt.runden?rundenTitel(c):zielTitel(c,modul)).then(function(t){ziel=t;return einmal(c,t,function(){return (blitz?testVoll(c,t):Promise.resolve(false)).then(function(v){return v?'voll':sbRpc('pk_auto_buchen',{p_code:c,p_titel:t,p_kategorie:blitz?'selbsttest':'spiel',p_punkte:pp,p_max:MAX});});},n>0&&!blitz&&!sieg?r/n:0);})
       .then(function(res){
         if(res==='ok'){
           try{localStorage.setItem('pkCode',c);}catch(e){}
           var m=ziel.match(/ M(\d+) · /);
           if(team){btn.disabled=false;inp.value='';}
+          if(opt&&opt.nach)opt.nach();
           if(modul&&(!m||m[1]!==modul))meld(T(11)+' '+(m?m[1]:'–')+'.','ok');else meld(T(3)+' '+pp+' / '+MAX,'ok');
         }
-        else if(res==='vorhanden')meld(T(4));
+        else if(res==='voll'){meld(T(12));}
+        else if(res==='schon'){meld(T(13));if(opt&&opt.nach)opt.nach();}
+        else if(res==='vorhanden'){meld(T(4));if(opt&&opt.nach)opt.nach();}
         else{btn.disabled=false;meld(T(5),'err');}
       }).catch(function(){btn.disabled=false;meld(T(6),'err');});
     }
@@ -163,6 +226,18 @@
   function zeige(el,r,n){
     if(!an()||!el||!(n>0)||el.querySelector('.pkk'))return;
     stil();var d=document.createElement('div');d.className='pkk';el.appendChild(d);feld(d,r,n);
+  }
+
+  /* Rechentrainer: nach „noetig“ richtigen Aufgaben bucht man selbst 1 Punkt – ohne Schalter der Lehrkraft. */
+  var ohneSchalter=false;
+  function ziel(el,r,noetig,nach){
+    if(!el)return;
+    ohneSchalter=true;eins=true;lange=false;MAX=1;
+    var sw=document.getElementById('pkkSw');if(sw)sw.remove();
+    stil();
+    if(r<noetig){el.innerHTML='<div class="pkk" style="margin-top:14px">🏅 Noch <strong>'+(noetig-r)+'</strong> richtige Aufgaben bis zu 1 Punkt fürs Punktekonto.</div>';return;}
+    el.innerHTML='<div class="pkk" style="margin-top:14px"></div>';
+    feld(el.firstChild,1,1,null,false,{info:'Geschafft: '+noetig+' Aufgaben richtig',nach:nach,runden:true});
   }
 
   /* fn() liefert am Spielende [{name,r,n}], sonst null. Dann erscheint ein Fenster mit einem Code-Feld je Team. */
@@ -190,12 +265,22 @@
     },800);
   }
 
+  /* Für „Mein Stand“ im Tagesplan: auf diesem Gerät merken, dass das Spiel bzw. der Einstieg beendet wurde. */
+  var gemerkt=false;
+  function fertigMerken(){
+    if(gemerkt)return;gemerkt=true;
+    try{var m=JSON.parse(localStorage.getItem('tp_fertig')||'{}')||{},d=new Date();
+      m[datei.replace(/(_(mehrsprachig|uebersetzt|ES|PT))+$/i,'')]=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+      localStorage.setItem('tp_fertig',JSON.stringify(m));}catch(e){}
+  }
+
   /* ---------- Beobachten: Leiste am Spielende ---------- */
   var geber=null,bar=null,zuFuer=null,stand=null;
   function melde(fn){geber=fn;}
   setInterval(function(){
     if(!geber||!document.body)return;
     var s=null;try{s=geber();}catch(e){}
+    if(s&&s.ende&&s.n>0)fertigMerken();
     if(!s||!s.ende||!(s.n>0)||!an()){if(bar)bar.style.display='none';return;}
     var sig=s.r+'/'+s.n;
     if(zuFuer===sig)return;
@@ -281,7 +366,7 @@
       o.querySelector('[data-ok]').onclick=ok;inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});inp.focus();
       return;
     }
-    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
+    var h='<p><b>🏅 Punktekonto: Buchen ist AN</b> (nur heute)</p><p>'+(blitz?'mindestens 80 % richtig: 1 Punkt im Bereich Selbsttest (höchstens 3 je Modul)':gewinner?'Der Sieger bekommt 1 Punkt':eins?'mindestens 80 % richtig: 1 Punkt · sonst 0':(lange?'über 90 % richtig: 3 Punkte · über 80 %: 2':'über 80 % richtig: 2 Punkte')+' · über 67 %: 1 · sonst 0')+'</p>';
     if(live)h+='<p>Jetzt das Spiel starten. Die Klasse muss den <b>QR-Code scannen</b>, dann erscheint am Ende „Punkte buchen“.</p>';
     else h+='<p>Diesen QR-Code bzw. Link an die Klasse geben – nur damit kann gebucht werden:</p><canvas width="600" height="600"></canvas><p class="u"></p>';
     h+='<button type="button" data-aus class="grau">Buchen ausschalten</button><button type="button" data-zu>Weiter</button>';
@@ -294,11 +379,11 @@
     var on=lehrerAn();b.className=on?'an':'';b.textContent='🏅 Buchen: '+(on?'AN':'AUS');
   }
   function schalter(){
-    if(handy||urlToken||document.getElementById('pkkSw'))return;
+    if(ohneSchalter||handy||urlToken||document.getElementById('pkkSw'))return;
     stil();var b=document.createElement('button');b.id='pkkSw';b.type='button';b.title='Dürfen Punkte ins Punktekonto gebucht werden?';
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,ziel:ziel,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();
