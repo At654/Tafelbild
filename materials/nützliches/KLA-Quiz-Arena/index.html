@@ -2121,7 +2121,7 @@ function tafelApp(){
   /* ---------- Spiel anlegen ---------- */
   function newGame(base,sel,old,fix){
     const s=old?{mode:old.mode,teams:old.teams,rd:old.rd,rank:old.rank,joker:old.joker,rn:old.rn}:settings();
-    G=Object.assign({code:fix||(old?old.code:codeGen()),seq:Math.max(Date.now(),old?old.seq+10:0),qv:Date.now(),qid:base.id,sel:sel||null,ph:"lobby",qi:-1,qStart:0,qDur:0,rdEnd:0,pa:false,paT:0,
+    G=Object.assign({src:base.src||null,code:fix||(old?old.code:codeGen()),seq:Math.max(Date.now(),old?old.seq+10:0),qv:Date.now(),qid:base.id,sel:sel||null,ph:"lobby",qi:-1,qStart:0,qDur:0,rdEnd:0,pa:false,paT:0,
       pl:{},ans:{},ideas:{},votes:{},bp:"c",il:[],rv:null,perm:{},kick:old?old.kick:[],rj:{}},s);
     if(old){for(const id in old.pl){const o=old.pl[id];G.pl[id]={n:o.n,a:o.a,l:o.l,t:-1,pts:0,st:0,j:0};}}
     bindQuiz();
@@ -2339,7 +2339,7 @@ function tafelApp(){
     ${needUrl?`<label>Internetadresse dieser Seite (nur nötig, wenn die Datei lokal geöffnet ist)<input id="tUrl" value="${h(settings().url||"")}" placeholder="https://…/kla-quiz/"></label>`:""}
     <h3 style="margin-top:10px">${pl.length} dabei <span class="lsm">· Antippen entfernt einen Namen</span></h3>
     <div class="lobbyp">${pl.map(id=>{const P=G.pl[id];return `<button class="pchip ${P.t>=0?"t"+P.t:""}" data-act="kick" data-id="${h(id)}" style="padding:4px 14px 4px 4px">${avOf(P.a)}<span>${h(P.n)}</span></button>`;}).join("")||`<span class="lsm">Noch niemand. Die ersten Avatare erscheinen gleich hier.</span>`}</div>
-    <div class="ctrl" style="margin-top:16px"><button class="pri" id="bGo" data-act="start" style="font-size:1.3rem;padding:.7em 1.6em" ${pl.length?"":"disabled"}>Los geht's: Quiz starten →</button><button data-act="cancel">Abbrechen</button></div>
+    <div class="ctrl" style="margin-top:16px"><button class="pri" id="bGo" data-act="start" style="font-size:1.3rem;padding:.7em 1.6em" ${pl.length?"":"disabled"}>Los geht's: Quiz starten →</button><button data-act="cancel">Abbrechen</button>${G.src?` <button data-act="solo">📱 Allein spielen (ohne Tafel)</button>`:""}</div>
     ${G.mode==="self"?`<p class="lsm">Im Eigenen Tempo beantwortet jeder die Fragen allein. Übersprungen werden Folien, Wortwolke, offene Fragen und Brainstorming.</p>`:""}
     </div></div>
     <div class="lset">
@@ -2483,6 +2483,7 @@ function tafelApp(){
     case "set":{const k=d.k,v=k==="mode"?d.v:+d.v;G[k]=v;const s=settings();s[k]=v;store(SETK,s);save();pubState();render();break;}
     case "kick":removePlayer(d.id);break;
     case "start":startGame();break;
+    case "solo":Music.stop();location.href=location.pathname+"?quiz="+encodeURIComponent(G.src)+"&solo=1";break;
     case "adv":advance();break;
     case "plus":addTime();break;
     case "skip":if(window.confirm("Diese Frage überspringen?"))skipQ();break;
@@ -2728,9 +2729,9 @@ ${GEN.text.trim()?`<<<\n${GEN.text.trim().slice(0,40000)}\n>>>`:"Siehe angehäng
   function loadFolderQuiz(url,fix){
     fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Datei nicht gefunden ("+r.status+")");return r.json();}).then(j=>{
       const qz=sanitizeQuiz(j);if(SOLO)qz.qs.forEach(q=>q.time=0);if(!qz.id)qz.id="quiz-"+rnd(5);
-      lib=lib.filter(x=>x.id!==qz.id);lib.push(qz);saveLib();
+      qz.src=url;lib=lib.filter(x=>x.id!==qz.id);lib.push(qz);saveLib();
       if(!SOLO)try{history.replaceState(null,"",location.pathname);}catch(e){}
-      if(G&&G.qid===qz.id&&(!fix||G.code===fix)){render();return;} /* dasselbe Quiz läuft schon: weiterspielen */
+      if(G&&G.qid===qz.id&&(!fix||G.code===fix)){G.src=url;save();render();return;} /* dasselbe Quiz läuft schon: weiterspielen */
       newGame(qz,null,null,SOLO?roomCode:fix);
     }).catch(err=>window.alert("Das Quiz konnte nicht geladen werden: "+err.message+"\nTipp: Die Datei muss im selben Ordner-Aufbau liegen (Quizze/…json). Beim Öffnen direkt von der Festplatte geht das nicht, bitte über die Webseite öffnen."));}
   window.__klaLoadFolder=loadFolderQuiz;

@@ -8,12 +8,13 @@ const UI={
  warte:{de:"Gleich geht es los. Schau zur Tafel.",vi:"Sắp bắt đầu. Hãy nhìn lên bảng.",ar:"سنبدأ بعد قليل. انظر إلى السبورة.",tr:"Birazdan başlıyor. Tahtaya bak.",es:"Enseguida empieza. Mira la pizarra.",pt:"Vai começar. Olha para o quadro.",uk:"Зараз почнемо. Подивись на дошку.",ru:"Сейчас начнём. Посмотри на доску."},
  kopf:{de:"Kopfhörer benutzen",vi:"Dùng tai nghe",ar:"استخدم سماعات الأذن",tr:"Kulaklık kullan",es:"Usa auriculares",pt:"Usa auscultadores",uk:"Використовуй навушники",ru:"Используй наушники"},
  allein:{de:"Allein ansehen",vi:"Xem một mình",ar:"المشاهدة بمفردك",tr:"Tek başına izle",es:"Ver solo",pt:"Ver sozinho",uk:"Дивитися самостійно",ru:"Смотреть самому"},
+ rate:{de:"Ratet! Danach weiter mit ▶",vi:"Hãy đoán! Sau đó bấm ▶",ar:"خمّنوا! ثم تابعوا بـ ▶",tr:"Tahmin edin! Sonra ▶",es:"¡Adivinad! Luego seguimos con ▶",pt:"Adivinhem! Depois continuamos com ▶",uk:"Вгадайте! Потім далі ▶",ru:"Угадайте! Потом дальше ▶"},
  ton:{de:"Für Ton hier tippen",vi:"Chạm để bật tiếng",ar:"اضغط لتشغيل الصوت",tr:"Ses için dokun",es:"Toca para oír",pt:"Toca para ouvir",uk:"Натисни, щоб увімкнути звук",ru:"Нажми, чтобы включить звук"}};
 const app=document.getElementById("app");
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const knopf=(text,fn,cls)=>{const b=el("button",cls,text);b.type="button";b.onclick=fn;return b;};
 const gast=P.get("r");
-let allein=false,sprache="de",i=0,laeuft=false,t=0,zuletzt=performance.now(),tonAn=true,netz=null,raum=gast,gesendet=0;
+let bildBox=null,rateBox=null,bildAlt="",allein=false,sprache="de",i=0,laeuft=false,t=0,zuletzt=performance.now(),tonAn=true,netz=null,raum=gast,gesendet=0;
 const ton=new Audio();ton.preload="auto";
 const url=n=>"audio/film/"+F.name+"/"+sprache+"_"+n+".mp3";
 
@@ -22,18 +23,31 @@ balken.appendChild(fill);tonHinweis.hidden=true;
 function rtl(e){if(sprache==="ar")e.dir="rtl";e.lang=sprache;return e;}
 function zeichne(){
  const s=SZ[i];stage.textContent="";stage.style.background=s.bg;
- stage.append(el("div","icon",s.icon),rtl(el("h1",null,s.titel[sprache])));
+ bildBox=s.bild&&window.FILMBILD?el("div","bild"):null;bildAlt="";
+ if(!bildBox)stage.append(el("div","icon",s.icon));
+ stage.append(rtl(el("h1",null,s.titel[sprache])));
  if(sprache!=="de")stage.append(el("div","unter",s.titel.de));
+ if(bildBox)stage.append(bildBox);
  if(s.items.length){const box=el("div","items");
   s.items.forEach(x=>{const k=el("div","item");k.append(el("b",null,x.e),el("span",null,x.l.de));if(sprache!=="de")k.append(rtl(el("small",null,x.l[sprache])));box.append(k);});
   stage.append(box);}
  stage.append(rtl(el("div","text",s.text[sprache])));
+ rateBox=s.stopp?rtl(el("div","hinweis rate",UI.rate[sprache])):null;if(rateBox)stage.append(rateBox);
  nr.textContent=(i+1)+" / "+SZ.length;zeige();
 }
 function zeige(){
  const d=SZ[i].dauer,k=stage.querySelectorAll(".item");
  k.forEach((e,n)=>e.classList.toggle("da",t>=1+n*(d*.6/k.length)||(!laeuft&&t===0&&i>0)));
  fill.style.width=Math.min(100,t/d*100)+"%";
+ if(rateBox)rateBox.style.visibility=t>=d?"visible":"hidden";
+ male();
+}
+/* Grafik zur Szene: zwischen den Takten weiterrechnen, damit die Bewegung flüssig bleibt */
+function male(){
+ if(!bildBox)return;
+ const s=SZ[i],sek=laeuft?Math.min(s.dauer,t+(performance.now()-zuletzt)/1000):t;
+ const svg=FILMBILD[s.bild](!laeuft&&t===0&&i>0?1:sek/s.dauer,sek);
+ if(svg!==bildAlt){bildBox.innerHTML=svg;bildAlt=svg;}
 }
 function spiele(){
  if(!laeuft||!tonAn){ton.pause();return;}
@@ -45,14 +59,14 @@ function spiele(){
 }
 function sende(){if(netz&&!gast){gesendet=performance.now();netz.pub(raum,{i,p:laeuft,t:Math.round(t*100)/100},true);}}
 function gehe(n,weiter){i=Math.max(0,Math.min(SZ.length-1,n));t=0;if(weiter!=null)laeuft=weiter;ton.pause();zeichne();spiele();knoepfe();sende();}
-function start(an){laeuft=an;if(an&&i===SZ.length-1&&t>=SZ[i].dauer){gehe(0,true);return;}spiele();knoepfe();sende();}
+function start(an){laeuft=an;if(an&&t>=SZ[i].dauer&&(i===SZ.length-1||SZ[i].stopp)){gehe(i===SZ.length-1?0:i+1,true);return;}spiele();knoepfe();sende();}
 
 function tick(){
  const jetzt=performance.now(),dt=(jetzt-zuletzt)/1000;zuletzt=jetzt;
  if(laeuft){t+=dt;
   if(t>=SZ[i].dauer){
    if(gast&&!allein)t=SZ[i].dauer;          /* Handy wartet auf die Tafel */
-   else if(i<SZ.length-1)gehe(i+1);
+   else if(i<SZ.length-1&&!SZ[i].stopp)gehe(i+1);
    else{t=SZ[i].dauer;start(false);}}
   zeige();}
  if(netz&&!gast&&jetzt-gesendet>2000)sende();
@@ -70,7 +84,7 @@ function wahl(){
  s.value=sprache;s.onchange=()=>{sprache=s.value;ton.pause();zeichne();spiele();};return s;
 }
 function tonKnopf(){const b=knopf("🔊",()=>{tonAn=!tonAn;b.textContent=tonAn?"🔊":"🔇";spiele();});b.setAttribute("aria-label","Ton an oder aus");return b;}
-function aufbau(){app.textContent="";app.append(stage,balken,leiste);zeichne();setInterval(tick,100);}
+function aufbau(){app.textContent="";app.append(stage,balken,leiste);zeichne();setInterval(tick,100);(function bild(){male();requestAnimationFrame(bild);})();}
 
 /* ---------- Tafel ---------- */
 function qr(){
