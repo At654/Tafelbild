@@ -13,6 +13,8 @@
    Jedes Spiel und jeder Test wird nur einmal gebucht (das erste Ergebnis mit Punkten zählt).
    Ausnahme Rechentrainer: jede 20er-Runde zählt.
 
+   Videoeinstieg allein (?solo=1, window.PKK_ALLEIN): selbst buchbar, ohne Schalter.
+
    Rechentrainer: 20 richtige Aufgaben = 1 Punkt, selbst buchbar (ohne Schalter).
 
    Für Seiten: <script src="punkte_konto.js"></script> (im <head>, vor den Spiel-Skripten)
@@ -67,7 +69,7 @@
   var FREI='pkk:frei:'+datei;
   try{if(urlToken===token())localStorage.setItem(FREI,heute());}catch(e){}
   function frei(){try{return localStorage.getItem(FREI)===heute();}catch(e){return false;}}
-  function an(){return urlToken===token()||frei()||(!handy&&lehrerAn());}
+  function an(){return !!window.PKK_ALLEIN||urlToken===token()||frei()||(!handy&&lehrerAn());}
   function q(){if(!handy)window.PKK_GESTARTET=true;return (!handy&&lehrerAn())?'&pk='+token():(urlToken?'&pk='+encodeURIComponent(urlToken):'');}
 
   function punkte(a){if(blitz)return a>=0.8-1e-9?1:0;if(eins)return a>=0.8-1e-9?1:0;return lange&&a>0.90+1e-9?3:a>0.80+1e-9?2:a>0.67+1e-9?1:0;}
