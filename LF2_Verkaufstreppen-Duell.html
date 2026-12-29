@@ -345,12 +345,13 @@ function lobby(){const h=S.h,alle=Object.values(h.players),lauf=h.ph=="run";
  <div class="row" style="align-items:flex-start"><div style="text-align:center"><canvas id="qr" width="600" height="600" data-go="qrgross" style="width:${lauf?"9em":"min(46vh,90vw)"};height:auto;border-radius:.5em;cursor:pointer"></canvas><div class="tr">Code ${h.room} · antippen = groß</div></div>
  <div style="flex:1;min-width:18em;display:grid;gap:.6em;grid-template-columns:repeat(${S.n},minmax(0,1fr))">${S.teams.slice(0,S.n).map((t,i)=>`<section class="lane" style="--c:${FARBEN[i]}"><h3><span>${esc(t.name)}</span><span>${mitglieder(i).length}</span></h3>${mitglieder(i).map(([id,p])=>`<button class="spieler" data-kick="${id}"><span>${esc(p.n)}</span><span>${p.time!=null?"✅ "+fmt(p.time):lauf?p.next+"/8":""}</span><i style="width:${p.next/8*100}%"></i></button>`).join("")}</section>`).join("")}</div></div>
  <div class="row">${lauf?`<span>${alle.filter(p=>p.time!=null).length} von ${alle.length} fertig</span><button class="big" data-go="hende">Rennen beenden & werten ▶</button>`:`<button class="big" data-go="hstart">Start für alle (${alle.length}) ▶</button>`}<button data-go="skip">Stufe 1 überspringen</button></div>
+ <p style="text-align:center">🏅 Punktekonto: ${window.PKK&&PKK.q()?"<b>Buchen ist AN</b> – nach dem Rennen bucht jeder mit seinem Code am Handy.":"<b>Buchen ist AUS</b> – zum Einschalten unten links auf „Buchen“ tippen (PIN)."}</p>
  ${location.protocol.startsWith("http")?"":`<p style="text-align:center">⚠️ Der QR-Code funktioniert nur, wenn die Seite online geöffnet ist (at654.github.io).</p>`}`;
  malQR()}
 let malen=0;
 function neuZeichnen(){if(malen)return;malen=setTimeout(()=>{malen=0;if(S.step=="sortieren"&&S.h)lobby();senden()},250)}
 function senden(){if(!net||!S.h)return;const h=S.h;
- net.pub("state",{ts:Date.now(),ph:S.step=="ende"?"ende":S.step=="sortieren"?h.ph:"tafel",rd:h.rd,banned:h.banned,teams:S.teams.slice(0,S.n).map(t=>[t.name,t.p]),
+ net.pub("state",{ts:Date.now(),pk:window.PKK?PKK.q().slice(4):"",ph:S.step=="ende"?"ende":S.step=="sortieren"?h.ph:"tafel",rd:h.rd,banned:h.banned,teams:S.teams.slice(0,S.n).map(t=>[t.name,t.p]),
   players:Object.fromEntries(Object.entries(h.players).map(([id,p])=>[id,[p.n,p.team,p.time!=null?1:0,p.pts??null,p.rang??null]]))},true)}
 function hostNetz(){if(net&&net.raum==S.h.room)return;
  verbinden(S.h.room,"up",empfang,up=>{const e=$("#netz");if(e)e.textContent=up?"":"Keine Verbindung – WLAN prüfen";if(up)senden()});
@@ -410,6 +411,8 @@ function handyBild(neuMalen){
  if(ich&&Z.ph=="run"&&!ich[2]&&(!H.g||H.g.rd!=Z.rd)){H.g={rd:Z.rd,order:shuffle([0,1,2,3,4,5,6,7]),next:0,falsch:[],t0:Date.now(),time:null};hsave()}
  const g=H.g&&Z&&H.g.rd==Z.rd?H.g:null;
  const ans=!H.name?"name":!ich?"verbinde":Z.ph=="run"?(g&&g.time==null?"spiel":"fertig"):Z.ph=="lobby"?"warte":"ergebnis";
+ /* Buchen erst nach dem Scannen eingeschaltet: Seite einmal mit dem Buchungs-Schlüssel neu laden (nie mitten im Rennen) */
+ if(Z&&Z.pk&&!params.has("pk")&&(ans=="warte"||ans=="ergebnis")){location.replace(location.href+"&pk="+encodeURIComponent(Z.pk));return}
  /* Ergebnisseite nicht bei jedem Tafel-Punkt neu zeichnen, sonst verschwindet die angefangene Buchung */
  const sig=[ans,S.lang,ans=="ergebnis"||ans=="name"||online,abgelehnt,ich&&ich.join(),Z&&Z.ph=="ende"?JSON.stringify(Z.teams):""].join("|");
  if(!neuMalen&&sig==hsig)return;hsig=sig;
