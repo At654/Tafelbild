@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Baut LF3 M17 'Die WG-Miete': Einstieg (Tafel, HTML), Arbeitsblatt und Lehrkraftblatt (PDF)."""
-import pathlib, subprocess, tempfile
+import pathlib, subprocess, sys, tempfile
+sys.dont_write_bytecode = True
+import web
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def plan(sizes):
@@ -19,52 +21,8 @@ def table(head, rows, cls=""):
     return (f'<table class="{cls}"><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr>"
             + "".join("<tr>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for r in rows) + "</table>")
 
-# ---------- Einstieg digital ----------
-def card(title, body):
-    return f'<section><h2>{title}</h2>{body}</section>'
-
-slides = [
- card("Ich ziehe in eine WG", plan(False) + "<p class='big'>Die Miete ist <b>900 €</b> im Monat. Wir sind 3 Personen.<br>Wie viel soll jede Person zahlen?</p>"),
- card("Vorschlag 1: Jeder zahlt gleich viel", "<p class='big'>900 € : 3 = <b>300 €</b></p><p class='big'>Ist das gerecht? Warum? Warum nicht?</p>"),
- card("Jetzt seht ihr die Zimmer", plan(True) + "<p class='big'>Was schlagt ihr vor? Tippt euren Vorschlag ein.</p>"
-      "<div class='in'><label>Frau T.<input inputmode='numeric'></label><label>Alex<input inputmode='numeric'></label><label>Kim<input inputmode='numeric'></label></div><p class='big' id='sum' aria-live='polite'>Zusammen: 0 €</p>"),
- card("Rechnen in 4 Schritten", table(["Person","Zimmer","Anteile","Miete"],
-      [["Frau T.","30 m²","<span class='h'>3</span>","<span class='h'>450 €</span>"],
-       ["Alex","20 m²","<span class='h'>2</span>","<span class='h'>300 €</span>"],
-       ["Kim","10 m²","<span class='h'>1</span>","<span class='h'>150 €</span>"],
-       ["Summe","60 m²","<span class='h'>6</span>","<span class='h'>900 €</span>"]])
-      + "<ol class='big'><li class='h'>Anteile bestimmen: 30 : 20 : 10 = 3 : 2 : 1</li><li class='h'>Anteile addieren: 6</li>"
-        "<li class='h'>1 Anteil: 900 € : 6 = 150 €</li><li class='h'>Mal eigene Anteile. Probe: 450 + 300 + 150 = 900 €</li></ol>"
-        "<button type='button' id='step'>Nächsten Schritt zeigen</button>"),
- card("Und im Kaufhaus?", "<p class='big'>Auch dort teilt man Kosten auf. Welcher <b>Schlüssel</b> passt?</p>"
-      "<ul class='big'><li>Heizkosten für drei Abteilungen <span class='h'>→ Fläche (m²)</span></li>"
-      "<li>Fracht für Obstkisten <span class='h'>→ Gewicht (kg)</span></li>"
-      "<li>Transport für T-Shirts und Hosen <span class='h'>→ Stückzahl</span></li>"
-      "<li>Prämie für Vollzeit und Teilzeit <span class='h'>→ Arbeitsstunden</span></li></ul>"
-      "<button type='button' class='all'>Lösungen zeigen</button>"),
-]
-web = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LF 3 · Modul 17 · Einstieg: Die WG-Miete</title><link rel="stylesheet" href="ipad_touch.css"><style>
-body{margin:0;font:18px/1.45 system-ui,Arial,sans-serif;background:#f4f6fa;color:#1b2340}
-main{max-width:900px;margin:auto;padding:16px}section{display:none;background:#fff;border-radius:14px;padding:20px}section.on{display:block}
-h2{margin-top:0;color:#2b4590}.plan{display:block;width:100%;max-width:620px;margin:auto}.big{font-size:1.45rem}
-table{border-collapse:collapse;width:100%;font-size:1.4rem}td,th{border:2px solid #2b4590;padding:8px;text-align:center}
-.h{visibility:hidden}.h.on{visibility:visible}.in{display:flex;gap:12px;flex-wrap:wrap}label{font-size:1.2rem}input{display:block;font-size:1.6rem;width:7em;padding:6px}
-button{font-size:1.2rem;padding:12px 20px;border-radius:10px;border:0;background:#2b4590;color:#fff;cursor:pointer}button:disabled{opacity:.35}
-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-</style></head><body><main>""" + "".join(slides) + """
-<nav><button type="button" id="back">← Zurück</button><span id="pos"></span><button type="button" id="next">Weiter →</button></nav></main><script>
-var S=document.querySelectorAll('section'),i=0,$=function(x){return document.getElementById(x)};
-function show(){S.forEach(function(s,k){s.classList.toggle('on',k===i)});$('pos').textContent=(i+1)+' / '+S.length;$('back').disabled=!i;$('next').disabled=i===S.length-1}
-$('back').onclick=function(){i--;show()};$('next').onclick=function(){i++;show()};
-document.querySelectorAll('input').forEach(function(e){e.oninput=function(){var t=0;document.querySelectorAll('input').forEach(function(x){t+=Number(x.value.replace(',','.'))||0});
-$('sum').textContent='Zusammen: '+t.toLocaleString('de-DE')+' €'+(Math.abs(t-900)<0.005?' ✓':t>900?' – zu viel':' – es fehlt noch etwas')}});
-var step=0;$('step').onclick=function(){var s=this.parentNode,li=s.querySelectorAll('li'),r=s.querySelectorAll('tr');if(step>=4)return;li[step].classList.add('on');
-var cols={0:[2],1:[2],2:[],3:[3]}[step];r.forEach(function(row,k){if(!k)return;cols.forEach(function(c){if(step===0&&k===4)return;var h=row.cells[c].querySelector('.h');if(h)h.classList.add('on')})});
-if(++step===4)this.disabled=true};
-document.querySelector('.all').onclick=function(){this.parentNode.querySelectorAll('.h').forEach(function(h){h.classList.add('on')})};show();
-</script></body></html>"""
-(ROOT / "LF3_M_17_WG-Miete_Einstieg.html").write_text(web, encoding="utf-8")
+# ---------- Digital (mehrsprachig) ----------
+(ROOT / "LF3_M_17_WG-Miete_Einstieg.html").write_text(web.seite(plan, table), encoding="utf-8")
 
 # ---------- Papier ----------
 CSS = """<style>@page{size:A4;margin:12mm 13mm}body{font:11pt/1.35 Arial,Helvetica,sans-serif;margin:0}
