@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filmblatt zum Mitschreiben</title>
+<style>
+@page{size:A4;margin:12mm 14mm}
+body{font:12pt/1.35 system-ui,"Segoe UI",Arial,sans-serif;max-width:800px;margin:0 auto;padding:12px;color:#000;background:#fff}
+.leiste{display:flex;gap:10px;margin-bottom:12px}.leiste button,.leiste select{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #888;background:#eee;color:#000}
+h1{font-size:16pt;margin:0;border-bottom:2px solid #000;padding-bottom:5px}
+.nd{display:flex;justify-content:space-between;margin:8px 0}
+section{break-inside:avoid;margin-top:9px}h2{font-size:12pt;margin:0 0 3px}small{display:block;color:#444;font-weight:400;font-size:.82em}
+.o{margin:1px 0 1px 12px}.z{border-bottom:1px solid #888;height:24px}
+@media print{.leiste{display:none}body{padding:0}}
+</style>
+</head>
+<body>
+<div class="leiste"><select id="l" aria-label="Sprache"></select><button type="button" onclick="print()">🖨 Drucken</button></div>
+<main id="m"></main>
+<script>
+(function(){
+const L={de:"Deutsch",vi:"Tiếng Việt",ar:"العربية",tr:"Türkçe",es:"Español",pt:"Português",uk:"Українська",ru:"Русский"};
+const P=new URLSearchParams(location.search),f=(P.get("f")||"").replace(/[^A-Za-z0-9_-]/g,""),sel=document.getElementById("l"),m=document.getElementById("m");
+for(const k in L)sel.add(new Option(L[k],k));sel.value=L[P.get("l")]?P.get("l"):"de";
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;};
+/* erst Deutsch (Prüfungssprache), darunter die gewählte Sprache */
+const zwei=(t,o,vorn)=>{const e=el(t,(vorn||"")+o.de),l=sel.value;if(l!=="de"){const s=el("small",o[l]);s.lang=l;if(l==="ar")s.dir="rtl";e.append(s);}return e;};
+function zeichne(){
+ m.textContent="";
+ m.append(el("h1",f.replace(/_-_/g," · ").replace(/_/g," ")+" – Filmblatt"));
+ const nd=el("div",null,"nd");nd.append(el("span","Name: ……………………………"),el("span","Datum: ………………"));m.append(nd);
+ let n=0;
+ window.FILM.szenen.forEach(s=>{const q=s.frage;if(!q)return;const sec=el("section");
+  sec.append(zwei("h2",q.q,q.ok==null?"Mein Tipp vor dem Film: ":++n+". "));
+  if(s.bild==="a_fehler")sec.append(el("div","Falsch ist: „"+s.gross+"“"));
+  q.o.forEach(o=>sec.append(zwei("div",o,"☐ ")));
+  sec.lastChild&&q.o.forEach((o,i)=>sec.children[sec.children.length-q.o.length+i].className="o");m.append(sec);});
+ const sec=el("section");sec.append(el("h2","Das will ich mir merken:"),el("div",null,"z"),el("div",null,"z"));m.append(sec);
+}
+const sk=document.createElement("script");sk.src="film/auto/"+f+".js";sk.onload=()=>{zeichne();sel.onchange=zeichne;};
+sk.onerror=()=>{m.textContent="Dieses Filmblatt gibt es nicht.";};document.head.append(sk);
+})();
+</script>
+<link rel="stylesheet" href="ipad_touch.css">
+</body>
+</html>
