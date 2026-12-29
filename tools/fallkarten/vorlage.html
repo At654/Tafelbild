@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallkarten LF __LF__ – Kundensituationen fürs Fachgespräch</title>
+<style>
+__CSS__
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.field{background:#fff;min-height:110px;border:4px solid #cfd6e4;font-size:1.1em}
+.field.done{opacity:.55}
+.qb{border-top:2px solid #dfe3ea;padding-top:8px;margin-top:12px}
+</style>
+<link rel="stylesheet" href="../ipad_touch.css">
+</head>
+<body>
+<section id="start" class="wrap">
+ <h1>🗂️ Fallkarten · LF __LF__</h1>
+ <p class="hint">__NAME__ · 2–4 Personen an einem Tisch. Eine Person spielt das Fachgespräch, die anderen sind der Prüfungsausschuss.</p>
+ <div id="resume" class="box hidden"><b>Es gibt eine angefangene Runde.</b> <button id="bResume" class="big">Weiterspielen</button></div>
+ <div class="box"><h2>Wer sitzt am Tisch?</h2><div class="chips" id="num"></div><div class="names" id="names"></div></div>
+ <button class="big" id="go">▶ Los geht’s</button>
+ <div class="box"><h2>Papier-Version</h2><div class="chips"><select id="plang" aria-label="Zweite Sprache zum Drucken"><option value="">nur Deutsch</option></select><button id="paper">🖨 Karten drucken</button></div></div>
+</section>
+<section id="game" class="wrap hidden">
+ <div class="bar"><b class="t">LF __LF__ · Fallkarten</b><button id="end">🏁 Auswertung</button></div>
+ <div class="players" id="players"></div>
+ <p class="say" id="say" aria-live="polite"></p>
+ <div class="fields" id="fields"></div>
+</section>
+<div class="ov hidden" id="ov"><div class="mo" id="mo" role="dialog" aria-modal="true">
+ <div class="hint" id="mHead"></div>
+ <p class="q" id="mSit"></p>
+ <div id="mStart"></div>
+ <div id="mRoles"></div>
+ <div id="mPrep"></div>
+ <div id="mQs"></div>
+ <div class="rate neu"><button class="big" id="done" disabled style="color:var(--ink)">Fertig ✓ (erst alle Fragen bewerten)</button><button id="cancel" style="color:var(--ink);flex:0">Zurück</button></div>
+</div></div>
+<section id="result" class="wrap hidden">
+ <div class="noprint"><button id="back">← weiterspielen</button> <button id="pr">🖨 Drucken / PDF</button> <button id="neu">Neue Runde</button></div>
+ <h1>Auswertung · LF __LF__</h1><div id="res"></div><div id="hard"></div>
+</section>
+<div id="print"></div>
+<script>
+"use strict";
+__JS__
+const CASES=__DATA__;
+const KEY="fg_fall_lf__LF___v1";
+let set={n:3,p:[]},G=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+function renderNum(){$("num").innerHTML=[2,3,4].map(n=>`<button data-n="${n}" class="${n==set.n?'on':''}">${n} Personen</button>`).join("");setupPeople($("names"),set)}
+$("num").onclick=e=>{const b=e.target.closest("button");if(b){set.n=+b.dataset.n;renderNum()}};
+$("plang").innerHTML+=LANGS.map(l=>`<option value="${l}">+ ${LN[l]}</option>`).join("");
+$("go").onclick=()=>{G={players:people(set),cur:0,turn:0,used:[],open:null,r:[]};save();play()};
+function play(){show("game");draw();if(G.open!==null)openCase()}
+const points=p=>p.log.reduce((a,x)=>a+x.r,0);
+function draw(){
+ $("players").innerHTML=G.players.map((p,i)=>`<div class="pl ${i==G.cur?'cur':''}" style="--c:${COL[i]}"><b>${esc(p.name)}</b>${points(p)} Punkte</div>`).join("");
+ $("say").innerHTML=`<b style="color:${COL[G.cur]}">${esc(G.players[G.cur].name)}</b> ist dran: Wähle eine Fallkarte.`;
+ $("fields").innerHTML=CASES.map((c,i)=>`<button class="field ${G.used.includes(i)?'done':''}" data-i="${i}">🗂️ Fall ${i+1}<br><small>${G.used.includes(i)?"✓ "+esc(c.title):"verdeckt"}</small></button>`).join("");
+}
+$("fields").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.open=+b.dataset.i;G.r=[];save();openCase()};
+function openCase(){
+ const c=CASES[G.open],p=G.players[G.cur],l=p.lg;
+ $("mo").style.setProperty("--c",COL[G.cur]);
+ $("mHead").textContent=`Fall ${G.open+1}: ${c.title} · Es antwortet: ${p.name}`;
+ $("mSit").innerHTML=esc(c.de[0])+(l?tx(c.t[l][0],l):"");
+ $("mStart").innerHTML=starters(p);$("mRoles").innerHTML=roles(G.players,G.cur,G.turn);prep($("mPrep"),p);
+ const ex=G.players.find((x,i)=>i!==G.cur&&x.lg);
+ $("mQs").innerHTML=c.de.slice(1).map((q,k)=>`<div class="qb"><p class="q">${k+1}. ${esc(q)}${l?tx(c.t[l][k+1],l):""}</p><button class="show" data-k="${k}">👁 Lösung für den Prüfungsausschuss</button><div class="sol hidden"></div><div class="rate ${G.r[k]===undefined?'neu':''}" data-k="${k}">${[[2,"✓ richtig"],[1,"~ halb"],[0,"✗ falsch"]].map(([v,t])=>`<button class="r${v} ${G.r[k]===v?'sel':''}" data-r="${v}">${t}</button>`).join("")}</div></div>`).join("");
+ document.querySelectorAll("#mQs .show").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,box=b.nextElementSibling;box.classList.remove("hidden");b.classList.add("hidden");
+  solution(box,[c.s[k]],Object.fromEntries(LANGS.map(x=>[x,[c.ts[x][k]]])),ex?ex.lg:"")});
+ ready();$("ov").classList.remove("hidden");$("ov").scrollTop=0;
+}
+const ready=()=>{const ok=[0,1,2].every(k=>G.r[k]!==undefined);$("done").disabled=!ok;$("done").textContent=ok?"Fertig ✓":"Fertig ✓ (erst alle Fragen bewerten)"};
+$("mQs").addEventListener("click",e=>{const b=e.target.closest(".rate button");if(!b)return;const box=b.parentNode;G.r[+box.dataset.k]=+b.dataset.r;box.classList.remove("neu");[...box.children].forEach(x=>x.classList.toggle("sel",x===b));ready();save()});
+function close(){clearInterval(prepT);G.open=null;$("ov").classList.add("hidden");save();draw()}
+$("cancel").onclick=close;
+$("done").onclick=()=>{
+ [0,1,2].forEach(k=>G.players[G.cur].log.push({c:G.open,k,r:G.r[k]}));
+ if(!G.used.includes(G.open))G.used.push(G.open);
+ if(G.used.length===CASES.length)G.used=[];
+ G.cur=(G.cur+1)%G.players.length;G.turn++;close();
+};
+$("end").onclick=()=>{
+ const all=new Map();
+ $("res").innerHTML=G.players.map((p,i)=>{const max=p.log.length*2;
+  const weak=p.log.filter(x=>x.r<2);
+  p.log.forEach(x=>{const c=CASES[x.c];all.set(x.c+"-"+x.k,{q:c.title+": "+c.de[x.k+1],t:Object.fromEntries(LANGS.map(l=>[l,c.t[l][x.k+1]]))})});
+  return `<div class="box" style="border-left:10px solid ${COL[i]}"><h2>${esc(p.name)}: ${points(p)} von ${max} Punkten</h2>${weak.length?`<b>Das übst du noch:</b><ol>${weak.map(x=>{const c=CASES[x.c];return `<li><b>${esc(c.title)}:</b> ${esc(c.de[x.k+1])}<br><span class="hint">${esc(c.s[x.k])}</span>${p.lg?tx(c.ts[p.lg][x.k],p.lg):""}</li>`}).join("")}</ol>`:max?"<p>Alles gewusst. Stark!</p>":"<p>Noch kein Fall.</p>"}</div>`}).join("");
+ hardRound($("hard"),[...all.values()],G.players);
+ document.body.classList.add("res");show("result");
+};
+$("back").onclick=()=>{document.body.classList.remove("res");show("game");draw()};
+$("pr").onclick=()=>window.print();
+$("neu").onclick=()=>{if(!confirm("Diese Runde löschen und neu beginnen?"))return;try{localStorage.removeItem(KEY)}catch(e){}G=null;document.body.classList.remove("res");$("resume").classList.add("hidden");show("start")};
+$("paper").onclick=()=>{
+ const l=$("plang").value,two=(d,t)=>esc(d)+(l?tx(t,l):"");
+ $("print").innerHTML=`<h2>LF __LF__ · Fallkarten (ausschneiden)</h2><div class="cards">${CASES.map((c,i)=>`<div class="card"><b>Fall ${i+1}: ${esc(c.title)}</b><p>${two(c.de[0],l&&c.t[l][0])}</p><ol>${[1,2,3].map(k=>`<li>${two(c.de[k],l&&c.t[l][k])}</li>`).join("")}</ol></div><div class="card"><b>Lösung Fall ${i+1} – nur für den Prüfungsausschuss</b><ol>${c.s.map((s,k)=>`<li>${two(s,l&&c.ts[l][k])}<br>☐ richtig ☐ halb ☐ falsch</li>`).join("")}</ol></div>`).join("")}</div>
+ <h2>Rollenkarten</h2><div class="cards">${["r1","r2","r3"].map(k=>`<div class="card">${both(k,l)}</div>`).join("")}<div class="card"><b>Satzanfänge</b><ul>${["s1","s2","s3","s4","s5"].map(k=>`<li>${both(k,l)}</li>`).join("")}</ul></div></div>
+ <h2>Vor der Antwort</h2><p>${both("prep",l)}: ______________________________________________</p><h2>Abschlussrunde</h2><p>Unsere schwerste Frage: ______________________________________________</p>`;
+ document.body.classList.remove("res");document.body.classList.add("paper");window.print();
+};
+window.onafterprint=()=>document.body.classList.remove("paper");
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.players){$("resume").classList.remove("hidden");$("bResume").onclick=()=>{G=s;play()}}}catch(e){}
+renderNum();
+</script>
+</body>
+</html>

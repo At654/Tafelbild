@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallkarten LF 1 – Kundensituationen fürs Fachgespräch</title>
+<style>
+:root{--ink:#1d2533;--muted:#5b6475;--bg:#f3f1ea;--gold:#e8a317;--ok:#1a8f4c;--mid:#d18b00;--no:#c4352d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:#e3e6ec;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.hidden{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h1{margin:6px 0;font-size:1.6em}h2{margin:0 0 10px;font-size:1.05em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.on{background:var(--ink)!important;color:#fff!important}
+.big{background:var(--gold);font-weight:800;font-size:1.15em;padding:14px 26px}
+input,select,textarea{padding:10px;border:2px solid #dfe3ea;border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+textarea{width:100%}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.pers{border:3px solid;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tx{display:block;color:#24489c;font-weight:400}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:16px;padding:10px}
+.bar b.t{font-size:1.4em;font-variant-numeric:tabular-nums;margin-right:auto}
+.bar button{background:#33405a;color:#fff}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.pl{background:#fff;border-radius:14px;padding:10px;border:4px solid transparent}
+.pl.cur{border-color:var(--c)}
+.pl b{display:block;color:var(--c)}
+.say{text-align:center;font-size:1.15em;margin:10px 0}
+.ov{position:fixed;inset:0;background:rgba(10,14,24,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;z-index:9}
+.mo{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:18px;border-top:12px solid var(--c)}
+.q{font-size:1.25em;font-weight:700;margin:8px 0}
+.tr{background:#eef3ff;border-radius:10px;padding:10px;font-size:1.1em;margin:6px 0}
+.sol{background:#eaf7ee;border-radius:12px;padding:10px 14px;margin:10px 0}
+.hint{color:var(--muted);font-size:.93em}
+.starter{background:#fff8e1;border:1px solid #e7c766;border-radius:12px;padding:8px 14px;margin:8px 0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}
+.roles>div{border:2px solid;border-radius:12px;padding:8px}.roles p{margin:4px 0;font-size:.95em}
+.prepb{background:#fff3c4;width:100%;margin:6px 0}
+.prept{font-size:1.3em;font-weight:800;margin:6px 0}
+.rate{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rate button{flex:1;min-width:110px;color:#fff}
+.rate button:not(.sel){opacity:.45}.rate.neu button{opacity:1}
+.r2{background:var(--ok)}.r1{background:var(--mid)}.r0{background:var(--no)}
+.hardlist{display:flex;flex-direction:column;gap:6px}.hardlist button{text-align:left;font-weight:400}
+.hardq{border:4px solid var(--gold);border-radius:14px;padding:14px;margin-top:10px;font-size:1.25em}
+li{margin:4px 0}
+#print{display:none}
+@media print{body{background:#fff}#start,#game,#result,.ov,.noprint{display:none!important}body.paper #print{display:block}body.res #result{display:block!important}
+.sheet{break-after:page}.cards{display:grid;grid-template-columns:1fr 1fr}.card{border:1px dashed #555;padding:8px;font-size:10.5pt;break-inside:avoid;min-height:42mm}
+.card .tx,#print .tx{font-size:9pt;color:#333}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px;height:11mm}}
+
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.field{background:#fff;min-height:110px;border:4px solid #cfd6e4;font-size:1.1em}
+.field.done{opacity:.55}
+.qb{border-top:2px solid #dfe3ea;padding-top:8px;margin-top:12px}
+</style>
+<link rel="stylesheet" href="../ipad_touch.css">
+</head>
+<body>
+<section id="start" class="wrap">
+ <h1>🗂️ Fallkarten · LF 1</h1>
+ <p class="hint">Das Einzelhandelsunternehmen repräsentieren · 2–4 Personen an einem Tisch. Eine Person spielt das Fachgespräch, die anderen sind der Prüfungsausschuss.</p>
+ <div id="resume" class="box hidden"><b>Es gibt eine angefangene Runde.</b> <button id="bResume" class="big">Weiterspielen</button></div>
+ <div class="box"><h2>Wer sitzt am Tisch?</h2><div class="chips" id="num"></div><div class="names" id="names"></div></div>
+ <button class="big" id="go">▶ Los geht’s</button>
+ <div class="box"><h2>Papier-Version</h2><div class="chips"><select id="plang" aria-label="Zweite Sprache zum Drucken"><option value="">nur Deutsch</option></select><button id="paper">🖨 Karten drucken</button></div></div>
+</section>
+<section id="game" class="wrap hidden">
+ <div class="bar"><b class="t">LF 1 · Fallkarten</b><button id="end">🏁 Auswertung</button></div>
+ <div class="players" id="players"></div>
+ <p class="say" id="say" aria-live="polite"></p>
+ <div class="fields" id="fields"></div>
+</section>
+<div class="ov hidden" id="ov"><div class="mo" id="mo" role="dialog" aria-modal="true">
+ <div class="hint" id="mHead"></div>
+ <p class="q" id="mSit"></p>
+ <div id="mStart"></div>
+ <div id="mRoles"></div>
+ <div id="mPrep"></div>
+ <div id="mQs"></div>
+ <div class="rate neu"><button class="big" id="done" disabled style="color:var(--ink)">Fertig ✓ (erst alle Fragen bewerten)</button><button id="cancel" style="color:var(--ink);flex:0">Zurück</button></div>
+</div></div>
+<section id="result" class="wrap hidden">
+ <div class="noprint"><button id="back">← weiterspielen</button> <button id="pr">🖨 Drucken / PDF</button> <button id="neu">Neue Runde</button></div>
+ <h1>Auswertung · LF 1</h1><div id="res"></div><div id="hard"></div>
+</section>
+<div id="print"></div>
+<script>
+"use strict";
+/* Gemeinsam für Würfelrunde und Fallkarten: Hilfe-Wahl, Rollen, Satzstarter, Vorbereitungsminute, Abschlussrunde. */
+const LN={vi:"Tiếng Việt",ar:"العربية",tr:"Türkçe",es:"Español",pt:"Português",uk:"Українська",ru:"Русский"};
+const LANGS=Object.keys(LN);
+const COL=["#1f6feb","#d1497b","#1a8f4c","#7a3fc4"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tx=(s,l)=>`<span class="tx" lang="${l}" dir="${l==="ar"?"rtl":"ltr"}">${esc(s)}</span>`;
+/* Reihenfolge je Zeile: de, vi, ar, tr, es, pt, uk, ru */
+const U={
+ help:["Brauchst du Hilfe?","Bạn có cần trợ giúp không?","هل تحتاج إلى مساعدة؟","Yardıma ihtiyacın var mı?","¿Necesitas ayuda?","Precisas de ajuda?","Тобі потрібна допомога?","Тебе нужна помощь?"],
+ s1:["In meinem Betrieb …","Ở doanh nghiệp của tôi …","في الشركة التي أعمل فيها …","Benim işletmemde …","En mi empresa …","Na minha empresa …","На моєму підприємстві …","На моём предприятии …"],
+ s2:["Ich würde der Kundin sagen: …","Tôi sẽ nói với khách: …","سأقول للزبونة: …","Müşteriye şunu derdim: …","A la clienta le diría: …","Diria à cliente: …","Я сказав(ла) б покупчині: …","Я бы сказал(а) покупательнице: …"],
+ s3:["Das bedeutet, dass …","Điều đó có nghĩa là …","هذا يعني أن …","Bu şu demek: …","Eso significa que …","Isso significa que …","Це означає, що …","Это значит, что …"],
+ s4:["Zum Beispiel …","Ví dụ …","على سبيل المثال …","Örneğin …","Por ejemplo …","Por exemplo …","Наприклад …","Например …"],
+ s5:["Das ist wichtig, weil …","Điều này quan trọng vì …","هذا مهم لأن …","Bu önemli, çünkü …","Es importante porque …","Isto é importante porque …","Це важливо, тому що …","Это важно, потому что …"],
+ r1:["Nachfragen: Stelle eine Nachfrage („Warum?“, „Ein Beispiel bitte.“).","Hỏi thêm: đặt một câu hỏi phụ („Tại sao?“, „Cho ví dụ.“).","الأسئلة الإضافية: اطرح سؤالًا إضافيًا («لماذا؟»، «مثالًا من فضلك»).","Ek soru: bir soru daha sor (“Neden?”, “Bir örnek lütfen.”).","Repreguntas: haz una pregunta más («¿Por qué?», «Un ejemplo, por favor»).","Perguntas extra: faz mais uma pergunta («Porquê?», «Um exemplo, por favor»).","Уточнення: постав додаткове запитання («Чому?», «Приклад, будь ласка»).","Уточнения: задай дополнительный вопрос («Почему?», «Пример, пожалуйста»)."],
+ r2:["Fachbegriffe: Welche Fachwörter hast du gehört?","Thuật ngữ: bạn đã nghe thấy những từ chuyên môn nào?","المصطلحات: ما الكلمات المهنية التي سمعتها؟","Meslek terimleri: hangi terimleri duydun?","Vocabulario: ¿qué términos técnicos has oído?","Vocabulário: que termos técnicos ouviste?","Фахові слова: які терміни ти почув(ла)?","Термины: какие профессиональные слова ты услышал(а)?"],
+ r3:["Auftreten: Blickkontakt? Ganze Sätze?","Phong thái: có nhìn vào mắt không? Nói thành câu không?","الأداء: هل هناك تواصل بصري؟ جمل كاملة؟","Duruş: göz teması var mı? Tam cümleler mi?","Actitud: ¿contacto visual? ¿frases completas?","Postura: contacto visual? Frases completas?","Поведінка: зоровий контакт? Повні речення?","Поведение: зрительный контакт? Полные предложения?"],
+ prep:["1 Minute Stichworte notieren","1 phút ghi từ khóa","دقيقة واحدة لتدوين رؤوس أقلام","1 dakika anahtar sözcük yaz","1 minuto para anotar palabras clave","1 minuto para anotar palavras-chave","1 хвилина на ключові слова","1 минута на ключевые слова"],
+ hard:["Abschlussrunde: Welche Frage war am schwersten? Antippen!","Vòng cuối: câu nào khó nhất? Hãy chạm vào!","الجولة الختامية: أي سؤال كان الأصعب؟ اضغط عليه!","Kapanış turu: en zor soru hangisiydi? Dokun!","Ronda final: ¿qué pregunta fue la más difícil? ¡Tócala!","Ronda final: qual foi a pergunta mais difícil? Toca nela!","Підсумок: яке запитання було найважчим? Торкнися!","Итог: какой вопрос был самым трудным? Нажми!"]
+};
+const UI={};["de",...LANGS].forEach((l,i)=>{UI[l]={};for(const k in U)UI[l][k]=U[k][i]});
+const both=(k,l)=>esc(UI.de[k])+(l?tx(UI[l][k],l):"");
+
+/* Setup: je Person Name, Hilfe ja/nein, Sprache */
+function setupPeople(box,set){
+ const draw=()=>{box.innerHTML=Array.from({length:set.n},(_,i)=>{const p=set.p[i]||(set.p[i]={name:"",help:false,lg:""});
+  return `<div class="pers" style="border-color:${COL[i]}"><input data-i="${i}" placeholder="Vorname ${i+1}" value="${esc(p.name)}">
+  <div class="chips"><b>Brauchst du Hilfe?</b><button data-i="${i}" data-h="0" class="${p.help?'':'on'}">Nein</button><button data-i="${i}" data-h="1" class="${p.help?'on':''}">Ja</button></div>
+  ${p.help?`<div class="chips">${LANGS.map(l=>`<button data-i="${i}" data-l="${l}" class="${p.lg===l?'on':''}">${LN[l]}</button>`).join("")}</div><div class="hint">${p.lg?tx(UI[p.lg].help,p.lg):"Wähle deine Sprache (oder nur Satzanfänge auf Deutsch)."}</div>`:""}</div>`}).join("")};
+ box.oninput=e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==="INPUT")set.p[+e.target.dataset.i].name=e.target.value};
+ box.onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=set.p[+b.dataset.i];
+  if(b.dataset.h!==undefined){p.help=b.dataset.h==="1";if(!p.help)p.lg=""}else p.lg=p.lg===b.dataset.l?"":b.dataset.l;draw()};
+ draw();
+}
+const people=set=>set.p.slice(0,set.n).map((p,i)=>({name:p.name.trim()||"Person "+(i+1),help:p.help,lg:p.help?p.lg:"",log:[]}));
+
+function starters(p){return p.help?`<div class="starter"><b>Satzanfänge</b><ul>${["s1","s2","s3","s4","s5"].map(k=>`<li>${both(k,p.lg)}</li>`).join("")}</ul></div>`:""}
+/* Rollen für den Prüfungsausschuss, wechseln mit jeder Runde */
+function roles(players,cur,turn){
+ const others=players.map((_,i)=>i).filter(i=>i!==cur), m=others.map(()=>[]);
+ ["r1","r2","r3"].forEach((r,k)=>m[(k+turn)%others.length].push(r));
+ return `<div class="roles">${others.map((i,j)=>`<div style="border-color:${COL[i]}"><b style="color:${COL[i]}">${esc(players[i].name)}</b>${m[j].length?m[j].map(r=>`<p>${both(r,players[i].lg)}</p>`).join(""):"<p>Zuhören und mitbewerten.</p>"}</div>`).join("")}</div>`;
+}
+let prepT=null;
+function prep(box,p){
+ clearInterval(prepT);
+ box.innerHTML=`<button type="button" class="prepb">✏️ ${both("prep",p.lg)}</button>`;
+ box.firstChild.onclick=()=>{let s=60;box.innerHTML=`<div class="prept" aria-live="off">⏱ <b>60</b> s</div><textarea rows="3" placeholder="Stichworte …" aria-label="Stichworte"></textarea>`;
+  const b=box.querySelector("b");prepT=setInterval(()=>{b.textContent=--s;if(s<=0){clearInterval(prepT);box.querySelector(".prept").textContent="🗣 Jetzt antworten!"}},1000)};
+}
+/* Abschlussrunde: schwerste Frage des Tisches groß zeigen */
+function hardRound(box,items,players){
+ const lg=(players.find(p=>p.lg)||{}).lg||"";
+ if(!items.length){box.innerHTML="";return}
+ box.innerHTML=`<div class="box noprint"><h2>${both("hard",lg)}</h2><div class="hardlist">${items.map((x,i)=>`<button data-i="${i}">${esc(x.q)}</button>`).join("")}</div><div class="hardq hidden"></div></div>`;
+ box.querySelector(".hardlist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=items[+b.dataset.i],d=box.querySelector(".hardq");
+  box.querySelectorAll(".hardlist button").forEach(y=>y.classList.toggle("on",y===b));d.classList.remove("hidden");d.innerHTML=`<p class="q">${esc(x.q)}</p>${lg&&x.t&&x.t[lg]?tx(x.t[lg],lg):""}<p class="hint">Diese Frage klärt ihr gemeinsam in der Klasse.</p>`};
+}
+/* Lösung: Deutsch, darunter wählbare Sprache */
+function solution(box,de,tr,lg){
+ const avail=LANGS.filter(l=>tr&&tr[l]);if(!avail.includes(lg))lg="";
+ box.innerHTML=`<div class="chips">${avail.map(l=>`<button type="button" data-l="${l}" class="${l===lg?'on':''}">${LN[l]}</button>`).join("")}</div><ul>${de.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${lg?`<ul class="tx" lang="${lg}" dir="${lg==="ar"?"rtl":"ltr"}">${tr[lg].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`;
+ box.querySelector(".chips").onclick=e=>{const b=e.target.closest("button");if(b)solution(box,de,tr,b.dataset.l===lg?"":b.dataset.l)};
+}
+
+const CASES=[{"title": "Wo ist der Unterschied?", "t": {"vi": ["Một khách hàng nói: “Ở cửa hàng giá rẻ bên cạnh cái gì cũng rẻ hơn. Sao tôi phải mua ở đây?”", "Bạn trả lời khách thế nào?", "Ngành bán lẻ đảm nhận những chức năng gì cho khách?", "Cửa hàng chuyên doanh khác cửa hàng giá rẻ ở điểm nào?"], "ar": ["تقول زبونة: «في متجر التخفيضات المجاور كل شيء أرخص. لماذا أشتري من عندكم؟»", "بماذا تجيب الزبونة؟", "ما المهام التي تقوم بها تجارة التجزئة لصالح الزبونة؟", "ما الفرق بين المتجر المتخصص ومتجر التخفيضات؟"], "tr": ["Bir müşteri, “Yandaki indirim marketinde her şey daha ucuz. Neden sizden alayım?” diyor.", "Müşteriye ne cevap verirsiniz?", "Perakende ticaret müşteri için hangi görevleri üstlenir?", "Uzman mağaza ile indirim marketi arasındaki fark nedir?"], "es": ["Una clienta dice: «En el descuento de al lado todo es más barato. ¿Por qué voy a comprar aquí?»", "¿Qué le responde a la clienta?", "¿Qué funciones cumple el comercio minorista para la clienta?", "¿En qué se diferencian una tienda especializada y un descuento?"], "pt": ["Uma cliente diz: «Na loja de desconto ao lado é tudo mais barato. Porque é que hei de comprar aqui?»", "O que responde à cliente?", "Que funções desempenha o comércio a retalho para a cliente?", "Qual é a diferença entre uma loja especializada e uma loja de desconto?"], "uk": ["Покупчиня каже: «У дискаунтері поруч усе дешевше. Чому я маю купувати у вас?»", "Що ви відповісте покупчині?", "Які функції виконує роздрібна торгівля для покупця?", "Чим спеціалізований магазин відрізняється від дискаунтера?"], "ru": ["Покупательница говорит: «В дискаунтере по соседству всё дешевле. Зачем мне покупать у вас?»", "Что вы ответите покупательнице?", "Какие функции выполняет розничная торговля для покупателя?", "Чем специализированный магазин отличается от дискаунтера?"]}, "ts": {"vi": ["giữ thái độ thân thiện, không nói xấu cửa hàng khác; nêu lợi thế: tư vấn, nhiều lựa chọn, dịch vụ, chất lượng", "tạo danh mục hàng, lưu kho, đưa hàng đến gần khách, bán số lượng nhỏ, tư vấn", "cửa hàng chuyên doanh: danh mục sâu, có người phục vụ và tư vấn; cửa hàng giá rẻ: danh mục hẹp và nông, tự phục vụ, giá thấp"], "ar": ["ابقَ ودودًا ولا تذمّ الآخرين؛ اذكر المزايا: المشورة والتشكيلة والخدمة والجودة", "تكوين التشكيلة، التخزين، تقريب السلع من الزبائن، البيع بكميات صغيرة، تقديم المشورة", "المتجر المتخصص: تشكيلة عميقة وخدمة ومشورة؛ متجر التخفيضات: تشكيلة ضيقة وقليلة العمق وخدمة ذاتية وأسعار منخفضة"], "tr": ["nazik kalın, başkalarını kötülemeyin; avantajları söyleyin: danışmanlık, çeşit, hizmet, kalite", "ürün yelpazesi oluşturmak, depolamak, müşteriye yakın sunmak, küçük miktarda satmak, danışmanlık", "uzman mağaza: derin çeşit, hizmet ve danışmanlık; indirim marketi: dar ve sığ çeşit, self servis, düşük fiyat"], "es": ["ser amable y no hablar mal de otros; nombrar ventajas: asesoramiento, variedad, servicio, calidad", "formar el surtido, almacenar, acercar la mercancía, vender pequeñas cantidades, asesorar", "especializada: surtido profundo, atención y asesoramiento; descuento: surtido estrecho y poco profundo, autoservicio, precios bajos"], "pt": ["ser simpático e não falar mal dos outros; indicar vantagens: aconselhamento, escolha, serviço, qualidade", "formar o sortido, armazenar, aproximar a mercadoria, vender pequenas quantidades, aconselhar", "especializada: sortido profundo, atendimento e aconselhamento; desconto: sortido estreito e pouco profundo, autosserviço, preços baixos"], "uk": ["залишатися привітним, не говорити погано про інших; назвати переваги: консультація, вибір, сервіс, якість", "формувати асортимент, зберігати, наближати товар до покупця, продавати малими кількостями, консультувати", "спеціалізований магазин: глибокий асортимент, обслуговування, консультація; дискаунтер: вузький і неглибокий асортимент, самообслуговування, низькі ціни"], "ru": ["оставаться приветливым, не ругать других; назвать преимущества: консультация, выбор, сервис, качество", "формировать ассортимент, хранить, приближать товар к покупателю, продавать малыми партиями, консультировать", "специализированный магазин: глубокий ассортимент, обслуживание, консультация; дискаунтер: узкий и неглубокий ассортимент, самообслуживание, низкие цены"]}, "de": ["Eine Kundin sagt: „Beim Discounter nebenan ist alles billiger. Warum soll ich bei Ihnen kaufen?“", "Was antworten Sie der Kundin?", "Welche Aufgaben übernimmt der Einzelhandel für die Kundin?", "Worin unterscheiden sich Fachgeschäft und Discounter?"], "s": ["freundlich bleiben, nicht schlecht über andere reden; Vorteile nennen: Beratung, Auswahl, Service, Qualität", "Sortiment bilden, Ware lagern, in Kundennähe bringen, kleine Mengen verkaufen, beraten", "Fachgeschäft: tiefes Sortiment, Bedienung, Beratung; Discounter: schmales, flaches Sortiment, Selbstbedienung, niedrige Preise"]}, {"title": "Gibt es das auch in anderen Farben?", "t": {"vi": ["Một khách tìm áo len: “Áo này có màu xanh lá và cỡ XL không?” Cửa hàng chỉ có hai màu.", "Bạn phản ứng thế nào?", "Độ rộng và độ sâu của danh mục hàng khác nhau thế nào?", "Tại sao cửa hàng không bán mọi biến thể?"], "ar": ["يبحث زبون عن كنزة: «هل لديكم هذه باللون الأخضر وبمقاس XL؟» ليست لديكم إلا بلونين.", "كيف تتصرف؟", "ما الفرق بين عرض التشكيلة وعمقها؟", "لماذا لا يوفّر المتجر كل الأنواع؟"], "tr": ["Bir müşteri kazak arıyor: “Bunun yeşili ve XL bedeni var mı?” Sizde yalnızca iki renk var.", "Nasıl davranırsınız?", "Ürün yelpazesinin genişliği ile derinliği arasındaki fark nedir?", "Bir mağaza neden her çeşidi satmaz?"], "es": ["Un cliente busca un jersey: «¿Lo tiene también en verde y en talla XL?» Usted solo lo tiene en dos colores.", "¿Cómo reacciona?", "¿Qué diferencia hay entre amplitud y profundidad del surtido?", "¿Por qué una tienda no tiene todas las variantes?"], "pt": ["Um cliente procura uma camisola: «Também há em verde e no tamanho XL?» Só há em duas cores.", "Como reage?", "Qual é a diferença entre largura e profundidade do sortido?", "Porque é que uma loja não tem todas as variantes?"], "uk": ["Покупець шукає светр: «А є такий зеленого кольору в розмірі XL?» У вас він лише двох кольорів.", "Як ви відреагуєте?", "Чим відрізняються широта і глибина асортименту?", "Чому магазин не тримає всі варіанти?"], "ru": ["Покупатель ищет свитер: «А есть такой зелёный и размера XL?» У вас он только двух цветов.", "Как вы отреагируете?", "Чем отличаются широта и глубина ассортимента?", "Почему магазин не держит все варианты?"]}, "ts": {"vi": ["tỏ ý tiếc nhưng không nói cộc “không có”; giới thiệu món thay thế; đề nghị đặt hàng hoặc hỏi chi nhánh", "độ rộng = nhiều nhóm hàng; độ sâu = nhiều biến thể trong một loại hàng", "ít chỗ, đọng vốn, tốn chi phí kho, hàng ế"], "ar": ["عبّر عن أسفك دون قول «لا، ليس عندنا»؛ اعرض بديلًا؛ اقترح الطلب أو فرعًا آخر", "العرض = مجموعات سلعية كثيرة؛ العمق = أنواع كثيرة داخل السلعة الواحدة", "ضيق المكان، رأس مال مجمّد، تكاليف التخزين، سلع راكدة"], "tr": ["“Yok” demeden üzüldüğünüzü belirtin; alternatif gösterin; sipariş ya da şube önerin", "genişlik = çok mal grubu; derinlik = bir ürün türünde çok çeşit", "yer az, sermaye bağlanır, depo maliyeti, satılmayan mal"], "es": ["lamentarlo sin decir un «no, no tenemos»; mostrar una alternativa; ofrecer pedido u otra filial", "amplitud = muchos grupos de productos; profundidad = muchas variantes de un tipo", "poco espacio, capital inmovilizado, costes de almacén, género sin salida"], "pt": ["lamentar sem dizer «não, não temos»; mostrar uma alternativa; propor encomenda ou outra loja", "largura = muitos grupos de produtos; profundidade = muitas variantes de um tipo", "pouco espaço, capital parado, custos de armazém, artigos que não saem"], "uk": ["висловити жаль без сухого «нема»; показати альтернативу; запропонувати замовлення або іншу філію", "широта = багато товарних груп; глибина = багато варіантів одного виду", "мало місця, заморожений капітал, витрати на склад, залежаний товар"], "ru": ["выразить сожаление без сухого «нет»; показать замену; предложить заказ или другой филиал", "широта = много товарных групп; глубина = много вариантов одного вида", "мало места, замороженный капитал, расходы на склад, залежалый товар"]}, "de": ["Ein Kunde sucht einen Pullover: „Haben Sie den auch in Grün und in Größe XL?“ Sie haben ihn nur in zwei Farben.", "Wie reagieren Sie?", "Was ist der Unterschied zwischen Sortimentsbreite und Sortimentstiefe?", "Warum führt ein Geschäft nicht jede Variante?"], "s": ["Bedauern ohne „Nein, haben wir nicht“; Alternative zeigen; Bestellung oder Filiale anbieten", "Breite = viele Warengruppen; Tiefe = viele Varianten innerhalb einer Warenart", "wenig Platz, Kapital ist gebunden, Lagerkosten, Ladenhüter"]}, {"title": "Arbeiten Sie hier?", "t": {"vi": ["Ngày đầu tiên, một khách hỏi: “Bạn là người mới phải không? Bạn học nghề gì ở đây?”", "Bạn giới thiệu bản thân và doanh nghiệp đào tạo thế nào?", "Đào tạo song hành nghĩa là gì?", "Nêu hai quyền và hai nghĩa vụ của học viên."], "ar": ["في يومك الأول تسألك زبونة: «أنت جديد، أليس كذلك؟ ماذا تتعلم هنا؟»", "كيف تعرّف بنفسك وبالشركة التي تتدرب فيها؟", "ما معنى التدريب المهني المزدوج؟", "اذكر حقّين وواجبين للمتدرب."], "tr": ["İlk gününüzde bir müşteri soruyor: “Yenisiniz, değil mi? Burada ne öğreniyorsunuz?”", "Kendinizi ve eğitim işletmenizi nasıl tanıtırsınız?", "İkili meslek eğitimi ne demektir?", "Stajyer olarak iki hakkınızı ve iki yükümlülüğünüzü sayın."], "es": ["En su primer día una clienta pregunta: «Usted es nuevo, ¿verdad? ¿Qué aprende aquí?»", "¿Cómo se presenta a sí mismo y a su empresa de formación?", "¿Qué significa formación dual?", "Nombre dos derechos y dos deberes como aprendiz."], "pt": ["No seu primeiro dia uma cliente pergunta: «É novo aqui, não é? O que está a aprender?»", "Como se apresenta a si e à sua empresa de formação?", "O que significa formação dual?", "Indique dois direitos e dois deveres de um aprendiz."], "uk": ["У ваш перший день покупчиня питає: «Ви тут новенький, так? А чого ви тут навчаєтесь?»", "Як ви представите себе і своє підприємство?", "Що означає дуальна освіта?", "Назвіть два права і два обов’язки учня."], "ru": ["В ваш первый день покупательница спрашивает: «Вы новенький, да? А чему вы тут учитесь?»", "Как вы представите себя и своё предприятие?", "Что такое дуальное обучение?", "Назовите два права и две обязанности ученика."]}, "ts": {"vi": ["nói tên, nghề đang học, doanh nghiệp, mặt hàng; thân thiện, nói thành câu", "đào tạo ở hai nơi: doanh nghiệp (thực hành) và trường nghề (lý thuyết)", "quyền: trợ cấp, nghỉ phép, phương tiện học, giấy nhận xét; nghĩa vụ: học tập, đi học trường nghề, làm theo chỉ dẫn, giữ bí mật, ghi sổ đào tạo"], "ar": ["الاسم ومجال التدريب والشركة والتشكيلة؛ بودّ وبجمل كاملة", "التدريب في مكانين: الشركة (تطبيق) والمدرسة المهنية (نظري)", "الحقوق: الأجر، الإجازة، وسائل التدريب، شهادة العمل؛ الواجبات: التعلم، حضور المدرسة، اتباع التعليمات، كتمان السر، دفتر التدريب"], "tr": ["ad, meslek eğitimi, işletme, ürün yelpazesi; nazik ve tam cümlelerle", "iki yerde eğitim: işletme (uygulama) ve meslek okulu (teori)", "haklar: ücret, izin, eğitim araçları, belge; yükümlülükler: öğrenmek, okula gitmek, talimata uymak, sır saklamak, eğitim defteri"], "es": ["nombre, formación, empresa, surtido; amable y con frases completas", "formación en dos lugares: empresa (práctica) y escuela profesional (teoría)", "derechos: sueldo, vacaciones, medios de formación, certificado; deberes: aprender, ir a la escuela, seguir instrucciones, guardar secreto, cuaderno de formación"], "pt": ["nome, formação, empresa, sortido; simpático e com frases completas", "formação em dois locais: empresa (prática) e escola profissional (teoria)", "direitos: remuneração, férias, meios de formação, certificado; deveres: aprender, ir à escola, cumprir instruções, sigilo, caderno de formação"], "uk": ["ім’я, професія, підприємство, асортимент; привітно, повними реченнями", "навчання у двох місцях: підприємство (практика) і профшкола (теорія)", "права: оплата, відпустка, засоби навчання, характеристика; обов’язки: вчитися, відвідувати школу, виконувати вказівки, зберігати таємницю, вести щоденник навчання"], "ru": ["имя, профессия, предприятие, ассортимент; приветливо, полными предложениями", "обучение в двух местах: предприятие (практика) и профшкола (теория)", "права: оплата, отпуск, средства обучения, характеристика; обязанности: учиться, посещать школу, выполнять указания, хранить тайну, вести дневник обучения"]}, "de": ["Eine Kundin fragt an Ihrem ersten Tag: „Sie sind neu, oder? Was lernen Sie hier eigentlich?“", "Wie stellen Sie sich und Ihren Ausbildungsbetrieb vor?", "Was bedeutet duale Ausbildung?", "Nennen Sie zwei Rechte und zwei Pflichten als Azubi."], "s": ["Name, Ausbildung, Betrieb, Sortiment nennen; freundlich, ganze Sätze", "Ausbildung an zwei Orten: Betrieb (Praxis) und Berufsschule (Theorie)", "Rechte: Vergütung, Urlaub, Ausbildungsmittel, Zeugnis; Pflichten: lernen, Berufsschule besuchen, Weisungen befolgen, Schweigepflicht, Berichtsheft"]}, {"title": "Alles wird teurer", "t": {"vi": ["Một khách quen bực mình: “Tháng trước cà phê rẻ hơn nhiều. Các người muốn làm gì thì làm!”", "Bạn phản ứng thế nào?", "Cung và cầu ảnh hưởng đến giá thế nào?", "Ngoài lợi nhuận, cửa hàng còn có mục tiêu gì?"], "ar": ["زبون دائم منزعج: «كانت القهوة أرخص بكثير الشهر الماضي. أنتم تفعلون ما تشاؤون!»", "كيف تتصرف؟", "كيف يؤثر العرض والطلب في السعر؟", "ما الهدف الآخر الذي يسعى إليه المتجر إلى جانب الربح؟"], "tr": ["Düzenli bir müşteri kızıyor: “Kahve geçen ay çok daha ucuzdu. Canınız ne isterse yapıyorsunuz!”", "Nasıl davranırsınız?", "Arz ve talep fiyatı nasıl etkiler?", "Bir mağazanın kâr dışında başka hangi amacı vardır?"], "es": ["Un cliente habitual se enfada: «El mes pasado el café era mucho más barato. ¡Hacen lo que quieren!»", "¿Cómo reacciona?", "¿Cómo influyen la oferta y la demanda en el precio?", "¿Qué otro objetivo persigue una tienda además del beneficio?"], "pt": ["Um cliente habitual irrita-se: «No mês passado o café era muito mais barato. Fazem o que querem!»", "Como reage?", "Como é que a oferta e a procura influenciam o preço?", "Que outro objetivo tem uma loja além do lucro?"], "uk": ["Постійний покупець обурюється: «Минулого місяця кава була набагато дешевшою. Робите, що хочете!»", "Як ви відреагуєте?", "Як попит і пропозиція впливають на ціну?", "Яку мету, крім прибутку, має магазин?"], "ru": ["Постоянный покупатель возмущается: «В прошлом месяце кофе был намного дешевле. Делаете что хотите!»", "Как вы отреагируете?", "Как спрос и предложение влияют на цену?", "Какую цель, кроме прибыли, преследует магазин?"]}, "ts": {"vi": ["lắng nghe, tỏ ra thông cảm, giải thích khách quan (giá nhập, chi phí)", "cung ít hoặc cầu cao thì giá tăng; cung nhiều hoặc cầu ít thì giá giảm", "ví dụ: khách hài lòng, việc làm ổn định, bảo vệ môi trường, thị phần"], "ar": ["استمع وأظهر تفهّمًا واشرح بموضوعية (أسعار الشراء، التكاليف)", "عرض قليل أو طلب كبير: يرتفع السعر؛ عرض كبير أو طلب قليل: ينخفض", "مثلًا: رضا الزبائن، وظائف مستقرة، حماية البيئة، الحصة في السوق"], "tr": ["dinleyin, anlayış gösterin, nesnel açıklayın (alış fiyatları, maliyetler)", "arz az ya da talep yüksekse fiyat artar; arz çok ya da talep azsa düşer", "örn. memnun müşteri, güvenli iş yerleri, çevre koruma, pazar payı"], "es": ["escuchar, mostrar comprensión, explicar con objetividad (precios de compra, costes)", "poca oferta o mucha demanda: el precio sube; mucha oferta o poca demanda: baja", "p. ej. clientes satisfechos, empleo seguro, medio ambiente, cuota de mercado"], "pt": ["ouvir, mostrar compreensão, explicar com objetividade (preços de compra, custos)", "pouca oferta ou muita procura: o preço sobe; muita oferta ou pouca procura: desce", "p. ex. clientes satisfeitos, empregos seguros, ambiente, quota de mercado"], "uk": ["вислухати, виявити розуміння, спокійно пояснити (закупівельні ціни, витрати)", "мала пропозиція або великий попит: ціна росте; велика пропозиція або малий попит: падає", "напр. задоволені покупці, надійні робочі місця, довкілля, частка ринку"], "ru": ["выслушать, проявить понимание, спокойно объяснить (закупочные цены, расходы)", "мало предложения или большой спрос: цена растёт; много предложения или малый спрос: падает", "напр. довольные покупатели, надёжные рабочие места, экология, доля рынка"]}, "de": ["Ein Stammkunde ärgert sich: „Der Kaffee war letzten Monat viel billiger. Sie machen doch, was Sie wollen!“", "Wie reagieren Sie?", "Wie beeinflussen Angebot und Nachfrage den Preis?", "Welches Ziel verfolgt ein Geschäft neben dem Gewinn noch?"], "s": ["zuhören, Verständnis zeigen, sachlich erklären (Einkaufspreise, Kosten)", "knappes Angebot oder hohe Nachfrage: Preis steigt; großes Angebot oder wenig Nachfrage: Preis sinkt", "z. B. zufriedene Kunden, sichere Arbeitsplätze, Umweltschutz, Marktanteil"]}];
+const KEY="fg_fall_lf1_v1";
+let set={n:3,p:[]},G=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+function renderNum(){$("num").innerHTML=[2,3,4].map(n=>`<button data-n="${n}" class="${n==set.n?'on':''}">${n} Personen</button>`).join("");setupPeople($("names"),set)}
+$("num").onclick=e=>{const b=e.target.closest("button");if(b){set.n=+b.dataset.n;renderNum()}};
+$("plang").innerHTML+=LANGS.map(l=>`<option value="${l}">+ ${LN[l]}</option>`).join("");
+$("go").onclick=()=>{G={players:people(set),cur:0,turn:0,used:[],open:null,r:[]};save();play()};
+function play(){show("game");draw();if(G.open!==null)openCase()}
+const points=p=>p.log.reduce((a,x)=>a+x.r,0);
+function draw(){
+ $("players").innerHTML=G.players.map((p,i)=>`<div class="pl ${i==G.cur?'cur':''}" style="--c:${COL[i]}"><b>${esc(p.name)}</b>${points(p)} Punkte</div>`).join("");
+ $("say").innerHTML=`<b style="color:${COL[G.cur]}">${esc(G.players[G.cur].name)}</b> ist dran: Wähle eine Fallkarte.`;
+ $("fields").innerHTML=CASES.map((c,i)=>`<button class="field ${G.used.includes(i)?'done':''}" data-i="${i}">🗂️ Fall ${i+1}<br><small>${G.used.includes(i)?"✓ "+esc(c.title):"verdeckt"}</small></button>`).join("");
+}
+$("fields").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.open=+b.dataset.i;G.r=[];save();openCase()};
+function openCase(){
+ const c=CASES[G.open],p=G.players[G.cur],l=p.lg;
+ $("mo").style.setProperty("--c",COL[G.cur]);
+ $("mHead").textContent=`Fall ${G.open+1}: ${c.title} · Es antwortet: ${p.name}`;
+ $("mSit").innerHTML=esc(c.de[0])+(l?tx(c.t[l][0],l):"");
+ $("mStart").innerHTML=starters(p);$("mRoles").innerHTML=roles(G.players,G.cur,G.turn);prep($("mPrep"),p);
+ const ex=G.players.find((x,i)=>i!==G.cur&&x.lg);
+ $("mQs").innerHTML=c.de.slice(1).map((q,k)=>`<div class="qb"><p class="q">${k+1}. ${esc(q)}${l?tx(c.t[l][k+1],l):""}</p><button class="show" data-k="${k}">👁 Lösung für den Prüfungsausschuss</button><div class="sol hidden"></div><div class="rate ${G.r[k]===undefined?'neu':''}" data-k="${k}">${[[2,"✓ richtig"],[1,"~ halb"],[0,"✗ falsch"]].map(([v,t])=>`<button class="r${v} ${G.r[k]===v?'sel':''}" data-r="${v}">${t}</button>`).join("")}</div></div>`).join("");
+ document.querySelectorAll("#mQs .show").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,box=b.nextElementSibling;box.classList.remove("hidden");b.classList.add("hidden");
+  solution(box,[c.s[k]],Object.fromEntries(LANGS.map(x=>[x,[c.ts[x][k]]])),ex?ex.lg:"")});
+ ready();$("ov").classList.remove("hidden");$("ov").scrollTop=0;
+}
+const ready=()=>{const ok=[0,1,2].every(k=>G.r[k]!==undefined);$("done").disabled=!ok;$("done").textContent=ok?"Fertig ✓":"Fertig ✓ (erst alle Fragen bewerten)"};
+$("mQs").addEventListener("click",e=>{const b=e.target.closest(".rate button");if(!b)return;const box=b.parentNode;G.r[+box.dataset.k]=+b.dataset.r;box.classList.remove("neu");[...box.children].forEach(x=>x.classList.toggle("sel",x===b));ready();save()});
+function close(){clearInterval(prepT);G.open=null;$("ov").classList.add("hidden");save();draw()}
+$("cancel").onclick=close;
+$("done").onclick=()=>{
+ [0,1,2].forEach(k=>G.players[G.cur].log.push({c:G.open,k,r:G.r[k]}));
+ if(!G.used.includes(G.open))G.used.push(G.open);
+ if(G.used.length===CASES.length)G.used=[];
+ G.cur=(G.cur+1)%G.players.length;G.turn++;close();
+};
+$("end").onclick=()=>{
+ const all=new Map();
+ $("res").innerHTML=G.players.map((p,i)=>{const max=p.log.length*2;
+  const weak=p.log.filter(x=>x.r<2);
+  p.log.forEach(x=>{const c=CASES[x.c];all.set(x.c+"-"+x.k,{q:c.title+": "+c.de[x.k+1],t:Object.fromEntries(LANGS.map(l=>[l,c.t[l][x.k+1]]))})});
+  return `<div class="box" style="border-left:10px solid ${COL[i]}"><h2>${esc(p.name)}: ${points(p)} von ${max} Punkten</h2>${weak.length?`<b>Das übst du noch:</b><ol>${weak.map(x=>{const c=CASES[x.c];return `<li><b>${esc(c.title)}:</b> ${esc(c.de[x.k+1])}<br><span class="hint">${esc(c.s[x.k])}</span>${p.lg?tx(c.ts[p.lg][x.k],p.lg):""}</li>`}).join("")}</ol>`:max?"<p>Alles gewusst. Stark!</p>":"<p>Noch kein Fall.</p>"}</div>`}).join("");
+ hardRound($("hard"),[...all.values()],G.players);
+ document.body.classList.add("res");show("result");
+};
+$("back").onclick=()=>{document.body.classList.remove("res");show("game");draw()};
+$("pr").onclick=()=>window.print();
+$("neu").onclick=()=>{if(!confirm("Diese Runde löschen und neu beginnen?"))return;try{localStorage.removeItem(KEY)}catch(e){}G=null;document.body.classList.remove("res");$("resume").classList.add("hidden");show("start")};
+$("paper").onclick=()=>{
+ const l=$("plang").value,two=(d,t)=>esc(d)+(l?tx(t,l):"");
+ $("print").innerHTML=`<h2>LF 1 · Fallkarten (ausschneiden)</h2><div class="cards">${CASES.map((c,i)=>`<div class="card"><b>Fall ${i+1}: ${esc(c.title)}</b><p>${two(c.de[0],l&&c.t[l][0])}</p><ol>${[1,2,3].map(k=>`<li>${two(c.de[k],l&&c.t[l][k])}</li>`).join("")}</ol></div><div class="card"><b>Lösung Fall ${i+1} – nur für den Prüfungsausschuss</b><ol>${c.s.map((s,k)=>`<li>${two(s,l&&c.ts[l][k])}<br>☐ richtig ☐ halb ☐ falsch</li>`).join("")}</ol></div>`).join("")}</div>
+ <h2>Rollenkarten</h2><div class="cards">${["r1","r2","r3"].map(k=>`<div class="card">${both(k,l)}</div>`).join("")}<div class="card"><b>Satzanfänge</b><ul>${["s1","s2","s3","s4","s5"].map(k=>`<li>${both(k,l)}</li>`).join("")}</ul></div></div>
+ <h2>Vor der Antwort</h2><p>${both("prep",l)}: ______________________________________________</p><h2>Abschlussrunde</h2><p>Unsere schwerste Frage: ______________________________________________</p>`;
+ document.body.classList.remove("res");document.body.classList.add("paper");window.print();
+};
+window.onafterprint=()=>document.body.classList.remove("paper");
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.players){$("resume").classList.remove("hidden");$("bResume").onclick=()=>{G=s;play()}}}catch(e){}
+renderNum();
+</script>
+</body>
+</html>

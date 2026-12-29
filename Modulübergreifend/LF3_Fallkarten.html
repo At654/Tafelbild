@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallkarten LF 3 – Kundensituationen fürs Fachgespräch</title>
+<style>
+:root{--ink:#1d2533;--muted:#5b6475;--bg:#f3f1ea;--gold:#e8a317;--ok:#1a8f4c;--mid:#d18b00;--no:#c4352d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:#e3e6ec;color:var(--ink);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.hidden{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h1{margin:6px 0;font-size:1.6em}h2{margin:0 0 10px;font-size:1.05em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.on{background:var(--ink)!important;color:#fff!important}
+.big{background:var(--gold);font-weight:800;font-size:1.15em;padding:14px 26px}
+input,select,textarea{padding:10px;border:2px solid #dfe3ea;border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+textarea{width:100%}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.pers{border:3px solid;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tx{display:block;color:#24489c;font-weight:400}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:16px;padding:10px}
+.bar b.t{font-size:1.4em;font-variant-numeric:tabular-nums;margin-right:auto}
+.bar button{background:#33405a;color:#fff}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.pl{background:#fff;border-radius:14px;padding:10px;border:4px solid transparent}
+.pl.cur{border-color:var(--c)}
+.pl b{display:block;color:var(--c)}
+.say{text-align:center;font-size:1.15em;margin:10px 0}
+.ov{position:fixed;inset:0;background:rgba(10,14,24,.6);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;z-index:9}
+.mo{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:18px;border-top:12px solid var(--c)}
+.q{font-size:1.25em;font-weight:700;margin:8px 0}
+.tr{background:#eef3ff;border-radius:10px;padding:10px;font-size:1.1em;margin:6px 0}
+.sol{background:#eaf7ee;border-radius:12px;padding:10px 14px;margin:10px 0}
+.hint{color:var(--muted);font-size:.93em}
+.starter{background:#fff8e1;border:1px solid #e7c766;border-radius:12px;padding:8px 14px;margin:8px 0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}
+.roles>div{border:2px solid;border-radius:12px;padding:8px}.roles p{margin:4px 0;font-size:.95em}
+.prepb{background:#fff3c4;width:100%;margin:6px 0}
+.prept{font-size:1.3em;font-weight:800;margin:6px 0}
+.rate{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rate button{flex:1;min-width:110px;color:#fff}
+.rate button:not(.sel){opacity:.45}.rate.neu button{opacity:1}
+.r2{background:var(--ok)}.r1{background:var(--mid)}.r0{background:var(--no)}
+.hardlist{display:flex;flex-direction:column;gap:6px}.hardlist button{text-align:left;font-weight:400}
+.hardq{border:4px solid var(--gold);border-radius:14px;padding:14px;margin-top:10px;font-size:1.25em}
+li{margin:4px 0}
+#print{display:none}
+@media print{body{background:#fff}#start,#game,#result,.ov,.noprint{display:none!important}body.paper #print{display:block}body.res #result{display:block!important}
+.sheet{break-after:page}.cards{display:grid;grid-template-columns:1fr 1fr}.card{border:1px dashed #555;padding:8px;font-size:10.5pt;break-inside:avoid;min-height:42mm}
+.card .tx,#print .tx{font-size:9pt;color:#333}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px;height:11mm}}
+
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.field{background:#fff;min-height:110px;border:4px solid #cfd6e4;font-size:1.1em}
+.field.done{opacity:.55}
+.qb{border-top:2px solid #dfe3ea;padding-top:8px;margin-top:12px}
+</style>
+<link rel="stylesheet" href="../ipad_touch.css">
+</head>
+<body>
+<section id="start" class="wrap">
+ <h1>🗂️ Fallkarten · LF 3</h1>
+ <p class="hint">Kunden im Servicebereich Kasse betreuen · 2–4 Personen an einem Tisch. Eine Person spielt das Fachgespräch, die anderen sind der Prüfungsausschuss.</p>
+ <div id="resume" class="box hidden"><b>Es gibt eine angefangene Runde.</b> <button id="bResume" class="big">Weiterspielen</button></div>
+ <div class="box"><h2>Wer sitzt am Tisch?</h2><div class="chips" id="num"></div><div class="names" id="names"></div></div>
+ <button class="big" id="go">▶ Los geht’s</button>
+ <div class="box"><h2>Papier-Version</h2><div class="chips"><select id="plang" aria-label="Zweite Sprache zum Drucken"><option value="">nur Deutsch</option></select><button id="paper">🖨 Karten drucken</button></div></div>
+</section>
+<section id="game" class="wrap hidden">
+ <div class="bar"><b class="t">LF 3 · Fallkarten</b><button id="end">🏁 Auswertung</button></div>
+ <div class="players" id="players"></div>
+ <p class="say" id="say" aria-live="polite"></p>
+ <div class="fields" id="fields"></div>
+</section>
+<div class="ov hidden" id="ov"><div class="mo" id="mo" role="dialog" aria-modal="true">
+ <div class="hint" id="mHead"></div>
+ <p class="q" id="mSit"></p>
+ <div id="mStart"></div>
+ <div id="mRoles"></div>
+ <div id="mPrep"></div>
+ <div id="mQs"></div>
+ <div class="rate neu"><button class="big" id="done" disabled style="color:var(--ink)">Fertig ✓ (erst alle Fragen bewerten)</button><button id="cancel" style="color:var(--ink);flex:0">Zurück</button></div>
+</div></div>
+<section id="result" class="wrap hidden">
+ <div class="noprint"><button id="back">← weiterspielen</button> <button id="pr">🖨 Drucken / PDF</button> <button id="neu">Neue Runde</button></div>
+ <h1>Auswertung · LF 3</h1><div id="res"></div><div id="hard"></div>
+</section>
+<div id="print"></div>
+<script>
+"use strict";
+/* Gemeinsam für Würfelrunde und Fallkarten: Hilfe-Wahl, Rollen, Satzstarter, Vorbereitungsminute, Abschlussrunde. */
+const LN={vi:"Tiếng Việt",ar:"العربية",tr:"Türkçe",es:"Español",pt:"Português",uk:"Українська",ru:"Русский"};
+const LANGS=Object.keys(LN);
+const COL=["#1f6feb","#d1497b","#1a8f4c","#7a3fc4"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tx=(s,l)=>`<span class="tx" lang="${l}" dir="${l==="ar"?"rtl":"ltr"}">${esc(s)}</span>`;
+/* Reihenfolge je Zeile: de, vi, ar, tr, es, pt, uk, ru */
+const U={
+ help:["Brauchst du Hilfe?","Bạn có cần trợ giúp không?","هل تحتاج إلى مساعدة؟","Yardıma ihtiyacın var mı?","¿Necesitas ayuda?","Precisas de ajuda?","Тобі потрібна допомога?","Тебе нужна помощь?"],
+ s1:["In meinem Betrieb …","Ở doanh nghiệp của tôi …","في الشركة التي أعمل فيها …","Benim işletmemde …","En mi empresa …","Na minha empresa …","На моєму підприємстві …","На моём предприятии …"],
+ s2:["Ich würde der Kundin sagen: …","Tôi sẽ nói với khách: …","سأقول للزبونة: …","Müşteriye şunu derdim: …","A la clienta le diría: …","Diria à cliente: …","Я сказав(ла) б покупчині: …","Я бы сказал(а) покупательнице: …"],
+ s3:["Das bedeutet, dass …","Điều đó có nghĩa là …","هذا يعني أن …","Bu şu demek: …","Eso significa que …","Isso significa que …","Це означає, що …","Это значит, что …"],
+ s4:["Zum Beispiel …","Ví dụ …","على سبيل المثال …","Örneğin …","Por ejemplo …","Por exemplo …","Наприклад …","Например …"],
+ s5:["Das ist wichtig, weil …","Điều này quan trọng vì …","هذا مهم لأن …","Bu önemli, çünkü …","Es importante porque …","Isto é importante porque …","Це важливо, тому що …","Это важно, потому что …"],
+ r1:["Nachfragen: Stelle eine Nachfrage („Warum?“, „Ein Beispiel bitte.“).","Hỏi thêm: đặt một câu hỏi phụ („Tại sao?“, „Cho ví dụ.“).","الأسئلة الإضافية: اطرح سؤالًا إضافيًا («لماذا؟»، «مثالًا من فضلك»).","Ek soru: bir soru daha sor (“Neden?”, “Bir örnek lütfen.”).","Repreguntas: haz una pregunta más («¿Por qué?», «Un ejemplo, por favor»).","Perguntas extra: faz mais uma pergunta («Porquê?», «Um exemplo, por favor»).","Уточнення: постав додаткове запитання («Чому?», «Приклад, будь ласка»).","Уточнения: задай дополнительный вопрос («Почему?», «Пример, пожалуйста»)."],
+ r2:["Fachbegriffe: Welche Fachwörter hast du gehört?","Thuật ngữ: bạn đã nghe thấy những từ chuyên môn nào?","المصطلحات: ما الكلمات المهنية التي سمعتها؟","Meslek terimleri: hangi terimleri duydun?","Vocabulario: ¿qué términos técnicos has oído?","Vocabulário: que termos técnicos ouviste?","Фахові слова: які терміни ти почув(ла)?","Термины: какие профессиональные слова ты услышал(а)?"],
+ r3:["Auftreten: Blickkontakt? Ganze Sätze?","Phong thái: có nhìn vào mắt không? Nói thành câu không?","الأداء: هل هناك تواصل بصري؟ جمل كاملة؟","Duruş: göz teması var mı? Tam cümleler mi?","Actitud: ¿contacto visual? ¿frases completas?","Postura: contacto visual? Frases completas?","Поведінка: зоровий контакт? Повні речення?","Поведение: зрительный контакт? Полные предложения?"],
+ prep:["1 Minute Stichworte notieren","1 phút ghi từ khóa","دقيقة واحدة لتدوين رؤوس أقلام","1 dakika anahtar sözcük yaz","1 minuto para anotar palabras clave","1 minuto para anotar palavras-chave","1 хвилина на ключові слова","1 минута на ключевые слова"],
+ hard:["Abschlussrunde: Welche Frage war am schwersten? Antippen!","Vòng cuối: câu nào khó nhất? Hãy chạm vào!","الجولة الختامية: أي سؤال كان الأصعب؟ اضغط عليه!","Kapanış turu: en zor soru hangisiydi? Dokun!","Ronda final: ¿qué pregunta fue la más difícil? ¡Tócala!","Ronda final: qual foi a pergunta mais difícil? Toca nela!","Підсумок: яке запитання було найважчим? Торкнися!","Итог: какой вопрос был самым трудным? Нажми!"]
+};
+const UI={};["de",...LANGS].forEach((l,i)=>{UI[l]={};for(const k in U)UI[l][k]=U[k][i]});
+const both=(k,l)=>esc(UI.de[k])+(l?tx(UI[l][k],l):"");
+
+/* Setup: je Person Name, Hilfe ja/nein, Sprache */
+function setupPeople(box,set){
+ const draw=()=>{box.innerHTML=Array.from({length:set.n},(_,i)=>{const p=set.p[i]||(set.p[i]={name:"",help:false,lg:""});
+  return `<div class="pers" style="border-color:${COL[i]}"><input data-i="${i}" placeholder="Vorname ${i+1}" value="${esc(p.name)}">
+  <div class="chips"><b>Brauchst du Hilfe?</b><button data-i="${i}" data-h="0" class="${p.help?'':'on'}">Nein</button><button data-i="${i}" data-h="1" class="${p.help?'on':''}">Ja</button></div>
+  ${p.help?`<div class="chips">${LANGS.map(l=>`<button data-i="${i}" data-l="${l}" class="${p.lg===l?'on':''}">${LN[l]}</button>`).join("")}</div><div class="hint">${p.lg?tx(UI[p.lg].help,p.lg):"Wähle deine Sprache (oder nur Satzanfänge auf Deutsch)."}</div>`:""}</div>`}).join("")};
+ box.oninput=e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==="INPUT")set.p[+e.target.dataset.i].name=e.target.value};
+ box.onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=set.p[+b.dataset.i];
+  if(b.dataset.h!==undefined){p.help=b.dataset.h==="1";if(!p.help)p.lg=""}else p.lg=p.lg===b.dataset.l?"":b.dataset.l;draw()};
+ draw();
+}
+const people=set=>set.p.slice(0,set.n).map((p,i)=>({name:p.name.trim()||"Person "+(i+1),help:p.help,lg:p.help?p.lg:"",log:[]}));
+
+function starters(p){return p.help?`<div class="starter"><b>Satzanfänge</b><ul>${["s1","s2","s3","s4","s5"].map(k=>`<li>${both(k,p.lg)}</li>`).join("")}</ul></div>`:""}
+/* Rollen für den Prüfungsausschuss, wechseln mit jeder Runde */
+function roles(players,cur,turn){
+ const others=players.map((_,i)=>i).filter(i=>i!==cur), m=others.map(()=>[]);
+ ["r1","r2","r3"].forEach((r,k)=>m[(k+turn)%others.length].push(r));
+ return `<div class="roles">${others.map((i,j)=>`<div style="border-color:${COL[i]}"><b style="color:${COL[i]}">${esc(players[i].name)}</b>${m[j].length?m[j].map(r=>`<p>${both(r,players[i].lg)}</p>`).join(""):"<p>Zuhören und mitbewerten.</p>"}</div>`).join("")}</div>`;
+}
+let prepT=null;
+function prep(box,p){
+ clearInterval(prepT);
+ box.innerHTML=`<button type="button" class="prepb">✏️ ${both("prep",p.lg)}</button>`;
+ box.firstChild.onclick=()=>{let s=60;box.innerHTML=`<div class="prept" aria-live="off">⏱ <b>60</b> s</div><textarea rows="3" placeholder="Stichworte …" aria-label="Stichworte"></textarea>`;
+  const b=box.querySelector("b");prepT=setInterval(()=>{b.textContent=--s;if(s<=0){clearInterval(prepT);box.querySelector(".prept").textContent="🗣 Jetzt antworten!"}},1000)};
+}
+/* Abschlussrunde: schwerste Frage des Tisches groß zeigen */
+function hardRound(box,items,players){
+ const lg=(players.find(p=>p.lg)||{}).lg||"";
+ if(!items.length){box.innerHTML="";return}
+ box.innerHTML=`<div class="box noprint"><h2>${both("hard",lg)}</h2><div class="hardlist">${items.map((x,i)=>`<button data-i="${i}">${esc(x.q)}</button>`).join("")}</div><div class="hardq hidden"></div></div>`;
+ box.querySelector(".hardlist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=items[+b.dataset.i],d=box.querySelector(".hardq");
+  box.querySelectorAll(".hardlist button").forEach(y=>y.classList.toggle("on",y===b));d.classList.remove("hidden");d.innerHTML=`<p class="q">${esc(x.q)}</p>${lg&&x.t&&x.t[lg]?tx(x.t[lg],lg):""}<p class="hint">Diese Frage klärt ihr gemeinsam in der Klasse.</p>`};
+}
+/* Lösung: Deutsch, darunter wählbare Sprache */
+function solution(box,de,tr,lg){
+ const avail=LANGS.filter(l=>tr&&tr[l]);if(!avail.includes(lg))lg="";
+ box.innerHTML=`<div class="chips">${avail.map(l=>`<button type="button" data-l="${l}" class="${l===lg?'on':''}">${LN[l]}</button>`).join("")}</div><ul>${de.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${lg?`<ul class="tx" lang="${lg}" dir="${lg==="ar"?"rtl":"ltr"}">${tr[lg].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`;
+ box.querySelector(".chips").onclick=e=>{const b=e.target.closest("button");if(b)solution(box,de,tr,b.dataset.l===lg?"":b.dataset.l)};
+}
+
+const CASES=[{"title": "Der 50-Euro-Schein", "t": {"vi": ["Khách trả 12,40 € bằng tờ 50 euro. Nhận tiền thừa xong, khách nói: “Tôi đã đưa bạn 100 euro!”", "Bạn phản ứng thế nào?", "Thu tiền đúng cách thế nào để tránh chuyện này?", "Tiền thừa đúng là bao nhiêu?"], "ar": ["يدفع زبون 12.40 يورو بورقة 50 يورو. بعد استلام الباقي يقول: «أعطيتك 100 يورو!»", "كيف تتصرف؟", "كيف تحاسب بشكل صحيح كي لا يحدث ذلك؟", "كم كان الباقي الصحيح؟"], "tr": ["Bir müşteri 12,40 €’yu 50 euroluk banknotla ödüyor. Para üstünü aldıktan sonra, “Size 100 euro verdim!” diyor.", "Nasıl davranırsınız?", "Bunun olmaması için doğru tahsilat nasıl yapılır?", "Doğru para üstü ne kadardı?"], "es": ["Un cliente paga 12,40 € con un billete de 50. Tras recibir el cambio dice: «¡Le he dado 100 euros!»", "¿Cómo reacciona?", "¿Cómo se cobra correctamente para que esto no pase?", "¿Cuál era el cambio correcto?"], "pt": ["Um cliente paga 12,40 € com uma nota de 50. Depois do troco diz: «Dei-lhe 100 euros!»", "Como reage?", "Como se faz a cobrança correta para que isto não aconteça?", "Qual era o troco certo?"], "uk": ["Покупець платить 12,40 € купюрою 50 євро. Отримавши решту, він каже: «Я дав вам 100 євро!»", "Як ви відреагуєте?", "Як правильно приймати гроші, щоб цього не сталося?", "Скільки мала бути решта?"], "ru": ["Покупатель платит 12,40 € купюрой 50 евро. Получив сдачу, он говорит: «Я дал вам 100 евро!»", "Как вы отреагируете?", "Как правильно принимать деньги, чтобы этого не случилось?", "Сколько должно быть сдачи?"]}, "ts": {"vi": ["bình tĩnh, không cãi, gọi cấp trên, kiểm quỹ", "đọc số tiền, đọc to mệnh giá và đặt lên khay, đếm tiền thừa, rồi mới cất tờ tiền", "37,60 €"], "ar": ["ابقَ هادئًا ولا تتجادل، استدعِ المسؤول، جرد الصندوق", "اذكر المبلغ، سمِّ الورقة بصوت عالٍ وضعها على اللوح، عُدّ الباقي ثم أدخل الورقة", "37.60 يورو"], "tr": ["sakin olun, tartışmayın, yetkiliyi çağırın, kasa sayımı", "tutarı söyleyin, banknotu yüksek sesle belirtip tablaya koyun, para üstünü sayın, sonra kasaya koyun", "37,60 €"], "es": ["mantener la calma, no discutir, llamar al responsable, arqueo de caja", "decir el importe, nombrar el billete y dejarlo en la bandeja, contar el cambio y luego guardarlo", "37,60 €"], "pt": ["manter a calma, não discutir, chamar o responsável, contar a caixa", "dizer o valor, anunciar a nota e pô-la no tampo, contar o troco e só depois guardar", "37,60 €"], "uk": ["зберігати спокій, не сперечатися, покликати керівника, перерахувати касу", "назвати суму, вголос назвати купюру й покласти на тацю, перерахувати решту, потім сховати купюру", "37,60 €"], "ru": ["сохранять спокойствие, не спорить, позвать руководителя, пересчитать кассу", "назвать сумму, вслух назвать купюру и положить на лоток, отсчитать сдачу, потом убрать купюру", "37,60 €"]}, "de": ["Ein Kunde bezahlt 12,40 € mit einem 50-Euro-Schein. Nach dem Wechselgeld sagt er: „Ich habe Ihnen 100 Euro gegeben!“", "Wie reagieren Sie?", "Wie kassieren Sie richtig, damit das nicht passiert?", "Wie viel Wechselgeld war richtig?"], "s": ["ruhig bleiben, nicht streiten, Vorgesetzte holen, Kassensturz", "Betrag nennen, Schein laut nennen und auf die Zahlplatte legen, Wechselgeld vorzählen, dann Schein einlegen", "37,60 €"]}, {"title": "Die Karte geht nicht", "t": {"vi": ["Thanh toán bằng thẻ bị từ chối. Sau khách là một hàng người dài.", "Bạn nói gì với khách?", "Ở quầy thu ngân có những cách thanh toán nào?", "Khi nào hợp đồng mua bán được hình thành tại quầy?"], "ar": ["تُرفض عملية الدفع بالبطاقة، وخلف الزبونة طابور طويل.", "ماذا تقول للزبونة؟", "ما طرق الدفع المتاحة عند الصندوق؟", "متى ينشأ عقد البيع عند الصندوق؟"], "tr": ["Kartlı ödeme reddediliyor. Müşterinin arkasında uzun bir kuyruk var.", "Müşteriye ne dersiniz?", "Kasada hangi ödeme türleri vardır?", "Kasada satış sözleşmesi ne zaman oluşur?"], "es": ["El pago con tarjeta es rechazado. Detrás de la clienta hay una cola larga.", "¿Qué le dice a la clienta?", "¿Qué formas de pago hay en la caja?", "¿Cuándo se forma un contrato de compraventa en la caja?"], "pt": ["O pagamento com cartão é recusado. Atrás da cliente há uma fila longa.", "O que diz à cliente?", "Que meios de pagamento há na caixa?", "Quando se forma um contrato de compra e venda na caixa?"], "uk": ["Оплату карткою відхилено. За покупчинею стоїть довга черга.", "Що ви скажете покупчині?", "Які способи оплати є на касі?", "Коли на касі виникає договір купівлі-продажу?"], "ru": ["Оплата картой отклонена. За покупательницей длинная очередь.", "Что вы скажете покупательнице?", "Какие способы оплаты есть на кассе?", "Когда на кассе возникает договор купли-продажи?"]}, "ts": {"vi": ["nói nhỏ và kín đáo: “Thanh toán chưa được.”; đề nghị thẻ khác hoặc tiền mặt; không làm khách mất mặt", "tiền mặt, thẻ ghi nợ, thẻ tín dụng, điện thoại, phiếu quà tặng", "khi hai bên đồng ý: đề nghị và chấp nhận (đặt hàng lên băng chuyền, tính tiền)"], "ar": ["بصوت خافت وبتكتّم: «لم تنجح عملية الدفع.»؛ اعرض بطاقة أخرى أو النقد؛ لا تُحرج أحدًا", "نقدًا، بطاقة المصرف، بطاقة ائتمان، الهاتف، قسيمة", "بإرادتين متطابقتين: إيجاب وقبول (وضع السلع على الحزام ثم المحاسبة)"], "tr": ["alçak sesle: “Ödeme gerçekleşmedi.”; başka kart veya nakit önerin; kimseyi küçük düşürmeyin", "nakit, banka kartı, kredi kartı, telefon, hediye çeki", "iki uyuşan irade beyanıyla: öneri ve kabul (ürünü banda koymak, tahsilat)"], "es": ["en voz baja: «El pago no ha funcionado.»; ofrecer otra tarjeta o efectivo; no avergonzar a nadie", "efectivo, tarjeta de débito, crédito, móvil, vale", "con dos voluntades coincidentes: oferta y aceptación (poner en la cinta, cobrar)"], "pt": ["em voz baixa: «O pagamento não passou.»; propor outro cartão ou dinheiro; não envergonhar ninguém", "dinheiro, cartão de débito, crédito, telemóvel, vale", "com duas vontades concordantes: proposta e aceitação (pôr no tapete, cobrar)"], "uk": ["тихо й делікатно: «Оплата не пройшла»; запропонувати іншу картку чи готівку; нікого не соромити", "готівка, дебетова картка, кредитна картка, телефон, подарунковий сертифікат", "двома узгодженими волевиявленнями: пропозиція і прийняття (товар на стрічку, розрахунок)"], "ru": ["тихо и деликатно: «Оплата не прошла»; предложить другую карту или наличные; никого не позорить", "наличные, дебетовая карта, кредитная карта, телефон, подарочный сертификат", "двумя совпадающими волеизъявлениями: предложение и принятие (товар на ленту, расчёт)"]}, "de": ["Die Kartenzahlung wird abgelehnt. Hinter der Kundin steht eine lange Schlange.", "Was sagen Sie der Kundin?", "Welche Zahlungsarten gibt es an der Kasse?", "Wann entsteht an der Kasse ein Kaufvertrag?"], "s": ["leise und diskret: „Die Zahlung hat nicht geklappt.“; andere Karte oder Bargeld anbieten; niemanden bloßstellen", "bar, Girocard, Kreditkarte, Handy, Gutschein", "durch zwei übereinstimmende Willenserklärungen: Antrag und Annahme (Ware aufs Band legen, Kassieren)"]}, {"title": "Im Regal stand es billiger", "t": {"vi": ["Trên kệ ghi 1,99 €, máy tính tiền hiện 2,49 €. Khách nói: “Tôi muốn giá ghi trên kệ!”", "Bạn phản ứng thế nào?", "Cửa hàng có bắt buộc bán theo giá trên kệ không?", "Hóa đơn tính tiền phải có những gì?"], "ar": ["السعر على الرف 1.99 يورو لكن الصندوق يُظهر 2.49 يورو. تقول الزبونة: «أريد سعر الرف!»", "كيف تتصرف؟", "هل المتجر ملزم بالبيع بسعر الرف؟", "ماذا يجب أن يتضمن إيصال الصندوق؟"], "tr": ["Rafta 1,99 € yazıyor, kasa 2,49 € gösteriyor. Müşteri, “Raftaki fiyatı istiyorum!” diyor.", "Nasıl davranırsınız?", "Mağaza raf fiyatından satmak zorunda mı?", "Kasa fişinde neler bulunmalıdır?"], "es": ["En la estantería pone 1,99 € y la caja marca 2,49 €. La clienta dice: «¡Quiero el precio de la estantería!»", "¿Cómo reacciona?", "¿Está obligada la tienda a vender al precio de la estantería?", "¿Qué debe figurar en un tique de caja?"], "pt": ["Na prateleira está 1,99 €, a caixa marca 2,49 €. A cliente diz: «Quero o preço da prateleira!»", "Como reage?", "A loja é obrigada a vender ao preço da prateleira?", "O que tem de constar num talão de caixa?"], "uk": ["На полиці вказано 1,99 €, а каса показує 2,49 €. Покупчиня каже: «Хочу за ціною з полиці!»", "Як ви відреагуєте?", "Чи зобов’язаний магазин продати за ціною з полиці?", "Що має бути в касовому чеку?"], "ru": ["На полке указано 1,99 €, а касса показывает 2,49 €. Покупательница говорит: «Хочу по цене с полки!»", "Как вы отреагируете?", "Обязан ли магазин продать по цене с полки?", "Что должно быть в кассовом чеке?"]}, "ts": {"vi": ["xin lỗi, kiểm tra giá, sửa bảng giá; châm chước tùy doanh nghiệp", "không, bảng giá chỉ là lời mời mua; hợp đồng hình thành tại quầy; thường vẫn tính giá trên kệ vì thiện chí", "tên và địa chỉ người bán, ngày giờ, mặt hàng và số lượng, giá, tổng, thuế GTGT, thông tin TSE"], "ar": ["اعتذر، تحقق من السعر، صحّح اللافتة؛ المجاملة حسب سياسة الشركة", "لا، بطاقة السعر دعوة للشراء فقط؛ العقد ينعقد عند الصندوق؛ وكثيرًا ما يُمنح سعر الرف مجاملةً", "اسم التاجر وعنوانه، التاريخ والوقت، السلعة والكمية، السعر، المجموع، ضريبة القيمة المضافة، بيانات TSE"], "tr": ["özür dileyin, fiyatı kontrol ettirin, etiketi düzeltin; kolaylık işletmeye bağlı", "hayır, etiket yalnızca alıma davettir; sözleşme kasada kurulur; çoğu zaman iyi niyetle raf fiyatı verilir", "satıcı ve adresi, tarih ve saat, ürün ve miktar, fiyat, toplam, KDV, TSE bilgileri"], "es": ["disculparse, comprobar el precio, corregir el cartel; cortesía según la empresa", "no, el cartel solo invita a comprar; el contrato nace en la caja; a menudo se da el precio de la estantería por cortesía", "comerciante y dirección, fecha y hora, artículo y cantidad, precio, suma, IVA, datos TSE"], "pt": ["pedir desculpa, verificar o preço, corrigir a etiqueta; cortesia conforme a empresa", "não, a etiqueta é só um convite à compra; o contrato nasce na caixa; muitas vezes dá-se o preço da prateleira por cortesia", "comerciante e morada, data e hora, artigo e quantidade, preço, total, IVA, dados TSE"], "uk": ["перепросити, перевірити ціну, виправити цінник; поступка залежить від підприємства", "ні, цінник лише запрошення купити; договір виникає на касі; часто з доброї волі дають ціну з полиці", "продавець з адресою, дата й час, товар і кількість, ціна, сума, ПДВ, дані TSE"], "ru": ["извиниться, проверить цену, исправить ценник; уступка зависит от предприятия", "нет, ценник лишь приглашение купить; договор возникает на кассе; часто из доброй воли дают цену с полки", "продавец с адресом, дата и время, товар и количество, цена, сумма, НДС, данные TSE"]}, "de": ["Am Regal steht 1,99 €, die Kasse zeigt 2,49 €. Die Kundin sagt: „Ich will den Preis vom Regal!“", "Wie reagieren Sie?", "Muss das Geschäft zum Regalpreis verkaufen?", "Was gehört auf einen Kassenbon?"], "s": ["entschuldigen, Preis prüfen (lassen), Schild korrigieren; Kulanz je nach Betrieb", "nein, das Preisschild ist nur eine Aufforderung zum Kauf; der Vertrag entsteht erst an der Kasse; oft gibt man aus Kulanz den Regalpreis", "Händler mit Anschrift, Datum und Uhrzeit, Artikel und Menge, Preis, Summe, Mehrwertsteuer, TSE-Angaben"]}, {"title": "Rabatt für Stammkunden", "t": {"vi": ["Khách mua hàng 80 € và nói: “Khách quen như tôi được giảm 10 % chứ!” Nhưng chương trình chỉ dành cho người có thẻ khách hàng.", "Bạn nói gì?", "Nếu giảm 10 % thì khách trả bao nhiêu?", "Giảm giá (Rabatt) và chiết khấu thanh toán (Skonto) khác nhau thế nào?"], "ar": ["يشتري زبون بضاعة بقيمة 80 يورو ويقول: «أنا زبون دائم، لي خصم 10 %!» لكن العرض لحاملي بطاقة الزبائن فقط.", "ماذا تقول؟", "كم سيدفع الزبون مع خصم 10 %؟", "ما الفرق بين الخصم (Rabatt) وخصم الدفع السريع (Skonto)؟"], "tr": ["Bir müşteri 80 €’luk alışveriş yapıyor: “Sürekli müşteriyim, %10 indirim alırım!” Oysa kampanya yalnızca müşteri kartı olanlara.", "Ne dersiniz?", "%10 indirimle müşteri ne kadar öderdi?", "İndirim (Rabatt) ile peşin ödeme iskontosu (Skonto) arasındaki fark nedir?"], "es": ["Un cliente compra por 80 € y dice: «¡Como cliente habitual tengo un 10 % de descuento!» Pero la oferta es solo para tarjetas de cliente.", "¿Qué le dice?", "¿Cuánto pagaría con un 10 % de descuento?", "¿Qué diferencia hay entre rebaja (Rabatt) y descuento por pronto pago (Skonto)?"], "pt": ["Um cliente compra 80 € e diz: «Como cliente habitual tenho 10 % de desconto!» Mas a campanha é só para quem tem cartão de cliente.", "O que diz?", "Quanto pagaria com 10 % de desconto?", "Qual é a diferença entre desconto (Rabatt) e desconto de pronto pagamento (Skonto)?"], "uk": ["Покупець купує товар на 80 € і каже: «Я постійний клієнт, мені знижка 10 %!» Але акція лише для власників картки клієнта.", "Що ви скажете?", "Скільки заплатив би покупець зі знижкою 10 %?", "Чим знижка (Rabatt) відрізняється від сконто (Skonto)?"], "ru": ["Покупатель берёт товар на 80 € и говорит: «Я постоянный клиент, мне скидка 10 %!» Но акция только для владельцев карты клиента.", "Что вы скажете?", "Сколько заплатил бы покупатель со скидкой 10 %?", "Чем скидка (Rabatt) отличается от сконто (Skonto)?"]}, "ts": {"vi": ["giải thích thân thiện, mời làm thẻ khách hàng, không tự ý giảm giá", "80 € − 8 € = 72 €", "Rabatt: giảm giá, ví dụ mua nhiều hoặc khách quen; Skonto: giảm vì trả tiền sớm"], "ar": ["اشرح بلطف، اعرض بطاقة الزبائن، لا تمنح خصمًا دون إذن", "80 يورو − 8 يورو = 72 يورو", "Rabatt: تخفيض مثلًا للكمية أو الولاء؛ Skonto: تخفيض للدفع السريع"], "tr": ["nazikçe açıklayın, müşteri kartı önerin, izinsiz indirim yapmayın", "80 € − 8 € = 72 €", "Rabatt: indirim, örn. miktar veya sadakat; Skonto: hızlı ödeme indirimi"], "es": ["explicar con amabilidad, ofrecer la tarjeta, no dar descuento sin permiso", "80 € − 8 € = 72 €", "Rabatt: rebaja, p. ej. por cantidad o fidelidad; Skonto: descuento por pago rápido"], "pt": ["explicar com simpatia, propor o cartão, não dar desconto sem autorização", "80 € − 8 € = 72 €", "Rabatt: desconto, p. ex. por quantidade ou fidelidade; Skonto: desconto por pagamento rápido"], "uk": ["привітно пояснити, запропонувати картку клієнта, не давати знижку без дозволу", "80 € − 8 € = 72 €", "Rabatt: знижка, напр. за кількість чи вірність; Skonto: знижка за швидку оплату"], "ru": ["приветливо объяснить, предложить карту клиента, не давать скидку без разрешения", "80 € − 8 € = 72 €", "Rabatt: скидка, напр. за количество или постоянство; Skonto: скидка за быструю оплату"]}, "de": ["Ein Kunde kauft Ware für 80 €. Er sagt: „Als Stammkunde bekomme ich doch 10 % Rabatt!“ Die Aktion ist aber nur für Kundenkarten.", "Was sagen Sie?", "Wie viel würde der Kunde mit 10 % Rabatt bezahlen?", "Was ist der Unterschied zwischen Rabatt und Skonto?"], "s": ["freundlich erklären, Kundenkarte anbieten, keinen Rabatt ohne Erlaubnis geben", "80 € − 8 € = 72 €", "Rabatt: Preisnachlass, z. B. Menge oder Treue; Skonto: Nachlass für schnelle Zahlung"]}];
+const KEY="fg_fall_lf3_v1";
+let set={n:3,p:[]},G=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+function renderNum(){$("num").innerHTML=[2,3,4].map(n=>`<button data-n="${n}" class="${n==set.n?'on':''}">${n} Personen</button>`).join("");setupPeople($("names"),set)}
+$("num").onclick=e=>{const b=e.target.closest("button");if(b){set.n=+b.dataset.n;renderNum()}};
+$("plang").innerHTML+=LANGS.map(l=>`<option value="${l}">+ ${LN[l]}</option>`).join("");
+$("go").onclick=()=>{G={players:people(set),cur:0,turn:0,used:[],open:null,r:[]};save();play()};
+function play(){show("game");draw();if(G.open!==null)openCase()}
+const points=p=>p.log.reduce((a,x)=>a+x.r,0);
+function draw(){
+ $("players").innerHTML=G.players.map((p,i)=>`<div class="pl ${i==G.cur?'cur':''}" style="--c:${COL[i]}"><b>${esc(p.name)}</b>${points(p)} Punkte</div>`).join("");
+ $("say").innerHTML=`<b style="color:${COL[G.cur]}">${esc(G.players[G.cur].name)}</b> ist dran: Wähle eine Fallkarte.`;
+ $("fields").innerHTML=CASES.map((c,i)=>`<button class="field ${G.used.includes(i)?'done':''}" data-i="${i}">🗂️ Fall ${i+1}<br><small>${G.used.includes(i)?"✓ "+esc(c.title):"verdeckt"}</small></button>`).join("");
+}
+$("fields").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.open=+b.dataset.i;G.r=[];save();openCase()};
+function openCase(){
+ const c=CASES[G.open],p=G.players[G.cur],l=p.lg;
+ $("mo").style.setProperty("--c",COL[G.cur]);
+ $("mHead").textContent=`Fall ${G.open+1}: ${c.title} · Es antwortet: ${p.name}`;
+ $("mSit").innerHTML=esc(c.de[0])+(l?tx(c.t[l][0],l):"");
+ $("mStart").innerHTML=starters(p);$("mRoles").innerHTML=roles(G.players,G.cur,G.turn);prep($("mPrep"),p);
+ const ex=G.players.find((x,i)=>i!==G.cur&&x.lg);
+ $("mQs").innerHTML=c.de.slice(1).map((q,k)=>`<div class="qb"><p class="q">${k+1}. ${esc(q)}${l?tx(c.t[l][k+1],l):""}</p><button class="show" data-k="${k}">👁 Lösung für den Prüfungsausschuss</button><div class="sol hidden"></div><div class="rate ${G.r[k]===undefined?'neu':''}" data-k="${k}">${[[2,"✓ richtig"],[1,"~ halb"],[0,"✗ falsch"]].map(([v,t])=>`<button class="r${v} ${G.r[k]===v?'sel':''}" data-r="${v}">${t}</button>`).join("")}</div></div>`).join("");
+ document.querySelectorAll("#mQs .show").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,box=b.nextElementSibling;box.classList.remove("hidden");b.classList.add("hidden");
+  solution(box,[c.s[k]],Object.fromEntries(LANGS.map(x=>[x,[c.ts[x][k]]])),ex?ex.lg:"")});
+ ready();$("ov").classList.remove("hidden");$("ov").scrollTop=0;
+}
+const ready=()=>{const ok=[0,1,2].every(k=>G.r[k]!==undefined);$("done").disabled=!ok;$("done").textContent=ok?"Fertig ✓":"Fertig ✓ (erst alle Fragen bewerten)"};
+$("mQs").addEventListener("click",e=>{const b=e.target.closest(".rate button");if(!b)return;const box=b.parentNode;G.r[+box.dataset.k]=+b.dataset.r;box.classList.remove("neu");[...box.children].forEach(x=>x.classList.toggle("sel",x===b));ready();save()});
+function close(){clearInterval(prepT);G.open=null;$("ov").classList.add("hidden");save();draw()}
+$("cancel").onclick=close;
+$("done").onclick=()=>{
+ [0,1,2].forEach(k=>G.players[G.cur].log.push({c:G.open,k,r:G.r[k]}));
+ if(!G.used.includes(G.open))G.used.push(G.open);
+ if(G.used.length===CASES.length)G.used=[];
+ G.cur=(G.cur+1)%G.players.length;G.turn++;close();
+};
+$("end").onclick=()=>{
+ const all=new Map();
+ $("res").innerHTML=G.players.map((p,i)=>{const max=p.log.length*2;
+  const weak=p.log.filter(x=>x.r<2);
+  p.log.forEach(x=>{const c=CASES[x.c];all.set(x.c+"-"+x.k,{q:c.title+": "+c.de[x.k+1],t:Object.fromEntries(LANGS.map(l=>[l,c.t[l][x.k+1]]))})});
+  return `<div class="box" style="border-left:10px solid ${COL[i]}"><h2>${esc(p.name)}: ${points(p)} von ${max} Punkten</h2>${weak.length?`<b>Das übst du noch:</b><ol>${weak.map(x=>{const c=CASES[x.c];return `<li><b>${esc(c.title)}:</b> ${esc(c.de[x.k+1])}<br><span class="hint">${esc(c.s[x.k])}</span>${p.lg?tx(c.ts[p.lg][x.k],p.lg):""}</li>`}).join("")}</ol>`:max?"<p>Alles gewusst. Stark!</p>":"<p>Noch kein Fall.</p>"}</div>`}).join("");
+ hardRound($("hard"),[...all.values()],G.players);
+ document.body.classList.add("res");show("result");
+};
+$("back").onclick=()=>{document.body.classList.remove("res");show("game");draw()};
+$("pr").onclick=()=>window.print();
+$("neu").onclick=()=>{if(!confirm("Diese Runde löschen und neu beginnen?"))return;try{localStorage.removeItem(KEY)}catch(e){}G=null;document.body.classList.remove("res");$("resume").classList.add("hidden");show("start")};
+$("paper").onclick=()=>{
+ const l=$("plang").value,two=(d,t)=>esc(d)+(l?tx(t,l):"");
+ $("print").innerHTML=`<h2>LF 3 · Fallkarten (ausschneiden)</h2><div class="cards">${CASES.map((c,i)=>`<div class="card"><b>Fall ${i+1}: ${esc(c.title)}</b><p>${two(c.de[0],l&&c.t[l][0])}</p><ol>${[1,2,3].map(k=>`<li>${two(c.de[k],l&&c.t[l][k])}</li>`).join("")}</ol></div><div class="card"><b>Lösung Fall ${i+1} – nur für den Prüfungsausschuss</b><ol>${c.s.map((s,k)=>`<li>${two(s,l&&c.ts[l][k])}<br>☐ richtig ☐ halb ☐ falsch</li>`).join("")}</ol></div>`).join("")}</div>
+ <h2>Rollenkarten</h2><div class="cards">${["r1","r2","r3"].map(k=>`<div class="card">${both(k,l)}</div>`).join("")}<div class="card"><b>Satzanfänge</b><ul>${["s1","s2","s3","s4","s5"].map(k=>`<li>${both(k,l)}</li>`).join("")}</ul></div></div>
+ <h2>Vor der Antwort</h2><p>${both("prep",l)}: ______________________________________________</p><h2>Abschlussrunde</h2><p>Unsere schwerste Frage: ______________________________________________</p>`;
+ document.body.classList.remove("res");document.body.classList.add("paper");window.print();
+};
+window.onafterprint=()=>document.body.classList.remove("paper");
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.players){$("resume").classList.remove("hidden");$("bResume").onclick=()=>{G=s;play()}}}catch(e){}
+renderNum();
+</script>
+</body>
+</html>
