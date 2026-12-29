@@ -204,6 +204,8 @@ function folgen(){
  setTimeout(da,1500);setInterval(da,4000);
 }
 /* Punktekonto: nur auf den Handys, ein Punkt je richtig beantworteter Frage zählt in die Wertung */
+/* Allein angesehen (Link aus der Übersicht): Die Schüler buchen selbst, ohne Schalter der Lehrkraft. */
+if(SOLO&&!gast)window.PKK_ALLEIN=true;
 if((gast||SOLO)&&window.PKK&&SZ.some(s=>s.frage&&s.frage.ok!=null))PKK.runden({anzahl:SZ.length,stand:()=>({rid:gast||"solo",cur:i,rev:ph===2}),
  antwort:k=>meine[k],wert:(k,v)=>{const f=SZ[k].frage;return !f||f.ok==null?null:(v===f.ok?1:0);}});
 if(gast||SOLO)handy();else tafel();
