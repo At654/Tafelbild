@@ -46,3 +46,42 @@ begin
 end $$;
 revoke all on function pk_stand_sync(text, date, jsonb) from public;
 grant execute on function pk_stand_sync(text, date, jsonb) to anon, authenticated;
+
+-- Smiley-Frage am Ende der Stunde („Wie gut hast du das heute verstanden?“, 4 = sehr gut … 1 = gar nicht)
+create table if not exists pk_stimmung (
+  schueler_id uuid not null references pk_schueler(id) on delete cascade,
+  datum date not null,
+  wert int not null check (wert between 1 and 4),
+  primary key (schueler_id, datum)
+);
+alter table pk_stimmung enable row level security;
+revoke all on pk_stimmung from anon;
+grant select, delete on pk_stimmung to authenticated;
+drop policy if exists "lehrkraft pk_stimmung" on pk_stimmung;
+create policy "lehrkraft pk_stimmung" on pk_stimmung for all to authenticated using (true) with check (true);
+
+create or replace function pk_stimmung_senden(p_code text, p_datum date, p_wert int) returns text
+language plpgsql security definer set search_path = public as $$
+declare sid uuid;
+begin
+  select id into sid from pk_schueler where code = upper(trim(p_code));
+  if sid is null then return 'code'; end if;
+  if p_wert is null or p_wert not between 1 and 4 or p_datum is null or p_datum not between current_date - 60 and current_date + 30 then return 'nein'; end if;
+  insert into pk_stimmung(schueler_id, datum, wert) values (sid, p_datum, p_wert)
+  on conflict (schueler_id, datum) do update set wert = excluded.wert;
+  return 'ok';
+end $$;
+revoke all on function pk_stimmung_senden(text, date, int) from public;
+grant execute on function pk_stimmung_senden(text, date, int) to anon, authenticated;
+
+-- Klassenbalken am Smartboard: nur Summen, keine Namen; Zahlen erst ab 3 Personen.
+create or replace function pk_stand_klasse(p_klasse text, p_datum date) returns json
+language sql security definer set search_path = public as $$
+  select case when count(distinct t.schueler_id) >= 3
+    then json_build_object('personen', count(distinct t.schueler_id), 'erledigt', count(*) filter (where t.erledigt), 'gesamt', count(*))
+    else json_build_object('personen', count(distinct t.schueler_id)) end
+  from pk_stand t join pk_schueler s on s.id = t.schueler_id
+  where s.klasse = p_klasse and t.datum = p_datum;
+$$;
+revoke all on function pk_stand_klasse(text, date) from public;
+grant execute on function pk_stand_klasse(text, date) to anon, authenticated;

@@ -1,7 +1,7 @@
 /* „Mein Stand“: letzte Seite im Tagesplan. Am Smartboard ein großer QR-Code, am Handy die eigene Übersicht
    (erledigt / fehlt noch, auch aus früheren Stunden) mit Motivationsspruch. Speichern über den Punktekonto-Code
    (Punktekonto/update_9.sql). Nutzt die Helfer aus tagesplan.html (PLAN, LANG, el, T, groupWs …). */
-const ST_URL='https://ujbeugydrnmgawdubmts.supabase.co/rest/v1/rpc/pk_stand_sync';
+const ST_URL='https://ujbeugydrnmgawdubmts.supabase.co/rest/v1/rpc/';
 const ST_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 /* 0 Titel · 1 Anleitung am Smartboard · 2 Auf diesem Gerät ansehen · 3 Dein Code · 4 Speichern · 5 Gib deinen Code ein · 6 Gespeichert für
    7 Nicht du? Abmelden · 8 Als Nächstes · 9 Heute · 10 Noch offen aus früheren Stunden · 11 Tippe auf ✓, wenn du fertig bist
@@ -69,11 +69,78 @@ function stListen(){
   frueher.push({k:x.k,t:x.t,u:x.u,datum:x.datum,dk:'s|'+x.k,auto,d:auto||lokal});});
  return {heute,frueher};
 }
+async function stRpc(fn,daten){
+ const r=await fetch(ST_URL+fn,{method:'POST',headers:{'apikey':ST_KEY,'Content-Type':'application/json'},body:JSON.stringify(daten)});
+ if(!r.ok)throw 0;return r.json();
+}
+/* ---------- Ergänzungen: Profi-Aufgabe, Smiley-Frage, Klassenbalken ---------- */
+/* 0 Profi-Aufgabe · 1 freiwillig · 2 Wie gut hast du das heute verstanden? · 3 sehr gut · 4 gut · 5 noch unsicher · 6 gar nicht · 7 Danke!
+   8 Wir haben zusammen {p} % geschafft! · 9 Der Klassenbalken erscheint, sobald 3 gespeichert haben. */
+const STY={
+ de:['Profi-Aufgabe','Alles geschafft? Dann kannst du noch mehr – freiwillig.','Wie gut hast du das heute verstanden?','sehr gut','gut','noch unsicher','gar nicht','Danke!','Wir haben zusammen {p} % geschafft!','Der Klassenbalken erscheint, sobald 3 gespeichert haben.'],
+ vi:['Bài nâng cao','Xong hết rồi? Bạn có thể làm thêm – tự nguyện.','Hôm nay bạn hiểu bài đến đâu?','rất tốt','tốt','chưa chắc','không hiểu','Cảm ơn!','Cả lớp đã cùng hoàn thành {p} %!','Thanh tiến độ của lớp hiện ra khi có 3 bạn đã lưu.'],
+ ar:['مهمة للمتقدمين','أنجزت كل شيء؟ يمكنك المزيد – اختياري.','إلى أي حد فهمت درس اليوم؟','جيد جدًا','جيد','لست متأكدًا','لم أفهم','شكرًا!','أنجزنا معًا {p} %!','يظهر شريط الصف عندما يحفظ 3 طلاب.'],
+ uk:['Завдання для профі','Все зроблено? Можеш ще більше – за бажанням.','Наскільки добре ти сьогодні все зрозумів?','дуже добре','добре','ще не впевнений','зовсім ні','Дякую!','Разом ми виконали {p} %!','Смужка класу з’явиться, коли збережуть 3 учні.'],
+ pt:['Tarefa extra','Tudo feito? Podes fazer mais – é voluntário.','Quão bem percebeste a aula de hoje?','muito bem','bem','ainda inseguro','nada','Obrigado!','Juntos fizemos {p} %!','A barra da turma aparece quando 3 tiverem guardado.'],
+ es:['Tarea extra','¿Todo hecho? Puedes hacer más: es voluntario.','¿Qué tal has entendido la clase de hoy?','muy bien','bien','aún con dudas','nada','¡Gracias!','¡Juntos hemos hecho el {p} %!','La barra de la clase aparece cuando 3 hayan guardado.'],
+ ru:['Задание для профи','Всё сделано? Можешь ещё – по желанию.','Насколько хорошо ты сегодня всё понял?','очень хорошо','хорошо','пока не уверен','совсем нет','Спасибо!','Вместе мы выполнили {p} %!','Шкала класса появится, когда сохранят 3 ученика.'],
+ tr:['Ekstra görev','Hepsi tamam mı? Daha fazlasını yapabilirsin – isteğe bağlı.','Bugünkü dersi ne kadar anladın?','çok iyi','iyi','emin değilim','hiç','Teşekkürler!','Birlikte %{p} tamamladık!','Sınıf çubuğu 3 kişi kaydedince görünür.']
+};
+function stText2(parent,tag,cls,i){
+ const e=el(tag,cls,STY.de[i]);
+ if(LANG!=='de'&&STY[LANG])e.appendChild(stLangCls(el('small','stu',STY[LANG][i])));
+ parent.appendChild(e);return e;
+}
+function stProfi(){ /* bis zu zwei Spiele oder Selbsttests zu den Modulen des Plans, die nicht schon im Plan stehen */
+ const U=window.UEB;if(!U)return [];
+ const imPlan=new Set([...(PLAN.i||[]),...(PLAN.o||[]),...(PLAN.ri||[])].map(it=>{const x=stAbs(it&&it[1]);return x?x.pathname:'';}));
+ const out=[];
+ for(const art of ['lernspiel','selbsttest'])for(const key of [...(PLAN.m||[]),...(PLAN.rm||[])]){
+  const [lf,id]=key.split('.');
+  U.groups.forEach(g=>(g.sections||[]).forEach(sec=>{if(sec.id!==lf)return;(sec.modules||[]).forEach(mo=>{if(mo.id!==id)return;
+   (mo.mats||[]).forEach(a=>{
+    if(a.c!==art||a.t!=='web'||/blitz|teams|tafel|live|beamer|drucken|🖨|lehr/i.test(a.label+' '+a.u))return;
+    const x=stAbs(a.u);if(!x||imPlan.has(x.pathname)||out.length>=2||stFertig(a.u,stDatum()))return;
+    imPlan.add(x.pathname);out.push({t:a.label.replace(/\s*\([^)]*\)\s*$/,'').replace(/ mehrsprachig/i,''),u:x.href});
+   });});}));
+ }
+ return out;
+}
+function stSmiley(s){
+ if(!stCode()||!ST_SRV)return;
+ const k='tp_smiley:'+stDatum()+':'+stCode(),box=el('div','stsm');stText2(box,'p',null,2);
+ const row=el('div','reihe');
+ [['😀',4,3],['🙂',3,4],['😐',2,5],['🙁',1,6]].forEach(([bild,wert,i])=>{
+  const b=el('button',lsGet(k)===String(wert)?'on':'');b.type='button';b.setAttribute('aria-pressed',lsGet(k)===String(wert));
+  b.appendChild(el('span','sm',bild));stText2(b,'span',null,i);
+  b.onclick=async()=>{try{if(await stRpc('pk_stimmung_senden',{p_code:stCode(),p_datum:stDatum(),p_wert:wert})!=='ok')throw 0;lsSet(k,String(wert));ST_MSG=0;}catch(e){ST_MSG=13;}stZeigen();};
+  row.appendChild(b);
+ });
+ box.appendChild(row);if(lsGet(k))stText2(box,'p','hint',7);s.appendChild(box);
+}
+let ST_KL=null,ST_KLT=0;
+function stBalkenFuellen(box){
+ box.textContent='';const j=ST_KL;if(!j)return; /* noch nicht eingerichtet oder kein Netz: nichts zeigen */
+ if(!j.gesamt){stText2(box,'p','hint',9);return;}
+ const p=Math.round(j.erledigt*100/j.gesamt),satz=el('b',null,STY.de[8].replace('{p}',p));
+ if(LANG!=='de'&&STY[LANG])satz.appendChild(stLangCls(el('small','stu',STY[LANG][8].replace('{p}',p))));
+ const pb=el('div','pb'),i=el('i');i.style.width=p+'%';pb.appendChild(i);box.append(satz,pb);
+}
+async function stKlasseLaden(){
+ if(!PLAN||!PLAN.k||PGS[PAGE]!=='stand'||document.hidden||!$('stkl'))return;
+ try{ST_KL=await stRpc('pk_stand_klasse',{p_klasse:PLAN.k,p_datum:stDatum()});}catch(e){ST_KL=null;}
+ const box=$('stkl');if(box)stBalkenFuellen(box);
+}
+function stKlasse(s){
+ const box=el('div','stkl');box.id='stkl';s.appendChild(box);stBalkenFuellen(box);
+ if(!ST_KLT)ST_KLT=setInterval(stKlasseLaden,15000);
+ setTimeout(stKlasseLaden,0);
+}
+
 async function stSenden(datum,items){
  const code=stCode();if(!code)return;
  try{
-  const r=await fetch(ST_URL,{method:'POST',headers:{'apikey':ST_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,p_datum:datum,p_items:items})});
-  if(!r.ok)throw 0;const j=await r.json();
+  const j=await stRpc('pk_stand_sync',{p_code:code,p_datum:datum,p_items:items});
   if(j.status==='code'){try{localStorage.removeItem('pkCode');}catch(e){}ST_SRV=null;ST_MSG=12;}
   else{ST_SRV=j;ST_MSG=0;}
  }catch(e){ST_MSG=13;}
@@ -120,6 +187,7 @@ function pageStand(){
   let u=location.href;try{const x=new URL(u);x.searchParams.set('seite','stand');u=x.href;}catch(e){}
   const box=el('div','kpqr'),cv=el('canvas'),tx=el('div','tx');cv.width=cv.height=420;cv.setAttribute('role','img');cv.setAttribute('aria-label','QR-Code: '+STX.de[0]);
   if(drawQr(cv,u))box.appendChild(cv);box.appendChild(tx);stText(tx,'b',null,1);s.appendChild(box);
+  stKlasse(s);
   const b=el('button','btn',STX.de[2]);b.type='button';b.onclick=()=>{ST_HIER=true;render();stSync();};s.appendChild(b);
   return s;
  }
@@ -151,6 +219,12 @@ function pageStand(){
   const ol=el('ol','auf stand');l.slice().sort((a,b)=>(a===next?-1:b===next?1:a.d-b.d)).forEach(x=>ol.appendChild(stZeile(x,x===next)));s.appendChild(ol);
  });
  stText(s,'p','hint',11);
+ const profi=n===m?stProfi():[];
+ if(profi.length){
+  const box=el('div','stprofi');stText2(box,'h2','modh',0);stText2(box,'p',null,1);
+  profi.forEach(x=>{const a=el('a','btn','⭐ '+x.t);a.href=x.u;a.target='_blank';a.rel='noopener';box.appendChild(a);});s.appendChild(box);
+ }
+ stSmiley(s);
  return s;
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PLAN&&PGS[PAGE]==='stand'){stZeigen();stSync();}});

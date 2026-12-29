@@ -238,8 +238,8 @@ function zeichneStand(){
   function zurueck(){bindeKlasse();document.getElementById('tz').onclick=function(){ansicht={typ:'liste'};zeichne();};
     var w=document.getElementById('kl');if(w)w.onchange=function(){klasse=this.value;try{localStorage.setItem('pkKlasse',klasse);}catch(e){}ansicht.datum='';zeichneStand();};}
   app.innerHTML=kopf+'<p class="leer">Lade …</p></div>';zurueck();
-  holeAlles('pk_stand','datum.desc,schueler_id.asc,k.asc').then(function(alle){
-    if(ansicht.typ!=='stand')return;
+  Promise.all([holeAlles('pk_stand','datum.desc,schueler_id.asc,k.asc'),holeAlles('pk_stimmung','datum.desc,schueler_id.asc')]).then(function(r){
+    var alle=r[0];if(ansicht.typ!=='stand')return;
     var li=klassenSchueler(),ids={},fertig={};li.forEach(function(s){ids[s.id]=1;});
     var meine=alle.filter(function(x){return ids[x.schueler_id];});
     meine.forEach(function(x){if(x.erledigt)fertig[x.schueler_id+'|'+x.k]=1;});
@@ -254,7 +254,10 @@ function zeichneStand(){
       zeilen+='<tr><td><b>'+esc(s.kuerzel)+'</b></td><td class="num">'+(m.length-f.length)+' / '+m.length+'</td><td>'+(f.length?f.map(function(x){return esc(x.titel);}).join('<br>'):'✅ alles erledigt')+'</td></tr>';
     });
     var top=Object.keys(offen).sort(function(a,b){return offen[b]-offen[a];}).slice(0,3);
+    var sm=[0,0,0,0,0],smn=0;r[1].forEach(function(x){if(ids[x.schueler_id]&&x.datum===tag){sm[x.wert]++;smn++;}});
+    var smiley=smn?'<p><b>Verstanden?</b> 😀 '+sm[4]+' · 🙂 '+sm[3]+' · 😐 '+sm[2]+' · 🙁 '+sm[1]+(sm[1]+sm[2]>=smn/2?' – <b>am besten noch einmal wiederholen</b>':'')+'</p>':'';
     app.innerHTML=kopf+'<div class="leiste"><label>Stunde<select id="td">'+tage.map(function(d){return '<option value="'+esc(d)+'"'+(d===tag?' selected':'')+'>'+esc(d.split('-').reverse().join('.'))+'</option>';}).join('')+'</select></label></div>'+
+      smiley+
       (top.length?'<p><b>Am häufigsten offen:</b> '+top.map(function(t){return esc(t)+' ('+offen[t]+')';}).join(' · ')+'</p>':'')+
       '<div style="overflow-x:auto"><table><thead><tr><th>Kürzel</th><th class="num">erledigt</th><th>fehlt noch</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>'+
       (ohne.length?'<p class="hinweis"><b>Nicht gespeichert:</b> '+ohne.map(esc).join(', ')+'</p>':'')+
