@@ -324,6 +324,18 @@ function onChange(ev){
   persist();renderItems();
  }
 }
+/* Modul oben abgewählt → sein Material fliegt auch aus „4 · Reihenfolge und Bezeichnung“. Was zu einem noch gewählten Modul gehört, bleibt. */
+function ofMod(k){
+ const u=unitOf(k),urls=new Set(linksOfKey(k).map(x=>norm(x.u))),labs=new Set(seitenItems([k]).map(x=>x.l));
+ const stem=u&&u.item.lab?autoPdf(u.part,u.item).replace(/\.pdf$/,'').toLowerCase():''; /* z. B. „lf4_m_3“: auch Dateien aus Ordnern oder der Suche */
+ return x=>{const url=norm(x.u);if(!url)return labs.has(x.l);if(urls.has(url))return true;
+  const b=sBase(url);return !!stem&&b.indexOf(stem)===0&&/^[_.\- ]/.test(b.slice(stem.length));};
+}
+function dropModItems(k){
+ const gone=ofMod(k),keep=ED.mods.map(ofMod),n=ED.items.length;
+ ED.items=ED.items.filter(x=>!gone(x)||keep.some(f=>f(x)));
+ return n-ED.items.length;
+}
 function modsChanged(){if(ED.qAuto||!ED.q.trim()){ED.q=autoQ();$('tpQ').value=ED.q;ED.qAuto=true;}persist();renderChips();renderQsug();}
 function onClick(ev){
  const b=ev.target.closest&&ev.target.closest('[data-tp]');if(!b||b.tagName==='INPUT'&&b.type==='text'||['cand','lab','clab','off','coff','shortTog','rcand','rlab','tpRFilter'].includes(b.dataset.tp))return;
@@ -333,7 +345,7 @@ function onClick(ev){
   case 'rdelMod':ED.rm.splice(i,1);persist();renderRep();break;
   case 'rdel':ED.ri.splice(i,1);persist();renderRep();break;
   case 'rprev':prevMods(ED.klasse,ED.date).forEach(repAddMod);persist();renderRep();break;
-  case 'delMod':ED.mods.splice(i,1);modsChanged();break;
+  case 'delMod':{const k=ED.mods.splice(i,1)[0],n=dropModItems(k);modsChanged();renderItems();renderCands();if(n)toast(n+(n===1?' Auftrag':' Aufträge')+' zum Modul auch unten entfernt');break;}
   case 'sugQ':ED.q=suggestQ(b.dataset.k);ED.qAuto=false;$('tpQ').value=ED.q;persist();break;
   case 'allStu':{cands().filter(x=>!TEACHER.test(x.l+' '+x.u)).forEach(x=>{addItem(x);});persist();renderCands();renderItems();break;}
   case 'noneSrc':{const us=new Set(cands().map(x=>norm(x.u)));ED.items=ED.items.filter(x=>!us.has(norm(x.u)));persist();renderCands();renderItems();break;}

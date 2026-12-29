@@ -30,6 +30,7 @@ h2{font-size:19px;margin:18px 2px 10px}
 .ber{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #e6eaf4}
 li{margin:6px 0}
 .msg{font-weight:700;margin:8px 0}
+.antw{border-left:8px solid #1b7a3a}.antw.f{border-left-color:#b3261e}.antw p{margin:8px 0 0}
 .amp{display:flex;gap:8px;margin-top:8px}.amp button{flex:1;font-size:24px;padding:8px;border:2px solid #d6dcea;border-radius:10px;background:#fff;cursor:pointer}.amp button[aria-pressed=true]{border-color:#13275a;background:#cdd9f7}
 .lk a{display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border:2px solid #13275a;border-radius:10px;color:#13275a;font-weight:700;text-decoration:none}.lk .tr{display:inline;margin-left:6px}
 [hidden]{display:none!important}
@@ -202,6 +203,23 @@ function ergebnis(){
       ul.appendChild(l);
     });c.appendChild(ul);e.appendChild(c);
   });
+  var zb=el('button','btn'),la=el('div');zb.type='button';zb.style.marginBottom='12px';
+  function antworten(){
+    u(zb,S.zeigen?'zu':'zeigen');la.textContent='';if(!S.zeigen)return;
+    D.fragen.forEach(function(q,i){
+      var a=S.a[q.id],ok=richtig(q),c=el('div','karte antw'+(ok?'':' f')),p=el('b');zwei(p,q.q,(ok?'✅ ':'❌ ')+(i+1)+'. ');c.appendChild(p);
+      function zeile(titel,arr){var z=el('p'),t=el('b');zwei(t,D.ui[titel]);z.appendChild(t);var w=el('div');zwei(w,arr);z.appendChild(w);c.appendChild(z);}
+      function zahlen(t){var x=t+(q.e?' '+q.e:'');return [x];}
+      function nur(t){var w=el('p'),b=el('b');zwei(b,D.ui[t[0]]);w.appendChild(b);w.appendChild(el('div',null,t[1]));c.appendChild(w);}
+      if(a==='?')zeile('deine',D.ui.nix);
+      else if(q.o)zeile('deine',q.o[a]);
+      else nur(['deine',zahlen(a)[0]]);
+      if(!ok){if(q.o)zeile('loesung',q.o[0]);else nur(['loesung',zahlen(q.l.toLocaleString('de-DE',{minimumFractionDigits:q.e==='€'?2:0}))[0]]);}
+      la.appendChild(c);
+    });
+  }
+  zb.onclick=function(){S.zeigen=!S.zeigen;merke();antworten();};
+  antworten();e.appendChild(zb);e.appendChild(la);
   var s=el('div','karte');u(s,'mut');e.appendChild(s);
   if(S.gesendet){var a=el('button','btn');a.type='button';u(a,'andere');a.onclick=neuStart;e.appendChild(a);}
 }
