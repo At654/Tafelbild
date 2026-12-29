@@ -87,6 +87,7 @@ module.exports = function AUTO(files, has, keys, mat) {
     const lg = m[4] ? (/Sprachen/.test(m[4]) ? m[4] : 'DE · ' + m[4].split('-').join(' · ')) : '';
     const u = NUETZ + 'KLA-Quiz-Arena/index.html?quiz=' + ('Quizze/' + f).replace(/ /g, '%20');
     n.quiz += add(k, 'Kahoot-Quiz: ' + m[3] + (lg ? ' – ' + lg : '') + ' (Quiz-Arena, Tafel)', u);
+    add(k, 'Kahoot-Quiz allein spielen: ' + m[3] + (lg ? ' – ' + lg : ''), u + '&solo=1');
   });
 
   /* 4. KLA-Lern-Apps (wie LearningApps) */

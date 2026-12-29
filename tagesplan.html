@@ -288,7 +288,7 @@ function transLine(){ /* übersetzter Modultitel unter der Leitfrage */
 }
 /* Tafel-Links (Kahoot-Quiz in der Quiz-Arena, Lern-App starten, Glücksrad) startet die Lehrkraft am Smartboard. Glücksrad ohne QR-Code;
    Lern-App und Quiz-Arena bekommen einen QR-Code zum Beitreten (siehe liveRoom) */
-const TAFEL_ONLY=it=>/\btafel\)/i.test(String(it[0]||''))||/[?&]tafel=1|KLA-Quiz-Arena\/index\.html\?quiz=|Gluecksrad_/i.test(String(it[1]||''));
+const TAFEL_ONLY=it=>!/[?&]solo=1/.test(String(it[1]||''))&&(/\btafel\)/i.test(String(it[0]||''))||/[?&]tafel=1|KLA-Quiz-Arena\/index\.html\?quiz=|Gluecksrad_/i.test(String(it[1]||'')));
 /* Lern-App und Quiz-Arena an der Tafel: fester Raum-Code je Plan und App. Der Link startet die Tafel in diesem Raum (raum=CODE),
    der QR-Code daneben führt die Handys direkt hinein – wer vor dem Start scannt, wartet, bis die Lehrkraft die Tafel startet. */
 function roomCode(it){
@@ -302,7 +302,7 @@ function liveRoom(it,u){ /* → {href, join} oder null */
  const p=x.searchParams,code=roomCode(it),base=x.origin+x.pathname,keep=k=>p.get(k)?'&'+k+'='+encodeURIComponent(p.get(k)):'';
  if(/KLA-Lern-Apps\/(index\.html)?$/i.test(x.pathname)&&p.get('tafel')==='1'&&p.get('a')){
   p.set('raum',code);return {href:x.href,join:base+'?s='+code+'&a='+encodeURIComponent(p.get('a'))+keep('aus')+keep('skip')+keep('broker')+'&w=1'};}
- if(/KLA-Quiz-Arena\/(index\.html)?$/i.test(x.pathname)&&p.get('quiz')){
+ if(/KLA-Quiz-Arena\/(index\.html)?$/i.test(x.pathname)&&p.get('quiz')&&p.get('solo')!=='1'){
   p.set('raum',code);return {href:x.href,join:base+'?s='+code+keep('broker')};}
  return null;
 }

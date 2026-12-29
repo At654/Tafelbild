@@ -1741,11 +1741,21 @@ const params=new URLSearchParams(location.search);
 const LOCAL=params.get("bc")==="1";
 const BROKERS=params.get("broker")?[params.get("broker")]:["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
 const NS="klaquiz1/";
+/* Alleine spielen: ?quiz=Quizze/…json&solo=1 – Tafel (unsichtbar) und Handy laufen in derselben Seite und reden nur im Speicher miteinander.
+   Kein Server, kein QR-Code; das Spiel an der Tafel auf diesem Gerät bleibt unberührt. */
+const SOLO=params.get("solo")==="1"&&!!params.get("quiz")&&!params.get("s");
+const soloBus={links:[],kept:new Map()};
+class SoloLink{
+  constructor(onMsg,onStatus){this.up=true;this.subs=new Set();this.onMsg=onMsg;soloBus.links.push(this);setTimeout(()=>onStatus(true),0);}
+  give(t,s){setTimeout(()=>this.onMsg(t,JSON.parse(s),false),0);}
+  subscribe(t){this.subs.add(t);const s=soloBus.kept.get(t);if(s)this.give(t,s);}
+  publish(t,obj,retain){const s=JSON.stringify(obj);if(retain)soloBus.kept.set(t,s);soloBus.links.forEach(l=>{if(l.subs.has(t))l.give(t,s);});return true;}
+}
 class Net{
   constructor(onMsg,onStatus){
     this.cid="p"+rnd(10);this.seen=new Map();this.onMsg=onMsg;
     const st=()=>onStatus(this.count());
-    this.links=LOCAL?[new LocalLink(this.cid,(t,p,r)=>this.recv(t,p,r),st)]:BROKERS.map(u=>new MqttLink(u,this.cid,(t,p,r)=>this.recv(t,p,r),st));
+    this.links=SOLO?[new SoloLink((t,p,r)=>this.recv(t,p,r),st)]:LOCAL?[new LocalLink(this.cid,(t,p,r)=>this.recv(t,p,r),st)]:BROKERS.map(u=>new MqttLink(u,this.cid,(t,p,r)=>this.recv(t,p,r),st));
   }
   count(){return {up:this.links.filter(l=>l.up).length,all:this.links.length};}
   recv(t,p,r){
@@ -1771,15 +1781,15 @@ const LANGS=[["de","Deutsch"],["ru","Русский"],["uk","Українськ�
 const LK=LANGS.map(x=>x[0]);
 const LANGNAME_DE={de:"Deutsch",ru:"Russisch",uk:"Ukrainisch",pt:"Portugiesisch",es:"Spanisch",ar:"Arabisch",tr:"Türkisch",vi:"Vietnamesisch",ti:"Tigrinya"};
 const UI={
-de:{join:"Spiel beitreten",lang:"Sprache",nick:"Dein Spitzname",rnd:"Zufallsname",pick:"Wähle Tier und Farbe",go:"Los geht's",badname:"Dieser Name geht nicht. Nimm einen anderen.",wait:"Du bist dabei! Gleich geht es los.",ready:"Mach dich bereit!",read:"Lies die Frage.",sent:"Antwort gesendet. Warte auf die anderen.",ok:"Richtig!",bad:"Leider falsch",part:"Teilweise richtig",none:"Keine Antwort",pts:"Punkte",streak:"Serie",place:"Platz",send:"Senden",typeDe:"Schreibe auf Deutsch.",idea:"Deine Idee",word:"Dein Wort",vote:"Wähle bis zu 3 beste Ideen.",tap:"Tippe auf die richtige Stelle im Bild.",order:"Bring die Teile in die richtige Reihenfolge.",match:"Tippe zwei Dinge an, die zusammengehören.",multi:"Mehrere Antworten sind richtig.",thanks:"Danke!",pause:"Pause",over:"Spiel beendet",showDe:"Auf Deutsch zeigen",offline:"Keine Verbindung. Ich versuche es weiter …",team:"Team",next:"Weiter",correctIs:"Richtig ist:",kicked:"Du wurdest aus dem Spiel genommen.",done:"Du bist fertig!",number:"Zahl eingeben",wq:"Warte auf die Lehrkraft …",tf1:"Richtig",tf0:"Falsch"},
-ru:{join:"Войти в игру",lang:"Язык",nick:"Твой ник",rnd:"Случайное имя",pick:"Выбери животное и цвет",go:"Поехали!",badname:"Это имя не подходит. Выбери другое.",wait:"Ты в игре! Скоро начнём.",ready:"Приготовься!",read:"Прочитай вопрос.",sent:"Ответ отправлен. Жди остальных.",ok:"Верно!",bad:"К сожалению, неверно",part:"Частично верно",none:"Нет ответа",pts:"Очки",streak:"Серия",place:"Место",send:"Отправить",typeDe:"Пиши по-немецки.",idea:"Твоя идея",word:"Твоё слово",vote:"Выбери до 3 лучших идей.",tap:"Нажми на нужное место на картинке.",order:"Расставь части в правильном порядке.",match:"Нажми на две вещи, которые подходят друг другу.",multi:"Правильных ответов несколько.",thanks:"Спасибо!",pause:"Пауза",over:"Игра окончена",showDe:"Показать по-немецки",offline:"Нет соединения. Пробую снова …",team:"Команда",next:"Дальше",correctIs:"Правильно:",kicked:"Тебя исключили из игры.",done:"Ты закончил(а)!",number:"Введи число",wq:"Ждём учителя …",tf1:"Верно",tf0:"Неверно"},
-uk:{join:"Приєднатися до гри",lang:"Мова",nick:"Твій нік",rnd:"Випадкове ім'я",pick:"Обери тварину і колір",go:"Поїхали!",badname:"Це ім'я не підходить. Обери інше.",wait:"Ти в грі! Скоро почнемо.",ready:"Приготуйся!",read:"Прочитай запитання.",sent:"Відповідь надіслано. Чекай на інших.",ok:"Правильно!",bad:"На жаль, неправильно",part:"Частково правильно",none:"Немає відповіді",pts:"Бали",streak:"Серія",place:"Місце",send:"Надіслати",typeDe:"Пиши німецькою.",idea:"Твоя ідея",word:"Твоє слово",vote:"Обери до 3 найкращих ідей.",tap:"Натисни на потрібне місце на малюнку.",order:"Розстав частини в правильному порядку.",match:"Натисни на дві речі, які підходять одна одній.",multi:"Правильних відповідей кілька.",thanks:"Дякуємо!",pause:"Пауза",over:"Гру завершено",showDe:"Показати німецькою",offline:"Немає зв'язку. Пробую знову …",team:"Команда",next:"Далі",correctIs:"Правильно:",kicked:"Тебе вилучили з гри.",done:"Ти закінчив(ла)!",number:"Введи число",wq:"Чекаємо на вчителя …",tf1:"Правильно",tf0:"Неправильно"},
-pt:{join:"Entrar no jogo",lang:"Idioma",nick:"Seu apelido",rnd:"Nome aleatório",pick:"Escolha animal e cor",go:"Vamos lá!",badname:"Este nome não pode. Escolha outro.",wait:"Você está no jogo! Já vai começar.",ready:"Prepare-se!",read:"Leia a pergunta.",sent:"Resposta enviada. Aguarde os outros.",ok:"Certo!",bad:"Infelizmente errado",part:"Parcialmente certo",none:"Sem resposta",pts:"Pontos",streak:"Sequência",place:"Lugar",send:"Enviar",typeDe:"Escreva em alemão.",idea:"Sua ideia",word:"Sua palavra",vote:"Escolha até 3 melhores ideias.",tap:"Toque no lugar certo da imagem.",order:"Coloque as partes na ordem certa.",match:"Toque em duas coisas que combinam.",multi:"Várias respostas estão certas.",thanks:"Obrigado!",pause:"Pausa",over:"Jogo terminado",showDe:"Mostrar em alemão",offline:"Sem conexão. Tentando de novo …",team:"Equipe",next:"Continuar",correctIs:"Correto:",kicked:"Você foi removido do jogo.",done:"Você terminou!",number:"Digite um número",wq:"Aguardando o professor …",tf1:"Verdadeiro",tf0:"Falso"},
-es:{join:"Unirse al juego",lang:"Idioma",nick:"Tu apodo",rnd:"Nombre al azar",pick:"Elige animal y color",go:"¡Vamos!",badname:"Ese nombre no vale. Elige otro.",wait:"¡Ya estás dentro! Enseguida empezamos.",ready:"¡Prepárate!",read:"Lee la pregunta.",sent:"Respuesta enviada. Espera a los demás.",ok:"¡Correcto!",bad:"Lástima, incorrecto",part:"Parcialmente correcto",none:"Sin respuesta",pts:"Puntos",streak:"Racha",place:"Puesto",send:"Enviar",typeDe:"Escribe en alemán.",idea:"Tu idea",word:"Tu palabra",vote:"Elige hasta 3 mejores ideas.",tap:"Toca el lugar correcto de la imagen.",order:"Pon las partes en el orden correcto.",match:"Toca dos cosas que van juntas.",multi:"Hay varias respuestas correctas.",thanks:"¡Gracias!",pause:"Pausa",over:"Fin del juego",showDe:"Mostrar en alemán",offline:"Sin conexión. Lo intento de nuevo …",team:"Equipo",next:"Siguiente",correctIs:"Correcto:",kicked:"Te han sacado del juego.",done:"¡Has terminado!",number:"Escribe un número",wq:"Esperando al profesor …",tf1:"Verdadero",tf0:"Falso"},
-ar:{join:"الانضمام إلى اللعبة",lang:"اللغة",nick:"اسمك المستعار",rnd:"اسم عشوائي",pick:"اختر حيواناً ولوناً",go:"هيا نبدأ!",badname:"هذا الاسم غير مسموح. اختر اسماً آخر.",wait:"أنت في اللعبة! سنبدأ بعد قليل.",ready:"استعد!",read:"اقرأ السؤال.",sent:"تم إرسال الإجابة. انتظر الآخرين.",ok:"صحيح!",bad:"للأسف خطأ",part:"صحيح جزئياً",none:"بلا إجابة",pts:"النقاط",streak:"السلسلة",place:"المركز",send:"إرسال",typeDe:"اكتب بالألمانية.",idea:"فكرتك",word:"كلمتك",vote:"اختر حتى 3 من أفضل الأفكار.",tap:"المس المكان الصحيح في الصورة.",order:"رتّب الأجزاء بالترتيب الصحيح.",match:"المس شيئين يتناسبان معاً.",multi:"هناك عدة إجابات صحيحة.",thanks:"شكراً!",pause:"استراحة",over:"انتهت اللعبة",showDe:"عرض بالألمانية",offline:"لا يوجد اتصال. أحاول مجدداً …",team:"الفريق",next:"التالي",correctIs:"الإجابة الصحيحة:",kicked:"تم إخراجك من اللعبة.",done:"لقد انتهيت!",number:"اكتب رقماً",wq:"في انتظار المعلمة …",tf1:"صحيح",tf0:"خطأ"},
-tr:{join:"Oyuna katıl",lang:"Dil",nick:"Takma adın",rnd:"Rastgele isim",pick:"Hayvan ve renk seç",go:"Başla!",badname:"Bu isim olmaz. Başka bir isim seç.",wait:"Oyundasın! Birazdan başlıyoruz.",ready:"Hazır ol!",read:"Soruyu oku.",sent:"Cevap gönderildi. Diğerlerini bekle.",ok:"Doğru!",bad:"Maalesef yanlış",part:"Kısmen doğru",none:"Cevap yok",pts:"Puan",streak:"Seri",place:"Sıra",send:"Gönder",typeDe:"Almanca yaz.",idea:"Fikrin",word:"Kelimen",vote:"En iyi 3 fikre kadar seç.",tap:"Resimde doğru yere dokun.",order:"Parçaları doğru sıraya koy.",match:"Birbirine uyan iki şeye dokun.",multi:"Birden çok doğru cevap var.",thanks:"Teşekkürler!",pause:"Mola",over:"Oyun bitti",showDe:"Almancayı göster",offline:"Bağlantı yok. Tekrar deniyorum …",team:"Takım",next:"Devam",correctIs:"Doğrusu:",kicked:"Oyundan çıkarıldın.",done:"Bitirdin!",number:"Bir sayı yaz",wq:"Öğretmen bekleniyor …",tf1:"Doğru",tf0:"Yanlış"},
-vi:{join:"Vào trò chơi",lang:"Ngôn ngữ",nick:"Biệt danh của bạn",rnd:"Tên ngẫu nhiên",pick:"Chọn con vật và màu",go:"Bắt đầu!",badname:"Tên này không được. Hãy chọn tên khác.",wait:"Bạn đã vào! Sắp bắt đầu rồi.",ready:"Chuẩn bị nào!",read:"Hãy đọc câu hỏi.",sent:"Đã gửi câu trả lời. Chờ các bạn khác.",ok:"Đúng rồi!",bad:"Tiếc quá, sai rồi",part:"Đúng một phần",none:"Không trả lời",pts:"Điểm",streak:"Chuỗi",place:"Hạng",send:"Gửi",typeDe:"Viết bằng tiếng Đức.",idea:"Ý tưởng của bạn",word:"Từ của bạn",vote:"Chọn tối đa 3 ý tưởng hay nhất.",tap:"Chạm vào đúng chỗ trong hình.",order:"Sắp xếp các phần theo đúng thứ tự.",match:"Chạm vào hai thứ đi cùng nhau.",multi:"Có nhiều đáp án đúng.",thanks:"Cảm ơn!",pause:"Tạm dừng",over:"Trò chơi kết thúc",showDe:"Hiện tiếng Đức",offline:"Mất kết nối. Đang thử lại …",team:"Đội",next:"Tiếp",correctIs:"Đáp án đúng:",kicked:"Bạn đã bị loại khỏi trò chơi.",done:"Bạn đã xong!",number:"Nhập một số",wq:"Đang chờ giáo viên …",tf1:"Đúng",tf0:"Sai"},
-ti:{join:"ናብ ጸወታ ተሓወስ",lang:"ቋንቋ",nick:"ስምካ",rnd:"ብዕድል ዝመጸ ስም",pick:"እንስሳን ሕብርን ምረጽ",go:"ንጀምር!",badname:"እዚ ስም ኣይፍቀድን። ካልእ ምረጽ።",wait:"ኣብ ጸወታ ኣለኻ! ሕጂ ንጅምር።",ready:"ተዳለው!",read:"ሕቶ ኣንብብ።",sent:"መልሲ ተሰዲዱ። ንኻልኦት ተጸበዮም።",ok:"ቅኑዕ!",bad:"ይቕሬታ፡ ጌጋ",part:"ብሸነኽ ቅኑዕ",none:"መልሲ የለን",pts:"ነጥቢ",streak:"ተኸታታሊ",place:"ደረጃ",send:"ሰደድ",typeDe:"ብጀርመንኛ ጽሓፍ።",idea:"ሓሳብካ",word:"ቃልካ",vote:"ክሳብ 3 ዝበለጸ ሓሳብ ምረጽ።",tap:"ኣብቲ ቅኑዕ ቦታ ናይቲ ስእሊ ጠውቕ።",order:"ክፍልታት ብቅኑዕ ሰዓብ ኣዳሉ።",match:"ክልተ ዝሰማምዑ ነገራት ጠውቕ።",multi:"ብዙሓት መልስታት ቅኑዓት እዮም።",thanks:"የቐንየለይ!",pause:"ዕረፍቲ",over:"ጸወታ ተወዲኡ",showDe:"ብጀርመንኛ ኣርእይ",offline:"ርክብ የለን። ዳግማይ እፍትን ኣለኹ …",team:"ጉጅለ",next:"ቀጽል",correctIs:"ቅኑዕ:",kicked:"ካብ ጸወታ ወጺእካ።",done:"ወዲእካ!",number:"ቁጽሪ ጽሓፍ",wq:"ንመምህር ተጸበ …",tf1:"ቅኑዕ",tf0:"ጌጋ"}
+de:{again:"Nochmal spielen",join:"Spiel beitreten",lang:"Sprache",nick:"Dein Spitzname",rnd:"Zufallsname",pick:"Wähle Tier und Farbe",go:"Los geht's",badname:"Dieser Name geht nicht. Nimm einen anderen.",wait:"Du bist dabei! Gleich geht es los.",ready:"Mach dich bereit!",read:"Lies die Frage.",sent:"Antwort gesendet. Warte auf die anderen.",ok:"Richtig!",bad:"Leider falsch",part:"Teilweise richtig",none:"Keine Antwort",pts:"Punkte",streak:"Serie",place:"Platz",send:"Senden",typeDe:"Schreibe auf Deutsch.",idea:"Deine Idee",word:"Dein Wort",vote:"Wähle bis zu 3 beste Ideen.",tap:"Tippe auf die richtige Stelle im Bild.",order:"Bring die Teile in die richtige Reihenfolge.",match:"Tippe zwei Dinge an, die zusammengehören.",multi:"Mehrere Antworten sind richtig.",thanks:"Danke!",pause:"Pause",over:"Spiel beendet",showDe:"Auf Deutsch zeigen",offline:"Keine Verbindung. Ich versuche es weiter …",team:"Team",next:"Weiter",correctIs:"Richtig ist:",kicked:"Du wurdest aus dem Spiel genommen.",done:"Du bist fertig!",number:"Zahl eingeben",wq:"Warte auf die Lehrkraft …",tf1:"Richtig",tf0:"Falsch"},
+ru:{again:"Играть ещё раз",join:"Войти в игру",lang:"Язык",nick:"Твой ник",rnd:"Случайное имя",pick:"Выбери животное и цвет",go:"Поехали!",badname:"Это имя не подходит. Выбери другое.",wait:"Ты в игре! Скоро начнём.",ready:"Приготовься!",read:"Прочитай вопрос.",sent:"Ответ отправлен. Жди остальных.",ok:"Верно!",bad:"К сожалению, неверно",part:"Частично верно",none:"Нет ответа",pts:"Очки",streak:"Серия",place:"Место",send:"Отправить",typeDe:"Пиши по-немецки.",idea:"Твоя идея",word:"Твоё слово",vote:"Выбери до 3 лучших идей.",tap:"Нажми на нужное место на картинке.",order:"Расставь части в правильном порядке.",match:"Нажми на две вещи, которые подходят друг другу.",multi:"Правильных ответов несколько.",thanks:"Спасибо!",pause:"Пауза",over:"Игра окончена",showDe:"Показать по-немецки",offline:"Нет соединения. Пробую снова …",team:"Команда",next:"Дальше",correctIs:"Правильно:",kicked:"Тебя исключили из игры.",done:"Ты закончил(а)!",number:"Введи число",wq:"Ждём учителя …",tf1:"Верно",tf0:"Неверно"},
+uk:{again:"Грати ще раз",join:"Приєднатися до гри",lang:"Мова",nick:"Твій нік",rnd:"Випадкове ім'я",pick:"Обери тварину і колір",go:"Поїхали!",badname:"Це ім'я не підходить. Обери інше.",wait:"Ти в грі! Скоро почнемо.",ready:"Приготуйся!",read:"Прочитай запитання.",sent:"Відповідь надіслано. Чекай на інших.",ok:"Правильно!",bad:"На жаль, неправильно",part:"Частково правильно",none:"Немає відповіді",pts:"Бали",streak:"Серія",place:"Місце",send:"Надіслати",typeDe:"Пиши німецькою.",idea:"Твоя ідея",word:"Твоє слово",vote:"Обери до 3 найкращих ідей.",tap:"Натисни на потрібне місце на малюнку.",order:"Розстав частини в правильному порядку.",match:"Натисни на дві речі, які підходять одна одній.",multi:"Правильних відповідей кілька.",thanks:"Дякуємо!",pause:"Пауза",over:"Гру завершено",showDe:"Показати німецькою",offline:"Немає зв'язку. Пробую знову …",team:"Команда",next:"Далі",correctIs:"Правильно:",kicked:"Тебе вилучили з гри.",done:"Ти закінчив(ла)!",number:"Введи число",wq:"Чекаємо на вчителя …",tf1:"Правильно",tf0:"Неправильно"},
+pt:{again:"Jogar de novo",join:"Entrar no jogo",lang:"Idioma",nick:"Seu apelido",rnd:"Nome aleatório",pick:"Escolha animal e cor",go:"Vamos lá!",badname:"Este nome não pode. Escolha outro.",wait:"Você está no jogo! Já vai começar.",ready:"Prepare-se!",read:"Leia a pergunta.",sent:"Resposta enviada. Aguarde os outros.",ok:"Certo!",bad:"Infelizmente errado",part:"Parcialmente certo",none:"Sem resposta",pts:"Pontos",streak:"Sequência",place:"Lugar",send:"Enviar",typeDe:"Escreva em alemão.",idea:"Sua ideia",word:"Sua palavra",vote:"Escolha até 3 melhores ideias.",tap:"Toque no lugar certo da imagem.",order:"Coloque as partes na ordem certa.",match:"Toque em duas coisas que combinam.",multi:"Várias respostas estão certas.",thanks:"Obrigado!",pause:"Pausa",over:"Jogo terminado",showDe:"Mostrar em alemão",offline:"Sem conexão. Tentando de novo …",team:"Equipe",next:"Continuar",correctIs:"Correto:",kicked:"Você foi removido do jogo.",done:"Você terminou!",number:"Digite um número",wq:"Aguardando o professor …",tf1:"Verdadeiro",tf0:"Falso"},
+es:{again:"Jugar otra vez",join:"Unirse al juego",lang:"Idioma",nick:"Tu apodo",rnd:"Nombre al azar",pick:"Elige animal y color",go:"¡Vamos!",badname:"Ese nombre no vale. Elige otro.",wait:"¡Ya estás dentro! Enseguida empezamos.",ready:"¡Prepárate!",read:"Lee la pregunta.",sent:"Respuesta enviada. Espera a los demás.",ok:"¡Correcto!",bad:"Lástima, incorrecto",part:"Parcialmente correcto",none:"Sin respuesta",pts:"Puntos",streak:"Racha",place:"Puesto",send:"Enviar",typeDe:"Escribe en alemán.",idea:"Tu idea",word:"Tu palabra",vote:"Elige hasta 3 mejores ideas.",tap:"Toca el lugar correcto de la imagen.",order:"Pon las partes en el orden correcto.",match:"Toca dos cosas que van juntas.",multi:"Hay varias respuestas correctas.",thanks:"¡Gracias!",pause:"Pausa",over:"Fin del juego",showDe:"Mostrar en alemán",offline:"Sin conexión. Lo intento de nuevo …",team:"Equipo",next:"Siguiente",correctIs:"Correcto:",kicked:"Te han sacado del juego.",done:"¡Has terminado!",number:"Escribe un número",wq:"Esperando al profesor …",tf1:"Verdadero",tf0:"Falso"},
+ar:{again:"العب مرة أخرى",join:"الانضمام إلى اللعبة",lang:"اللغة",nick:"اسمك المستعار",rnd:"اسم عشوائي",pick:"اختر حيواناً ولوناً",go:"هيا نبدأ!",badname:"هذا الاسم غير مسموح. اختر اسماً آخر.",wait:"أنت في اللعبة! سنبدأ بعد قليل.",ready:"استعد!",read:"اقرأ السؤال.",sent:"تم إرسال الإجابة. انتظر الآخرين.",ok:"صحيح!",bad:"للأسف خطأ",part:"صحيح جزئياً",none:"بلا إجابة",pts:"النقاط",streak:"السلسلة",place:"المركز",send:"إرسال",typeDe:"اكتب بالألمانية.",idea:"فكرتك",word:"كلمتك",vote:"اختر حتى 3 من أفضل الأفكار.",tap:"المس المكان الصحيح في الصورة.",order:"رتّب الأجزاء بالترتيب الصحيح.",match:"المس شيئين يتناسبان معاً.",multi:"هناك عدة إجابات صحيحة.",thanks:"شكراً!",pause:"استراحة",over:"انتهت اللعبة",showDe:"عرض بالألمانية",offline:"لا يوجد اتصال. أحاول مجدداً …",team:"الفريق",next:"التالي",correctIs:"الإجابة الصحيحة:",kicked:"تم إخراجك من اللعبة.",done:"لقد انتهيت!",number:"اكتب رقماً",wq:"في انتظار المعلمة …",tf1:"صحيح",tf0:"خطأ"},
+tr:{again:"Tekrar oyna",join:"Oyuna katıl",lang:"Dil",nick:"Takma adın",rnd:"Rastgele isim",pick:"Hayvan ve renk seç",go:"Başla!",badname:"Bu isim olmaz. Başka bir isim seç.",wait:"Oyundasın! Birazdan başlıyoruz.",ready:"Hazır ol!",read:"Soruyu oku.",sent:"Cevap gönderildi. Diğerlerini bekle.",ok:"Doğru!",bad:"Maalesef yanlış",part:"Kısmen doğru",none:"Cevap yok",pts:"Puan",streak:"Seri",place:"Sıra",send:"Gönder",typeDe:"Almanca yaz.",idea:"Fikrin",word:"Kelimen",vote:"En iyi 3 fikre kadar seç.",tap:"Resimde doğru yere dokun.",order:"Parçaları doğru sıraya koy.",match:"Birbirine uyan iki şeye dokun.",multi:"Birden çok doğru cevap var.",thanks:"Teşekkürler!",pause:"Mola",over:"Oyun bitti",showDe:"Almancayı göster",offline:"Bağlantı yok. Tekrar deniyorum …",team:"Takım",next:"Devam",correctIs:"Doğrusu:",kicked:"Oyundan çıkarıldın.",done:"Bitirdin!",number:"Bir sayı yaz",wq:"Öğretmen bekleniyor …",tf1:"Doğru",tf0:"Yanlış"},
+vi:{again:"Chơi lại",join:"Vào trò chơi",lang:"Ngôn ngữ",nick:"Biệt danh của bạn",rnd:"Tên ngẫu nhiên",pick:"Chọn con vật và màu",go:"Bắt đầu!",badname:"Tên này không được. Hãy chọn tên khác.",wait:"Bạn đã vào! Sắp bắt đầu rồi.",ready:"Chuẩn bị nào!",read:"Hãy đọc câu hỏi.",sent:"Đã gửi câu trả lời. Chờ các bạn khác.",ok:"Đúng rồi!",bad:"Tiếc quá, sai rồi",part:"Đúng một phần",none:"Không trả lời",pts:"Điểm",streak:"Chuỗi",place:"Hạng",send:"Gửi",typeDe:"Viết bằng tiếng Đức.",idea:"Ý tưởng của bạn",word:"Từ của bạn",vote:"Chọn tối đa 3 ý tưởng hay nhất.",tap:"Chạm vào đúng chỗ trong hình.",order:"Sắp xếp các phần theo đúng thứ tự.",match:"Chạm vào hai thứ đi cùng nhau.",multi:"Có nhiều đáp án đúng.",thanks:"Cảm ơn!",pause:"Tạm dừng",over:"Trò chơi kết thúc",showDe:"Hiện tiếng Đức",offline:"Mất kết nối. Đang thử lại …",team:"Đội",next:"Tiếp",correctIs:"Đáp án đúng:",kicked:"Bạn đã bị loại khỏi trò chơi.",done:"Bạn đã xong!",number:"Nhập một số",wq:"Đang chờ giáo viên …",tf1:"Đúng",tf0:"Sai"},
+ti:{again:"ደጊምካ ተጻወት",join:"ናብ ጸወታ ተሓወስ",lang:"ቋንቋ",nick:"ስምካ",rnd:"ብዕድል ዝመጸ ስም",pick:"እንስሳን ሕብርን ምረጽ",go:"ንጀምር!",badname:"እዚ ስም ኣይፍቀድን። ካልእ ምረጽ።",wait:"ኣብ ጸወታ ኣለኻ! ሕጂ ንጅምር።",ready:"ተዳለው!",read:"ሕቶ ኣንብብ።",sent:"መልሲ ተሰዲዱ። ንኻልኦት ተጸበዮም።",ok:"ቅኑዕ!",bad:"ይቕሬታ፡ ጌጋ",part:"ብሸነኽ ቅኑዕ",none:"መልሲ የለን",pts:"ነጥቢ",streak:"ተኸታታሊ",place:"ደረጃ",send:"ሰደድ",typeDe:"ብጀርመንኛ ጽሓፍ።",idea:"ሓሳብካ",word:"ቃልካ",vote:"ክሳብ 3 ዝበለጸ ሓሳብ ምረጽ።",tap:"ኣብቲ ቅኑዕ ቦታ ናይቲ ስእሊ ጠውቕ።",order:"ክፍልታት ብቅኑዕ ሰዓብ ኣዳሉ።",match:"ክልተ ዝሰማምዑ ነገራት ጠውቕ።",multi:"ብዙሓት መልስታት ቅኑዓት እዮም።",thanks:"የቐንየለይ!",pause:"ዕረፍቲ",over:"ጸወታ ተወዲኡ",showDe:"ብጀርመንኛ ኣርእይ",offline:"ርክብ የለን። ዳግማይ እፍትን ኣለኹ …",team:"ጉጅለ",next:"ቀጽል",correctIs:"ቅኑዕ:",kicked:"ካብ ጸወታ ወጺእካ።",done:"ወዲእካ!",number:"ቁጽሪ ጽሓፍ",wq:"ንመምህር ተጸበ …",tf1:"ቅኑዕ",tf0:"ጌጋ"}
 };
 {const A={de:"Wähle ein Accessoire",ru:"Выбери аксессуар",uk:"Обери аксесуар",pt:"Escolha um acessório",es:"Elige un accesorio",ar:"اختر إكسسواراً",tr:"Bir aksesuar seç",vi:"Chọn phụ kiện",ti:"ተወሳኺ ኣቕሓ ምረጽ"};for(const l in A)if(UI[l])UI[l].acc=A[l];}
 const tr=(l,k)=>(UI[l]&&UI[l][k])||UI.de[k]||k;
@@ -2091,22 +2101,22 @@ const FX=(function(){
 })();
 
 function tafelApp(){
-  $("tafel").hidden=false;$("logoImg").src=LOGO;
+  if(!SOLO)$("tafel").hidden=false;$("logoImg").src=LOGO;
   const LIB="klaq_lib",KEY="klaq_game",SETK="klaq_set";
   let lib=store(LIB);if(!Array.isArray(lib))lib=[];
-  function saveLib(){try{localStorage.setItem(LIB,JSON.stringify(lib));return true;}catch(e){window.alert("Der Speicher des Browsers ist voll. Bitte exportiere das Quiz als Datei (Knopf „Exportieren“) und lösche alte Quizze.");return false;}}
-  let G=store(KEY),Q=null;
+  function saveLib(){if(SOLO)return true;try{localStorage.setItem(LIB,JSON.stringify(lib));return true;}catch(e){window.alert("Der Speicher des Browsers ist voll. Bitte exportiere das Quiz als Datei (Knopf „Exportieren“) und lösche alte Quizze.");return false;}}
+  let G=SOLO?null:store(KEY),Q=null;
   function bindQuiz(){if(!G||!G.code){G=null;Q=null;return;}const base=lib.find(x=>x.id===G.qid);if(!base){G=null;Q=null;return;}
     Q=G.sel?Object.assign({},base,{qs:G.sel.map(id=>base.qs.find(q=>q.id===id)).filter(Boolean)}):base;}
   bindQuiz();
   let view=G?"game":"home",E={qid:null,qi:0,lang:"de"};
   let conn={up:0,all:2},pubT=null,subbed="",dirty=new Set(),favs=new Set();
   const net=new Net(onMsg,c=>{const was=conn.up;conn=c;if(c.up&&c.up!==was&&G){pubQz();pubState();G&&Object.keys(G.pl).forEach(markP);}renderHead();});
-  const save=()=>{if(G)store(KEY,G);};
+  const save=()=>{if(G&&!SOLO)store(KEY,G);};
   const players=()=>G?Object.keys(G.pl):[];
   const curQ=()=>Q&&G&&G.qi>=0?Q.qs[G.qi]:null;
   function sub(){if(G&&subbed!==G.code){subbed=G.code;net.sub(G.code+"/in");}}
-  const settings=()=>Object.assign({mode:"live",teams:0,rd:5,rank:1,joker:1,rn:0},store(SETK)||{});
+  const settings=()=>SOLO?{mode:"self",teams:0,rd:0,rank:0,joker:1,rn:0}:Object.assign({mode:"live",teams:0,rd:5,rank:1,joker:1,rn:0},store(SETK)||{});
 
   /* ---------- Spiel anlegen ---------- */
   function newGame(base,sel,old,fix){
@@ -2168,6 +2178,7 @@ function tafelApp(){
       if(G.teams>0){const c=Array(G.teams).fill(0);players().forEach(id=>{const t=G.pl[id].t;if(t>=0&&t<G.teams)c[t]++;});G.pl[pid].t=c.indexOf(Math.min(...c));}
       if(G.ph==="self")selfStart(pid);
     }else{G.pl[pid].a=a;G.pl[pid].l=l;}
+    if(SOLO&&G.ph==="lobby")startGame();
     markP(pid);pubQzSoon();save();pubState();render();}
   function removePlayer(pid){if(!G.pl[pid])return;delete G.pl[pid];G.kick.push(pid);net.pub(G.code+"/p/"+pid,{kick:1,seq:++G.seq},true);save();pubState();render();}
 
@@ -2282,6 +2293,7 @@ function tafelApp(){
     const n=q.getModuleCount(),cell=Math.floor(canvas.width/(n+4)),off=Math.floor((canvas.width-cell*n)/2);
     ctx.fillStyle="#000";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))ctx.fillRect(off+c*cell,off+r*cell,cell,cell);}
   function renderHead(){
+    if(SOLO)return;
     const g=!!G&&view==="game";
     $("miniCode").textContent="";$("miniN").textContent=G?players().length+" dabei":"";
     $("conn").innerHTML=`<span class="dot ${conn.up?"on":""}"></span>${conn.up?"verbunden":"keine Verbindung"}`;
@@ -2290,7 +2302,7 @@ function tafelApp(){
     $("tctl").innerHTML=`${view!=="home"?`<button data-act="home">Startseite</button> `:""}${g&&["intro","q"].includes(G.ph)?`<button data-act="pause">${G.pa?"Weiter":"Pause"}</button> `:""}
       <button data-act="music" title="Spannungsmusik an/aus">${mus?"Musik an":"Musik aus"}</button>${mus?` <input type="range" min="0" max="1" step="0.05" value="${Music.vol()}" data-act="vol" style="width:90px;vertical-align:middle">`:""} <button data-act="full">Vollbild</button>`;
     if(G)drawQR($("qrSmall"),joinUrl());if(G&&window.QRBIG)QRBIG(drawQR,joinUrl);}
-  function render(){renderHead();const M=$("tMain");
+  function render(){if(SOLO)return;renderHead();const M=$("tMain");
     if(view==="home")rHome(M);else if(view==="gen")rGen(M);else if(view==="edit")rEdit(M);else if(view==="report")rReport(M);
     else if(!G)rHome(M);else if(G.ph==="lobby")rLobby(M);else if(G.ph==="rank")rRank(M);else if(G.ph==="end")rEnd(M);else if(G.ph==="self")rSelf(M);else rQuestion(M);
     if(G&&G.pa)M.insertAdjacentHTML("beforeend",`<div class="paused"><div>Pause<br><button class="pri" data-act="pause">Weiter</button></div></div>`);}
@@ -2715,11 +2727,11 @@ ${GEN.text.trim()?`<<<\n${GEN.text.trim().slice(0,40000)}\n>>>`:"Siehe angehäng
   /* Direktlink: index.html?quiz=Quizze/Name.json lädt das Quiz und öffnet die Lobby (aus dem Stundenplan verlinkbar) */
   function loadFolderQuiz(url,fix){
     fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Datei nicht gefunden ("+r.status+")");return r.json();}).then(j=>{
-      const qz=sanitizeQuiz(j);if(!qz.id)qz.id="quiz-"+rnd(5);
+      const qz=sanitizeQuiz(j);if(SOLO)qz.qs.forEach(q=>q.time=0);if(!qz.id)qz.id="quiz-"+rnd(5);
       lib=lib.filter(x=>x.id!==qz.id);lib.push(qz);saveLib();
-      try{history.replaceState(null,"",location.pathname);}catch(e){}
+      if(!SOLO)try{history.replaceState(null,"",location.pathname);}catch(e){}
       if(G&&G.qid===qz.id&&(!fix||G.code===fix)){render();return;} /* dasselbe Quiz läuft schon: weiterspielen */
-      newGame(qz,null,null,fix);
+      newGame(qz,null,null,SOLO?roomCode:fix);
     }).catch(err=>window.alert("Das Quiz konnte nicht geladen werden: "+err.message+"\nTipp: Die Datei muss im selben Ordner-Aufbau liegen (Quizze/…json). Beim Öffnen direkt von der Festplatte geht das nicht, bitte über die Webseite öffnen."));}
   window.__klaLoadFolder=loadFolderQuiz;
   const qUrl=params.get("quiz");
@@ -2738,9 +2750,9 @@ function guessLang(){const n=(navigator.language||"de").slice(0,2).toLowerCase()
 function phoneApp(){
   const root=$("phone");root.hidden=false;
   const KEY="klaq_p_"+roomCode+(params.get("t")||"");
-  let P=store(KEY);if(!P||!P.pid){P={pid:"p"+rnd(8),n:"",a:"0.0",l:store("klaq_lang")||guessLang(),joined:0,de:1};}
+  let P=SOLO?null:store(KEY);if(!P||!P.pid){P={pid:"p"+rnd(8),n:SOLO?randName():"",a:"0.0",l:store("klaq_lang")||guessLang(),joined:0,de:1};}
   if(!LK.includes(P.l))P.l="de";
-  const savP=()=>store(KEY,P);savP();
+  const savP=()=>{if(!SOLO)store(KEY,P);};savP();
   let S=null,M=null,QZ=null,IMG={},Sseq=-1,Mseq=-1,recvS=0,recvM=0,pend=[],L={q:null},J={err:0,langOpen:0},imgAsk={},lastKey="",rejoinT=0;
   const net=new Net(onMsg,c=>{if(c.up){net.sub(roomCode+"/st");net.sub(roomCode+"/qz");net.sub(roomCode+"/p/"+P.pid);}draw();});
   net.sub(roomCode+"/st");net.sub(roomCode+"/qz");net.sub(roomCode+"/p/"+P.pid);
@@ -2839,13 +2851,13 @@ function phoneApp(){
       box=`<div class="res ${k}"><h2>${D(fb.ok===1?"ok":fb.ok===2?"part":fb.none?"none":"bad")}</h2>${fb.g?`<div class="bp">+${fb.g}</div>`:""}${fb.st>=2?`<div>${D("streak")}: ${fb.st}</div>`:""}
         ${fb.ok!==1&&c!=null&&solText(q,c)?`<div style="margin-top:10px"><b>${D("correctIs")}</b><div style="font-size:1.15rem">${solText(q,c)}</div></div>`:""}</div>`;}
     const ex=x&&tx(x,"de")?`<div class="merk" dir="ltr" style="border-left:6px solid var(--brand);background:var(--surface);border-radius:10px;padding:10px 12px;margin-top:10px">${TT(x)}</div>`:"";
-    const stat=M?`<div class="stat"><div><b>${M.pts||0}</b>${D("pts")}</div><div><b>${M.rk||"–"}${M.np?` / ${M.np}`:""}</b>${D("place")}</div></div>`:"";
+    const stat=M?`<div class="stat"><div><b>${M.pts||0}</b>${D("pts")}</div>${SOLO?"":`<div><b>${M.rk||"–"}${M.np?` / ${M.np}`:""}</b>${D("place")}</div>`}</div>`:"";
     return qHead(q,i)+box+ex+stat+(self()?`<button class="pri" data-next="1" style="width:100%;margin-top:14px;font-size:1.2rem;padding:.8em">${D("next")}</button>`:"");}
   function vBrainVote(q,i){
     if(answered())return qHead(q,i)+`<div class="res neu"><h2>${D("thanks")}</h2><p>${D("sent")}</p></div>`;
     const sel=L.vs||(L.vs=[]);const mine=new Set((L.mine||[]));
     return `<p class="muted">${D("vote")}</p>`+(S.bi||[]).map(x=>`<button class="vote ${sel.includes(x.i)?"sel":""}" data-vote="${h(x.i)}">${h(x.t)}</button>`).join("")+`<button class="pri" data-submit="1" style="width:100%;margin-top:8px" ${sel.length?"":"disabled"}>${D("send")}</button>`;}
-  function vEnd(){return `<div class="res ok"><h2>${D("over")}</h2>${M&&M.rk?`<div class="bp">${D("place")} ${M.rk}</div>`:""}<div class="stat"><div><b>${M?M.pts||0:0}</b>${D("pts")}</div></div></div>`;}
+  function vEnd(){return `<div class="res ok"><h2>${D("over")}</h2>${!SOLO&&M&&M.rk?`<div class="bp">${D("place")} ${M.rk}</div>`:""}<div class="stat"><div><b>${M?M.pts||0:0}</b>${D("pts")}</div></div></div>${SOLO?`<button class="pri" id="bAgain" style="width:100%;margin-top:14px;font-size:1.2rem;padding:.8em">↺ ${D("again")}</button>`:""}`;}
 
   /* ---------- Zeichnen ---------- */
   function currentView(){
@@ -2904,6 +2916,7 @@ function phoneApp(){
       $("bJoin").onclick=()=>{let n=clean(P.n,16);if(!n||badName(n)){J.err=1;lastKey="";draw();return;}if(S&&S.cfg&&S.cfg.rn&&!n)n=randName();P.n=n;savP();
         send({k:"hi",n:P.n,a:P.a,l:P.l},()=>M&&M.ok);$("bJoin").disabled=true;};
       return;}
+    const ag=$("bAgain");if(ag)ag.onclick=()=>location.reload();
     const q=curQ(),i=curQi();if(!q)return;
     root.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{const k=+b.dataset.opt;
       if(q.multi){L.sel=L.sel||[];L.sel=L.sel.includes(k)?L.sel.filter(x=>x!==k):[...L.sel,k];lastKey="";draw();}else submitAns([k]);});
@@ -2936,11 +2949,11 @@ function phoneApp(){
 /* =========================================================
    Start
    ========================================================= */
-const roomCode=(params.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const roomCode=SOLO?codeGen():(params.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function joinPage(){const r=$("phone");r.hidden=false;const l=guessLang();
   r.innerHTML=`<h2 style="margin-top:30px">${h(tr(l,"join"))}</h2><label>Code</label><input id="jc" maxlength="5" autocomplete="off" style="font-size:2rem;text-transform:uppercase;letter-spacing:.2em;text-align:center"><button class="pri" id="jb" style="width:100%;margin-top:14px;font-size:1.2rem;padding:.8em">${h(tr(l,"go"))}</button>`;
   $("jb").onclick=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)location.search="?s="+c+(window.PKK?PKK.q():"");};}
-if(roomCode)phoneApp();else if(params.get("join"))joinPage();else tafelApp();
+if(SOLO){tafelApp();phoneApp();}else if(roomCode)phoneApp();else if(params.get("join"))joinPage();else tafelApp();
 
 </script>
 <div id="tzLeiste" role="toolbar" aria-label="Größe und Tafel-Modus">

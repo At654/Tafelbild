@@ -42,7 +42,11 @@ fs.readdirSync(AD).filter(f => /^WPF-LFX-M\d+/.test(f)).forEach(f => {
   SRC.push(['WPF-X.M' + a.modul, { links: [{ l: 'Lern-App: ' + t + (s.length ? ' – DE · ' + s.join(' · ') : '') + ' (Tafel)', u: NUETZ + 'KLA-Lern-Apps/index.html?a=Apps/' + f + '&tafel=1' }] }]);
 });
 
-let n = { app: 0, quiz: 0, fit: 0 };
+function solo(a) {
+  const name = a.label.replace(/ – an der Tafel starten \(Schüler per QR\)$/, '').replace(/ \(Quiz-Arena an der Tafel\)$/, '');
+  return { u: a.k === 'app' ? a.u.replace('tafel=1', 'solo=1') : a.u + '&solo=1', label: name + ' – allein spielen', t: 'web', lang: a.lang, mt: a.mt, c: 'lernspiel', k: 'solo' };
+}
+let n = { app: 0, quiz: 0, solo: 0, fit: 0 };
 for (const [key, e] of SRC) {
   const mo = MODS[key]; if (!mo) continue;
   const add = [];
@@ -51,12 +55,14 @@ for (const [key, e] of SRC) {
     if (u.startsWith(NUETZ + 'KLA-Lern-Apps/index.html?') && /[?&]tafel=1/.test(u)) {
       const f = NUETZ + 'KLA-Lern-Apps/' + decodeURIComponent(u.match(/[?&]a=([^&]+)/)[1]);
       add.push({ u, label: l.l.replace(/ \(Tafel\)$/, '').replace(/ – (DE|\d Sprachen)\b.*$/, '') + ' – an der Tafel starten (Schüler per QR)', t: 'web', lang: appLangs(f), mt: mtime(f), c: 'weiteres', k: 'app' });
-    } else if (u.startsWith(NUETZ + 'KLA-Quiz-Arena/index.html?quiz=')) {
+    } else if (u.startsWith(NUETZ + 'KLA-Quiz-Arena/index.html?quiz=') && !/[?&]solo=1/.test(u)) {
       const f = NUETZ + 'KLA-Quiz-Arena/' + decodeURIComponent(u.split('quiz=')[1]);
       add.push({ u, label: l.l.replace(/ \(Quiz-Arena, Tafel\)$/, '').replace(/ – (DE|EN|\d Sprachen)\b.*$/, '') + ' (Quiz-Arena an der Tafel)', t: 'web', lang: quizLangs(f), mt: mtime(f), c: 'weiteres', k: 'quiz' });
     }
   });
   if (!add.length) continue;
+  /* dazu je ein Eintrag zum Alleine-Spielen – auch in der Schüleransicht sichtbar */
+  add.slice().forEach(a => add.push(solo(a)));
   /* alte Einträge dieser Art ersetzen, neue vor die übrigen „weiteres“-Einträge setzen: erst Lern-App, dann Kahoot */
   mo.mats = mo.mats.filter(x => !add.some(a => a.u === x.u));
   add.sort((a, b) => (a.k === 'app' ? 0 : 1) - (b.k === 'app' ? 0 : 1));

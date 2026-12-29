@@ -58,7 +58,7 @@
   var spielName=stamm.slice(FACH?FACH.length+1:0).replace(/(^|_)(Module?_\d+-\d+|bis_Modul_\d+)_-_/,'$1').replace(/^-_/,'').replace(/_/g,' ');
   var params;try{params=new URLSearchParams(location.search);}catch(e){params={get:function(){return null;},has:function(){return false;}};}
   var urlToken=params.get('pk');
-  var handy=['s','r','room','code','join'].some(function(k){return params.has(k);});
+  var handy=['s','r','room','code','join','solo'].some(function(k){return params.has(k);});
 
   function heute(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
   function token(){var s=datei+'|'+heute()+'|tafelbild',h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
