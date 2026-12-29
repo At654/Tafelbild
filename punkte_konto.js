@@ -34,7 +34,7 @@
   /* ---------- lange Spiele ---------- */
   var LANG_SPIELE=['LF9_M_9_Der_Preis-Tresor','LF7_M_14_Nachtschicht_im_Zentrallager','LF1_Modul_1-12_-_Rettet_Kaje_7','LF2_Kaufhaus_Kranich_-_Der_letzte_Samstag','LF2_Kranich-Rallye_Live-Spiel','LF2_QR-Rallye','LF2_Satzbaukasten','LF2_Stopp-Szene',
     'LF2_Stufe_fuer_Stufe_-_Phasen_des_Verkaufsgespraechs','LF3_Blitzkasse_-_Kopfrechnen_an_der_Kasse','LF3_Blitzkasse_Live','LF3_Modul_1-10_-_Festival-Kasse_Deichbeat','LF3_Kassen-Rallye_Bremerhaven',
-    'LF4_Module_1-11_-_Das_Erdbeer-Imperium','LF4_Klingel-Alarm_Live-App','LF4_Nachtschicht_im_Kaufhaus_Hansa','LF5_-_Countdown_Hafenstrasse','LF6_-_Das_Phantom_der_Geeste',
+    'LF4_Module_1-11_-_Das_Erdbeer-Imperium','LF4_Module_1-10_-_Fehlersuch-Film','LF4_Klingel-Alarm_Live-App','LF4_Nachtschicht_im_Kaufhaus_Hansa','LF5_-_Countdown_Hafenstrasse','LF6_-_Das_Phantom_der_Geeste',
     'LF7_Module_1-14_-_Das_Vermaechtnis_der_Weserforts','LF8_Abschlussspiel_-_Der_Inventur-Krimi','LF8_-_Projekt_Eiszeit','LF9_Modul_1-9_-_Sturm_ueber_dem_Hafenstore',
     'LF10_Modul_3-5_-_Kein_Bon_kein_Problem','LF10_Module_1-10_-_Nebel_ueber_Bremerhaven','WPF-Grafiken_Module_1-6_-_Die_Zahlen-Zentrale','LFX_Bonuslevel-Showdown_live',
     'WiSo1_Operatoren_bis_Modul_5_-_Akte_Nordstadt','WiSo1_Module_6-12_-_Ladenschluss','WiSo1_Mythos-Check_Ausbildung','WiSo1_Azubi-Start_Rechte_und_Pflichten',

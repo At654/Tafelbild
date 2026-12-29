@@ -1,4 +1,6 @@
 /* Modulfilm: kurzer vertonter Erklärfilm vor einem Modul.
+   Szenen mit „frage“ halten am Ende an: Alle antworten am Handy, dann wird aufgelöst. Buchung über punkte_konto.js.
+   ?solo=1 – allein ansehen und antworten.
    Tafel: LF…_Film.html  ·  Handy (per QR): …?r=CODE – folgt der Tafel in der eigenen Sprache.
    Daten: film/<name>_daten.js (erzeugt von tools/film/bauen.py), Ton: audio/film/<name>/. */
 (function(){"use strict";
@@ -9,11 +11,23 @@ const UI={
  kopf:{de:"Kopfhörer benutzen",vi:"Dùng tai nghe",ar:"استخدم سماعات الأذن",tr:"Kulaklık kullan",es:"Usa auriculares",pt:"Usa auscultadores",uk:"Використовуй навушники",ru:"Используй наушники"},
  allein:{de:"Allein ansehen",vi:"Xem một mình",ar:"المشاهدة بمفردك",tr:"Tek başına izle",es:"Ver solo",pt:"Ver sozinho",uk:"Дивитися самостійно",ru:"Смотреть самому"},
  rate:{de:"Ratet! Danach weiter mit ▶",vi:"Hãy đoán! Sau đó bấm ▶",ar:"خمّنوا! ثم تابعوا بـ ▶",tr:"Tahmin edin! Sonra ▶",es:"¡Adivinad! Luego seguimos con ▶",pt:"Adivinhem! Depois continuamos com ▶",uk:"Вгадайте! Потім далі ▶",ru:"Угадайте! Потом дальше ▶"},
+ loesen:{de:"Auflösen",vi:"Xem đáp án",ar:"إظهار الحل",tr:"Cevabı göster",es:"Ver solución",pt:"Ver solução",uk:"Показати відповідь",ru:"Показать ответ"},
+ weiter:{de:"Weiter",vi:"Tiếp",ar:"التالي",tr:"Devam",es:"Seguir",pt:"Continuar",uk:"Далі",ru:"Дальше"},
+ gewaehlt:{de:"Gespeichert. Warte auf die anderen.",vi:"Đã lưu. Chờ các bạn khác.",ar:"تم الحفظ. انتظر الآخرين.",tr:"Kaydedildi. Diğerlerini bekle.",es:"Guardado. Espera a los demás.",pt:"Guardado. Espera pelos outros.",uk:"Збережено. Зачекай на інших.",ru:"Сохранено. Подожди остальных."},
+ antworten:{de:"haben geantwortet",vi:"đã trả lời",ar:"أجابوا",tr:"cevapladı",es:"han contestado",pt:"responderam",uk:"відповіли",ru:"ответили"},
+ dabei:{de:"Handys dabei",vi:"điện thoại đã vào",ar:"هواتف متصلة",tr:"telefon bağlı",es:"móviles conectados",pt:"telemóveis ligados",uk:"телефонів під’єднано",ru:"телефонов подключено"},
+ richtig:{de:"✅ Richtig!",vi:"✅ Đúng!",ar:"✅ صحيح!",tr:"✅ Doğru!",es:"✅ ¡Correcto!",pt:"✅ Certo!",uk:"✅ Правильно!",ru:"✅ Верно!"},
+ falsch:{de:"❌ Leider falsch.",vi:"❌ Tiếc quá, sai rồi.",ar:"❌ للأسف خطأ.",tr:"❌ Maalesef yanlış.",es:"❌ No es correcto.",pt:"❌ Não está certo.",uk:"❌ На жаль, неправильно.",ru:"❌ К сожалению, неверно."},
+ spaeter:{de:"Die Auflösung kommt im Film.",vi:"Lời giải có trong phim.",ar:"الحل سيأتي في الفيلم.",tr:"Cevap filmde gelecek.",es:"La solución sale en el vídeo.",pt:"A solução aparece no filme.",uk:"Відповідь буде у фільмі.",ru:"Ответ будет в фильме."},
  ton:{de:"Für Ton hier tippen",vi:"Chạm để bật tiếng",ar:"اضغط لتشغيل الصوت",tr:"Ses için dokun",es:"Toca para oír",pt:"Toca para ouvir",uk:"Натисни, щоб увімкнути звук",ru:"Нажми, чтобы включить звук"}};
 const app=document.getElementById("app");
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const knopf=(text,fn,cls)=>{const b=el("button",cls,text);b.type="button";b.onclick=fn;return b;};
 const gast=P.get("r");
+const SOLO=P.has("solo");
+/* ph: 0 Film läuft · 1 Frage offen · 3 wird geschlossen · 2 aufgelöst */
+let ph=0,frageSig="",hatTon=true;
+const meine={},spieler=new Map(),stimmen=[],ich=Math.random().toString(36).slice(2,10);
 let bildBox=null,rateBox=null,bildAlt="",allein=false,sprache="de",i=0,laeuft=false,t=0,zuletzt=performance.now(),tonAn=true,netz=null,raum=gast,gesendet=0;
 const ton=new Audio();ton.preload="auto";
 const url=n=>"audio/film/"+F.name+"/"+sprache+"_"+n+".mp3";
@@ -33,7 +47,7 @@ function zeichne(){
   stage.append(box);}
  stage.append(rtl(el("div","text",s.text[sprache])));
  rateBox=s.stopp?rtl(el("div","hinweis rate",UI.rate[sprache])):null;if(rateBox)stage.append(rateBox);
- nr.textContent=(i+1)+" / "+SZ.length;zeige();
+ nr.textContent=(i+1)+" / "+SZ.length;document.documentElement.lang=sprache;frageSig="";zeige();frageZeigen();
 }
 function zeige(){
  const d=SZ[i].dauer,k=stage.querySelectorAll(".item");
@@ -57,22 +71,70 @@ function spiele(){
  if(ton.duration&&t>=ton.duration){ton.pause();return;}
  ton.play().then(()=>{tonHinweis.hidden=true;},e=>{if(e.name==="NotAllowedError"){tonHinweis.textContent="🔊 "+UI.ton[sprache];tonHinweis.hidden=false;}});
 }
-function sende(){if(netz&&!gast){gesendet=performance.now();netz.pub(raum,{i,p:laeuft,t:Math.round(t*100)/100},true);}}
-function gehe(n,weiter){i=Math.max(0,Math.min(SZ.length-1,n));t=0;if(weiter!=null)laeuft=weiter;ton.pause();zeichne();spiele();knoepfe();sende();}
-function start(an){laeuft=an;if(an&&t>=SZ[i].dauer&&(i===SZ.length-1||SZ[i].stopp)){gehe(i===SZ.length-1?0:i+1,true);return;}spiele();knoepfe();sende();}
+function sende(){if(netz&&!gast){gesendet=performance.now();netz.pub(raum,{i,p:laeuft,t:Math.round(t*100)/100,ph},true);}}
+function gehe(n,weiter){i=Math.max(0,Math.min(SZ.length-1,n));t=0;ph=0;if(weiter!=null)laeuft=weiter;ton.pause();zeichne();spiele();knoepfe();sende();}
+function start(an){
+ if(an&&ph===1){aufloesen();return;}
+ if(ph===3)return;
+ if(an&&ph===2){if(i<SZ.length-1)gehe(i+1,true);else{ph=0;gehe(0,true);}return;}
+ laeuft=an;if(an&&t>=SZ[i].dauer&&(i===SZ.length-1||SZ[i].stopp)){gehe(i===SZ.length-1?0:i+1,true);return;}spiele();knoepfe();sende();}
 
 function tick(){
  const jetzt=performance.now(),dt=(jetzt-zuletzt)/1000;zuletzt=jetzt;
  if(laeuft){t+=dt;
   if(t>=SZ[i].dauer){
    if(gast&&!allein)t=SZ[i].dauer;          /* Handy wartet auf die Tafel */
+   else if(SZ[i].frage){t=SZ[i].dauer;if(!ph){laeuft=false;ph=1;knoepfe();sende();frageZeigen();}}
    else if(i<SZ.length-1&&!SZ[i].stopp)gehe(i+1);
    else{t=SZ[i].dauer;start(false);}}
   zeige();}
  if(netz&&!gast&&jetzt-gesendet>2000)sende();
 }
 let bPlay=null;
-function knoepfe(){if(bPlay)bPlay.textContent=laeuft?"⏸ Pause":"▶ Start";}
+function knoepfe(){if(bPlay)bPlay.textContent=ph===1||ph===3?"✔ "+UI.loesen[sprache]:ph===2?"▶ "+UI.weiter[sprache]:laeuft?"⏸ Pause":"▶ Start";}
+
+/* ---------- Stopp-Fragen ---------- */
+/* Kurz warten, bevor die Lösung erscheint: so zählt auch die letzte Antwort fürs Punktekonto. */
+function aufloesen(){
+ if(ph!==1)return;ph=3;sende();frageZeigen();
+ const szene=i;setTimeout(()=>{if(ph===3&&i===szene){ph=2;knoepfe();sende();frageZeigen();}},1300);
+}
+function anwesend(){const j=Date.now();return [...spieler.keys()].filter(c=>j-spieler.get(c)<15000);}
+function antworte(k){
+ if(ph!==1||meine[i]!==undefined)return;meine[i]=k;
+ if(netz&&gast&&!allein)netz.pub(raum+"/a",{c:ich,i,a:k});
+ frageZeigen();if(allein)aufloesen();
+}
+function frageZeigen(){
+ const s=SZ[i],f=s.frage;let box=stage.querySelector(".frage");
+ if(!f||!ph){if(box)box.remove();frageSig="";return;}
+ const tafelAnsicht=!gast&&!allein,da=tafelAnsicht?anwesend():[],st=stimmen[i]||new Map();
+ const n=da.filter(c=>st.has(c)).length;
+ if(tafelAnsicht&&ph===1&&da.length&&n===da.length){aufloesen();return;}
+ const sig=[i,ph,sprache,meine[i],n,da.length,st.size].join("|");
+ if(box&&sig===frageSig)return;frageSig=sig;
+ if(!box){box=el("div","frage");stage.append(box);}
+ box.textContent="";
+ const zwei=(obj,tag,cls)=>{const e=el(tag,cls);if(tafelAnsicht){e.append(el("span",null,obj.de));if(sprache!=="de")e.append(rtl(el("small",null,obj[sprache])));}
+  else{e.append(rtl(el("span",null,obj[sprache])));if(sprache!=="de")e.append(el("small",null,obj.de));}return e;};
+ box.append(zwei(f.q,"h2"));
+ f.o.forEach((o,k)=>{
+  const b=zwei(o,"button","opt");b.type="button";
+  if(meine[i]===k)b.classList.add("meine");
+  if(ph===2&&f.ok===k)b.classList.add("ok");
+  if(ph===2&&f.ok!=null&&meine[i]===k&&f.ok!==k)b.classList.add("nein");
+  if(tafelAnsicht&&ph===2)b.append(el("b","zahl",String([...st.values()].filter(v=>v===k).length)));
+  b.disabled=tafelAnsicht||ph!==1||meine[i]!==undefined;b.onclick=()=>antworte(k);box.append(b);});
+ if(tafelAnsicht){
+  box.append(el("p","zaehler",ph===1?(da.length?"✋ "+n+" / "+da.length+" "+UI.antworten[sprache]:"📱 0 "+UI.dabei[sprache]):"📱 "+da.length+" "+UI.dabei[sprache]));
+  box.append(knopf(ph===2?"▶ "+UI.weiter[sprache]:"✔ "+UI.loesen[sprache],()=>start(true),"haupt"));
+ }else{
+  if(ph===2){box.append(rtl(el("p","zaehler",f.ok==null?UI.spaeter[sprache]:UI[meine[i]===f.ok?"richtig":"falsch"][sprache])));
+   if(allein&&i<SZ.length-1)box.append(knopf("▶ "+UI.weiter[sprache],()=>start(true),"haupt"));}
+  else if(meine[i]!==undefined)box.append(rtl(el("p","zaehler",UI.gewaehlt[sprache])));
+ }
+ if(ph===2&&f.erkl)box.append(zwei(f.erkl,"p","erkl"));
+}
 
 function steuerung(){
  bPlay=knopf("▶ Start",()=>start(!laeuft),"haupt");
@@ -88,7 +150,7 @@ function aufbau(){app.textContent="";app.append(stage,balken,leiste);zeichne();s
 
 /* ---------- Tafel ---------- */
 function qr(){
- const link=location.href.split(/[?#]/)[0]+"?r="+raum+(window.LiveNet&&LiveNet.broker?"&broker="+encodeURIComponent(LiveNet.broker):"");
+ const link=location.href.split(/[?#]/)[0]+"?r="+raum+(window.LiveNet&&LiveNet.broker?"&broker="+encodeURIComponent(LiveNet.broker):"")+(window.PKK?PKK.q():"");
  const ov=el("div","tafel"),c=el("canvas");c.width=c.height=600;
  ov.append(el("h1",null,"📱 Scannen und deine Sprache wählen"),c,el("p",null,/^file:/.test(link)?"Die Datei ist nur lokal geöffnet. Der QR-Code funktioniert erst auf der Online-Seite (GitHub Pages).":link),knopf("Zum Film",()=>ov.remove(),"haupt"));
  document.body.append(ov);
@@ -99,7 +161,13 @@ function qr(){
 }
 function tafel(){
  raum=LiveNet.rnd(6);
- netz=new LiveNet.Net(()=>{},()=>sende());netz.sub(raum+"/hallo");
+ netz=new LiveNet.Net((topic,m)=>{
+  if(topic!==raum+"/a"||!m.c)return;spieler.set(m.c,Date.now());
+  if(SZ[m.i]&&SZ[m.i].frage&&typeof m.a==="number"){const st=stimmen[m.i]||(stimmen[m.i]=new Map());
+   if(!st.has(m.c)&&(m.i!==i||ph<2))st.set(m.c,m.a);}
+  frageZeigen();
+ },()=>sende());netz.sub(raum+"/a");
+ setInterval(frageZeigen,1000);
  steuerung();leiste.append(tonKnopf(),wahl(),knopf("📱 QR",qr));
  aufbau();qr();
  document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="BUTTON")return;
@@ -119,17 +187,24 @@ function handy(){
 function folgen(){
  const warte=el("div","hinweis",UI.warte[sprache]+"  🎧 "+UI.kopf[sprache]);rtl(warte);
  const selbst=knopf(UI.allein[sprache],()=>{allein=true;warte.remove();selbst.remove();leiste.textContent="";steuerung();leiste.append(tonKnopf(),wahl());gehe(0,true);});
+ if(SOLO){allein=true;steuerung();leiste.append(tonKnopf(),wahl());aufbau();gehe(0,true);return;}
  leiste.append(warte,tonHinweis,selbst,wahl());
  aufbau();
  netz=new LiveNet.Net((topic,m)=>{
   if(allein||topic!==raum||typeof m.i!=="number"||!SZ[m.i])return;
   warte.hidden=!!m.p||m.t>0||m.i>0;
-  const neu=m.i!==i,wechsel=m.p!==laeuft;
-  laeuft=!!m.p;
+  const neu=m.i!==i,wechsel=m.p!==laeuft,phNeu=(m.ph||0)!==ph;
+  laeuft=!!m.p;ph=m.ph||0;
   if(neu){i=m.i;t=m.t;ton.pause();zeichne();spiele();}
-  else if(wechsel||Math.abs(t-m.t)>1){t=m.t;zeige();spiele();}
+  else{if(wechsel||Math.abs(t-m.t)>1){t=m.t;zeige();spiele();}if(phNeu)frageZeigen();}
  },()=>{});
  netz.sub(raum);
+ /* Anwesenheit melden; die letzte Antwort mitschicken, falls sie verloren ging */
+ const da=()=>{if(!allein)netz.pub(raum+"/a",{c:ich,i,a:meine[i]});};
+ setTimeout(da,1500);setInterval(da,4000);
 }
-if(gast)handy();else tafel();
+/* Punktekonto: nur auf den Handys, ein Punkt je richtig beantworteter Frage zählt in die Wertung */
+if((gast||SOLO)&&window.PKK&&SZ.some(s=>s.frage&&s.frage.ok!=null))PKK.runden({anzahl:SZ.length,stand:()=>({rid:gast||"solo",cur:i,rev:ph===2}),
+ antwort:k=>meine[k],wert:(k,v)=>{const f=SZ[k].frage;return !f||f.ok==null?null:(v===f.ok?1:0);}});
+if(gast||SOLO)handy();else tafel();
 })();
