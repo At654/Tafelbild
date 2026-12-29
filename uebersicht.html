@@ -119,7 +119,9 @@ h3{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .pill.new{background:var(--new);color:#fff}
 .pill.dl{background:#fff;color:#333;border:1px solid rgba(0,0,0,.2)}
 .mlx{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:14px;border:2px dashed var(--mu-line);background:var(--mu-bg);color:var(--mu-ink)}
-.mlx>span{font-size:18px}
+.mlx>summary{list-style:none;cursor:pointer;font-size:22px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.mlx>summary::-webkit-details-marker{display:none}
+.mlx[open]{flex-wrap:wrap;max-width:320px}
 .mlb{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--mu-line);background:#fff;color:var(--mu-ink);font-weight:800;text-decoration:none;box-shadow:var(--sh)}
 .mlb:hover,.mlb:focus-visible{filter:brightness(.95);transform:translateY(-1px)}
 .sol{flex:0 1 auto;display:flex;align-items:center;gap:8px;text-decoration:none;border-radius:14px;padding:10px 14px;border:2px solid var(--de-line);background:var(--de-bg);color:var(--de-ink);font-weight:700;box-shadow:var(--sh)}
@@ -432,8 +434,10 @@ function subLabel(m){
   return parts.join(' ').replace(/^[-–·:]+\s*/,'').trim();
 }
 var LNX={en:['🇬🇧','English','EN'],pl:['🇵🇱','Polski','PL'],ro:['🇷🇴','Română','RO'],lt:['🇱🇹','Lietuvių','LT']};
-function langChips(m){
-  return (m.lang||[]).map(function(c){var l=LN[c]||LNX[c]||['🌐',c,String(c).toUpperCase()];return '<span class="pill'+(c===lang?' me':'')+'">'+l[0]+' '+l[2]+'</span>';}).join('');
+function langChips(m){ /* statt Flaggen und Kürzeln nur 🌐; die Sprachen stehen im Tooltip, die gewählte Sprache zeigt zusätzlich ihre Flagge */
+  var ls=(m.lang||[]).filter(function(c){return c!=='de';}); if(!ls.length)return '';
+  var names=ls.map(function(c){return (LN[c]||LNX[c]||[0,String(c).toUpperCase()])[1];}).join(', '), me=ls.indexOf(lang)>-1;
+  return '<span class="pill'+(me?' me':'')+'" title="'+esc(names)+'" aria-label="'+esc(names)+'">🌐'+(me?' '+(LN[lang]||LNX[lang])[0]:'')+'</span>';
 }
 function matRow(m,icon,title,sub){
   var mu=isMulti(m),sm=spielModus(m);
@@ -444,8 +448,8 @@ function matRow(m,icon,title,sub){
 var ML_NAMES={tr:'Türkçe',vi:'Tiếng Việt',ar:'العربية',ti:'ትግርኛ',ru:'Русский',es:'Español',pt:'Português'};
 function mlLinks(m){ /* Sprach-Buttons TR · VI · AR zu den mehrsprachigen Fassungen (Daten: uebersicht_mehrsprachig.js) */
   var e=window.UEB_ML&&window.UEB_ML[m.u]; if(!e)return '';
-  return '<span class="mlx" role="group" aria-label="Mehrsprachige Fassung"><span aria-hidden="true">🌐</span>'+['tr','vi','ar','ti','ru','es','pt'].filter(function(c){return e[c];}).map(function(c){
-    return '<a class="mlb" lang="'+c+'" href="'+evUrl(e[c])+'" target="_blank" rel="noopener" title="'+esc(ML_NAMES[c])+'" aria-label="'+esc(m.label)+' – '+esc(ML_NAMES[c])+'">'+c.toUpperCase()+'</a>';}).join('')+'</span>';
+  return '<details class="mlx"><summary aria-label="Mehrsprachige Fassung" title="Sprache wählen">🌐</summary>'+['tr','vi','ar','ti','ru','es','pt'].filter(function(c){return e[c];}).map(function(c){
+    return '<a class="mlb" lang="'+c+'" href="'+evUrl(e[c])+'" target="_blank" rel="noopener" aria-label="'+esc(m.label)+' – '+esc(ML_NAMES[c])+'">'+esc(ML_NAMES[c])+'</a>';}).join('')+'</details>';
 }
 function sortMats(list){
   return list.slice().sort(function(a,b){
