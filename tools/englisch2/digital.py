@@ -126,6 +126,7 @@ def blitz(n):
             fragen += [tuple(q) for q in Z[n - 1]["situation"][:4]]
     daten = dict(t=f"ENG M{n - 1} · Vorstunden-Blitz", q=[[q, mische([r, a, b], f"{n}z{i}"), r] for i, (q, r, a, b) in enumerate(fragen)])
     texte = [x for q in daten["q"] for x in [q[0], *q[1]]] + ["Frage", "richtig", "Noch einmal", "8 Fragen, 5 Minuten. Ab 80 % gibt es 1 Punkt fürs Punktekonto.", "Start", "Drucken"]
+    daten.update(foto=json.loads((pathlib.Path(__file__).parents[1] / "vorstunden-blitz" / "fotos.json").read_text(encoding="utf-8"))[f"Englisch_M_{n}"])
     daten.update(tr={x: TR[x] for x in texte if x in TR}, sprachen=SPRACHEN)
     js = json.dumps(daten, ensure_ascii=False).replace("</", "<\\/")
     return BLITZ.replace("__N__", str(n)).replace("__DATEN__", js)
@@ -140,6 +141,11 @@ header h1{font-size:20px;margin:0}main{max-width:700px;margin:0 auto;padding:14p
 button{font:inherit;border:2px solid #1f4e79;background:#fff;color:#1f4e79;border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}.o{display:block;width:100%;text-align:left;margin:8px 0}
 .ok{background:#237a4b;border-color:#237a4b;color:#fff}.no{background:#f8e1de;border-color:#b3261e}
 .tr{display:block;font-weight:normal;font-size:.85em;opacity:.8}#spr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#spr button{min-height:44px;padding:6px 10px;font-size:16px}#spr .an{background:#1f4e79;color:#fff}
+body.foto::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(234,242,251,.35),rgba(234,242,251,.6)),var(--foto) center/cover no-repeat}
+body.druck::before{display:none}
+.nachweis{width:max-content;max-width:100%;margin:0 auto 70px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.85);font-size:12px}
+.nachweis a{color:inherit}
+@media print{body.foto::before,.nachweis{display:none}}
 @media print{#spr,header b,button.neu{display:none}.o{border:0;padding:2px;min-height:0;color:#000}section{border:0;padding:0;margin-bottom:8px}}
 </style><link rel="stylesheet" href="ipad_touch.css"></head><body>
 <header><h1>⚡ Vorstunden-Blitz · Englisch Termin __N__</h1><b id="uhr">5:00</b></header><main><div id="spr"></div><div id="app"></div></main>
@@ -167,5 +173,8 @@ if(P.has("papier")&&!P.has("s")){
   neu=()=>{app.innerHTML="";app.append(el("section",{},el("p",{},...t("8 Fragen, 5 Minuten. Ab 80 % gibt es 1 Punkt fürs Punktekonto.")),el("button",{onclick:()=>{neu=()=>{};frage();setInterval(()=>{if(rest>0){rest--;document.getElementById("uhr").textContent=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");if(!rest)ende()}},1000)}},...t("Start"))))};
 }
 sprachen();neu();
+if(D.foto){document.body.classList.add("foto");if(P.has("papier")&&!P.has("s"))document.body.classList.add("druck");
+  document.body.style.setProperty("--foto",'url("https://images.unsplash.com/'+D.foto.p+'?auto=format&fit=crop&w=1600&q=70")');
+  document.body.append(el("div",{class:"nachweis"},"Foto: ",el("a",{href:"https://unsplash.com/@"+D.foto.u+"?utm_source=tafelbild&utm_medium=referral",target:"_blank",rel:"noopener"},D.foto.n)," / Unsplash"))}
 </script><script src="tafel_zoom.js"></script></body></html>
 """
