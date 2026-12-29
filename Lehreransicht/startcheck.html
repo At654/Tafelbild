@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Startcheck LF 3 – Klassenübersicht</title>
+<style>
+  :root{--navy:#13275a;--rot:#b3261e;--gelb:#b26a00;--gruen:#1b7a3a;--grau:#5b6478;--hell:#f2f5fc;--linie:#d6dcea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1a1f2e;background:#f7f8fb}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;flex:1}
+  header button{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+  main{max-width:1100px;margin:0 auto;padding:18px}
+  .karte{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  .login{max-width:380px;margin:60px auto}
+  .login label{display:block;margin:12px 0 4px;font-weight:600}
+  .login input{width:100%;font-size:16px;padding:10px;border:1px solid #9aa6c4;border-radius:8px}
+  .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer}
+  .btn.zweit{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .btn.rot{background:var(--rot)}
+  .fehler{color:var(--rot);font-weight:600;margin-top:10px}
+  .filter{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+  .filter label{font-size:13px;color:var(--grau);display:flex;flex-direction:column;gap:4px}
+  .filter select{font-size:15px;padding:8px;border:1px solid #9aa6c4;border-radius:8px;min-width:150px}
+  .kpis{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 0}
+  .kpi{flex:1;min-width:150px;background:var(--hell);border-radius:12px;padding:12px 14px}
+  .kpi .w{font-size:26px;font-weight:800;color:var(--navy)}
+  .kpi .l{font-size:13px;color:var(--grau)}
+  h2{font-size:18px;margin:0 0 10px;color:var(--navy)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--grau)}
+  tr.klick{cursor:pointer}tr.klick:hover{background:var(--hell)}
+  .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ampel{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .a-rot{background:var(--rot)}.a-gelb{background:var(--gelb)}.a-gruen{background:var(--gruen)}
+  .frage{display:grid;grid-template-columns:minmax(0,1fr) 220px 52px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linie)}
+  .frage .t{font-size:14px}.frage .t small{display:block;color:var(--grau)}
+  .balken{height:14px;background:#e8ebf3;border-radius:7px;overflow:hidden}
+  .balken i{display:block;height:100%;border-radius:7px}
+  .leg{font-size:13px;color:var(--grau);margin:0 0 10px}
+  .zurueck{margin-bottom:12px}
+  .anon{color:var(--grau);font-style:italic}
+  .leer{color:var(--grau);padding:20px 0;text-align:center}
+  .knopfzeile{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  @media (max-width:640px){.frage{grid-template-columns:1fr 70px 46px}}
+  @media print{header button,.filter,.knopfzeile,.zurueck,.del{display:none!important}}
+  .matrix{overflow-x:auto}.matrix table{width:auto;font-size:13px}.matrix th,.matrix td{padding:4px 3px;text-align:center}
+  .matrix th:first-child,.matrix td:first-child{text-align:left;position:sticky;left:0;background:#fff;white-space:nowrap;padding-right:10px}
+  .z{display:inline-block;width:20px;height:20px;border-radius:4px;color:#fff;font-weight:700;line-height:20px}
+  .z1{background:#1b7a3a}.z5{background:#d99100}.z0{background:#b3261e}.zw{background:#b9c0d0;color:#13275a}
+  @media print{@page{size:A4 landscape}.matrix{overflow:visible}.matrix table{font-size:10px}.z{width:14px;height:14px;line-height:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><h1>🧭 Startcheck LF 3</h1><a href="index.html" style="color:#fff;font-size:14px">📊 Selbsttests</a><span id="wer"></span><button id="neu" hidden>Neu laden</button><button id="abmelden" hidden>Abmelden</button></header>
+<main id="app"></main>
+<script>
+(function(){
+  "use strict";
+  var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co';
+  var SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+  var KLASSEN=['V26/1','V26/2','V26/4','V25/1','V25/3'];
+  var K={"1": ["Kassengeräte und Scannerkasse", 1, "kasse"], "2": ["TSE und Belegpflicht", 1, "kasse"], "3": ["Angaben auf dem Kassenbon", 1, "kasse"], "4": ["Kasse vorbereiten", 2, "kasse"], "5": ["Kassieren mit Bargeld", 2, "kasse"], "6": ["Kundenorientiert an der Kasse", 2, "kasse"], "7": ["Kassieranweisungen", 2, "kasse"], "8": ["Gründe für Barzahlung", 3, "zahlen"], "9": ["Geldscheine prüfen", 3, "zahlen"], "10": ["Falschgeld-Verdacht", 3, "zahlen"], "11": ["Ablauf Kartenzahlung", 4, "zahlen"], "12": ["Kontaktlos und Mobile Payment", 4, "zahlen"], "13": ["Vor- und Nachteile Zahlungsarten", 4, "zahlen"], "14": ["Gutscheine, Kundenkarte, Daten", 4, "zahlen"], "15": ["Schwierige Situationen an der Kasse", 5, "besonders"], "16": ["Jugendschutz: Altersgrenzen", 5, "besonders"], "17": ["Gesundheit am Kassenplatz", 5, "besonders"], "18": ["Tageslosung und Tagesumsatz", 6, "abrechnung"], "19": ["Kassendifferenz berechnen", 6, "abrechnung"], "20": ["Ursachen für Kassendifferenzen", 6, "abrechnung"], "21": ["Rechts- und Geschäftsfähigkeit", 7, "recht"], "22": ["Minderjährige und Taschengeld", 7, "recht"], "23": ["Nichtig und anfechtbar", 8, "recht"], "24": ["Zustandekommen des Kaufvertrags", 9, "recht"], "25": ["Pflichten von Verkäufer und Käufer", 9, "recht"], "26": ["Besitz und Eigentum", 10, "recht"], "27": ["Geld berechnen und runden", 11, "grund"], "28": ["Dreisatz", 12, "grund"], "29": ["Prozentwert", 13, "grund"], "30": ["Veränderung in Prozent", 14, "grund"], "31": ["Grundwert und alter Preis", 14, "grund"], "32": ["Rabatt, Skonto, Umsatzsteuer", 15, "pruef"], "33": ["Durchschnitt", 16, "pruef"], "34": ["Kosten verteilen", 17, "pruef"]};
+  var app=document.getElementById('app');
+  var sitzung=null,daten=[],klasse='',versuch='letzter';
+  try{sitzung=JSON.parse(sessionStorage.getItem('lvSitzung')||'null');}catch(e){}
+  try{klasse=localStorage.getItem('scKlasse')||'';}catch(e){}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+  /* ---------- Anmeldung ---------- */
+  function zeigeLogin(meldung){
+    document.getElementById('abmelden').hidden=true;document.getElementById('neu').hidden=true;document.getElementById('wer').textContent='';
+    app.innerHTML='<div class="karte login"><h2>Anmelden</h2><p style="color:var(--grau);margin-top:0">Mit der E-Mail-Adresse und dem Passwort, die du in Supabase unter „Users“ angelegt hast.</p>'+
+      '<form id="lf"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" required>'+
+      '<label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>'+
+      '<div style="margin-top:16px"><button class="btn" type="submit">Anmelden</button></div><div class="fehler" id="lerr">'+esc(meldung||'')+'</div></form></div>';
+    document.getElementById('lf').addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var b=this.querySelector('button');b.disabled=true;document.getElementById('lerr').textContent='';
+      fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+      .then(function(j){sitzung={token:j.access_token,refresh:j.refresh_token,email:j.user&&j.user.email};speichereSitzung();laden();})
+      .catch(function(){b.disabled=false;document.getElementById('lerr').textContent='Anmeldung fehlgeschlagen – E-Mail oder Passwort stimmt nicht.';});
+    });
+  }
+  function speichereSitzung(){try{sessionStorage.setItem('lvSitzung',JSON.stringify(sitzung));}catch(e){}}
+  function erneuern(){
+    return fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sitzung.refresh})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){sitzung.token=j.access_token;sitzung.refresh=j.refresh_token;speichereSitzung();});
+  }
+  function api(pfad,opt,nochmal){
+    opt=opt||{};opt.headers=Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token},opt.headers||{});
+    return fetch(SB_URL+'/rest/v1/'+pfad,opt).then(function(r){
+      if(r.status===401&&!nochmal)return erneuern().then(function(){return api(pfad,opt,true);});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.status===204?null:r.json();
+    });
+  }
+  document.getElementById('abmelden').onclick=function(){
+    if(sitzung)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sitzung.token}}).catch(function(){});
+    sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}zeigeLogin();
+  };
+  document.getElementById('neu').onclick=function(){laden();};
+
+  /* ---------- Daten ---------- */
+  function laden(){
+    document.getElementById('abmelden').hidden=false;document.getElementById('neu').hidden=false;
+    document.getElementById('wer').textContent=sitzung.email||'';
+    app.innerHTML='<p class="leer">Lade Ergebnisse …</p>';
+    api('selbsttest_ergebnisse?select=*&test=eq.LF3_Startcheck&order=erstellt.asc&limit=1000').then(function(r){daten=r;zeichne();})
+      .catch(function(){sitzung=null;try{sessionStorage.removeItem('lvSitzung');}catch(e){}zeigeLogin('Bitte neu anmelden.');});
+  }
+  /* je Kann-Punkt: Anteil richtig, null = nur „weiß ich nicht“ */
+  function profil(e){
+    var m={};((e.fragen&&e.fragen.items)||[]).forEach(function(i){var x=m[i.k]||(m[i.k]={n:0,ok:0,w:0});x.n++;if(i.ok)x.ok++;if(i.w)x.w++;});
+    return m;
+  }
+  function wert(x){return !x?'':x.ok===x.n?'z1':x.ok?'z5':x.w===x.n?'zw':'z0';}
+  function anteil(e,nurRechnen){
+    var l=((e.fragen&&e.fragen.items)||[]).filter(function(i){return !nurRechnen||(K[i.k]&&(K[i.k][2]==='grund'||K[i.k][2]==='pruef'||i.k===18||i.k===19));});
+    return l.length?Math.round(l.filter(function(i){return i.ok;}).length/l.length*100):0;
+  }
+  function personen(){
+    var m={};daten.forEach(function(e){if(klasse&&e.klasse!==klasse)return;var k=e.klasse+'|'+String(e.name||'').trim().toLowerCase().replace(/[.\s]+/g,' ').trim();(m[k]||(m[k]=[])).push(e);});
+    return Object.keys(m).map(function(k){var l=m[k],e=versuch==='erster'?l[0]:l[l.length-1];
+      return {e:e,n:l.length,p:anteil(e),r:anteil(e,true),plus:l.length>1?anteil(l[l.length-1])-anteil(l[0]):null,prof:profil(e)};})
+      .sort(function(a,b){return a.e.klasse.localeCompare(b.e.klasse)||String(a.e.name).localeCompare(String(b.e.name));});
+  }
+  function namen(l){return l.length?l.map(function(x){return esc(x.e.name)+(klasse?'':' ('+esc(x.e.klasse)+')')+' <span class="anon">'+x.r+' %</span>';}).join(', '):'<span class="anon">niemand</span>';}
+  function zeichne(){
+    var P=personen(),nrn=Object.keys(K);
+    var h='<div class="karte filter"><label>Klasse<select id="fk"><option value="">alle Klassen</option>'+KLASSEN.map(function(k){return '<option'+(klasse===k?' selected':'')+'>'+k+'</option>';}).join('')+'</select></label>'+
+      '<label>Versuch<select id="fv"><option value="letzter">letzter Versuch</option><option value="erster"'+(versuch==='erster'?' selected':'')+'>erster Versuch (Start)</option></select></label>'+
+      '<button class="btn zweit" id="csv">Als Tabelle speichern (CSV)</button><button class="btn zweit" id="dr">Drucken</button></div>';
+    if(!P.length){h+='<div class="karte"><p class="leer">Noch keine Ergebnisse. Schüler-Link: <a href="../LF3_Startcheck.html">LF3_Startcheck.html</a></p></div>';}
+    else{
+      var st=nrn.map(function(nr){var s=0,n=0;P.forEach(function(x){var v=x.prof[nr];if(v){s+=v.ok/v.n;n++;}});return {nr:nr,p:n?Math.round(s/n*100):0};});
+      h+='<div class="karte"><h2>Fördergruppen nach Rechnen (Vorschlag)</h2>'+
+        '<p><span class="ampel a-rot"></span><b>Grundlagen üben (unter 40 %):</b> '+namen(P.filter(function(x){return x.r<40;}))+'</p>'+
+        '<p><span class="ampel a-gelb"></span><b>Mittelfeld (40–79 %):</b> '+namen(P.filter(function(x){return x.r>=40&&x.r<80;}))+'</p>'+
+        '<p><span class="ampel a-gruen"></span><b>Stark – Profi-Aufgaben / Helfer (ab 80 %):</b> '+namen(P.filter(function(x){return x.r>=80;}))+'</p></div>';
+      h+='<div class="karte"><h2>Das fällt der Klasse am schwersten</h2>';
+      st.slice().sort(function(a,b){return a.p-b.p;}).slice(0,8).forEach(function(s){
+        h+='<div class="frage"><div class="t">'+esc(K[s.nr][0])+'<small>Modul '+K[s.nr][1]+'</small></div><div class="balken"><i style="width:'+Math.max(s.p,2)+'%;background:var(--rot)"></i></div><div class="num">'+s.p+' %</div></div>';});
+      h+='</div><div class="karte matrix"><h2>Wer kann was?</h2><p class="leg"><span class="z z1">✓</span> kann es · <span class="z z5">½</span> teilweise · <span class="z z0">✗</span> falsch · <span class="z zw">?</span> „weiß ich nicht“ · Zahl = Kann-Liste (Legende unten)</p><table><thead><tr><th>Name</th><th>Ges.</th><th>Rechnen</th><th>Zuwachs</th>'+
+        nrn.map(function(n){return '<th title="'+esc(K[n][0])+'">'+n+'</th>';}).join('')+'<th></th></tr></thead><tbody>';
+      P.forEach(function(x){
+        h+='<tr><td>'+esc(x.e.name)+(klasse?'':' <span class="anon">'+esc(x.e.klasse)+'</span>')+'</td><td>'+x.p+' %</td><td>'+x.r+' %</td><td>'+(x.plus==null?'–':(x.plus>0?'+':'')+x.plus)+'</td>'+
+          nrn.map(function(n){var w=wert(x.prof[n]);return '<td><span class="z '+w+'" title="'+esc(K[n][0])+'">'+({z1:'✓',z5:'½',z0:'✗',zw:'?'}[w]||'')+'</span></td>';}).join('')+
+          '<td class="del"><button class="btn zweit" style="padding:2px 8px" data-id="'+esc(x.e.id)+'" title="Diesen Versuch löschen">🗑</button></td></tr>';
+      });
+      h+='</tbody></table></div><div class="karte"><h2>Legende</h2>'+nrn.map(function(n){return '<div style="font-size:13px"><b>'+n+'</b> '+esc(K[n][0])+' (M '+K[n][1]+')</div>';}).join('')+'</div>';
+    }
+    app.innerHTML=h;
+    document.getElementById('fk').onchange=function(){klasse=this.value;try{localStorage.setItem('scKlasse',klasse);}catch(e){}zeichne();};
+    document.getElementById('fv').onchange=function(){versuch=this.value;zeichne();};
+    document.getElementById('dr').onclick=function(){window.print();};
+    document.getElementById('csv').onclick=function(){
+      function z(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+      var rows=[['Klasse','Name','Gesamt %','Rechnen %'].concat(nrn.map(function(n){return n+' '+K[n][0];}))];
+      P.forEach(function(x){rows.push([x.e.klasse,x.e.name,x.p,x.r].concat(nrn.map(function(n){var v=x.prof[n];return v?String(Math.round(v.ok/v.n*100)):'';})));});
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){return r.map(z).join(';');}).join('\r\n')],{type:'text/csv'}));
+      a.download='Startcheck_LF3.csv';a.click();
+    };
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-id]'),function(b){b.onclick=function(){
+      if(!confirm('Diesen Versuch wirklich löschen?'))return;
+      api('selbsttest_ergebnisse?id=eq.'+encodeURIComponent(b.getAttribute('data-id')),{method:'DELETE'}).then(laden).catch(function(){alert('Löschen hat nicht geklappt.');});
+    };});
+  }
+  if(sitzung&&sitzung.token)laden();else zeigeLogin();
+})();
+</script>
+</body>
+</html>

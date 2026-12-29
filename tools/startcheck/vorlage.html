@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LF 3 Startcheck – Wo stehe ich?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#f2f5fc;color:#13275a;font-size:17px;line-height:1.4}
+header{background:#13275a;color:#fff;padding:14px}
+header h1{margin:0;font-size:21px}header .tr{color:#ffe3b8}
+main{max-width:760px;margin:0 auto;padding:14px}
+.karte{background:#fff;border:1px solid #d6dcea;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.tr{display:block;color:#7a3d00;font-size:.9em;margin-top:3px;font-weight:400}
+.sprachen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sprachen button{border:1px solid #fff;background:transparent;color:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;font-size:14px}
+.sprachen button[aria-pressed=true]{background:#fff;color:#13275a;font-weight:700}
+select,input[type=text]{font-size:17px;padding:10px;border:1px solid #8c99bd;border-radius:8px;width:100%}
+label.o{display:flex;gap:10px;align-items:flex-start;border:2px solid #d6dcea;border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+label.o input{margin-top:4px;width:18px;height:18px;flex:none}
+label.o:has(input:checked){border-color:#13275a;background:#eaf0ff}
+label.o.nix{color:#5b6478;font-size:.93em}
+.zahl{display:flex;gap:8px;align-items:center;margin-top:8px}.zahl input{max-width:200px}
+.btn{width:100%;border:0;border-radius:12px;background:#13275a;color:#fff;font-size:18px;font-weight:700;padding:14px;cursor:pointer}
+.btn .tr{color:#ffe3b8}
+h2{font-size:19px;margin:18px 2px 10px}
+.fehlt{border-color:#b3261e;border-width:2px}
+#balken{position:sticky;top:0;height:8px;background:#d6dcea;z-index:3}#balken i{display:block;height:100%;width:0;background:#1b7a3a}
+.ber{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #e6eaf4}
+li{margin:6px 0}
+.msg{font-weight:700;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<header><h1 id="h"></h1><div class="sprachen" id="sp"></div></header>
+<div id="balken"><i></i></div>
+<main>
+<div id="anfang">
+ <div class="karte" data-u="intro"></div>
+ <div class="karte"><b data-u="klasse"></b><select id="kl"><option value="">–</option></select>
+  <p><b data-u="name"></b><input type="text" id="na" maxlength="40" autocomplete="off" placeholder="Lena M"></p>
+  <div class="msg" id="f1" data-u="fehlt" hidden style="color:#b3261e"></div>
+  <button class="btn" id="los" data-u="start"></button></div>
+</div>
+<div id="test" hidden></div>
+<div id="ende" hidden></div>
+</main>
+<script>
+(function(){
+"use strict";
+var D=/*DATEN*/null;
+var SB_URL='https://ujbeugydrnmgawdubmts.supabase.co',SB_KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
+var SP=[['de','Deutsch'],['vi','Tiếng Việt'],['ar','العربية'],['tr','Türkçe'],['uk','Українська'],['es','Español'],['pt','Português'],['ru','Русский']];
+var MERK='startcheckLF3',S={l:'de',kl:'',na:'',a:{},mix:{},lauf:false,fertig:false,gesendet:false};
+try{var g=JSON.parse(localStorage.getItem(MERK)||'null');if(g&&Date.now()-g.zeit<(g.fertig&&g.gesendet?6*36e5:7*864e5))S=g;}catch(e){}
+function merke(){S.zeit=Date.now();try{localStorage.setItem(MERK,JSON.stringify(S));}catch(e){}}
+var $=function(i){return document.getElementById(i);};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function li(){return ['de','vi','ar','tr','uk','es','pt','ru'].indexOf(S.l);}
+/* Deutsch immer, darunter die gewählte Sprache */
+function zwei(ziel,arr,vor,nach){
+  ziel.appendChild(document.createTextNode((vor||'')+arr[0]+(nach||'')));
+  if(li()>0){var s=el('span','tr',arr[li()]);s.lang=S.l;if(S.l==='ar')s.dir='rtl';ziel.appendChild(s);}
+}
+function u(ziel,k){ziel.textContent='';zwei(ziel,D.ui[k]);}
+
+D.klassen.forEach(function(k){$('kl').appendChild(el('option',null,k));});
+SP.forEach(function(s){var b=el('button',null,s[1]);b.type='button';b.onclick=function(){S.l=s[0];merke();zeichne();};b.dataset.l=s[0];$('sp').appendChild(b);});
+
+function mischen(n){var a=[],i;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function zahl(v){v=String(v||'').replace(/[€%\s]/g,'');if(/,/.test(v))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return v===''?NaN:Number(v);}
+function beantwortet(q){var a=S.a[q.id];return a==='?'||(q.o?typeof a==='number':!isNaN(zahl(a)));}
+function richtig(q){var a=S.a[q.id];if(a==='?'||a==null)return false;return q.o?a===0:Math.abs(zahl(a)-q.l)<0.005;}
+function fortschritt(){var n=D.fragen.filter(beantwortet).length;$('balken').firstChild.style.width=(S.fertig?100:n/D.fragen.length*100)+'%';}
+
+function baueTest(){
+  var t=$('test');t.textContent='';var teil='';
+  var wer=el('div','karte');wer.appendChild(el('b',null,S.na+' · '+S.kl+' '));var w=el('button','btn');w.type='button';w.style.marginTop='8px';u(w,'andere');
+  w.onclick=function(){if(confirm(D.ui.andere[0]+'?'))neuStart();};wer.appendChild(w);t.appendChild(wer);
+  D.fragen.forEach(function(q,i){
+    var tl=q.o?'teil2':'teil1';
+    if(tl!==teil){teil=tl;var h=el('h2');u(h,tl);t.appendChild(h);}
+    var k=el('div','karte');k.id='q'+q.id;
+    var p=el('div');p.style.fontWeight='700';zwei(p,q.q,(i+1)+'. ');k.appendChild(p);
+    function radio(wert,arr,cls){
+      var l=el('label','o'+(cls||'')),r=el('input');r.type='radio';r.name='r'+q.id;r.checked=S.a[q.id]===wert;
+      r.onchange=function(){S.a[q.id]=wert;merke();k.classList.remove('fehlt');fortschritt();var z=k.querySelector('input[type=text]');if(z)z.value='';};
+      var s=el('span');zwei(s,arr);l.appendChild(r);l.appendChild(s);k.appendChild(l);
+    }
+    if(q.o){
+      if(!S.mix[q.id])S.mix[q.id]=mischen(q.o.length);
+      S.mix[q.id].forEach(function(n){radio(n,q.o[n]);});
+    }else{
+      var z=el('div','zahl'),f=el('input');f.type='text';f.inputMode='decimal';f.autocomplete='off';f.setAttribute('aria-label','Ergebnis');
+      if(S.a[q.id]&&S.a[q.id]!=='?')f.value=S.a[q.id];
+      f.oninput=function(){S.a[q.id]=f.value;merke();k.classList.remove('fehlt');var r=k.querySelector('input[type=radio]');r.checked=false;fortschritt();};
+      z.appendChild(f);z.appendChild(el('b',null,q.e));k.appendChild(z);
+    }
+    radio('?',D.ui.nix,' nix');
+    t.appendChild(k);
+  });
+  var m=el('div','msg');m.id='f2';m.style.color='#b3261e';t.appendChild(m);
+  var b=el('button','btn');b.type='button';u(b,'fertig');
+  b.onclick=function(){
+    var offen=D.fragen.filter(function(q){return !beantwortet(q);});
+    if(offen.length){
+      offen.forEach(function(q){$('q'+q.id).classList.add('fehlt');});
+      u(m,'offen');m.firstChild.textContent+=' '+offen.length;$('q'+offen[0].id).scrollIntoView({behavior:'smooth'});return;
+    }
+    S.fertig=true;merke();zeichne();window.scrollTo(0,0);senden();
+  };
+  t.appendChild(b);
+}
+
+var sendet=false,fehler=false;
+function senden(){
+  if(S.gesendet||sendet)return;sendet=true;fehler=false;
+  var items=D.fragen.map(function(q){
+    var a=S.a[q.id],kk=D.k[q.k];
+    return {t:'K'+q.k+' · '+kk.n[0]+(q.nr>1?' ('+q.nr+')':''),f:q.q[0].slice(0,200),ok:richtig(q),k:q.k,w:a==='?'};
+  });
+  var punkte=items.filter(function(x){return x.ok;}).length;
+  fetch(SB_URL+'/rest/v1/selbsttest_ergebnisse',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body:JSON.stringify({test:'LF3_Startcheck',klasse:S.kl,name:S.na,punkte:punkte,max_punkte:items.length,fragen:{titel:'Startcheck LF 3',art:'startcheck',sprache:S.l,items:items}})})
+  .then(function(r){if(!r.ok)throw 0;S.gesendet=true;merke();})
+  .catch(function(){fehler=true;})
+  .then(function(){sendet=false;zeichne();});
+}
+
+function ergebnis(){
+  var e=$('ende');e.textContent='';
+  var m=el('div','karte');
+  if(S.gesendet){u(m,'gesendet');}else if(fehler){u(m,'netz');var nb=el('button','btn');u(nb,'nochmal');nb.onclick=senden;m.appendChild(nb);}else m.textContent='…';
+  e.appendChild(m);
+  var k=el('div','karte'),h=el('h2');u(h,'ergebnis');k.appendChild(h);
+  Object.keys(D.bereiche).forEach(function(b){
+    var fs=D.fragen.filter(function(q){return D.k[q.k].b===b;}),r=fs.filter(richtig).length,p=r/fs.length;
+    var z=el('div','ber');z.appendChild(el('span',null,p>=0.8?'🟢':p>=0.5?'🟡':'🔴'));
+    var n=el('span');zwei(n,D.bereiche[b]);z.appendChild(n);z.appendChild(el('b',null,r+' / '+fs.length));k.appendChild(z);
+  });
+  e.appendChild(k);
+  var ok=[],neu=[];
+  Object.keys(D.k).forEach(function(nr){var fs=D.fragen.filter(function(q){return q.k===+nr;});(fs.every(richtig)?ok:neu).push(nr);});
+  [['kannst',ok,'✅ '],['lernst',neu,'📘 ']].forEach(function(x){
+    if(!x[1].length)return;var c=el('div','karte'),h=el('h2');u(h,x[0]);h.insertBefore(document.createTextNode(x[2]),h.firstChild);c.appendChild(h);
+    var ul=el('ul');x[1].forEach(function(nr){var l=el('li');zwei(l,D.k[nr].n,'',' (M '+D.k[nr].m+')');ul.appendChild(l);});c.appendChild(ul);e.appendChild(c);
+  });
+  var s=el('div','karte');u(s,'mut');e.appendChild(s);
+  if(S.gesendet){var a=el('button','btn');a.type='button';u(a,'andere');a.onclick=neuStart;e.appendChild(a);}
+}
+
+function neuStart(){try{localStorage.removeItem(MERK);}catch(e){}location.reload();}
+
+function zeichne(){
+  var h=$('h');h.textContent='';zwei(h,D.ui.titel,'🧭 ');
+  document.querySelectorAll('#sp button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===S.l);});
+  document.querySelectorAll('[data-u]').forEach(function(x){u(x,x.dataset.u);});
+  $('anfang').hidden=S.lauf||S.fertig;$('test').hidden=!S.lauf||S.fertig;$('ende').hidden=!S.fertig;
+  if(S.lauf&&!S.fertig)baueTest();
+  if(S.fertig)ergebnis();
+  fortschritt();
+}
+$('los').onclick=function(){
+  var k=$('kl').value,n=$('na').value.trim();
+  if(!k||!n){$('f1').hidden=false;return;}
+  S.kl=k;S.na=n;S.lauf=true;merke();zeichne();window.scrollTo(0,0);
+};
+$('kl').value=S.kl;$('na').value=S.na;
+zeichne();
+if(S.fertig&&!S.gesendet)senden();
+})();
+</script>
+<script src="qr_button.js"></script>
+</body>
+</html>
