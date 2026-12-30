@@ -4,7 +4,7 @@
 <script src="punkte_konto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frosch-Treppe – Das Verkaufsgespräch (LF 2)</title>
+<title>Frosch-Treppe – Schritte in die richtige Reihenfolge</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -53,14 +53,15 @@ body.druck{background:#fff}
 </head>
 <body>
 <main>
-<div class="mitte nichtdrucken"><label>🌐 <select id="sprache" aria-label="Sprache / Language"></select></label></div>
+<div class="mitte nichtdrucken"><label>🌐 <select id="sprache" aria-label="Sprache / Language"></select></label> <label>🎚️ <select id="stufe" aria-label="Schwierigkeit"></select></label></div>
 <div id="app"></div>
 <section id="chat" class="karte nichtdrucken" hidden><h2>💬 Chat</h2><div id="chatliste"></div><form id="chatform"><input type="text" id="chattext" maxlength="120" aria-label="Chat"><button>➤</button></form></section>
 <div id="status" class="nichtdrucken"></div>
 </main>
-<script>window.LIVE_NS="froschtreppe1";window.PKK_TITEL=function(){return 'LF2 · Frosch-Treppe';};</script>
+<script>window.LIVE_NS="froschtreppe1";</script>
 <script src="live_net.js"></script>
 <script src="qrlib.js"></script>
+<script src="LF2_Frosch-Treppe_Themen.js"></script>
 <script>
 "use strict";
 const PHASEN=[
@@ -82,7 +83,7 @@ const ICON=["👋","🔍","🧥","💬","💶","🤔","🎁","🛍️"];
 const FAIL=[
 ["Du schaust auf dein Handy.","Bạn nhìn điện thoại.","تنظر إلى هاتفك.","Telefonuna bakıyorsun.","Ти дивишся в телефон.","Ты смотришь в телефон.","Miras tu móvil.","Olhas para o telemóvel."],
 ["Du sagst: „Keine Ahnung.“","Bạn nói: “Tôi không biết.”","تقول: «لا أعرف.»","“Hiçbir fikrim yok” diyorsun.","Ти кажеш: «Без поняття».","Ты говоришь: «Понятия не имею».","Dices: «Ni idea».","Dizes: «Não faço ideia.»"],
-["Du isst an der Kasse.","Bạn ăn ở quầy thu ngân.","تأكل عند صندوق الدفع.","Kasada yemek yiyorsun.","Ти їси на касі.","Ты ешь на кассе.","Comes en la caja.","Comes na caixa."]];
+["Du isst während der Arbeit.","Bạn ăn trong giờ làm.","تأكل أثناء العمل.","Çalışırken yemek yiyorsun.","Ти їси під час роботи.","Ты ешь во время работы.","Comes durante el trabajo.","Comes durante o trabalho."]];
 const UI={
 titel:["Frosch-Treppe","Cầu thang ếch","درج الضفادع","Kurbağa Merdiveni","Жаб’ячі сходи","Лягушачья лестница","La escalera de las ranas","A escada das rãs"],
 unter:["Das Verkaufsgespräch in 8 Stufen","Cuộc trò chuyện bán hàng qua 8 bước","حديث البيع في 8 مراحل","8 basamakta satış konuşması","Продажна розмова у 8 кроків","Продающий разговор в 8 шагов","La conversación de venta en 8 pasos","A conversa de venda em 8 passos"],
@@ -127,17 +128,37 @@ const merken=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const params=new URLSearchParams(location.search);
 let L=Math.max(0,SPR.indexOf(params.get('lang')||holen('ft_lang')||'de'));
 /* Deutsch groß, Muttersprache darunter */
-const zwei=a=>esc(a[0])+(L?`<span class="u" lang="${SPR[L]}" dir="auto">${esc(a[L])}</span>`:'');
+const zwei=a=>esc(a[0])+(L&&a[L]?`<span class="u" lang="${SPR[L]}" dir="auto">${esc(a[L])}</span>`:'');
 const T=k=>zwei(UI[k]);
 const t1=k=>L?UI[k][0]+' · '+UI[k][L]:UI[k][0];
-const phase=p=>zwei(PHASEN[p]);
+/* ---------- Themen und Stufen ---------- */
+const ZEICHEN=['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣'];
+const teilen=t=>t.split('|');
+const FEST=[{id:'verkauf',gruppe:'LF2',titel:UI.unter,stufen:PHASEN.map((n,p)=>({icon:ICON[p],name:n,ex:SAETZE[p]}))}]
+  .concat(window.THEMEN_DATEN.map(t=>({id:t.id,gruppe:t.gruppe,titel:teilen(t.titel),stufen:t.stufen.map(x=>({icon:x[0],name:teilen(x[1]),ex:x.slice(2).map(teilen)}))})));
+/* Eigene Themen: nur Deutsch; alles von außen (Link, Spielleitung) wird geprüft und gekürzt */
+function pruefe(e){
+  if(!e||typeof e.titel!=='string'||!Array.isArray(e.stufen)||e.stufen.length!==8)return null;
+  const kurz=(t,n)=>String(t||'').trim().slice(0,n);
+  const stufen=e.stufen.map(x=>({name:kurz(x&&x.name,60),ex:(x&&Array.isArray(x.ex)?x.ex:[]).map(t=>kurz(t,140)).filter(Boolean).slice(0,8)}));
+  if(!kurz(e.titel,60)||stufen.some(x=>!x.name||!x.ex.length))return null;
+  return {id:/^x[a-z0-9]{4,10}$/.test(e.id)?e.id:'x'+LiveNet.rnd(6),titel:kurz(e.titel,60),stufen};
+}
+const eigene=()=>(holen('ft_themen')||[]).map(pruefe).filter(Boolean);
+const bauen=e=>({id:e.id,gruppe:'',eigen:e,titel:[e.titel],stufen:e.stufen.map((x,p)=>({icon:ZEICHEN[p],name:[x.name],ex:x.ex.map(t=>[t])}))});
+const finde=id=>FEST.find(t=>t.id===id)||eigene().filter(e=>e.id===id).map(bauen)[0]||null;
+let TH=finde(params.get('thema'))||finde(holen('ft_thema'))||FEST[0];
+let profi=(params.get('stufe')||holen('ft_stufe'))==='profi';
+window.PKK_TITEL=function(){return TH.gruppe?TH.gruppe+' · Frosch-Treppe'+(TH.id==='verkauf'?'':' – '+TH.titel[0]):'LF2 · Frosch-Treppe (eigenes Thema)';};
+const phase=p=>zwei(TH.stufen[p].name);
+const zeichen=p=>TH.stufen[p].icon;
 function mische(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 /* ---------- Regeln: Karte = Zahl (Phase*10+Satz), 'F' Joker, 'M0'…'M2' Panne ---------- */
 const MAXP=6;
 const pvon=c=>typeof c==='number'?Math.floor(c/10):-1;
-const satz=c=>SAETZE[pvon(c)][c%10];
-function deck(){const d=[];for(let k=0;k<2;k++)for(let p=0;p<8;p++)for(let s=0;s<4;s++)d.push(p*10+s);for(let i=0;i<4;i++)d.push('F');for(let i=0;i<6;i++)d.push('M'+i%3);return mische(d);}
+const satz=c=>TH.stufen[pvon(c)].ex[c%10]||[''];
+function deck(){const d=[];for(let p=0;p<8;p++)for(let k=0;k<8;k++)d.push(p*10+k%TH.stufen[p].ex.length);for(let i=0;i<4;i++)d.push('F');for(let i=0;i<6;i++)d.push('M'+i%3);return mische(d);}
 function starte(G){G.deck=deck();for(const p of G.players)p.slots=Array.from({length:8},()=>({v:G.deck.pop(),o:false}));G.ablage=[];G.hand=null;G.zuege=0;G.phase='zug';G.sieger=null;G.log=[];}
 function nachschub(G){if(G.deck.length)return;G.deck=mische(G.ablage);G.ablage=[];if(!G.deck.length)G.deck=deck();}
 function melde(G,m){G.log.push(m);if(G.log.length>5)G.log.shift();}
@@ -180,7 +201,7 @@ let ich=speicher.getItem('ft_pid');if(!ich){ich=LiveNet.rnd(8);speicher.setItem(
 let name=speicher.getItem('ft_name')||'';
 let raum=(location.hash.match(/r=([a-z0-9]{4,12})/)||[])[1]||'';
 let istHost=false,G=null,V=null,net=null,start=true,oben=false,zuletzt=0,botTimer=null;
-function sicht(){return {phase:G.phase,dran:G.dran,hand:G.hand,zuege:G.zuege,sieger:G.sieger,log:G.log,chat:G.chat,chatAn:G.chatAn,
+function sicht(){return {th:G.th,eigen:TH.eigen||null,phase:G.phase,dran:G.dran,hand:G.hand,zuege:G.zuege,sieger:G.sieger,log:G.log,chat:G.chat,chatAn:G.chatAn,
   oben:G.ablage.length?G.ablage[G.ablage.length-1]:null,
   players:G.players.map(p=>({pid:p.pid,name:p.name,bot:!!p.bot,slots:p.slots.map(s=>s.o?s.v:null)}))};}
 function senden(){if(!istHost)return;merken('ft_host_'+raum,G);V=sicht();net.pub(raum+'/stand',{v:V},true);zeige();botPruefen();}
@@ -200,11 +221,12 @@ function hostAktion(pid,a){
   }else if(!aktion(G,pid,a))return;
   senden();
 }
+function themaVonLeitung(v){const e=v.eigen&&pruefe(v.eigen);TH=e?bauen(e):FEST.find(t=>t.id===v.th)||FEST[0];}
 function tu(a){if(istHost)hostAktion(ich,a);else net.pub(raum+'/tat',{pid:ich,a});}
 function verbinden(){
   net=new LiveNet.Net((t,m)=>{
     if(istHost&&t===raum+'/tat')hostAktion(m.pid,m.a);
-    else if(!istHost&&t===raum+'/stand'&&m.v){const neu=JSON.stringify(m.v)!==JSON.stringify(V);V=m.v;zuletzt=Date.now();if(neu)zeige();}
+    else if(!istHost&&t===raum+'/stand'&&m.v){const neu=JSON.stringify(m.v)!==JSON.stringify(V);V=m.v;themaVonLeitung(V);zuletzt=Date.now();if(neu)zeige();}
   },c=>{oben=c.up;if(c.up&&istHost)setTimeout(senden,200);status();});
   net.sub(raum+(istHost?'/tat':'/stand'));
 }
@@ -219,8 +241,8 @@ function status(){
   $('status').textContent=(oben?'🟢':'🔴')+(!istHost&&zuletzt&&Date.now()-zuletzt>12000?' '+t1('offline'):'');
 }
 const link=()=>location.href.split(/[?#]/)[0]+(test?'?broker=bc':'')+'#r='+raum;
-function eroeffnen(){raum=LiveNet.rnd(6);istHost=true;G={phase:'lobby',players:[{pid:ich,name,slots:[]}],deck:[],ablage:[],dran:0,hand:null,zuege:0,sieger:null,log:[],chat:[],chatAn:false};history.replaceState(null,'','#r='+raum);start=false;merken('ft_host_'+raum,G);verbinden();V=sicht();zeige();}
-function beitreten(){start=false;const alt=holen('ft_host_'+raum);if(alt&&alt.players[0].pid===ich){istHost=true;G=alt;V=sicht();}verbinden();if(!istHost)setTimeout(()=>tu({t:'join',name}),800);zeige();botPruefen();}
+function eroeffnen(){raum=LiveNet.rnd(6);istHost=true;G={th:TH.id,phase:'lobby',players:[{pid:ich,name,slots:[]}],deck:[],ablage:[],dran:0,hand:null,zuege:0,sieger:null,log:[],chat:[],chatAn:false};history.replaceState(null,'','#r='+raum);start=false;merken('ft_host_'+raum,G);verbinden();V=sicht();zeige();}
+function beitreten(){start=false;const alt=holen('ft_host_'+raum);if(alt&&alt.players[0].pid===ich){istHost=true;G=alt;TH=finde(G.th)||FEST[0];V=sicht();}verbinden();if(!istHost)setTimeout(()=>tu({t:'join',name}),800);zeige();botPruefen();}
 
 /* ---------- Anzeige ---------- */
 function kartentext(c){
@@ -228,14 +250,17 @@ function kartentext(c){
   if(typeof c==='string')return '💥 '+T('fail')+'<br>'+zwei(FAIL[+c[1]]);
   return zwei(satz(c));
 }
-const kopf=()=>`<h1>🐸 ${T('titel')}</h1><p class="mitte">${T('unter')}</p>`;
+const kopf=()=>`<h1>🐸 ${T('titel')}</h1><p class="mitte"><b>${zwei(TH.titel)}</b></p>`;
+const themaWahl=()=>`<p><select id="thema" aria-label="Thema" style="max-width:100%">${FEST.concat(eigene().map(bauen)).map(t=>`<option value="${t.id}" ${t.id===TH.id?'selected':''}>${esc((t.gruppe?t.gruppe+' · ':'✏️ ')+t.titel[0])}</option>`).join('')}</select></p>`;
 function zeige(){
   document.documentElement.lang='de';
   const app=$('app');$('chat').hidden=!(V&&V.chatAn&&!start);
   if(start){
-    app.innerHTML=`${kopf()}<div class="karte mitte"><p>${T('name')}</p><input type="text" id="name" maxlength="16" value="${esc(name)}" aria-label="${esc(t1('name'))}"><p><button id="go">${T(raum?'mit':'neu')}</button></p></div>
+    app.innerHTML=`${kopf()}<div class="karte mitte">${raum?'':themaWahl()}<p>${T('name')}</p><input type="text" id="name" maxlength="16" value="${esc(name)}" aria-label="${esc(t1('name'))}"><p><button id="go">${T(raum?'mit':'neu')}</button></p></div>
     <div class="karte"><p>${T('regel')}</p></div>
-    ${raum?'':`<div class="karte mitte"><button class="hell" id="ein">${T('einstieg')}</button> <button class="hell" id="pap">${T('papier')}</button></div>`}`;
+    ${raum?'':`<div class="karte mitte"><button class="hell" id="ein">${T('einstieg')}</button> <button class="hell" id="pap">${T('papier')}</button> <button class="hell" id="edi">✏️ Eigene Karten (Lehrkraft)</button></div>`}`;
+    if($('thema'))$('thema').onchange=()=>{TH=finde($('thema').value)||FEST[0];merken('ft_thema',TH.id);einstiegKarten=null;name=$('name').value.trim();zeige();};
+    if($('edi'))$('edi').onclick=()=>{ansicht='editor';zeige2();};
     $('go').onclick=()=>{name=$('name').value.trim();if(!name){$('name').focus();return;}speicher.setItem('ft_name',name);raum?beitreten():eroeffnen();};
     if($('ein'))$('ein').onclick=()=>{ansicht='einstieg';zeige2();};
     if($('pap'))$('pap').onclick=()=>{ansicht='druck';zeige2();};
@@ -250,7 +275,7 @@ function zeige(){
     ${istHost?`<p><label><input type="checkbox" id="rchat" ${V.chatAn?'checked':''}> ${T('chat')}</label></p><p><button class="hell" id="bot" ${V.players.length>=MAXP?'disabled':''}>🤖 ${T('bot')}</button> <button id="los" ${V.players.length<2?'disabled':''}>${T('los')}</button></p>`:`<p>${T('gleich')}</p>`}</div>`;
   }else{
     const m=V.log[V.log.length-1];
-    if(m)h+=`<div class="karte meldung" role="status">${m.k==='richtig'?'✅ ':m.k==='voll'?'🔒 ':'❌ '}${esc(m.n)}: ${m.k==='richtig'?T('richtig'):T(m.k)} ${m.k==='richtig'?'':ICON[pvon(m.c)]+' '+(pvon(m.c)+1)+'. '+phase(pvon(m.c))}<br><span class="u">„${esc(satz(m.c)[0])}“</span></div>`;
+    if(m)h+=`<div class="karte meldung" role="status">${m.k==='richtig'?'✅ ':m.k==='voll'?'🔒 ':'❌ '}${esc(m.n)}: ${m.k==='richtig'?T('richtig'):T(m.k)} ${m.k==='richtig'?'':zeichen(pvon(m.c))+' '+(pvon(m.c)+1)+'. '+phase(pvon(m.c))}<br><span class="u">„${esc(satz(m.c)[0])}“</span></div>`;
     if(V.phase==='ende'){
       const s=V.players.find(p=>p.pid===V.sieger);
       h+=`<div class="karte mitte">${frosch('#59b84a',KRONE).replace('<svg','<svg style="width:130px"')}<h2>👑 ${esc(s.name)} – ${T('sieg')}</h2>${istHost?`<button id="nochmal">${T('nochmal')}</button>`:''}</div>`;
@@ -268,7 +293,7 @@ function zeige(){
     if(ich_){
       h+=`<div class="karte"><div class="treppe">${ich_.slots.map((v,i)=>{
         const tipp=binDran&&(typeof c==='number'||(c==='F'&&v===null));
-        return `<button class="feld ${v===null?'':'offen'} ${tipp?'tippbar':''}" data-i="${i}" ${tipp?'':'disabled'}>${ICON[i]} ${i+1}. ${phase(i)}${v===null?'':`<em>${v==='F'?'👑 Joker':esc(satz(v)[0])}</em>`}</button>`;}).join('')}</div></div>`;
+        return `<button class="feld ${v===null?'':'offen'} ${tipp?'tippbar':''}" data-i="${i}" ${tipp?'':'disabled'}>${profi&&v===null?(i+1)+'.':zeichen(i)+' '+(i+1)+'. '+phase(i)}${v===null?'':`<em>${v==='F'?'👑 Joker':esc(satz(v)[0])}</em>`}</button>`;}).join('')}</div></div>`;
     }
     h+=V.players.filter(p=>p.pid!==ich).map(p=>`<div class="karte"><b>${p.bot?'🤖 ':''}${esc(p.name)}</b><div class="mini">${p.slots.map((v,i)=>`<span class="${v===null?'':'o'}">${i+1}</span>`).join('')}</div></div>`).join('');
   }
@@ -292,33 +317,63 @@ let ansicht='',einstiegKarten=null,weit=0;
 function zurueck(){ansicht='';document.body.className='';zeige();}
 function zeige2(){
   const app=$('app');
+  if(ansicht==='editor'){editor();return;}
   if(ansicht==='einstieg'){
-    if(!einstiegKarten){einstiegKarten=mische(SAETZE.map((s,p)=>({p,s:s[Math.floor(Math.random()*3)]})));weit=0;}
-    app.innerHTML=`${kopf()}<div class="karte"><p><b>${T('ordne')}</b></p><ol>${PHASEN.slice(0,weit).map((x,i)=>`<li>${ICON[i]} ${phase(i)}<span class="u">„${esc(SAETZE[i][0][0])}“</span></li>`).join('')}</ol>
+    if(!einstiegKarten){einstiegKarten=mische(TH.stufen.map((x,p)=>({p,s:x.ex[Math.floor(Math.random()*x.ex.length)]})));weit=0;}
+    app.innerHTML=`${kopf()}<div class="karte"><p><b>${T('ordne')}</b></p><ol>${TH.stufen.slice(0,weit).map((x,i)=>`<li>${zeichen(i)} ${phase(i)}<span class="u">${/^[„“]/.test(x.ex[0][0])?esc(x.ex[0][0]):'„'+esc(x.ex[0][0])+'“'}</span></li>`).join('')}</ol>
     <div class="einstieg">${einstiegKarten.filter(k=>k.p>=weit).map(k=>`<button class="hell" data-p="${k.p}">${zwei(k.s)}</button>`).join('')}</div>${weit===8?'<h2 class="mitte">🎉🐸</h2>':''}</div>
     <div class="mitte"><button id="zur">←</button></div>`;
     app.querySelectorAll('.einstieg button').forEach(b=>b.onclick=()=>{if(+b.dataset.p===weit){weit++;zeige2();}else{b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');}});
   }else{
     document.body.className='druck';
     const misch=[3,6,0,5,2,7,1,4],tab=(z)=>`<table>${z}</table>`;
-    const karten=[];for(let p=0;p<8;p++)for(let s=0;s<4;s++)karten.push(zwei(SAETZE[p][s]));
+    const karten=[];for(const x of TH.stufen)for(const e of x.ex)karten.push(zwei(e));
     for(let i=0;i<4;i++)karten.push('👑 Joker');for(let i=0;i<3;i++)karten.push('💥 '+zwei(FAIL[i]));
     app.innerHTML=`<div class="mitte nichtdrucken"><button id="zur">←</button> <button id="drucken">🖨 ${T('papier')}</button></div>
-    <div class="seite"><h2>🐸 ${T('titel')} – ${T('unter')}</h2><p>Name: ______________________</p><p><b>${T('pa1')}</b></p>${tab(misch.map(p=>`<tr><td>${zwei(SAETZE[p][1])}</td><td class="leer"></td></tr>`).join(''))}</div>
-    <div class="seite"><h2>🐸 ${T('titel')}</h2><p>${T('pa2')}</p><p>${T('regel')}</p>${tab(PHASEN.map((x,i)=>`<tr><td style="height:19mm;width:45%">${ICON[i]} ${i+1}. ${phase(i)}</td><td></td></tr>`).join(''))}</div>
+    <div class="seite"><h2>🐸 ${T('titel')} – ${zwei(TH.titel)}</h2><p>Name: ______________________</p><p><b>${T('pa1')}</b></p>${tab(misch.map(p=>`<tr><td>${zwei(TH.stufen[p].ex[1%TH.stufen[p].ex.length])}</td><td class="leer"></td></tr>`).join(''))}</div>
+    <div class="seite"><h2>🐸 ${T('titel')}</h2><p>${T('pa2')}</p><p>${T('regel')}</p>${tab(TH.stufen.map((x,i)=>`<tr><td style="height:19mm;width:45%">${profi?(i+1)+'.':zeichen(i)+' '+(i+1)+'. '+phase(i)}</td><td></td></tr>`).join(''))}</div>
     <div class="seite"><div class="blatt">${karten.map(k=>`<div class="zettel">${k}</div>`).join('')}</div></div>
-    ${params.has('loesung')?`<div class="seite kurz"><h2>${T('loes')}</h2>${tab(PHASEN.map((x,i)=>`<tr><td>${i+1}. ${phase(i)}</td><td>${SAETZE[i].map(s=>esc(s[0])).join('<br>')}</td></tr>`).join(''))}</div>`:''}`;
+    ${params.has('loesung')?`<div class="seite kurz"><h2>${T('loes')}</h2>${tab(TH.stufen.map((x,i)=>`<tr><td>${i+1}. ${phase(i)}</td><td>${x.ex.map(e=>esc(e[0])).join('<br>')}</td></tr>`).join(''))}</div>`:''}`;
     $('drucken').onclick=()=>window.print();
   }
   $('zur').onclick=()=>{einstiegKarten=null;zurueck();};
 }
+/* ---------- Karten-Editor für die Lehrkraft (nur Deutsch) ---------- */
+const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64lesen=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function speichere(e){merken('ft_themen',eigene().filter(x=>x.id!==e.id).concat(e));}
+let bearbeite='';
+function editor(){
+  const liste=eigene(),e=liste.find(x=>x.id===bearbeite);
+  $('app').innerHTML=`<h1>✏️ Eigene Karten</h1><div class="karte"><p>8 Schritte in der richtigen Reihenfolge eintragen, je Schritt 1 bis 8 Beispiele (eine Zeile = eine Karte). Eigene Themen gibt es nur auf Deutsch. Gespeichert wird auf diesem Gerät.</p>
+  <p><select id="eid" aria-label="Thema bearbeiten"><option value="">＋ Neues Thema</option>${liste.map(x=>`<option value="${x.id}" ${x.id===bearbeite?'selected':''}>${esc(x.titel)}</option>`).join('')}</select></p>
+  <p><label>Titel<br><input type="text" id="etitel" maxlength="60" value="${esc(e?e.titel:'')}" style="width:100%"></label></p>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<p><label><b>Schritt ${i+1}</b><br><input type="text" class="ename" maxlength="60" placeholder="Name des Schritts" value="${esc(e?e.stufen[i].name:'')}" style="width:100%"></label><textarea class="eex" rows="3" aria-label="Beispiele zu Schritt ${i+1}" placeholder="Beispiele, je Zeile eines" style="width:100%;font:inherit;font-size:16px">${esc(e?e.stufen[i].ex.join('\n'):'')}</textarea></p>`).join('')}
+  <p class="meldung" id="emsg" role="status"></p><p><button id="esave">Speichern</button> <button class="hell" id="eshare">🔗 Link für ein anderes Gerät</button> ${e?'<button class="hell" id="edel">Löschen</button>':''}</p></div><div class="mitte"><button id="zur">←</button></div>`;
+  const lese=()=>pruefe({id:e&&e.id,titel:$('etitel').value,stufen:[...document.querySelectorAll('.ename')].map((n,i)=>({name:n.value,ex:document.querySelectorAll('.eex')[i].value.split('\n')}))});
+  const sichern=()=>{const n=lese();if(!n){$('emsg').textContent='Es fehlt noch etwas: Titel, 8 Namen und je mindestens ein Beispiel.';return null;}speichere(n);bearbeite=n.id;TH=bauen(n);merken('ft_thema',n.id);return n;};
+  $('eid').onchange=()=>{bearbeite=$('eid').value;editor();};
+  $('esave').onclick=()=>{if(sichern()){editor();$('emsg').textContent='✅ Gespeichert. Das Thema steht jetzt in der Themenauswahl.';}};
+  $('eshare').onclick=()=>{const n=sichern();if(!n)return;const u=location.href.split(/[?#]/)[0]+'#import='+b64(JSON.stringify(n));if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{$('emsg').textContent='✅ Link kopiert.';},()=>prompt('Link',u));else prompt('Link',u);};
+  if($('edel'))$('edel').onclick=()=>{if(confirm('Dieses Thema löschen?')){merken('ft_themen',eigene().filter(x=>x.id!==e.id));bearbeite='';TH=FEST[0];editor();}};
+  $('zur').onclick=()=>{ansicht='';zeige();};
+}
+function importiere(){
+  const m=location.hash.match(/import=([A-Za-z0-9_-]+)/);if(!m)return;
+  try{const n=pruefe(JSON.parse(b64lesen(m[1])));if(n&&(!eigene().some(x=>x.id===n.id)||confirm('Gleiches Thema überschreiben?'))){speichere(n);TH=bauen(n);merken('ft_thema',n.id);}}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+['Leicht (mit Namen)','Profi (nur Nummern)'].forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('stufe').appendChild(o);});
+$('stufe').value=profi?1:0;
+$('stufe').onchange=()=>{profi=$('stufe').value==='1';merken('ft_stufe',profi?'profi':'leicht');ansicht?zeige2():zeige();};
 SPRNAME.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('sprache').appendChild(o);});
 $('sprache').value=L;
 $('sprache').onchange=()=>{L=+$('sprache').value;merken('ft_lang',SPR[L]);ansicht?zeige2():zeige();};
 $('chatform').onsubmit=e=>{e.preventDefault();const t=$('chattext').value.trim();if(t)tu({t:'chat',text:t});$('chattext').value='';};
 /* Punktekonto: der Sieger bekommt am eigenen Gerät 1 Punkt (nur wenn die Lehrkraft Buchen eingeschaltet hat) */
 window.PKK&&PKK.sieger&&PKK.sieger(function(){return V&&V.phase==='ende'&&V.sieger===ich?[name]:null;});
-if(params.has('einstieg')){ansicht='einstieg';zeige2();}else if(params.has('druck')){ansicht='druck';zeige2();}else zeige();
+importiere();
+if(params.has('editor')){ansicht='editor';zeige2();}else if(params.has('einstieg')){ansicht='einstieg';zeige2();}else if(params.has('druck')){ansicht='druck';zeige2();}else zeige();
 </script>
 </body>
 </html>
