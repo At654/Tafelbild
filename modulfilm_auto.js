@@ -54,5 +54,7 @@ const blase=(x,y,w,zeilen,f=BL,rechts,g=14)=>{const h=zeilen.length*(g+6)+14,z=r
 const gespraech=(p,a,b,text,farbe)=>svg(G(ein(p,.05),blase(20,14,260,a,GE)+T(46,a.length*20+80,"🧑",40))+(b?G(ein(p,.4),blase(130,88,250,b,GR,true)+T(352,b.length*20+154,"🧑‍💼",40)):"")+unten(p,text,farbe,b?.7:.5));
 /* Liste mit Haken oder Kreuz */
 const liste=(p,titel,l,x)=>svg(T(200,30,titel,17,"#334155")+l.map((z,i)=>G(ein(p,.08+i*.15),R(60,44+i*(x||38),280,(x||38)-6,z[1]||BL,8)+T(200,44+i*(x||38)+((x||38)-6)/2+6,z[0],16))).join(""));
-window.FILMH={K,unten,blase,gespraech,liste,c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,rechnen,zwei};
+/* Zahlenstrahl: teile [von,bis,Text,Farbe], marke = hervorgehobener Wert */
+const skala=(p,oben,max,teile,marken,marke,einheit)=>{const x=a=>20+a*(360/max);return svg(T(200,32,oben,17)+teile.map((t,i)=>G(ein(p,.08+i*.2),R(x(t[0]),86,x(t[1])-x(t[0])-3,44,t[3],6)+T((x(t[0])+x(t[1]))/2,112,t[2],Math.min(14,(x(t[1])-x(t[0]))/t[2].length*1.8)))).join("")+marken.map(a=>T(x(a),152,a,13)+L(x(a),130,x(a),138)).join("")+(marke!=null?G(ein(p,.6),T(x(marke),78,"▼",24,dr)+T(Math.max(60,Math.min(340,x(marke))),56,marke+" "+einheit,16,dr)):""));};
+window.FILMH={skala,K,unten,blase,gespraech,liste,c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,rechnen,zwei};
 })();
