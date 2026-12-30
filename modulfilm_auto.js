@@ -58,3 +58,16 @@ const liste=(p,titel,l,x)=>svg(T(200,30,titel,17,"#334155")+l.map((z,i)=>G(ein(p
 const skala=(p,oben,max,teile,marken,marke,einheit)=>{const x=a=>20+a*(360/max);return svg(T(200,32,oben,17)+teile.map((t,i)=>G(ein(p,.08+i*.2),R(x(t[0]),86,x(t[1])-x(t[0])-3,44,t[3],6)+T((x(t[0])+x(t[1]))/2,112,t[2],Math.min(14,(x(t[1])-x(t[0]))/t[2].length*1.8)))).join("")+marken.map(a=>T(x(a),152,a,13)+L(x(a),130,x(a),138)).join("")+(marke!=null?G(ein(p,.6),T(x(marke),78,"▼",24,dr)+T(Math.max(60,Math.min(340,x(marke))),56,marke+" "+einheit,16,dr)):""));};
 window.FILMH={skala,K,unten,blase,gespraech,liste,c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,rechnen,zwei};
 })();
+
+/* Kurzschreibweise für Lernfeld-Grafiken: FILMH.bilder("lf6", {"1_1":["k",…]})
+   k Karten [Zeichen,Titel,Zeile1,Zeile2,Farbe b|g|y|r|o] · a Ablauf [[Zeichen,Wort]], hervorgehoben, Merksatz
+   r Rechenweg Titel,[Zeilen],Ergebnis,Zeichen · z Gegenüber [Z,T,Text],[Z,T,Text],Merksatz
+   s Schild Zeichen,Titel,Merksatz,Farbe · l Liste Titel,[[Text,Farbe]] · f eigene Funktion */
+(function(){"use strict";
+const H=window.FILMH,{ein,T,R,G,svg,unten,karten,ablauf,rechnen,zwei,liste}=H,F={b:H.BL,g:H.GR,y:H.GE,r:H.RO,o:H.OR};
+const schild=(p,z,titel,text,f)=>svg(R(50,18,300,150,F[f]||H.GE,14,"#334155")+T(200,80,z,52)+G(ein(p,.3),T(200,138,titel,titel.length>26?15:titel.length>20?18:21))+unten(p,text));
+const art={k:(p,l)=>karten(p,l.map((k,i)=>[k[0],k[1],k[2]||"",k[3]||"",F[k[4]]||[H.BL,H.GE,H.GR,H.BL][i%4]])),
+ a:ablauf,r:rechnen,z:zwei,s:schild,l:(p,t,l)=>liste(p,t,l.map(x=>[x[0],F[x[1]]||H.GR])),f:(p,fn,s)=>fn(p,s)};
+H.schild=schild;
+H.bilder=(fach,B)=>{window.FILMBILD=Object.assign(window.FILMBILD||{},Object.fromEntries(Object.entries(B).map(([k,d])=>[fach+"_"+k,(p,sek)=>art[d[0]](p,...d.slice(1),sek)])));};
+})();
