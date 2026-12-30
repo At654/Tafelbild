@@ -116,7 +116,7 @@ const hash=t=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
 async function sende(topic,obj,retain){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},schluessel,new TextEncoder().encode(JSON.stringify(obj)));
-  net.pub(raum+'/'+topic,{i:b64(iv),d:b64(new Uint8Array(d))},retain);
+  return net.pub(raum+'/'+topic,{i:b64(iv),d:b64(new Uint8Array(d))},retain);
 }
 async function empfang(topic,p){
   let m;try{m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(p.i)},schluessel,unb64(p.d))));}catch(e){return;}
@@ -186,20 +186,45 @@ setInterval(()=>{if(offenA){if(++offenA.n>12)offenA=null;else sende('a',offenA.m
 const SCHNELL=KLASSE?['😂','😱','👏','🙈','Moin!','Gut gespielt!','Du bist dran 🕰️']:['😂','😱','👏','🙈','Moin!','Frechheit!','Gut gespielt!','Du bist dran 🕰️'];
 const chatArt=()=>(S&&S.G&&S.G.opt&&S.G.opt.chat)||(KLASSE?'schnell':'frei');
 const chat=new Map();let ungelesen=0;
+/* Sprachnachrichten gibt es nur im privaten Spiel und nur bei freiem Chat */
+function tonPruefen(t){
+  if(KLASSE||!t||!/^audio\/(mp4|webm|ogg)(;\s*codecs=[\w."-]+)?$/i.test(t.art)||typeof t.daten!=='string'||t.daten.length>420000)return null;
+  try{return {url:URL.createObjectURL(new Blob([unb64(t.daten)],{type:t.art})),s:Math.min(60,Math.max(1,+t.s||1))};}catch(e){return null;}
+}
+const sichtbar=m=>chatArt()==='frei'||(!m.ton&&SCHNELL.includes(m.text));
 function chatRein(m){
-  if(!m||!m.id||chat.has(m.id))return;
-  const n={id:String(m.id),pid:String(m.pid),name:String(m.name).slice(0,16),text:String(m.text).slice(0,240),ts:+m.ts||0};
+  if(!m||!m.id||chat.has(String(m.id)))return;
+  const n={id:String(m.id),pid:String(m.pid),name:String(m.name).slice(0,16),text:String(m.text||'').slice(0,240),ts:+m.ts||0};
+  if(m.ton){n.ton=tonPruefen(m.ton);if(!n.ton)return;n.text='';}
   chat.set(n.id,n);
-  if(HOST){HOST.chat.push(n);HOST.chat=HOST.chat.slice(-30);schreib('ebbe_host_'+R,HOST);}
-  if($('chat').hidden&&(chatArt()==='frei'||SCHNELL.includes(n.text))&&n.pid!==ICH.pid&&Date.now()-n.ts<60000)ungelesen++;
+  /* Sprachnachrichten nicht in den Spielstand schreiben – der wird alle paar Sekunden verschickt */
+  if(HOST&&!n.ton){HOST.chat.push(n);HOST.chat=HOST.chat.slice(-30);schreib('ebbe_host_'+R,HOST);}
+  if($('chat').hidden&&sichtbar(n)&&n.pid!==ICH.pid&&Date.now()-n.ts<60000)ungelesen++;
   chatZeichnen();
 }
+/* nur Neues anhängen, damit eine laufende Sprachnachricht nicht abbricht */
 function chatZeichnen(){
   const v=$('verlauf');
-  v.innerHTML=[...chat.values()].filter(m=>chatArt()==='frei'||SCHNELL.includes(m.text)).sort((a,b)=>a.ts-b.ts).slice(-60).map(m=>`<div class="m${m.pid===ICH.pid?' ich2':''}"><b>${esc(m.name)}</b>${esc(m.text)}</div>`).join('')||'<p>Noch ist es still am Deich.</p>';
-  v.scrollTop=v.scrollHeight;
+  [...chat.values()].sort((a,b)=>a.ts-b.ts).forEach(m=>{
+    if(!m.el){
+      m.el=document.createElement('div');m.el.className='m'+(m.pid===ICH.pid?' ich2':'');
+      m.el.innerHTML=`<b>${esc(m.name)}${m.ton?' · 🎤 '+m.ton.s+' s':''}</b>${m.ton?'<audio controls preload="metadata"></audio>':esc(m.text)}`;
+      if(m.ton)m.el.querySelector('audio').src=m.ton.url;
+      const nach=[...chat.values()].filter(x=>x!==m&&x.el&&x.ts>m.ts).sort((a,b)=>a.ts-b.ts)[0];
+      v.insertBefore(m.el,nach?nach.el:null);v.scrollTop=v.scrollHeight;
+    }
+    m.el.hidden=!sichtbar(m);
+  });
+  let leer=$('still');
+  if(!leer){leer=document.createElement('p');leer.id='still';leer.textContent='Noch ist es still am Deich.';v.prepend(leer);}
+  leer.hidden=[...chat.values()].some(sichtbar);
   $('neuZahl').hidden=!ungelesen;$('neuZahl').textContent=ungelesen;
 }
+window.EbbeChat={sprache(art,daten,sek){
+  if(KLASSE||!ICH.name||chatArt()!=='frei'||!net||!net.count().up)return false;
+  const m={id:LiveNet.rnd(10),pid:ICH.pid,name:ICH.name,ts:Date.now(),ton:{art,daten,s:sek}};
+  chatRein(m);sende('c',m).catch(()=>{});return true;
+}};
 function schreibe(text){
   text=text.trim();if(!text||!ICH.name)return;
   const m={id:LiveNet.rnd(10),pid:ICH.pid,name:ICH.name,text:text.slice(0,240),ts:Date.now()};
