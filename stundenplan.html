@@ -704,7 +704,7 @@ function renderHeader(){
  hb.innerHTML=`<span class="badge ${worst}">Gesamtstatus: ${worst==='rot'?`ROT – ${nr} Fach/Klasse im Verzug`:worst==='gelb'?'GELB – leichter Verzug':'GRÜN – im Plan'}</span>`;
 }
 function renderTabs(){
- let tabs=[['woche','Wochenplan'],['status','Ampel / Status'],['verlauf','Verlauf & Einträge'],['lernstoff','📚 Verkäufer'],['fach','📦 Fachlageristen'],['admin','Admin']];
+ let tabs=[['woche','Wochenplan'],['status','Ampel / Status'],['verlauf','Verlauf & Einträge'],['lernstoff','📚 Verkäufer'],['fach','📦 Fachlageristen'],['admin','Admin'],['spiele','🎲 Spieleabend']];
  if(STUDENT)tabs=[['woche',kt('woche')],['lernstoff','📚 Verkäufer']];
  document.getElementById('tabs').innerHTML=tabs.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${ui.tab===t[0]?'on':''}">${t[1]}</button>`).join('');
 }
@@ -1465,7 +1465,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-act]');if(!t)return;
  const a=t.dataset.act,id=t.dataset.id;
  switch(a){
-  case 'tab':ui.tab=t.dataset.v;renderAll();break;
+  case 'tab':if(t.dataset.v==='spiele'){location.href='privat-spiele/';break;}ui.tab=t.dataset.v;renderAll();break;
   case 'sec':ui.adminSec=t.dataset.v;renderAll();break;
   case 'evTog':{const M=state.settings.einstiegMod=state.settings.einstiegMod||{},nv=t.dataset.cur==='digital'?'papier':'digital';if(nv===(state.settings.einstieg||'digital'))delete M[t.dataset.key];else M[t.dataset.key]=nv;save();refresh();toast(nv==='digital'?'Arbeitsblätter passend zum digitalen Einstieg':'Arbeitsblätter passend zum Papier-Einstieg');break;}
   case 'evReset':{if(!confirm('Alle Einzelwahlen (je Klasse und Modul) löschen? Dann gilt überall der Standard.'))break;state.settings.einstiegMod={};save();refresh();toast('Einzelwahlen gelöscht');break;}
