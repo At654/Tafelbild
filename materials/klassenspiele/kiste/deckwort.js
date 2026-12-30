@@ -253,13 +253,16 @@ function bot(s,i,ctx){
       const gut=p.filter(p=>s.farbe[p]===s.am).length;if(!gut)return;
       const wert=gut*10-p.reduce((a,q)=>a+(s.farbe[q]==='d'?15:s.farbe[q]===s.am?0:s.farbe[q]==='n'?2:4),0);
       if(!best||wert>best.wert)best={k,wert,gut};});
+    /* Anfänger: irgendein passendes Thema, nur für ein Wort */
+    if(ctx.anfaenger&&best){const l=freiTeile(s).filter(p=>s.farbe[p]===s.am&&WOERTER[s.feld[p]].k!==null);
+      return {art:'hinweis',kat:WOERTER[s.feld[l[ctx.rnd(l.length)]]].k,zahl:1,bonus:false};}
     return {art:'hinweis',kat:best?best.k:0,zahl:best?Math.min(4,best.gut):1,bonus:ctx.klasse&&ctx.rnd(3)===0};
   }
   /* Rater: kennt nur Wörter und Hinweis, nicht die Farben */
   const k=thema(s.hin),frei=freiTeile(s);
   let p=k===null?[]:frei.filter(p=>WOERTER[s.feld[p]].k===k);
   if(s.getippt>=s.hin.zahl||(!p.length&&s.getippt))return {art:'stop'};
-  if(!p.length)p=frei;
+  if(!p.length||(ctx.anfaenger&&ctx.rnd(3)===0))p=frei;
   return {art:'tipp',p:p[ctx.rnd(p.length)]};
 }
 function ende(s){
@@ -356,6 +359,6 @@ Kiste.spiel({
   '<li>На столе 25 слов.</li><li>В каждой команде один человек даёт подсказки. Только он видит цвета.</li><li>Подсказка: слово и число. Столько раз команда может угадывать.</li><li>Верно: угадывайте дальше. Нет: ходит другая сторона.</li><li>Вор сразу заканчивает игру.</li><li>2 или 3 игрока: играйте вместе, 8 слов за 6 подсказок.</li><li>Верный ответ на вопрос: ещё одна попытка.</li>',
   '<li>Masada 25 kelime var.</li><li>Her takımda bir kişi ipucu verir. Renkleri yalnız o görür.</li><li>İpucu: bir kelime ve bir sayı. Takım o kadar tahmin yapabilir.</li><li>Doğru: devam. Yanlış: sıra diğer tarafta.</li><li>Hırsız oyunu hemen bitirir.</li><li>2 ya da 3 kişi: birlikte oynayın, 6 ipucuyla 8 kelime bulun.</li><li>Soruyu doğru bilirsen: bir hak daha.</li>'),
  min:2,max:8,geheim:true,botPause:1600,
- start,dran,zug,sicht,bot,ende,zeichne
+ stufen:true,start,dran,zug,sicht,bot,ende,zeichne
 });
 })();

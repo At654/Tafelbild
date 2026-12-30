@@ -16,7 +16,32 @@ function vier(f,p){
   return false;
 }
 function gewinnt(f,x,p){const y=hoehe(f,x);if(y<0)return false;const c=f.slice();c[y*SP+x]=p;return vier(c,p);}
+/* Profi: Minimax mit Alpha-Beta; bewertet alle Viererfenster */
+const FENSTER=[];for(let y=0;y<ZE;y++)for(let x=0;x<SP;x++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){
+  const a=x+dx*3,b=y+dy*3;if(a>=0&&a<SP&&b>=0&&b<ZE)FENSTER.push([0,1,2,3].map(k=>(y+dy*k)*SP+x+dx*k));}
+function wert(f,p){
+  let w=0;for(const z of FENSTER){let m=0,g=0;for(const q of z){if(f[q]===p)m++;else if(f[q]>=0)g++;}
+    if(!g)w+=m===3?50:m===2?5:0;else if(!m)w-=g===3?60:g===2?5:0;}
+  for(let y=0;y<ZE;y++)if(f[y*SP+3]>=0)w+=f[y*SP+3]===p?3:-3;
+  return w;
+}
+const ORDNUNG=[3,2,4,1,5,0,6];
+function suche(f,p,tiefe,a,b){
+  let best=-1e9,leer=true;
+  for(const x of ORDNUNG){const y=hoehe(f,x);if(y<0)continue;leer=false;f[y*SP+x]=p;
+    const w=vier(f,p)?1e6+tiefe:tiefe>1?-suche(f,1-p,tiefe-1,-b,-a):wert(f,p);
+    f[y*SP+x]=-1;if(w>best)best=w;if(w>a)a=w;if(a>=b)break;}
+  return leer?0:best;
+}
+function profiZug(s,i,ctx){
+  const f=s.f.slice();let best=-1e9,l=[];
+  for(const x of ORDNUNG){const y=hoehe(f,x);if(y<0)continue;f[y*SP+x]=i;
+    const w=vier(f,i)?1e7:-suche(f,1-i,6,-1e9,1e9);f[y*SP+x]=-1;
+    if(w>best){best=w;l=[x];}else if(w===best)l.push(x);}
+  return l[ctx.rnd(l.length)];
+}
 Kiste.spiel({
+  stufen:true,
   icon:'🔴',min:2,max:2,botPause:900,
   name:W('Vier auf dem Regal','Bốn trên kệ','أربعة على الرف','Cuatro en el estante','Quatro na prateleira','Чотири на полиці'),
   kurz:W('Lege 4 Dosen in eine Reihe – vor den anderen!','Xếp 4 lon thành một hàng – trước đối thủ!','ضع 4 علب في صف قبل منافسك!','¡Pon 4 latas en fila antes que el otro!','Põe 4 latas em linha antes do adversário!','Постав 4 банки в ряд раніше за суперника!'),
@@ -39,9 +64,11 @@ Kiste.spiel({
   },
   bot(s,i,ctx){
     const frei=ctx.misch([0,1,2,3,4,5,6].filter(x=>hoehe(s.f,x)>=0));
-    let x=frei.find(x=>gewinnt(s.f,x,i));
-    if(x===undefined)x=frei.find(x=>gewinnt(s.f,x,1-i));
-    if(x===undefined)x=ctx.rnd(2)&&frei.includes(3)?3:frei[0];
+    if(ctx.profi)return {a:'leg',x:profiZug(s,i,ctx)};
+    /* Anfänger übersieht oft die eigene Chance und die Gefahr */
+    let x=!ctx.anfaenger||ctx.rnd(10)<6?frei.find(x=>gewinnt(s.f,x,i)):undefined;
+    if(x===undefined&&(!ctx.anfaenger||ctx.rnd(10)<4))x=frei.find(x=>gewinnt(s.f,x,1-i));
+    if(x===undefined)x=!ctx.anfaenger&&ctx.rnd(2)&&frei.includes(3)?3:frei[0];
     return {a:'leg',x};
   },
   ende(s){return s.sieger>=0?{sieger:[s.sieger]}:s.voll?{remis:true}:null;},

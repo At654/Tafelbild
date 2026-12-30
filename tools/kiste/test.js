@@ -14,7 +14,9 @@ for(const id of ids){
     let zuege=0,spiele=0;
     for(let n=G.min;n<=G.max;n++)for(let r=0;r<60;r++){
       const rnd=k=>Math.floor(Math.random()*k);
-      const ctx={rnd,klasse:r%2===0,misch:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;},spieler:Array.from({length:n},(_,i)=>({name:'P'+i,bot:true}))};
+      const stufe=G.stufen&&r%2?(r%4===1?'profi':'anfaenger'):'';
+      if(stufe==='profi'&&r>12)continue; /* Profi-Suche rechnet länger */
+      const ctx={rnd,klasse:r%2===0,profi:stufe==='profi',anfaenger:stufe==='anfaenger',misch:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;},spieler:Array.from({length:n},(_,i)=>({name:'P'+i,bot:true}))};
       const s=G.start(n,ctx);let k=0,e;
       while(!(e=G.ende(s))){
         if(++k>3000)throw new Error('kein Ende bei '+n+' Spielern');

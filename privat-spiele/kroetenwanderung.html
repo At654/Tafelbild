@@ -112,8 +112,27 @@ function aktion(G,pid,a){
   }
   return false;
 }
+/* Profi: Joker auf die Zahl legen, die am schwersten zu bekommen ist */
+function seltenste(G,p,z){
+  const weg=v=>G.players.reduce((n,x)=>n+x.slots.filter(s=>s.o&&s.v===v).length,0)+G.ablage.filter(a=>a===v).length;
+  return z.slice().sort((a,b)=>weg(b+1)-weg(a+1))[0];
+}
 function botZug(G){
-  const p=G.players[G.dran];
+  const p=G.players[G.dran],profi=G.stufe==='profi',patzt=!profi&&Math.random()<.4;
+  if(profi){
+    if(G.hand===null){const o=G.ablage[G.ablage.length-1];
+      return G.zuege>0&&o!==undefined&&ziele(p,o).length?{t:'nimm'}:{t:'zieh'};}
+    if(G.hand==='S'){ /* Storch: zur Person, die dem Sieg am nächsten ist */
+      let q=-1,best=Infinity;G.players.forEach((x,i)=>{if(x===p||!x.slots.some(s=>s.o))return;const n=x.n*10+x.slots.filter(s=>!s.o).length;if(n<best){best=n;q=i;}});
+      if(q>=0)return {t:'storch',p:q,i:G.players[q].slots.findIndex(s=>s.o)};}
+    const z=ziele(p,G.hand);if(!z.length)return {t:'weg'};
+    return {t:'lege',i:G.hand==='F'?seltenste(G,p,z):z[0]};
+  }
+  if(patzt){
+    if(G.hand===null)return {t:'zieh'};
+    if(G.hand==='S')return {t:'weg'};
+    if(G.hand!=='F'&&darfWeg(p,G.hand))return {t:'weg'};
+  }
   if(G.hand===null){const o=G.ablage[G.ablage.length-1];if(G.zuege>0&&o!==undefined&&ziele(p,o).length)return {t:'nimm'};return {t:'zieh'};}
   if(G.hand==='S'){let q=-1,best=0;G.players.forEach((x,i)=>{const n=x.slots.filter(s=>s.o).length;if(x!==p&&n>best){best=n;q=i;}});if(q>=0)return {t:'storch',p:q,i:G.players[q].slots.findIndex(s=>s.o)};}
   const z=ziele(p,G.hand);return z.length?{t:'lege',i:z[Math.floor(Math.random()*z.length)]}:{t:'weg'};
@@ -229,7 +248,7 @@ function zeige(){
   if(V.phase==='lobby'){
     h=`<h1>🐸 Krötenwanderung</h1><div class="karte mitte"><h2>Am Teich (${V.players.length} von ${MAXP})</h2><p>${V.players.map(p=>(p.bot?'🤖 ':'🐸 ')+esc(p.name)).join(' · ')}</p>
     <p><button id="teilen">🔗 Einladungslink teilen</button></p><input id="linkfeld" readonly value="${esc(link())}" style="width:100%">
-    ${istHost?`<p><label><input type="checkbox" id="kurz" ${G.start===5?'checked':''}> Kurzes Spiel (nur 5 Seerosen)</label><br><label><input type="checkbox" id="rStorch" ${G.regeln.storch?'checked':''}> 🦩 Sonderregel „Frecher Storch“</label><br><label><input type="checkbox" id="rSprueche" ${G.regeln.sprueche?'checked':''}> 💬 Eigene Sprüche im Chat</label><br><label><input type="checkbox" id="rPokal" ${Pokal.an()?'checked':''}> 🏆 Sieg zählt für den Spieleabend-Pokal</label></p><p><button class="hell" id="bot" ${V.players.length>=MAXP?'disabled':''}>🤖 Computer-Frosch dazu</button> <button id="go" ${V.players.length<2?'disabled':''}>Losquaken!</button></p>`:meinI<0?'<p>Du wirst angemeldet …</p>':`<p>${V.regeln.storch?'🦩 Heute mit frechem Storch! ':''}Gleich geht es los …</p>`}</div>`;
+    ${istHost?`<p><label><input type="checkbox" id="kurz" ${G.start===5?'checked':''}> Kurzes Spiel (nur 5 Seerosen)</label><br><label><input type="checkbox" id="rStorch" ${G.regeln.storch?'checked':''}> 🦩 Sonderregel „Frecher Storch“</label><br><label><input type="checkbox" id="rSprueche" ${G.regeln.sprueche?'checked':''}> 💬 Eigene Sprüche im Chat</label><br><label><input type="checkbox" id="rPokal" ${Pokal.an()?'checked':''}> 🏆 Sieg zählt für den Spieleabend-Pokal</label></p><p><label>🤖 Computer-Stärke <select id="stufe"><option value="anfaenger"${G.stufe!=='profi'?' selected':''}>Anfänger</option><option value="profi"${G.stufe==='profi'?' selected':''}>Profi</option></select></label></p><p><button class="hell" id="bot" ${V.players.length>=MAXP?'disabled':''}>🤖 Computer-Frosch dazu</button> <button id="go" ${V.players.length<2?'disabled':''}>Losquaken!</button></p>`:meinI<0?'<p>Du wirst angemeldet …</p>':`<p>${V.regeln.storch?'🦩 Heute mit frechem Storch! ':''}Gleich geht es los …</p>`}</div>`;
   }else{
     if(V.phase==='zug'){
       h+=`<div class="karte mitte"><h2>Runde ${V.runde} · ${binDran?'Du bist dran!':esc(amZug.name)+' ist dran'}</h2><div class="stapel">
@@ -268,6 +287,7 @@ function zeige(){
   an('bot',()=>{const n=['Kuno Kröte','Frieda Unke','Lurchi Lang','Molli Molch','Quaxi'].find(x=>!G.players.some(p=>p.name===x))||'Quaxi 2';G.players.push({pid:'bot'+LiveNet.rnd(5),name:n,n:G.start||8,slots:[],bot:true});senden();});
   for(const [id,key] of [['rStorch','storch'],['rSprueche','sprueche']]){const e=$(id);if(e)e.onchange=()=>{G.regeln[key]=e.checked;merken('kw_regeln',G.regeln);senden();};}
   const rp=$('rPokal');if(rp)rp.onchange=()=>Pokal.setze(rp.checked);
+  const st=$('stufe');if(st)st.onchange=()=>{G.stufe=st.value;senden();};
   const k=$('kurz');if(k)k.onchange=()=>{G.start=k.checked?5:8;G.players.forEach(p=>p.n=G.start);senden();};
   an('go',()=>{G.dran=Math.floor(Math.random()*G.players.length);starteRunde(G);senden();botPruefen();});
   an('neu',()=>{G.players.forEach(p=>p.n=G.start||8);G.runde=0;G.log=[];starteRunde(G);senden();botPruefen();});

@@ -21,6 +21,7 @@ function geht(s,i,f){
 const moegl=(s,i)=>s.wurf?[0,1,2].filter(f=>geht(s,i,f)>=0):[];
 function naechste(s){s.wurf=0;s.versuch=0;s.dran=(s.dran+1)%s.n;}
 Kiste.spiel({
+  stufen:true,
   icon:'⚓',name:W('Hafenrennen'),nurDeutsch:true,min:2,max:4,botPause:800,
   kurz:W('Bringe deine drei Tiere einmal ums Becken und in den Hafen – und schubse die anderen zurück.'),
   regeln:W('<li>Würfle. Mit einer 6 kommt ein Tier an den Start.</li><li>Ziehe eines deiner Tiere so viele Felder, wie du gewürfelt hast.</li><li>Landest du auf einem fremden Tier, muss es zurück zum Anleger.</li><li>Nach einer Runde geht es in deinen Hafen (3 Plätze).</li><li>Nach einer 6 darfst du noch einmal. Ist kein Tier unterwegs, hast du 3 Versuche.</li><li>Wer alle 3 Tiere im Hafen hat, gewinnt.</li>'),
@@ -46,8 +47,13 @@ Kiste.spiel({
   },
   bot(s,i,ctx){
     if(!s.wurf)return {a:'wurf'};
+    if(ctx.anfaenger&&ctx.rnd(10)<7){const m=moegl(s,i);return {a:'zieh',f:m[ctx.rnd(m.length)]};}
+    /* Profi: Wie viele fremde Figuren stehen 1 bis 6 Felder hinter diesem Feld? */
+    const gefahr=p=>s.pos.reduce((n,l,j)=>j===i?n:n+l.filter(x=>x>=0&&x<N&&(p-feld(s,j,x)+N)%N>=1&&(p-feld(s,j,x)+N)%N<=6&&x+(p-feld(s,j,x)+N)%N<N).length,0);
     const wert=f=>{const z=geht(s,i,f),v=s.pos[i][f];let w=z;if(z>=N)w+=50;if(v<0)w+=40;
-      if(z<N){const p=feld(s,i,z);if(s.pos.some((l,j)=>j!==i&&l.some(x=>x>=0&&x<N&&feld(s,j,x)===p)))w+=100;}return w+ctx.rnd(5);};
+      if(z<N){const p=feld(s,i,z);if(s.pos.some((l,j)=>j!==i&&l.some(x=>x>=0&&x<N&&feld(s,j,x)===p)))w+=100;}
+      if(ctx.profi){if(z<N)w-=gefahr(feld(s,i,z))*(8+z);else if(v<N)w+=v;if(v>=0&&v<N)w+=gefahr(feld(s,i,v))*(8+v);}
+      return w+ctx.rnd(ctx.profi?2:5);};
     return {a:'zieh',f:moegl(s,i).map(f=>[wert(f),f]).sort((a,b)=>b[0]-a[0])[0][1]};
   },
   ende(s){return s.sieger<0?null:{sieger:[s.sieger]};},

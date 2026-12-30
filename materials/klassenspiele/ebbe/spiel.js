@@ -325,11 +325,12 @@ function zeichne(){
     const bot=G.players.some(p=>p.pid===Ebbe.BOT),o=G.opt;
     const an=SCHALTER.filter(([k])=>o[k]).map(x=>x[0]==='quiz'?x[1]+': LF '+(o.lf||4):x[1]).concat('💬 Chat: '+CHATS[o.chat]);
     const chats=KLASSE?['schnell','aus'].concat(o.chat==='frei'?['frei']:[]):['frei','schnell','aus'];
-    const schalter=chef?`<div class="box"><div class="schalter"><label><input type="checkbox" id="botK"${bot?' checked':''}>🐦 Computer-Möwe spielt mit</label></div>${HOST.fest?`<p><small>Von der Lehrkraft eingestellt:<br>${an.join('<br>')}</small></p>`:`<details${HOST.offen?' open':''} id="opt"><summary>⚙️ Spiel einstellen</summary>${schalterHtml(o,chats)}</details>`}</div>`:`<div class="box"><small>${an.join('<br>')}</small></div>`;
+    const schalter=chef?`<div class="box"><div class="schalter"><label><input type="checkbox" id="botK"${bot?' checked':''}>🐦 Computer-Möwe spielt mit</label></div>${!KLASSE&&bot?`<p><label>Stärke der Möwe <select id="staerkeK"><option value="anfaenger"${o.staerke!=='profi'?' selected':''}>Anfänger</option><option value="profi"${o.staerke==='profi'?' selected':''}>Profi</option></select></label></p>`:''}${HOST.fest?`<p><small>Von der Lehrkraft eingestellt:<br>${an.join('<br>')}</small></p>`:`<details${HOST.offen?' open':''} id="opt"><summary>⚙️ Spiel einstellen</summary>${schalterHtml(o,chats)}</details>`}</div>`:`<div class="box"><small>${an.join('<br>')}</small></div>`;
     if(setze(`${wegText}<div class="mitte"><h2>Wer ist an Bord?</h2><ul class="namen">${G.players.map(p=>`<li>${esc(p.name)}${p.pid===ICH.pid?' (du)':''}<span>${p.pid===S.host?'⚓ Gastgeber:in':p.pid===Ebbe.BOT?'🤖':S.online.includes(p.pid)?'🟢':'⚪'}</span></li>`).join('')}</ul>
     ${chef?`<button class="gelb breit" id="startK" ${G.players.length<2?'disabled':''}>${G.players.length<2?'Es fehlt noch jemand':'Spiel starten'}</button>`:`<div class="hinweis warte">${T('warte')}</div>`}${schalter}${einladen()}</div>`)){
       einladenBinden();if($('startK'))$('startK').onclick=()=>tu({t:'start'});
       if($('botK'))$('botK').onchange=e=>tu({t:'bot',an:e.target.checked});
+      if($('staerkeK'))$('staerkeK').onchange=e=>tu({t:'opt',opt:{staerke:e.target.value}});
       const d=$('opt');
       if(d){d.ontoggle=()=>{HOST.offen=d.open;};
         d.onchange=e=>{const x=e.target;let opt;

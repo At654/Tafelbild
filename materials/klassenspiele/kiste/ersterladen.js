@@ -87,6 +87,7 @@ function stil(){
 }
 
 Kiste.spiel({
+  stufen:true,
   icon:'🏪',
   name:W('Der erste Laden','Cửa hàng đầu tiên','المتجر الأول','La primera tienda','A primeira loja','Перша крамниця','Первый магазин','İlk dükkân'),
   kurz:W('Holt Waren beim Großhandel, merkt euch die Regalpläne und richtet euren Laden ein.','Lấy hàng ở chợ đầu mối, nhớ kế hoạch kệ và sắp xếp cửa hàng.','اجلبوا البضائع من تاجر الجملة، احفظوا مخططات الرفوف وجهّزوا متجركم.',
@@ -137,10 +138,18 @@ Kiste.spiel({
   /* Der Computer kennt nur schon gezeigte Pläne und vergisst manchmal einen. */
   bot(s,i,ctx){
     const p=s.p[i];
-    const bekannt=s.gesehen.map((g,k)=>g&&s.karten[k]&&ctx.rnd(4)>0?s.karten[k]:null);
+    const bekannt=s.gesehen.map((g,k)=>g&&s.karten[k]&&(ctx.profi||ctx.rnd(ctx.anfaenger?10:4)>(ctx.anfaenger?6:0))?s.karten[k]:null);
     const fehlt=plan=>plan.reduce((x,n,w)=>x+Math.max(0,n-p.ware[w]),0);
     if(s.phase==='wurf')return {a:'wurf'};
-    if(s.phase==='ziehen')return {a:'geh',n:s.wurf+ctx.rnd(2)};
+    if(s.phase==='ziehen'){
+      if(!ctx.profi)return {a:'geh',n:s.wurf+ctx.rnd(2)};
+      /* Profi: baubaren Plan nutzen, sonst die fehlende Ware holen */
+      const gut=n=>{const f=FELDER[(p.pos+n)%FELDER.length];
+        if(f===4)return bekannt.some(x=>x&&passt(p.ware,x))?100:summe(p.ware)>=4?5:0;
+        if(f<4)return summe(p.ware)>=MAXWARE?0:10+bekannt.reduce((a,x)=>a+(x&&p.ware[f]<x[f]?5:0),0)-p.ware[f];
+        return summe(p.ware)?3:0;};
+      return {a:'geh',n:gut(s.wurf+1)>gut(s.wurf)?s.wurf+1:s.wurf};
+    }
     if(s.phase==='regal'){
       let k=bekannt.findIndex(x=>x&&passt(p.ware,x));
       if(k<0){

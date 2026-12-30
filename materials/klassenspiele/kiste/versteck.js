@@ -17,7 +17,21 @@ function verteile(ctx){
 }
 const rest=(s,i)=>s.schuss[i].reduce((n,p)=>n-(s.feld[1-i][p]?1:0),LANG.reduce((a,b)=>a+b,0));
 const nb=p=>[p%N?p-1:-1,p%N<N-1?p+1:-1,p-N,p+N].filter(q=>q>=0&&q<N*N);
+/* Profi: zählt, auf welchem Feld nach allen bisherigen Schüssen am ehesten noch Ware liegt
+   (weiß nur, was auch ein Mensch weiß: Treffer und Nieten der eigenen Schüsse) */
+function profiTipp(s,i,ctx){
+  const g=s.feld[1-i],schuss=new Set(s.schuss[i]),n=Array(N*N).fill(0);
+  for(const l of LANG)for(const h of [0,1])for(let y=0;y<(h?N:N-l+1);y++)for(let x=0;x<(h?N-l+1:N);x++){
+    const z=Array.from({length:l},(_,k)=>(y+(h?0:k))*N+x+(h?k:0));
+    if(z.some(p=>schuss.has(p)&&!g[p]))continue;
+    const t=z.filter(p=>schuss.has(p)).length;if(t===l)continue;
+    for(const p of z)if(!schuss.has(p))n[p]+=1+t*t*12;
+  }
+  let best=-1,l=[];for(let p=0;p<N*N;p++)if(!schuss.has(p)){if(n[p]>best){best=n[p];l=[p];}else if(n[p]===best)l.push(p);}
+  return l[ctx.rnd(l.length)];
+}
 Kiste.spiel({
+  stufen:true,
   icon:'📦',min:2,max:2,geheim:true,botPause:900,
   name:W('Versteckt im Regal','Giấu trên kệ','مخبأ في الرف','Escondido en la estantería','Escondido na prateleira','Сховано на полиці'),
   kurz:W('Finde die versteckten Paletten der anderen mit Koordinaten wie C4.','Tìm kiện hàng giấu của đối thủ bằng tọa độ như C4.','اعثر على بضائع منافسك المخبأة بإحداثيات مثل C4.','Encuentra la mercancía escondida del otro con coordenadas como C4.','Encontra a mercadoria escondida do outro com coordenadas como C4.','Знайди сховані товари суперника за координатами, наприклад C4.'),
@@ -56,9 +70,10 @@ Kiste.spiel({
   bot(s,i,ctx){
     if(s.phase==='aufbau')return {a:'fertig'};
     if(s.phase==='ergebnis')return {a:'weiter'};
+    if(ctx.profi)return {a:'tipp',p:profiTipp(s,i,ctx)};
     const frei=[];for(let p=0;p<N*N;p++)if(!s.schuss[i].includes(p))frei.push(p);
     const nah=[];s.schuss[i].forEach(p=>{if(s.feld[1-i][p])nb(p).forEach(q=>{if(frei.includes(q))nah.push(q);});});
-    const l=nah.length&&ctx.rnd(5)?nah:frei;
+    const l=nah.length&&(ctx.anfaenger?ctx.rnd(10)<4:ctx.rnd(5))?nah:frei;
     return {a:'tipp',p:l[ctx.rnd(l.length)]};
   },
   ende(s){return s.sieger<0?null:{sieger:[s.sieger]};},
