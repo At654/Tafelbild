@@ -26,9 +26,11 @@ function ziehKarte(G,rnd){
   return G.ziel.pop();
 }
 function ablegen(G,k){G.ablage.push({c:k.c,v:k.v});}
+/* eine Karte, die jemand wegwirft: wird kurz für alle hervorgehoben */
+function abwerfen(G,p,k){ablegen(G,k);G.abwurf={n:++G.nr,pid:p.pid,c:k.c,v:k.v};}
 
 function starteRunde(G,rnd){
-  G.runde++;G.ziel=deck(rnd);G.ablage=[];G.drawn=null;G.ender=null;G.rest=0;G.hilo=null;G.ergebnis=null;G.zug++;
+  G.runde++;G.abwurf=null;G.ziel=deck(rnd);G.ablage=[];G.drawn=null;G.ender=null;G.rest=0;G.hilo=null;G.ergebnis=null;G.zug++;
   G.frage=null;
   for(const p of G.players){p.grid=[];for(let r=0;r<3;r++){const z=[];for(let c=0;c<3;c++){const k=G.ziel.pop();z.push({c:k.c,v:k.v,o:false});}p.grid.push(z);}p.runde=null;}
   G.ablage.push(G.ziel.pop());G.phase='aufdecken';
@@ -111,10 +113,10 @@ function zugEnde(G,rnd){
   G.dran=(G.dran+1)%G.players.length;beginneZug(G,rnd);
 }
 
-/* nach einer Aktion: hat die geänderte Karte einen Möwenklau erzeugt? */
-function pruefeKlau(G,p,r,c,rnd){
+/* nach einer Aktion: liegt ein Möwenklau da? Auch früher liegen gelassene Linien werden wieder angeboten. */
+function pruefeKlau(G,p,rnd){
   G.drawn=null;
-  const L=linien(p.grid).filter(l=>l.z.some(([a,b])=>a===r&&b===c));
+  const L=linien(p.grid);
   if(L.length){G.phase='hilo';G.hilo={linien:L,pflicht:false,schieben:false};}else zugEnde(G,rnd);
 }
 
@@ -183,24 +185,24 @@ function aktion(G,pid,a,rnd){
         if(!mein||!dein)return false;
         delete mein.g;delete dein.g;p.grid[a.r][a.c]=dein;q.grid[a.r2][a.c2]=mein;G.drawn=null;
         sag(G,'STURMFLUT! '+p.name+' tauscht eine Karte mit '+q.name+'.');ereignis(G,'sturm',p.pid,'STURMFLUT!');
-        pruefeKlau(G,p,a.r,a.c,rnd);return true;
+        pruefeKlau(G,p,rnd);return true;
       }
       return false;
     }
     if(a.t==='ziehen'){if(G.drawn)return false;G.drawn=ziehKarte(G,rnd);return true;}
     if(a.t==='ablage'){ /* offene Ablagekarte gegen eigene Karte tauschen */
       if(G.drawn||!karte()||!G.ablage.length)return false;
-      const alt=karte(),n=G.ablage.pop();p.grid[a.r][a.c]={c:n.c,v:n.v,o:true};ablegen(G,alt);
-      sag(G,p.name+' nimmt die '+n.v+' vom Ablagestapel.');pruefeKlau(G,p,a.r,a.c,rnd);return true;
+      const alt=karte(),n=G.ablage.pop();p.grid[a.r][a.c]={c:n.c,v:n.v,o:true};abwerfen(G,p,alt);
+      sag(G,p.name+' nimmt die '+n.v+' vom Ablagestapel.');pruefeKlau(G,p,rnd);return true;
     }
     if(a.t==='tausch'){
       if(!G.drawn||!karte())return false;
-      const alt=karte(),n=G.drawn;p.grid[a.r][a.c]={c:n.c,v:n.v,o:true};ablegen(G,alt);
-      sag(G,p.name+' tauscht die gezogene Karte ein.');pruefeKlau(G,p,a.r,a.c,rnd);return true;
+      const alt=karte(),n=G.drawn;p.grid[a.r][a.c]={c:n.c,v:n.v,o:true};abwerfen(G,p,alt);
+      sag(G,p.name+' tauscht die gezogene Karte ein.');pruefeKlau(G,p,rnd);return true;
     }
     if(a.t==='weg'){ /* gezogene Karte ablegen und eine verdeckte aufdecken */
       const k=karte();if(!G.drawn||!k||k.o)return false;
-      ablegen(G,G.drawn);k.o=true;sag(G,p.name+' wirft die gezogene Karte weg und deckt auf.');pruefeKlau(G,p,a.r,a.c,rnd);return true;
+      abwerfen(G,p,G.drawn);k.o=true;sag(G,p.name+' wirft die gezogene Karte weg und deckt auf.');pruefeKlau(G,p,rnd);return true;
     }
     return false;
   }
