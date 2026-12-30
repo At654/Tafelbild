@@ -70,6 +70,8 @@ AUF = [
 def bi(k, tag="span"):
     return f'<{tag}><span lang="de">{html.escape(T[k][0])}</span><span class="tr" data-k="{k}"></span></{tag}>'
 
+NAMEN = ("Frau T.", "Alex", "Kim")
+
 def seite(plan, table):
     feld = lambda i, lab="": f'<label class="feld">{lab}<input inputmode="decimal" autocomplete="off" data-i="{i}"> €</label>'
     sel = lambda i: f'<select data-i="{i}" aria-label="Nummer"><option value="">–</option>' + "".join(f"<option>{n}</option>" for n in range(1,5)) + "</select>"
@@ -94,13 +96,23 @@ def seite(plan, table):
     rows = [["Frau T.","30 m²",3,"450 €"],["Alex","20 m²",2,"300 €"],["Kim","10 m²",1,"150 €"],["Summe","60 m²",6,"900 €"]]
     rows = [[a, b, f"<span class='h s1'>{c}</span>" if a != "Summe" else f"<span class='h s2'>{c}</span>", f"<span class='h s4'>{d}</span>"] for a,b,c,d in rows]
     formel = ["30 : 20 : 10 = 3 : 2 : 1", "3 + 2 + 1 = 6", "900 € : 6 = 150 €", "450 + 300 + 150 = 900 €"]
+    namen = ("<details class='namen'><summary>✏️ Namen ändern</summary><div class='in'>"
+             + "".join(f"<label class='vor'>{m} m²<input data-name='{i}' maxlength='12' autocomplete='off' placeholder='{n}'></label>"
+                       for i, (n, m) in enumerate(zip(NAMEN, (30, 20, 10))))
+             + "</div></details>")
     slides = [
-     card("h1", plan(False) + bi("q1","p")),
+     card("h1", plan(False) + bi("q1","p") + namen),
      card("h2", "<p class='formel'>900 € : 3 = 300 €</p>" + bi("q2","p")),
      card("h3", plan(True) + bi("q3","p") + f"<div class='in'>{inputs}</div><p id='sum' aria-live='polite'>Zusammen: 0 €</p>"),
      card("h4", table(["Person","Zimmer","Anteile","Miete"], rows) + "<ol>" + "".join(f"<li class='h s{i}'>{bi('s%d' % i)}<b style='display:block'>{f}</b></li>" for i,f in enumerate(formel,1)) + "</ol><button type='button' id='step'>Nächsten Schritt zeigen</button>"),
      card("h5", "<ul>" + "".join(f"<li>{bi('k%d' % i)} <div class='h loes'>→ {bi('w%d' % i)}</div></li>" for i in range(1,5)) + "</ul><button type='button' id='all'>Lösungen zeigen</button>"),
     ]
+    folien = "".join(slides)
+    folien = folien.replace(">Mein Zimmer (Frau T.)<", " data-w='330' data-vor='Mein Zimmer (' data-nach=')' data-n='0'>Mein Zimmer (Frau T.)<")
+    for i, n in ((1, "Alex"), (2, "Kim")):
+        folien = folien.replace(f">Zimmer {n}<", f" data-w='{(190, 160)[i-1]}' data-vor='Zimmer ' data-n='{i}'>Zimmer {n}<")
+    for i, n in enumerate(NAMEN):
+        folien = folien.replace(f"<td>{n}</td>", f"<td data-n='{i}'>{n}</td>").replace(f"<label class='vor'>{n}<input", f"<label class='vor'><span data-n='{i}'>{n}</span><input")
     tr = {k: dict(zip([l for l,_ in LANGS[1:]], v[1:])) for k, v in T.items()}
     opts = "".join(f"<option value='{c}'>{n}</option>" for c, n in LANGS)
     return """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -109,7 +121,7 @@ body{margin:0;font:18px/1.45 system-ui,Arial,sans-serif;background:#f4f6fa;color
 header{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}header select{margin-left:auto}
 section,article{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px}#ein section{display:none;font-size:1.3rem}#ein section.on{display:block}
 h2{margin-top:0;color:#2b4590}h3{margin:0;color:#2b4590}[hidden]{display:none!important}.tr{display:block;color:#5a6485;font-size:.9em;font-weight:normal}.tr:empty{display:none}
-button.tab.on .tr{color:#dbe2ff}.plan{display:block;width:100%;max-width:620px;margin:auto}.formel{font-size:2rem;font-weight:bold}
+button.tab.on .tr{color:#dbe2ff}.plan{display:block;width:100%;max-width:620px;margin:auto}.namen summary{cursor:pointer;font-size:1rem;color:#2b4590;padding:8px 0}.formel{font-size:2rem;font-weight:bold}
 table{border-collapse:collapse;width:100%}td,th{border:2px solid #2b4590;padding:8px;text-align:center}.h{visibility:hidden}.h.on{visibility:visible}
 .in{display:flex;gap:12px;flex-wrap:wrap}.vor input{display:block;font-size:1.5rem;width:7em;padding:6px}
 .feld{display:inline-block;margin:6px 0}.feld input{font-size:1.3rem;width:7em;padding:6px}select,textarea{font:inherit;padding:6px}textarea{width:100%;box-sizing:border-box}
@@ -117,7 +129,7 @@ table{border-collapse:collapse;width:100%}td,th{border:2px solid #2b4590;padding
 button{font-size:1.05rem;padding:10px 18px;border-radius:10px;border:2px solid #2b4590;background:#2b4590;color:#fff;cursor:pointer}button.tab{background:#fff;color:#2b4590}button.tab.on{background:#2b4590;color:#fff}button:disabled{opacity:.35}
 .check{display:block;margin-top:8px}.fb{font-weight:bold}.ok{color:#17702c}.no{color:#b3261e}nav{display:flex;justify-content:space-between;align-items:center}
 </style></head><body><main><header><button type="button" class="tab" data-t="ein">""" + bi("t_ein") + """</button><button type="button" class="tab" data-t="ueb">""" + bi("t_ueb") + """</button><select id="lang" aria-label="Sprache">""" + opts + """</select></header>
-<div id="ein">""" + "".join(slides) + """<nav><button type="button" id="back">← Zurück</button><span id="pos"></span><button type="button" id="next">Weiter →</button></nav></div>
+<div id="ein">""" + folien + """<nav><button type="button" id="back">← Zurück</button><span id="pos"></span><button type="button" id="next">Weiter →</button></nav></div>
 <div id="ueb" hidden><section>""" + bi("sit","p") + "</section>" + tasks + """<section id="ende" hidden><h2 id="score"></h2><div id="buchen"></div></section></div></main>
 <script src="punkte_konto.js"></script><script>
 var TR=""" + json.dumps(tr, ensure_ascii=False) + """;
@@ -135,6 +147,11 @@ $('back').onclick=function(){i--;show()};$('next').onclick=function(){i++;show()
 function zahl(s){s=String(s).replace(/[€\\s]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\\./g,'').replace(',','.');else if(!/\\.\\d{1,2}$/.test(s))s=s.replace(/\\./g,'');return s===''?NaN:Number(s)}
 all('.vor input').forEach(function(e){e.oninput=function(){var t=0;all('.vor input').forEach(function(x){t+=zahl(x.value)||0});
 $('sum').textContent='Zusammen: '+t.toLocaleString('de-DE')+' €'+(Math.abs(t-900)<0.005?' ✓':t>900?' – zu viel':' – es fehlt noch etwas')}});
+var STD=""" + json.dumps(NAMEN) + """,namen=[];
+try{namen=JSON.parse(localStorage.getItem('wg_namen'))||[]}catch(e){}
+function setNamen(){all('[data-n]').forEach(function(e){var t=(e.getAttribute('data-vor')||'')+((namen[e.dataset.n]||'').trim()||STD[e.dataset.n])+(e.getAttribute('data-nach')||'');e.textContent=t;
+var w=e.getAttribute('data-w');if(w)e.setAttribute('font-size',Math.min(19,(w-12)/(t.length*0.62)))})}
+all('[data-name]').forEach(function(e){e.value=namen[e.dataset.name]||'';e.oninput=function(){namen[e.dataset.name]=e.value;setNamen();try{localStorage.setItem('wg_namen',JSON.stringify(namen))}catch(x){}}});setNamen();
 var step=0;$('step').onclick=function(){step++;all('.s'+step).forEach(function(e){e.classList.add('on')});if(step===4)this.disabled=true};
 $('all').onclick=function(){all('.loes').forEach(function(h){h.classList.add('on')})};
 var erst={},N=all('article').length;
