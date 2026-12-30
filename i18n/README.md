@@ -53,4 +53,6 @@ Alle Übersetzungen sind **maschinell erstellt** und noch **nicht** von Muttersp
 ## Große Spiele
 „Das Erdbeer-Imperium“ (LF 4) ist mit allen Spielszenen, Aufgaben und Gästebeschreibungen übersetzt (VI, AR, UK, ES, PT, RU, TR; kein Tigrinya). Preisschilder auf Produkten bleiben absichtlich deutsch. Zusammengesetzte Sätze werden über `patterns` in der `config.json` der Seite übersetzt.
 
+Die Escape Rooms „Kassensturz“ (LF 3) sowie 1 und 2 (WiSo 2) sind in diesen sieben Sprachen übersetzt.
+
 „Countdown Hafenstraße“ (LF 5), „Akte Nordstadt“ und „Escape Room B“ (beide WiSo 1) sind ebenfalls mit den Spielinhalten in diesen sieben Sprachen übersetzt. Die Leiste oben (Tafel-Modus, Vollbild, Punktekonto) bleibt deutsch, ebenso die einzeln antippbaren Wörter beim Markieren im Profi-Modus der Akte. Die Übersetzungen sind maschinell erstellt und nicht muttersprachlich geprüft.
