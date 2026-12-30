@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mein Spieleabend (privat)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#0e1a38;color:#fff;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px}
+h1{font-size:26px;margin:8px 0 4px}
+p{line-height:1.45;color:#cdd6ee}
+.karte{background:#19294f;border-radius:18px;padding:16px;margin:16px 0}
+svg{width:100%;height:auto;border-radius:14px;display:block}
+input{width:100%;font-size:18px;padding:12px;border-radius:10px;border:2px solid #4a5d8f;background:#fff;color:#111}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:14px;margin-top:12px;font:800 18px system-ui,sans-serif;background:#ffd34d;color:#14264f;text-decoration:none;cursor:pointer}
+.klein{background:none;color:#cdd6ee;font-size:14px;font-weight:400;text-decoration:underline}
+a{color:#ffd34d}
+.fehler{color:#ff9d94;font-weight:700;min-height:1.3em}
+</style>
+<link rel="stylesheet" href="../ipad_touch.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="zugang.js"></script>
+<script src="titelbild.js"></script>
+<script>
+const app=document.getElementById('app');
+function zeige(){
+  if(!Zugang.ok()){
+    app.innerHTML=`<h1>🔒 Privat</h1><p>Hier geht es nur mit dem Geheimwort weiter.</p>
+    <form id="f"><input id="w" type="password" autocomplete="current-password" aria-label="Geheimwort" placeholder="Geheimwort" required><button class="btn">Aufschließen</button><p class="fehler" id="e"></p></form>`;
+    document.getElementById('f').onsubmit=async e=>{e.preventDefault();if(await Zugang.pruefe(document.getElementById('w').value))zeige();else document.getElementById('e').textContent='Die Möwe schüttelt den Kopf. Falsches Wort.';};
+    return;
+  }
+  app.innerHTML=`<h1>🎲 Mein Spieleabend</h1><p>Privat. Nicht für den Unterricht.</p>
+  <div class="karte">${TITELBILD}<h2>EBBE! – Die Möwe will weniger</h2>
+  <p>Kartenspiel für 2 bis 6 Personen, jede am eigenen Gerät, mit Chat. Du eröffnest das Spiel und schickst den Einladungslink an die anderen.</p>
+  <a class="btn" href="ebbe.html">Spiel öffnen</a></div>
+  <p><button class="btn klein" id="ab">Auf diesem Gerät wieder abschließen</button></p><p><a href="../stundenplan.html">← zurück zum Stundenplan</a></p>`;
+  document.getElementById('ab').onclick=()=>{Zugang.ab();zeige();};
+}
+zeige();
+</script>
+</body>
+</html>
