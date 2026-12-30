@@ -2,14 +2,17 @@
 (function(root){
 "use strict";
 const FARBEN=8, WERTE=[-1,0,1,2,3,4,5,6,7,8,9,10,11], ENDE_AB=100, MAX=6, BOT='bot', SONDER_JE=4;
-/* Schalter: quiz, sonder, kurz (bis 50), preis, rechnen, talk, ehrung, chat ('frei'|'schnell'|'aus'), module (LF4) */
-const STANDARD={quiz:false,sonder:false,kurz:false,preis:false,rechnen:false,talk:false,ehrung:true,chat:'frei',module:[1,2,3,4,5,6,7,8,9,10,11]};
+/* Schalter: quiz, sonder, kurz (bis 50), preis, rechnen, talk, ehrung, chat ('frei'|'schnell'|'aus'), lf (3, 4, 5), module des Lernfelds */
+const STANDARD={quiz:false,sonder:false,kurz:false,preis:false,rechnen:false,talk:false,ehrung:true,chat:'frei',lf:4,module:[1,2,3,4,5,6,7,8,9,10,11]};
+const MODULE={3:18,4:11,5:11};
+const alleModule=lf=>Array.from({length:MODULE[lf]},(_,i)=>i+1);
 const endeAb=G=>G.opt&&G.opt.kurz?50:ENDE_AB;
 function optSetzen(G,o){
   const n=Object.assign({},STANDARD,G.opt);
   for(const k of ['quiz','sonder','kurz','preis','rechnen','talk','ehrung'])if(typeof o[k]==='boolean')n[k]=o[k];
   if(['frei','schnell','aus'].includes(o.chat))n.chat=o.chat;
-  if(Array.isArray(o.module)){const m=o.module.map(Number).filter(x=>x>=1&&x<=11);if(m.length)n.module=m;}
+  if(MODULE[o.lf]&&+o.lf!==n.lf){n.lf=+o.lf;n.module=alleModule(n.lf);}
+  if(Array.isArray(o.module)){const m=o.module.map(Number).filter(x=>x>=1&&x<=MODULE[n.lf]);if(m.length)n.module=m;}
   G.opt=n;
 }
 
