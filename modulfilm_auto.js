@@ -67,7 +67,7 @@ window.FILMH={skala,K,unten,blase,gespraech,liste,c,ein,T,R,L,G,svg,GR,BL,GE,RO,
 const H=window.FILMH,{ein,T,R,G,svg,unten,karten,ablauf,rechnen,zwei,liste}=H,F={b:H.BL,g:H.GR,y:H.GE,r:H.RO,o:H.OR};
 const schild=(p,z,titel,text,f)=>svg(R(50,18,300,150,F[f]||H.GE,14,"#334155")+T(200,80,z,52)+G(ein(p,.3),T(200,138,titel,titel.length>26?15:titel.length>20?18:21))+unten(p,text));
 const art={k:(p,l)=>karten(p,l.map((k,i)=>[k[0],k[1],k[2]||"",k[3]||"",F[k[4]]||[H.BL,H.GE,H.GR,H.BL][i%4]])),
- a:ablauf,r:rechnen,z:zwei,s:schild,l:(p,t,l)=>liste(p,t,l.map(x=>[x[0],F[x[1]]||H.GR])),f:(p,fn,s)=>fn(p,s)};
+ a:ablauf,r:(p,t,z,e,i)=>rechnen(p,t,z,e,typeof i==="string"?i:""),z:zwei,s:schild,l:(p,t,l)=>liste(p,t,l.map(x=>[x[0],F[x[1]]||H.GR])),f:(p,fn,s)=>fn(p,s)};
 H.schild=schild;
 H.bilder=(fach,B)=>{window.FILMBILD=Object.assign(window.FILMBILD||{},Object.fromEntries(Object.entries(B).map(([k,d])=>[fach+"_"+k,(p,sek)=>art[d[0]](p,...d.slice(1),sek)])));};
 })();
