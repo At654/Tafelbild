@@ -12,7 +12,18 @@ SPIELE = {
     'lager': ('Spiel_Das_unsichtbare_Lager.html', 'Das unsichtbare Lager'),
     'deckwort': ('Spiel_Deckwort.html', 'Deckwort'),
     'maubiswow': ('Spiel_Von_mau_bis_wow.html', 'Von mau bis wow'),
+    'kasse': ('Spiel_Halt_an_Kasse_3.html', 'Halt an Kasse 3!'),
+    'wimmel': ('Spiel_Stolperfalle.html', 'Stolperfalle'),
+    'regal': ('Spiel_Regalprofi.html', 'Regalprofi'),
+    'chef': ('Spiel_Heute_bist_du_der_Chef.html', 'Heute bist du der Chef'),
+    'kundschaft': ('Spiel_Die_Kundschaft_hat_gesprochen.html', 'Die Kundschaft hat gesprochen'),
+    'pitch': ('Spiel_Gruender-Buehne.html', 'Gründer-Bühne'),
+    'laufdiktat': ('Spiel_Merken_und_Flitzen.html', 'Merken und Flitzen'),
+    'flunkern': ('Spiel_Wer_flunkert.html', 'Wer flunkert?'),
+    'tauziehen': ('Spiel_Tauziehen_im_Lager.html', 'Tauziehen im Lager'),
 }
+# nur Unterrichtsversion, keine private Seite
+NUR_KLASSE = {'kasse', 'wimmel', 'regal', 'chef', 'kundschaft', 'pitch', 'laufdiktat', 'flunkern', 'tauziehen'}
 def seite(sid, titel, klasse):
     base = '' if klasse else '../materials/klassenspiele/'
     root = '../../' if klasse else '../'
@@ -40,5 +51,6 @@ def seite(sid, titel, klasse):
 '''
 for sid, (datei, titel) in SPIELE.items():
     (R / 'materials/klassenspiele' / datei).write_text(seite(sid, titel, True), encoding='utf-8')
-    (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8')
-print(len(SPIELE) * 2, 'Seiten')
+    if sid not in NUR_KLASSE:
+        (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8')
+print(len(SPIELE) * 2 - len(NUR_KLASSE), 'Seiten')
