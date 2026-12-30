@@ -35,6 +35,7 @@ const U={
  gewonnen:W('Gewonnen: {n}','Người thắng: {n}','الفائز: {n}','Gana: {n}','Ganhou: {n}','Переміг(ла): {n}','Победил(а): {n}','Kazanan: {n}'),
  geschafft:W('Zusammen geschafft!','Cả nhóm đã thành công!','نجحتم معاً!','¡Lo habéis logrado juntos!','Conseguiram juntos!','Разом впоралися!','Вместе справились!','Birlikte başardınız!'),
  verloren:W('Diesmal nicht geschafft. Noch einmal?','Lần này chưa được. Thử lại?','لم تنجحوا هذه المرة. مرة أخرى؟','Esta vez no. ¿Otra vez?','Desta vez não. Outra vez?','Цього разу не вийшло. Ще раз?','В этот раз не вышло. Ещё раз?','Bu sefer olmadı. Tekrar?'),
+ remis:W('Unentschieden','Hòa','تعادل','Empate','Empate','Нічия','Ничья','Berabere'),
  frage:W('Fachfrage','Câu hỏi chuyên môn','سؤال في التخصص','Pregunta de la materia','Pergunta da matéria','Фахове запитання','Вопрос по теме','Meslek sorusu'),
  richtig:W('Richtig!','Đúng!','صحيح!','¡Correcto!','Certo!','Правильно!','Правильно!','Doğru!'),
  falsch:W('Leider falsch. Richtig ist: {n}','Sai rồi. Đáp án đúng: {n}','خطأ. الصحيح: {n}','Incorrecto. Lo correcto: {n}','Errado. O certo: {n}','Неправильно. Правильно: {n}','Неверно. Правильно: {n}','Yanlış. Doğrusu: {n}'),
@@ -186,7 +187,7 @@ function rahmen(html){
   const d=app.querySelector('.kiRegeln');if(d)d.ontoggle=()=>{S.regelnAuf=d.open;};
 }
 function themaWahl(){
-  const F=window.KISTE_FRAGEN;if(!KLASSE||!F)return'';
+  const F=window.KISTE_FRAGEN;if(!KLASSE||!F||G.ohneThema)return'';
   return `<label class="kiZeile">${esc(t(U.fragen))} <select id="kiThema"><option value="">${esc(t(U.ohne))}</option>${Object.keys(F).map(k=>`<option value="${k}" ${k===S.thema?'selected':''}>${esc(F[k].name)}</option>`).join('')}</select></label>`;
 }
 function startSeite(){
@@ -238,7 +239,7 @@ function spielSeite(){
   const sicht=S.rolle==='gast'?s:sichtFuer(G.geheim&&menschen>1&&!lokal&&S.tafel?-1:sichtIch);
   let status='';
   if(ende){const wer=(ende.sieger||[]).map(i=>S.sp[i]&&S.sp[i].name).filter(Boolean).join(', ');
-    status=`<div class="kiEnde"><h2>${ende.coop?esc(t(ende.gewonnen?U.geschafft:U.verloren)):'🏆 '+esc(t(U.gewonnen,{n:wer}))}</h2>${ende.text?'<p>'+esc(t(ende.text,ende.vars))+'</p>':''}${S.rolle!=='gast'?`<button class="kiBtn" id="kiNochmal">${esc(t(U.nochmal))}</button>`:''}</div>`;}
+    status=`<div class="kiEnde"><h2>${ende.remis?'🤝 '+esc(t(U.remis)):ende.coop?esc(t(ende.gewonnen?U.geschafft:U.verloren)):'🏆 '+esc(t(U.gewonnen,{n:wer}))}</h2>${ende.text?'<p>'+esc(t(ende.text,ende.vars))+'</p>':''}${S.rolle!=='gast'?`<button class="kiBtn" id="kiNochmal">${esc(t(U.nochmal))}</button>`:''}</div>`;}
   else status=`<p class="kiDran ${darf?'kiJetzt':''}" aria-live="polite">${darf&&!(lokal&&menschen>1)?esc(t(U.du)):esc(t(U.dran,{n:dran.map(i=>S.sp[i]&&S.sp[i].name).join(', ')}))}</p>`;
   const offline=S.rolle==='host'&&!ende?dran.filter(i=>!S.sp[i].bot&&S.sp[i].cid&&S.sp[i].cid!==S.cid):[];
   rahmen(`${status}<p id="kiNetz" class="kiHinweis"></p><div id="kiBrett"></div>${offline.length?offline.map(i=>`<button class="kiBtn kiKlein" data-ersatz="${i}">🤖 ${esc(t(U.ersatz,{n:S.sp[i].name}))}</button>`).join(''):''}${regeln()}`);

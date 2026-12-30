@@ -7,6 +7,7 @@ for(const id of ids){
   let G;const el={appendChild(){}};
   const sand={console,Kiste:{W,spiel:g=>G=g,esc:x=>String(x),t:o=>o.de},document:{head:el,body:el,createElement:()=>({style:{}}),getElementById:()=>null}};sand.window=sand;
   try{
+    vm.runInNewContext(fs.readFileSync(path.join(D,'fragen.js'),'utf8'),sand);
     vm.runInNewContext(fs.readFileSync(path.join(D,id+'.js'),'utf8'),sand);
     const fehlt=[];(function pruefe(o,p){if(o&&typeof o==='object'){if('de'in o){for(const l of G.nurDeutsch?[]:['vi','ar','es','pt','uk'])if(!o[l])fehlt.push(p+'.'+l);}else for(const k in o)pruefe(o[k],p+'.'+k);}})({name:G.name,kurz:G.kurz,regeln:G.regeln},id);
     if(fehlt.length)throw new Error('Übersetzung fehlt: '+fehlt.join(' '));

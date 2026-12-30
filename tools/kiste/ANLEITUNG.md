@@ -18,7 +18,7 @@ Kiste.spiel({
   zug(s, i, a, ctx){ },         // a anwenden; ungültig -> return false und s unverändert
   sicht(s, i){ return s; },     // optional: was Spieler i sehen darf (i=-1: Tafel, die nicht mitspielt)
   bot(s, i, ctx){ return a; },  // gültiger Zug für Computer-Spieler i (darf nur wissen, was ein fairer Spieler weiß, soweit sinnvoll)
-  ende(s){ return null; },      // oder {sieger:[i,..]} oder {coop:true, gewonnen:bool}; optional text:W(..), vars:{}
+  ende(s){ return null; },      // oder {sieger:[i,..]} oder {coop:true, gewonnen:bool} oder {remis:true}; optional text:W(..), vars:{}
   zeichne(el, s, api){ }        // s ist die Sicht. el.innerHTML setzen und Klicks binden.
   // api: ich (Index, -1 = Tafel), darf (bool), spieler, lokal (Objekt für Auswahl-Zustand, je Runde leer), neu() (neu zeichnen),
   //      send(a), t(W-Objekt, {x:1}) ersetzt {x}, esc(text), ton(hz, sek), klasse (bool), lang, ende,
