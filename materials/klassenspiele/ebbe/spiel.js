@@ -44,7 +44,7 @@ const REGELN=`<details class="box"><summary>So wird gespielt</summary><ul>
 <li><b>Ziel:</b> so wenige Punkte wie möglich. Die Karten zählen −1 bis 11.</li>
 <li>Alle haben 9 verdeckte Karten (3 × 3) und decken 2 auf. Die höchste Summe beginnt.</li>
 <li><b>Dein Zug:</b> die offene Ablagekarte gegen eine deiner Karten tauschen <b>oder</b> ziehen. Die gezogene Karte tauschst du ein oder wirfst sie weg und deckst dafür eine Karte auf.</li>
-<li><b>Möwenklau:</b> 3 gleiche Farben in einer Reihe, Spalte oder Diagonale darfst du sofort abwerfen.</li>
+<li><b>Möwenklau:</b> 3 gleiche Farben in einer Reihe, Spalte oder Diagonale darfst du abwerfen – sofort oder nach einem späteren Zug. Nach einer Diagonale schiebst du die Karten nach oben oder nach rechts zusammen.</li>
 <li>Hat jemand alles offen, sind die anderen noch einmal dran. Hat diese Person dann <b>nicht allein</b> die wenigsten Punkte, zählen ihre Punkte doppelt (nur bei Punkten über 0).</li>
 <li>Hat jemand 100 Punkte oder mehr (kurze Runde: 50), ist Schluss. Die wenigsten Punkte gewinnen.</li>
 <li><b>Quiz-Ebbe</b> (wenn an): vor jedem Zug eine Frage. Richtig: eine verdeckte Karte heimlich ansehen.</li>
@@ -397,7 +397,7 @@ function zeichne(){
   }else if(G.phase==='hilo'){
     const H=G.hilo;
     if(!ichDran)hinweis=`${esc(dran.name)} ${T('andere')}`;
-    else if(H.schieben){hinweis=T('schieben');knoepfe='<button class="gelb" data-s="hoch">↕ senkrecht (2 Reihen)</button><button class="gelb" data-s="seit">↔ waagerecht (2 Spalten)</button>';}
+    else if(H.schieben){hinweis=T('schieben');knoepfe='<button class="gelb" data-s="hoch">⬆ nach oben</button><button class="gelb" data-s="seit">➡ nach rechts</button>';}
     else{
       klau=new Set();H.linien.forEach(l=>l.z.forEach(z=>klau.add(z.join(','))));
       hinweis=T('klau');talk='Three of the same colour! I can throw them away.';
