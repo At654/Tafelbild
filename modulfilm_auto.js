@@ -46,5 +46,13 @@ const ablauf=(p,l,hervor,unten)=>{const n=l.length,w=(388-(n-1)*22)/n;return svg
 const rechnen=(p,titel,zeilen,erg,zeichen)=>svg(T(200,30,titel,17,"#334155")+zeilen.map((z,i)=>G(ein(p,.08+i*.2),T(zeichen?180:200,72+i*34,z,z.length>30?17:22))).join("")+(zeichen?T(372,100,zeichen,40):"")+G(ein(p,.12+zeilen.length*.2),R(60,156,280,46,GR,10,dg)+T(200,187,erg,erg.length>24?18:24,dg)));
 /* Waage / Gegenüberstellung mit großem Ergebnis */
 const zwei=(p,a,b,unten)=>svg(G(ein(p,.05),R(12,16,180,150,BL)+T(102,70,a[0],40)+T(102,110,a[1],18)+T(102,138,a[2],13,"#334155","middle",600))+G(ein(p,.3),R(208,16,180,150,GE)+T(298,70,b[0],40)+T(298,110,b[1],18)+T(298,138,b[2],13,"#334155","middle",600))+G(ein(p,.6),T(200,200,unten,18,dg)));
-window.FILMH={c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,rechnen,zwei};
+const K=(x,y,r,f,s)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="3"`:""}/>`;
+const unten=(p,t,f=dg,a=.65)=>G(ein(p,a),T(200,206,t,t.length>44?14:16,f));
+/* Sprechblase mit 1–3 Zeilen, Zipfel links oder rechts */
+const blase=(x,y,w,zeilen,f=BL,rechts,g=14)=>{const h=zeilen.length*(g+6)+14,z=rechts?x+w-34:x+18;return R(x,y,w,h,f,14)+`<path d="M${z} ${y+h-2} l${rechts?18:-4} 18 l${rechts?-2:18} -18 z" fill="${f}"/>`+zeilen.map((t,i)=>T(x+w/2,y+g+9+i*(g+6),t,g)).join("");};
+/* Kunde fragt / sagt etwas, Antwort der Verkäuferin */
+const gespraech=(p,a,b,text,farbe)=>svg(G(ein(p,.05),blase(20,14,260,a,GE)+T(46,a.length*20+80,"🧑",40))+(b?G(ein(p,.4),blase(130,88,250,b,GR,true)+T(352,b.length*20+154,"🧑‍💼",40)):"")+unten(p,text,farbe,b?.7:.5));
+/* Liste mit Haken oder Kreuz */
+const liste=(p,titel,l,x)=>svg(T(200,30,titel,17,"#334155")+l.map((z,i)=>G(ein(p,.08+i*.15),R(60,44+i*(x||38),280,(x||38)-6,z[1]||BL,8)+T(200,44+i*(x||38)+((x||38)-6)/2+6,z[0],16))).join(""));
+window.FILMH={K,unten,blase,gespraech,liste,c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,rechnen,zwei};
 })();
