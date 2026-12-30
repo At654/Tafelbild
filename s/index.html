@@ -22,6 +22,10 @@ h2{font-size:1.15rem;margin:22px 0 4px;scroll-margin-top:110px}
 .hint{margin:0 0 8px;color:var(--muted);font-size:.9rem}
 .grp{margin:12px 0 4px;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .list{display:grid;gap:8px}
+details.vf{margin:8px 0}
+details.vf summary{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:700;min-height:48px}
+details.vf summary small{color:var(--muted);font-weight:500}
+details.vf[open] summary{margin-bottom:8px}
 a.it{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none;min-height:56px}
 a.it:active{background:#e8efff}
 a.it .ic{font-size:1.5rem;flex:none}
@@ -64,6 +68,7 @@ var SEC=[
  {id:'quiz',ic:'🏆',n:'Kahoot-Quiz (Quiz-Arena)',h:'Live-Quiz. Zum Spielen braucht ihr eine Person, die das Quiz startet; die anderen scannen den QR-Code oder geben den Code ein.'},
  {id:'klasse',ic:'🃏',n:'Klassenspiele',h:'Spiele für mehrere Personen.'},
  {id:'pruef',ic:'📝',n:'Prüfungsvorbereitung',h:'Üben für die Zwischen- und Abschlussprüfung.'},
+ {id:'video',ic:'🎬',n:'Videos',h:'Videoeinstiege und Fehlersuch-Filme. Tippe auf dein Lernfeld.'},
  {id:'tools',ic:'🧰',n:'Tools – Nützliches',h:'Praktische Helfer für Ausbildung und Schule.'}
 ];
 var NEU_TAGE=7; /* so lange gilt ein Spiel als neu */
@@ -73,9 +78,10 @@ function url(u){u=u.replace(/&tafel=1/,'').replace(/\?tafel=1&/,'?').replace(/\?
 function add(sec,g,x,mod){
   if(x.t!=='web'||!x.u)return;
   if(/Vorstunden-Blitz\.html\?papier/.test(x.u))return; /* Papierversion nur für die Lehrkraft */
+  if(/[_-]Film\.html/i.test(x.u.split('?')[0])||/Videoeinstieg|Fehlersuch-Film/i.test(x.label))sec='video'; /* Videos nur im eigenen Bereich, nach Lernfeld */
   var k=sec+'|'+x.u;if(seen[k])return;seen[k]=1;
   var key=x.u.split('?')[0],ts=(window.SNEU||{})[key];
-  items.push({sec:sec,g:g,u:url(x.u),l:x.label,lang:x.lang||[],mod:mod||'',neu:!!ts&&Date.now()/1000-ts<NEU_TAGE*86400,ts:ts||0});
+  items.push({sec:sec,g:g,u:url(x.u),l:x.label,lang:x.lang||[],mod:mod||'',neu:sec!=='video'&&!!ts&&Date.now()/1000-ts<NEU_TAGE*86400,ts:ts||0});
 }
 D.groups.forEach(function(g){
   var fach=g.id==='FACH';
@@ -134,8 +140,10 @@ function render(){
     list.sort(function(a,b){return (b.neu?1:0)-(a.neu?1:0);});
     var byG={};list.forEach(function(i){(byG[i.g]=byG[i.g]||[]).push(i);});
     Object.keys(byG).sort(function(a,b){return gOrder(a)-gOrder(b);}).forEach(function(g){
+      var cards='<div class="list">'+byG[g].map(function(i){return card(i,s);}).join('')+'</div>';
+      if(s.id==='video'){h+='<details class="vf"'+(q?' open':'')+'><summary>'+esc(GN[g]||g)+' <small>('+byG[g].length+')</small></summary>'+cards+'</details>';return;}
       if(GN[g])h+='<div class="grp">'+esc(GN[g])+'</div>';
-      h+='<div class="list">'+byG[g].map(function(i){return card(i,s);}).join('')+'</div>';
+      h+=cards;
     });
   });
   out.innerHTML=any?h:'<p class="empty">Nichts gefunden.</p>';
