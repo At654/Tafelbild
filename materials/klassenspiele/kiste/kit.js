@@ -264,6 +264,8 @@ function spiel(def){
   const r=(hash.get('r')||'').split('.');
   if(r.length===2){S.rolle='gast';S.raum=r[0];S.key=r[1];}
   if(!KLASSE&&S.rolle!=='gast'&&window.Zugang&&!Zugang.ok()){location.replace('index.html');return;}
+  /* Punktekonto: Titel beginnt mit dem Lernfeld der gewählten Fragen, sonst zählt der Punkt in keinem Lernfeld */
+  if(KLASSE)window.PKK_TITEL=()=>{const th=thema();return th?th.replace('WISO','WiSo')+' · '+def.name.de:'';};
   if(KLASSE&&window.PKK){PKK.sieger(()=>{const e=S.s&&def.ende(S.s);if(!e)return null;
     const wer=e.coop?(e.gewonnen?S.sp.map((_,i)=>i):[]):(e.sieger||[]);
     const l=wer.filter(i=>!S.sp[i].bot&&(S.rolle==='lokal'||i===S.ich||S.rolle==='host'&&S.tafel)).map(i=>S.sp[i].name);return l.length?l:null;});}

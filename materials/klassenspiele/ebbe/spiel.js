@@ -467,6 +467,8 @@ app.addEventListener('click',e=>{
     setInterval(()=>{const n=HOST.G.abwurf?HOST.G.abwurf.n:0;if(n!==botSah){botSah=n;botAb=Date.now()+ABWURF_MS;}
       if(Date.now()>=botAb&&Ebbe.botWartet(HOST.G)){const vorher=HOST.G.phase;Ebbe.botZug(HOST.G);pokalPruefen(vorher);hostStand();}},1300);
   }
+  /* Punktekonto: bei Fragen aus LF 3 oder 5 unter diesem Lernfeld buchen (LF 4 behält den Dateinamen als Titel) */
+  if(KLASSE)window.PKK_TITEL=()=>{const o=S&&S.G&&S.G.opt;return o&&o.quiz&&o.lf&&o.lf!==4?'LF'+o.lf+' · EBBE! Quiz-Möwe':'';};
   if(KLASSE&&window.PKK)PKK.teams(()=>{
     const G=S&&S.G,ich=G&&G.players.find(p=>p.pid===ICH.pid);
     return G&&G.phase==='ende'&&ich&&G.opt.quiz&&(ich.gefragt||0)>=5?[{name:ich.name,r:ich.richtig||0,n:ich.gefragt}]:null;
