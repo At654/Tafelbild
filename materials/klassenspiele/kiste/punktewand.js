@@ -10,7 +10,6 @@ const CSS=`.pw{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:1
 .pw-stand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .pw-stand span{background:#19294f;border-radius:10px;padding:6px 10px}`;
 const F=()=>window.KISTE_FRAGEN||{};
-const themen=()=>Object.keys(F()).slice(0,4);
 Kiste.spiel({
   icon:'🧱',ohneThema:true,min:1,max:8,botPause:1600,
   name:W('Die Punktewand','Bức tường điểm','جدار النقاط','El muro de puntos','A parede dos pontos','Стіна балів'),
@@ -22,7 +21,7 @@ Kiste.spiel({
     '<li>Quem tem a vez escolhe tema e número.</li><li>100: 2 respostas. 200: 3 respostas. 300 e 400: todas.</li><li>Certo: ganhas os pontos.</li><li>Errado: nada. No 400 perdes 200 pontos.</li><li>Quando a parede estiver vazia, ganha quem tiver mais pontos.</li>',
     '<li>Хто ходить, обирає тему й число.</li><li>100: 2 відповіді. 200: 3 відповіді. 300 і 400: усі.</li><li>Правильно: отримуєш бали.</li><li>Неправильно: нічого. На 400 втрачаєш 200 балів.</li><li>Коли стіна порожня, перемагає найбільша кількість балів.</li>'),
   start(n,ctx){
-    const th=themen();
+    const th=ctx.misch(Object.keys(F())).slice(0,4).sort();
     return {n,dran:0,th,wahl:th.map(k=>ctx.misch(F()[k].fragen.map((_,i)=>i)).slice(0,4)),weg:[],offen:null,auf:null,punkte:Array(n).fill(0)};
   },
   dran(s){return [s.dran];},

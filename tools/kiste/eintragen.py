@@ -23,7 +23,7 @@ SPIELE = [
 LANG6 = ['vi', 'ar', 'es', 'pt', 'uk']
 NEU = ('Stadt_Land_Ware', 'Punktewand', 'Vier_auf_dem_Regal', 'Versteckt_im_Regal', 'Volle_Tuete')
 FIT = {'Stadt_Land_Ware': 'Wortschatz, ohne Fachfragen.', 'Volle_Tuete': 'Rechtschreibung und Fachwörter, Fachfragen wählbar.',
-       'Punktewand': 'Wiederholung aus LF 1, LF 2, LF 4 und WiSo 1.'}
+       'Punktewand': 'Wiederholung aus LF 1 bis LF 5 und WiSo 1.'}
 p = R / 'uebersicht_daten.js'
 s = p.read_text(encoding='utf-8')
 U = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
@@ -41,7 +41,7 @@ for datei, icon, titel, text in SPIELE:
     lang = [] if 'Lager' in datei else LANG6 if datei in NEU else ALLE
     mods.append({'id': f'S{nr}', 'label': icon, 'title': titel, 'blurb': text,
                  'mats': [{'u': u, 'label': f'{titel} (Spielen · mehrere Geräte oder eins)', 't': 'web', 'lang': lang, 'mt': mt, 'c': 'lernspiel', 'gruen': 1}],
-                 'fit': FIT[datei] if datei in FIT else 'Deutsch, mit Lagerfragen.' if 'Lager' in datei else 'Mit Fachfragen aus LF 1, LF 2, LF 4 oder WiSo 1 (wählbar) oder ohne.'})
+                 'fit': FIT[datei] if datei in FIT else 'Deutsch, mit Lagerfragen.' if 'Lager' in datei else 'Mit Fachfragen aus LF 1 bis LF 5 oder WiSo 1 (wählbar) oder ohne.'})
 p.write_text('window.UEB=' + json.dumps(U, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 mpfad.write_text(json.dumps(M, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print('eingetragen')
