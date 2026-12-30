@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Krötenwanderung – Alle in Reih und Glied!</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(#bfe6ff,#e5f7d9 45%,#9fd18b);color:#17351f;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:12px}
+h1{font-size:clamp(1.7rem,7vw,2.8rem);margin:.2em 0;text-align:center;color:#1d6b2c;text-shadow:2px 2px 0 #fff}
+h2{margin:.2em 0;font-size:1.15rem}
+.mitte{text-align:center}
+.karte{background:#fff;border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 3px 12px #0002}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:#2f8f3e;color:#fff;cursor:pointer;margin:3px}
+button.hell{background:#e3f2df;color:#17351f}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;font-size:16px;padding:10px;border:2px solid #9bc48f;border-radius:12px;max-width:100%}
+.titelbild{width:100%;height:auto;border-radius:18px;box-shadow:0 4px 16px #0003;display:block}
+.reihe{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:6px auto}
+.feld{aspect-ratio:3/4;border-radius:10px;border:0;margin:0;padding:2px;position:relative;background:#3f7f9c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.feld.offen{background:#fffbe9;color:#17351f;box-shadow:inset 0 0 0 3px #8cc26d}
+.feld.ziel{box-shadow:0 0 0 4px #ffb300;animation:huepf .7s infinite alternate;cursor:pointer}
+.feld:disabled{opacity:1}
+.feld small{font-size:.75rem;opacity:.85}
+.feld svg{width:88%;height:auto}
+.zahl{font-size:clamp(1.6rem,8vw,2.6rem);font-weight:900;line-height:1}
+@keyframes huepf{to{transform:translateY(-5px)}}
+.stapel{display:flex;gap:14px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.stapel>div{width:86px;text-align:center;font-size:.85rem}
+.stapel .feld{width:86px}
+.dran{outline:4px solid #ffb300}
+.mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.mini span{width:28px;height:36px;border-radius:5px;background:#3f7f9c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.mini button{width:40px;height:44px;border-radius:5px;padding:0;margin:0;background:#fffbe9;color:#17351f;box-shadow:0 0 0 3px #e53935}
+.mini span.o{background:#fffbe9;color:#17351f;box-shadow:inset 0 0 0 2px #8cc26d}
+#chatliste{height:170px;overflow:auto;background:#f4faf1;border-radius:10px;padding:6px 10px;text-align:left}
+#chatliste p{margin:3px 0;overflow-wrap:anywhere}
+.zeile{display:flex;gap:6px}.zeile input{flex:1;min-width:0}
+.flieg{position:fixed;bottom:0;font-size:3rem;pointer-events:none;animation:flieg 2.6s ease-out forwards;text-align:center;z-index:9}
+.flieg small{display:block;font-size:.8rem;background:#fff;border-radius:8px;padding:0 6px}
+@keyframes flieg{to{transform:translateY(-80vh) rotate(20deg);opacity:0}}
+#status{font-size:.8rem;text-align:center;opacity:.75}
+@media (prefers-reduced-motion:reduce){.feld.ziel{animation:none}}
+</style>
+<link rel="stylesheet" href="../ipad_touch.css">
+</head>
+<body>
+<main>
+<div id="app"></div>
+<section id="chat" class="karte" hidden>
+  <h2>💬 Teichgeflüster</h2>
+  <div id="chatliste" aria-live="polite"></div>
+  <div id="sprueche"></div>
+  <div id="eigene" hidden></div>
+  <form class="zeile" id="chatform"><input id="chattext" maxlength="200" placeholder="Quak was Nettes …" autocomplete="off"><button>Senden</button></form>
+  <div class="mitte" id="emojis"></div>
+</section>
+<div id="status"></div>
+</main>
+<script>window.LIVE_NS="kroetenwanderung1";</script>
+<script src="../live_net.js"></script>
+<script src="pokal.js"></script>
+<script>
+"use strict";
+/* ---------- Regeln ---------- */
+const MAXP=6;
+function deck(anzahl,storch){const d=[];for(let k=0;k<(anzahl>4?2:1);k++){for(let v=1;v<=8;v++)for(let i=0;i<6;i++)d.push(v);for(let i=0;i<4;i++)d.push('F');for(let i=0;i<8;i++)d.push('M');if(storch)for(let i=0;i<4;i++)d.push('S');}return mische(d);}
+function mische(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ziele(p,c){
+  if(c==='M'||c==='S'||c===null)return [];
+  if(c==='F')return p.slots.map((s,i)=>s.o?-1:i).filter(i=>i>=0);
+  const s=p.slots[c-1];return s&&(!s.o||s.v==='F')?[c-1]:[];
+}
+/* Ablehnen erlaubt: wenn nichts passt oder die Zahl nur einen Frosch ablösen würde */
+function darfWeg(p,c){const z=ziele(p,c);return !z.length||(c!=='F'&&p.slots[z[0]].o);}
+function sag(G,t){G.log.push(t);if(G.log.length>6)G.log.shift();}
+function ereignis(G,art,text){G.ev={n:(G.ev?G.ev.n:0)+1,art,text};}
+function starteRunde(G){
+  G.runde++;G.deck=deck(G.players.length,G.regeln&&G.regeln.storch);
+  for(const p of G.players)p.slots=Array.from({length:p.n},()=>({v:G.deck.pop(),o:false}));
+  G.ablage=[];G.hand=null;G.zuege=0;G.phase='zug';G.sieger=null;
+}
+function nachschub(G){if(G.deck.length)return;const oben=G.ablage.pop();G.deck=mische(G.ablage);G.ablage=oben===undefined?[]:[oben];if(!G.deck.length)G.deck=deck(1);}
+function ende(G){G.hand=null;G.zuege++;G.dran=(G.dran+1)%G.players.length;}
+function aktion(G,pid,a){
+  if(a.t==='weiter'){if(G.phase!=='runde'||!G.players.some(p=>p.pid===pid))return false;starteRunde(G);return true;}
+  const p=G.players[G.dran];
+  if(G.phase!=='zug'||!p||p.pid!==pid)return false;
+  if(a.t==='zieh'&&G.hand===null){nachschub(G);G.hand=G.deck.pop();return true;}
+  if(a.t==='nimm'&&G.hand===null&&G.zuege>0&&G.ablage.length&&ziele(p,G.ablage[G.ablage.length-1]).length){G.hand=G.ablage.pop();return true;}
+  if(a.t==='lege'&&G.hand!==null&&ziele(p,G.hand).includes(a.i)){
+    const alt=p.slots[a.i].v;p.slots[a.i]={v:G.hand,o:true};G.hand=alt;
+    if(p.slots.every(s=>s.o)){
+      G.ablage.push(alt);G.hand=null;G.sieger=p.pid;
+      if(p.n===1){G.phase='ende';sag(G,'👑 '+p.name+' gewinnt das ganze Spiel!');ereignis(G,'sieg',p.name+' ist Froschkönigin bzw. Froschkönig!');}
+      else{p.n--;G.phase='runde';sag(G,'🎉 '+p.name+' gewinnt Runde '+G.runde+'.');ereignis(G,'runde',p.name+' hat alle in Reih und Glied!');G.dran=(G.dran+1)%G.players.length;}
+    }
+    return true;
+  }
+  if(a.t==='storch'&&G.hand==='S'){
+    const q=G.players[a.p],s=q&&q!==p&&q.slots[a.i];if(!s||!s.o)return false;
+    s.o=false;G.ablage.push('S');sag(G,'🦩 '+p.name+' schickt den Storch: Bei '+q.name+' ist Feld '+(a.i+1)+' wieder zu.');ereignis(G,'storch','Der Storch war bei '+q.name+'!');ende(G);return true;
+  }
+  if(a.t==='weg'&&G.hand!==null&&darfWeg(p,G.hand)){
+    if(G.hand==='M'){sag(G,'💩 '+p.name+' landet im Schlamm.');ereignis(G,'matsch',p.name+' versinkt im Schlamm!');}
+    G.ablage.push(G.hand);ende(G);return true;
+  }
+  return false;
+}
+function botZug(G){
+  const p=G.players[G.dran];
+  if(G.hand===null){const o=G.ablage[G.ablage.length-1];if(G.zuege>0&&o!==undefined&&ziele(p,o).length)return {t:'nimm'};return {t:'zieh'};}
+  if(G.hand==='S'){let q=-1,best=0;G.players.forEach((x,i)=>{const n=x.slots.filter(s=>s.o).length;if(x!==p&&n>best){best=n;q=i;}});if(q>=0)return {t:'storch',p:q,i:G.players[q].slots.findIndex(s=>s.o)};}
+  const z=ziele(p,G.hand);return z.length?{t:'lege',i:z[Math.floor(Math.random()*z.length)]}:{t:'weg'};
+}
+
+/* ---------- Grafik ---------- */
+function frosch(farbe,extra){return `<svg viewBox="0 0 100 90" aria-hidden="true"><ellipse cx="50" cy="58" rx="38" ry="28" fill="${farbe}"/><circle cx="30" cy="30" r="15" fill="${farbe}"/><circle cx="70" cy="30" r="15" fill="${farbe}"/><circle cx="30" cy="29" r="9" fill="#fff"/><circle cx="70" cy="29" r="9" fill="#fff"/><circle cx="32" cy="31" r="4" fill="#123"/><circle cx="68" cy="31" r="4" fill="#123"/><path d="M30 61q20 17 40 0" stroke="#14461f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="24" cy="57" r="5" fill="#f7a1a1"/><circle cx="76" cy="57" r="5" fill="#f7a1a1"/>${extra||''}</svg>`;}
+const KRONE='<path d="M38 18l2-14 7 8 3-11 3 11 7-8 2 14z" fill="#ffc400" stroke="#8a6100" stroke-width="1.5"/>';
+function titelbild(){
+  const geher=(x,y,s,farbe,zahl,extra)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="50" cy="90" rx="40" ry="6" fill="#0003"/>${frosch(farbe,extra).replace('<svg viewBox="0 0 100 90" aria-hidden="true">','').replace('</svg>','')}<circle cx="50" cy="80" r="12" fill="#fff" stroke="#14461f" stroke-width="2"/><text x="50" y="86" font-size="17" font-weight="900" text-anchor="middle" fill="#14461f">${zahl}</text></g>`;
+  return `<svg class="titelbild" viewBox="0 0 600 380" role="img" aria-label="Frösche wandern in einer Reihe über die Straße, ein Frosch mit Krone und Gummistiefeln kommt zu spät">
+  <rect width="600" height="380" fill="#aee0ff"/><circle cx="525" cy="58" r="36" fill="#ffd84d"/>
+  <ellipse cx="110" cy="215" rx="220" ry="80" fill="#7cc36a"/><ellipse cx="470" cy="225" rx="250" ry="90" fill="#63b257"/>
+  <rect y="230" width="600" height="150" fill="#5d6470"/><path d="M0 305h600" stroke="#fff" stroke-width="8" stroke-dasharray="34 26"/>
+  <rect x="52" y="112" width="9" height="125" fill="#888"/><path d="M56 30l52 92H4z" fill="#fff" stroke="#d62828" stroke-width="10" stroke-linejoin="round"/>
+  <g transform="translate(34 70) scale(.44)">${frosch('#222').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>
+  ${geher(120,200,1,'#59b84a','1')}${geher(225,216,.95,'#8fce3f','2','<rect x="20" y="4" width="20" height="14" rx="3" fill="#c0392b"/><rect x="14" y="16" width="32" height="5" fill="#c0392b"/>')}${geher(325,196,1.05,'#3f9e63','3','<g stroke="#222" stroke-width="3" fill="none"><circle cx="30" cy="30" r="12"/><circle cx="70" cy="30" r="12"/><path d="M42 30h16"/></g>')}
+  ${geher(462,240,1.2,'#77c043','8?',KRONE+'<path d="M18 74h18v18H8q0-8 10-8z M64 74h18v10q10 0 10 8H64z" fill="#f2c200"/>')}
+  <g transform="translate(330 60)"><rect width="190" height="50" rx="18" fill="#fff"/><path d="M130 48l30 92-55-90z" fill="#fff"/><text x="95" y="32" font-size="20" font-weight="800" text-anchor="middle" fill="#17351f">Wartet auf mich!</text></g>
+  </svg>`;
+}
+const STORCH='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 45q20-12 40 0l10-28q8-10 14 2l-12 6-4 30q-6 22-32 16Z" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="76" cy="17" r="3" fill="#123"/><path d="M84 18l15 8-18-2z" fill="#e53935"/><path d="M20 45L6 56l24 4z" fill="#222"/><path d="M40 70v26m14-28v28" stroke="#e53935" stroke-width="4"/></svg>';
+function feldInhalt(v){
+  if(v==='S')return STORCH+'<small>Storch</small>';
+  if(v==='F')return frosch('#59b84a',KRONE)+'<small>Joker</small>';
+  if(v==='M')return '<span class="zahl">💩</span><small>Schlamm</small>';
+  return `<span class="zahl">${v}</span><small>🐸</small>`;
+}
+
+/* ---------- Spielbetrieb ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const laden=(k)=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const merken=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const test=LiveNet.broker==='bc';
+const speicher=test?sessionStorage:localStorage;
+let ich=speicher.getItem('kw_pid');if(!ich){ich=LiveNet.rnd(8);speicher.setItem('kw_pid',ich);}
+let name=speicher.getItem('kw_name')||'';
+let raum=(location.hash.match(/r=([a-z0-9]{4,12})/)||[])[1]||'';
+let istHost=false,G=null,V=null,net=null,start=true,verbunden=0,zuletzt=0,evGesehen=null,reaktGesehen=null,chatStand='';
+
+function sicht(){
+  return {phase:G.phase,runde:G.runde,dran:G.dran,hand:G.hand,zuege:G.zuege,sieger:G.sieger,log:G.log,ev:G.ev,chat:G.chat,re:G.re,regeln:G.regeln||{},
+    deck:G.deck.length,oben:G.ablage.length?G.ablage[G.ablage.length-1]:null,
+    players:G.players.map(p=>({pid:p.pid,name:p.name,n:p.n,bot:!!p.bot,slots:(p.slots||[]).map(s=>s.o?s.v:null)}))};
+}
+function senden(){if(!istHost)return;merken('kw_host_'+raum,G);V=sicht();net&&net.pub(raum+'/stand',{v:V},true);zeige();}
+let botTimer=null;
+function botPruefen(){
+  if(!istHost||botTimer||G.phase!=='zug'||!G.players[G.dran]?.bot)return;
+  botTimer=setTimeout(()=>{botTimer=null;const p=G.players[G.dran];if(G.phase==='zug'&&p?.bot){aktion(G,p.pid,botZug(G));if(G.phase==='ende')pokal();senden();botPruefen();}},1100);
+}
+function pokal(){const w=G.players.find(p=>p.pid===G.sieger);if(w&&!w.bot)Pokal.sieg([w.name]);}
+function hostAktion(pid,a){
+  if(!a||typeof a.t!=='string'||typeof pid!=='string')return;
+  if(a.t==='join'){
+    const n=String(a.name||'').trim().slice(0,16);if(!n)return;
+    const da=G.players.find(p=>p.pid===pid);
+    if(da)da.name=n;else if(G.phase==='lobby'&&G.players.length<MAXP){G.players.push({pid,name:n,n:G.start||8,slots:[]});sag(G,n+' hüpft in den Teich.');}
+  }else if(a.t==='chat'||a.t==='re'){
+    const wer=String(a.name||'Zaungast').slice(0,16),text=String(a.text||'').slice(0,a.t==='re'?4:200);if(!text)return;
+    if(a.t==='chat'){G.chat.push({w:wer,t:text});if(G.chat.length>40)G.chat.shift();}
+    else G.re={n:(G.re?G.re.n:0)+1,w:wer,t:text};
+  }else{
+    const vorher=G.phase;if(!aktion(G,pid,a))return;
+    if(G.phase==='ende'&&vorher!=='ende')pokal();
+  }
+  senden();botPruefen();
+}
+function tu(a){if(istHost)hostAktion(ich,a);else net.pub(raum+'/tat',{pid:ich,a});}
+function verbinden(){
+  net=new LiveNet.Net((t,m)=>{
+    if(istHost&&t===raum+'/tat')hostAktion(m.pid,m.a);
+    else if(!istHost&&t===raum+'/stand'&&m.v){V=m.v;zuletzt=Date.now();zeige();}
+  },c=>{verbunden=c.up;if(c.up&&istHost)setTimeout(senden,200);status();});
+  net.sub(raum+(istHost?'/tat':'/stand'));
+}
+setInterval(()=>{
+  if(istHost&&G&&net)net.pub(raum+'/stand',{v:sicht()},true);
+  if(!istHost&&!start&&name&&net&&V&&V.phase==='lobby'&&!V.players.some(p=>p.pid===ich))tu({t:'join',name});
+  status();
+},3000);
+function status(){
+  if(!net)return;
+  let t=verbunden?'🟢 verbunden':'🔴 keine Verbindung – ich versuche es weiter …';
+  if(!istHost&&zuletzt&&Date.now()-zuletzt>12000)t+=' · Die Spielleitung ist gerade weg. Sie muss diese Seite offen haben.';
+  $('status').textContent=t+(istHost?' · Du leitest das Spiel: Lass diese Seite offen.':'');
+}
+
+function eroeffnen(){raum=LiveNet.rnd(6);istHost=true;G={phase:'lobby',players:[{pid:ich,name,n:8,slots:[]}],deck:[],ablage:[],dran:0,runde:0,hand:null,zuege:0,sieger:null,log:[],chat:[],ev:null,re:null,regeln:Object.assign({storch:false,sprueche:true},laden('kw_regeln'))};history.replaceState(null,'','#r='+raum);merken('kw_host_'+raum,G);start=false;verbinden();V=sicht();zeige();}
+function beitreten(){start=false;const alt=laden('kw_host_'+raum);if(alt&&alt.players[0].pid===ich){istHost=true;G=alt;V=sicht();}verbinden();if(!istHost)setTimeout(()=>tu({t:'join',name}),800);zeige();botPruefen();}
+function link(){return location.href.split('#')[0]+'#r='+raum;}
+
+/* ---------- Ton & Spaß ---------- */
+let audio=null;
+function quak(tief){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<2;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.14;o.type='sawtooth';o.frequency.setValueAtTime(tief?110:240,t);o.frequency.exponentialRampToValueAtTime(tief?60:120,t+.11);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);}}catch(e){}}
+function flieg(t,wer){const d=document.createElement('div');d.className='flieg';d.style.left=(5+Math.random()*75)+'vw';d.textContent=t;const s=document.createElement('small');s.textContent=wer;d.appendChild(s);document.body.appendChild(d);setTimeout(()=>d.remove(),2700);}
+
+/* ---------- Anzeige ---------- */
+function zeige(){
+  const app=$('app');$('chat').hidden=start||!V;
+  if(start){
+    app.innerHTML=`<h1>🐸 Krötenwanderung</h1><p class="mitte"><b>Alle in Reih und Glied!</b></p>${titelbild()}
+    <div class="karte mitte"><p>Dein Name:</p><input id="name" maxlength="16" value="${esc(name)}" placeholder="z. B. Quaktina"><p><button id="los">${raum?'Mitspielen 🐸':'Neues Spiel eröffnen 🐸'}</button></p></div>
+    <details class="karte"><summary><b>So geht's</b></summary><p>Vor dir liegen 8 verdeckte Seerosen (im kurzen Spiel 5). Sie sollen der Reihe nach 1, 2, 3 … zeigen (oben links beginnt die 1).</p><p>Zieh eine Karte und tippe auf das leuchtende Feld. Die Karte, die dort lag, kommt in deine Hand – vielleicht passt auch sie! So geht es weiter, bis eine Karte nicht passt.</p><p><b>Froschkönig</b> = Joker für jedes Feld. Findest du später die richtige Zahl, darfst du ihn ablösen und neu setzen. <b>Schlamm</b> = dein Zug ist vorbei.</p><p><b>Sonderregel Storch</b> (zuschaltbar): Du deckst bei jemand anderem ein offenes Feld wieder zu.</p><p>Wer zuerst fertig ist, gewinnt die Runde und braucht danach eine Seerose weniger. Wer mit nur noch einer Seerose gewinnt, gewinnt das Spiel.</p></details>`;
+    $('los').onclick=()=>{name=$('name').value.trim();if(!name){$('name').focus();return;}speicher.setItem('kw_name',name);quak();raum?beitreten():eroeffnen();};
+    return;
+  }
+  if(!V){app.innerHTML='<div class="karte mitte"><h2>Ich suche den Teich …</h2><p>Die Person, die das Spiel eröffnet hat, muss die Seite offen haben.</p></div>';return;}
+  const meinI=V.players.findIndex(p=>p.pid===ich),amZug=V.players[V.dran],binDran=V.phase==='zug'&&amZug&&amZug.pid===ich;
+  let h='';
+  if(V.phase==='lobby'){
+    h=`<h1>🐸 Krötenwanderung</h1><div class="karte mitte"><h2>Am Teich (${V.players.length} von ${MAXP})</h2><p>${V.players.map(p=>(p.bot?'🤖 ':'🐸 ')+esc(p.name)).join(' · ')}</p>
+    <p><button id="teilen">🔗 Einladungslink teilen</button></p><input id="linkfeld" readonly value="${esc(link())}" style="width:100%">
+    ${istHost?`<p><label><input type="checkbox" id="kurz" ${G.start===5?'checked':''}> Kurzes Spiel (nur 5 Seerosen)</label><br><label><input type="checkbox" id="rStorch" ${G.regeln.storch?'checked':''}> 🦩 Sonderregel „Frecher Storch“</label><br><label><input type="checkbox" id="rSprueche" ${G.regeln.sprueche?'checked':''}> 💬 Eigene Sprüche im Chat</label><br><label><input type="checkbox" id="rPokal" ${Pokal.an()?'checked':''}> 🏆 Sieg zählt für den Spieleabend-Pokal</label></p><p><button class="hell" id="bot" ${V.players.length>=MAXP?'disabled':''}>🤖 Computer-Frosch dazu</button> <button id="go" ${V.players.length<2?'disabled':''}>Losquaken!</button></p>`:meinI<0?'<p>Du wirst angemeldet …</p>':`<p>${V.regeln.storch?'🦩 Heute mit frechem Storch! ':''}Gleich geht es los …</p>`}</div>`;
+  }else{
+    if(V.phase==='zug'){
+      h+=`<div class="karte mitte"><h2>Runde ${V.runde} · ${binDran?'Du bist dran!':esc(amZug.name)+' ist dran'}</h2><div class="stapel">
+      <div><button class="feld" id="zieh" ${binDran&&V.hand===null?'':'disabled'}><span class="zahl">?</span></button>Ziehen (${V.deck})</div>
+      <div><button class="feld offen" id="nimm" ${binDran&&V.hand===null&&V.zuege>0&&V.oben!==null&&ziele(sichtSpieler(V.players[meinI]),V.oben).length?'':'disabled'}>${V.oben===null?'':feldInhalt(V.oben)}</button>Ablage</div>
+      <div><div class="feld offen">${V.hand===null?'':feldInhalt(V.hand)}</div>${binDran?'In deiner Hand':'In der Hand'}</div></div>
+      ${binDran&&V.hand!==null&&darfWeg(sichtSpieler(V.players[meinI]),V.hand)?`<p><button id="weg">${V.hand==='M'?'💩 Ab in den Schlamm':V.hand==='S'?'Storch wegschicken':'Ablegen'}</button></p>`:''}
+      ${binDran&&V.hand==='S'?'<p><b>🦩 Tippe unten bei jemandem auf ein offenes Feld – es wird wieder zugedeckt.</b></p>':''}
+      ${istHost&&!binDran&&!amZug.bot?'<p><button class="hell" id="skip">Zug überspringen (falls jemand weg ist)</button></p>':''}</div>`;
+    }else{
+      const s=V.players.find(p=>p.pid===V.sieger);
+      h+=`<div class="karte mitte">${frosch('#59b84a',KRONE).replace('<svg','<svg style="width:130px"')}<h2>${V.phase==='ende'?'👑 '+esc(s.name)+' gewinnt das Spiel!':'🎉 '+esc(s.name)+' gewinnt Runde '+V.runde+'!'}</h2>
+      ${V.phase==='runde'&&meinI>=0?'<button id="weiter">Nächste Runde</button>':''}${V.phase==='ende'&&istHost?'<button id="neu">Revanche!</button>':''}
+      ${V.phase==='ende'&&istHost&&Pokal.an()?'<p><b>🏆 Spieleabend-Pokal</b><br>'+Pokal.html()+'</p>':''}</div>`;
+    }
+    const reihenfolge=V.players.map((p,i)=>i).sort((a,b)=>(b===meinI)-(a===meinI));
+    for(const i of reihenfolge){
+      const p=V.players[i],dran=V.phase==='zug'&&i===V.dran;
+      if(i===meinI){
+        const z=dran&&V.hand!==null?ziele(sichtSpieler(p),V.hand):[];
+        h+=`<div class="karte ${dran?'dran':''}"><h2>Deine Seerosen</h2><div class="reihe">${p.slots.map((v,j)=>`<button class="feld ${v!==null?'offen':''} ${z.includes(j)?'ziel':''}" data-i="${j}" ${z.includes(j)?'':'disabled'} aria-label="Feld ${j+1}${v===null?', verdeckt':''}">${v===null?'<span class="zahl">🪷</span><small>'+(j+1)+'</small>':feldInhalt(v)}</button>`).join('')}</div></div>`;
+      }else h+=`<div class="karte ${dran?'dran':''}"><b>${p.bot?'🤖 ':''}${esc(p.name)}</b> (${p.n} Seerosen)<div class="mini">${p.slots.map((v,j)=>v===null?`<span>${j+1}</span>`:binDran&&V.hand==='S'?`<button class="o storchziel" data-p="${i}" data-j="${j}" aria-label="Feld ${j+1} zudecken">${v==='F'?'👑':v}</button>`:`<span class="o">${v==='F'?'👑':v}</span>`).join('')}</div></div>`;
+    }
+    h+=`<div class="karte"><small>${V.log.slice().reverse().map(esc).join('<br>')}</small></div>`;
+  }
+  app.innerHTML=h;
+  const an=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  an('zieh',()=>tu({t:'zieh'}));an('nimm',()=>tu({t:'nimm'}));an('weg',()=>tu({t:'weg'}));an('weiter',()=>tu({t:'weiter'}));
+  app.querySelectorAll('.storchziel').forEach(b=>b.onclick=()=>tu({t:'storch',p:+b.dataset.p,i:+b.dataset.j}));
+  app.querySelectorAll('.feld.ziel').forEach(b=>b.onclick=()=>tu({t:'lege',i:+b.dataset.i}));
+  an('teilen',()=>{const u=link();if(navigator.share)navigator.share({title:'Krötenwanderung',text:'Komm an den Teich! 🐸',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{$('teilen').textContent='✅ Link kopiert';});else $('linkfeld').select();});
+  an('bot',()=>{const n=['Kuno Kröte','Frieda Unke','Lurchi Lang','Molli Molch','Quaxi'].find(x=>!G.players.some(p=>p.name===x))||'Quaxi 2';G.players.push({pid:'bot'+LiveNet.rnd(5),name:n,n:G.start||8,slots:[],bot:true});senden();});
+  for(const [id,key] of [['rStorch','storch'],['rSprueche','sprueche']]){const e=$(id);if(e)e.onchange=()=>{G.regeln[key]=e.checked;merken('kw_regeln',G.regeln);senden();};}
+  const rp=$('rPokal');if(rp)rp.onchange=()=>Pokal.setze(rp.checked);
+  const k=$('kurz');if(k)k.onchange=()=>{G.start=k.checked?5:8;G.players.forEach(p=>p.n=G.start);senden();};
+  an('go',()=>{G.dran=Math.floor(Math.random()*G.players.length);starteRunde(G);senden();botPruefen();});
+  an('neu',()=>{G.players.forEach(p=>p.n=G.start||8);G.runde=0;G.log=[];starteRunde(G);senden();botPruefen();});
+  an('skip',()=>{if(G.hand!==null)G.ablage.push(G.hand);ende(G);senden();botPruefen();});
+  /* Chat nur bei Änderung neu zeichnen, damit das Eingabefeld nicht springt */
+  const c=JSON.stringify(V.chat);if(c!==chatStand){chatStand=c;const l=$('chatliste');l.innerHTML=V.chat.map(m=>`<p><b>${esc(m.w)}:</b> ${esc(m.t)}</p>`).join('');l.scrollTop=l.scrollHeight;}
+  if(evGesehen!==null&&V.ev&&V.ev.n!==evGesehen){quak(V.ev.art==='matsch');flieg(V.ev.art==='matsch'?'💩':'🎉',V.ev.text);}
+  evGesehen=V.ev?V.ev.n:0;
+  if(reaktGesehen!==null&&V.re&&V.re.n!==reaktGesehen){flieg(V.re.t,V.re.w);if(V.re.t==='🐸')quak();}
+  reaktGesehen=V.re?V.re.n:0;
+  $('eigene').hidden=!V.regeln.sprueche;
+  status();
+}
+function eigeneZeigen(){
+  const box=$('eigene'),liste=laden('kw_eigene')||[];box.textContent='';
+  const knopf=(text,f)=>{const b=document.createElement('button');b.type='button';b.className='hell';b.textContent=text;b.onclick=f;box.appendChild(b);};
+  liste.forEach((t,i)=>{knopf(t,()=>tu({t:'chat',name,text:t}));knopf('✕',()=>{liste.splice(i,1);merken('kw_eigene',liste);eigeneZeigen();});box.lastChild.setAttribute('aria-label','Spruch löschen');});
+  knopf('＋ Getipptes als Spruch merken',()=>{const t=$('chattext').value.trim();if(!t){$('chattext').focus();return;}if(liste.length<12&&!liste.includes(t)){liste.push(t);merken('kw_eigene',liste);eigeneZeigen();}});
+}
+/* Regeln rechnen mit {v,o}; in der Sicht steht null für verdeckt */
+function sichtSpieler(p){return {slots:(p?p.slots:[]).map(v=>({v,o:v!==null}))};}
+
+for(const s of ['Quak!','Du Schlammspringer! 😜','Glück gehabt!','Ich glaub, mich küsst ein Frosch!','Mach hin, ich werde kalt 🥶']){const b=document.createElement('button');b.type='button';b.className='hell';b.textContent=s;b.onclick=()=>tu({t:'chat',name,text:s});$('sprueche').appendChild(b);}
+for(const e of ['🐸','😂','😱','💋','🪰','👏']){const b=document.createElement('button');b.type='button';b.className='hell';b.textContent=e;b.onclick=()=>tu({t:'re',name,text:e});$('emojis').appendChild(b);}
+eigeneZeigen();
+$('chatform').onsubmit=e=>{e.preventDefault();const t=$('chattext').value.trim();if(t)tu({t:'chat',name,text:t});$('chattext').value='';};
+zeige();
+</script>
+</body>
+</html>

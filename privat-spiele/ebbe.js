@@ -87,8 +87,16 @@ function hostAktion(m){
   if(m.zug!=null&&m.a.t!=='join'&&m.zug!==HOST.G.zug){hostStand();return;}
   const a=Object.assign({},m.a);
   if(a.t==='join'){const g=HOST.G.players.find(p=>p.name.toLowerCase()===String(a.name||'').trim().toLowerCase());a.uebernehmen=!!g&&!online().includes(g.pid);}
+  const vorher=HOST.G.phase;
   Ebbe.aktion(HOST.G,m.pid,a);
+  pokalPruefen(vorher);
   hostStand();
+}
+
+/* Sieg für den Spieleabend-Pokal merken */
+function pokalPruefen(vorher){
+  if(HOST.G.phase!=='ende'||vorher==='ende'||!window.Pokal)return;
+  const best=Math.min(...HOST.G.players.map(p=>p.total));Pokal.sieg(HOST.G.players.filter(p=>p.total===best).map(p=>p.name));
 }
 
 /* ---------- Mitspielen ---------- */
@@ -252,7 +260,7 @@ function zeichne(){
   <div class="ich">${tisch(ich,klick,klau)}<p class="log">deine offenen Punkte: <b>${Ebbe.offeneSumme(ich.grid)}</b></p></div>
   <p class="log">${G.log.slice(-3).map(esc).join('<br>')}</p>
   ${chef&&(fehlt||G.phase==='aufdecken')?`<div class="reihe"><button id="auto">⏭ ${G.phase==='aufdecken'?'Für Fehlende aufdecken':esc(dran.name)+' ist weg – Zug übernehmen'}</button></div>`:''}`);
-  if($('auto'))$('auto').onclick=()=>{if(confirm('Wirklich für die anderen weiterspielen?')){Ebbe.automatisch(HOST.G);hostStand();}};
+  if($('auto'))$('auto').onclick=()=>{if(confirm('Wirklich für die anderen weiterspielen?')){const vorher=HOST.G.phase;Ebbe.automatisch(HOST.G);pokalPruefen(vorher);hostStand();}};
 }
 
 app.addEventListener('click',e=>{
