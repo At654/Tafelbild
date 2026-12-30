@@ -12,18 +12,24 @@ SPIELE = {
     'lager': ('Spiel_Das_unsichtbare_Lager.html', 'Das unsichtbare Lager'),
     'deckwort': ('Spiel_Deckwort.html', 'Deckwort'),
     'maubiswow': ('Spiel_Von_mau_bis_wow.html', 'Von mau bis wow'),
-    'kasse': ('Spiel_Halt_an_Kasse_3.html', 'Halt an Kasse 3!'),
-    'wimmel': ('Spiel_Stolperfalle.html', 'Stolperfalle'),
-    'regal': ('Spiel_Regalprofi.html', 'Regalprofi'),
-    'chef': ('Spiel_Heute_bist_du_der_Chef.html', 'Heute bist du der Chef'),
-    'kundschaft': ('Spiel_Die_Kundschaft_hat_gesprochen.html', 'Die Kundschaft hat gesprochen'),
-    'pitch': ('Spiel_Gruender-Buehne.html', 'Gründer-Bühne'),
-    'laufdiktat': ('Spiel_Merken_und_Flitzen.html', 'Merken und Flitzen'),
-    'flunkern': ('Spiel_Wer_flunkert.html', 'Wer flunkert?'),
-    'tauziehen': ('Spiel_Tauziehen_im_Lager.html', 'Tauziehen im Lager'),
+    'stadtland': ('Spiel_Stadt_Land_Ware.html', 'Stadt, Land, Ware'),
+    'punktewand': ('Spiel_Punktewand.html', 'Die Punktewand', 'klasse'),
+    'vierreihe': ('Spiel_Vier_auf_dem_Regal.html', 'Vier auf dem Regal'),
+    'versteck': ('Spiel_Versteckt_im_Regal.html', 'Versteckt im Regal'),
+    'volletuete': ('Spiel_Volle_Tuete.html', 'Volle Tüte', 'klasse'),
+    'muehle': ('', 'Mühle', 'privat'),
+    'dame': ('', 'Dame', 'privat'),
+    'hafenrennen': ('', 'Hafenrennen', 'privat'),
+    'kasse': ('Spiel_Halt_an_Kasse_3.html', 'Halt an Kasse 3!', 'klasse'),
+    'wimmel': ('Spiel_Stolperfalle.html', 'Stolperfalle', 'klasse'),
+    'regal': ('Spiel_Regalprofi.html', 'Regalprofi', 'klasse'),
+    'chef': ('Spiel_Heute_bist_du_der_Chef.html', 'Heute bist du der Chef', 'klasse'),
+    'kundschaft': ('Spiel_Die_Kundschaft_hat_gesprochen.html', 'Die Kundschaft hat gesprochen', 'klasse'),
+    'pitch': ('Spiel_Gruender-Buehne.html', 'Gründer-Bühne', 'klasse'),
+    'laufdiktat': ('Spiel_Merken_und_Flitzen.html', 'Merken und Flitzen', 'klasse'),
+    'flunkern': ('Spiel_Wer_flunkert.html', 'Wer flunkert?', 'klasse'),
+    'tauziehen': ('Spiel_Tauziehen_im_Lager.html', 'Tauziehen im Lager', 'klasse'),
 }
-# nur Unterrichtsversion, keine private Seite
-NUR_KLASSE = {'kasse', 'wimmel', 'regal', 'chef', 'kundschaft', 'pitch', 'laufdiktat', 'flunkern', 'tauziehen'}
 def seite(sid, titel, klasse):
     base = '' if klasse else '../materials/klassenspiele/'
     root = '../../' if klasse else '../'
@@ -49,8 +55,10 @@ def seite(sid, titel, klasse):
 </body>
 </html>
 '''
-for sid, (datei, titel) in SPIELE.items():
-    (R / 'materials/klassenspiele' / datei).write_text(seite(sid, titel, True), encoding='utf-8')
-    if sid not in NUR_KLASSE:
-        (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8')
-print(len(SPIELE) * 2 - len(NUR_KLASSE), 'Seiten')
+n = 0
+for sid, (datei, titel, *nur) in SPIELE.items():
+    if nur != ['privat']:
+        (R / 'materials/klassenspiele' / datei).write_text(seite(sid, titel, True), encoding='utf-8'); n += 1
+    if nur != ['klasse']:
+        (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8'); n += 1
+print(n, 'Seiten')
