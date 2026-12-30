@@ -32,7 +32,7 @@ button,select,input{font:inherit;color:inherit}
 .opt button{border:2px solid #ffffff44;background:transparent;border-radius:12px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:44px;min-width:44px}
 .opt button[aria-pressed="true"]{background:#7ee8fa;border-color:#7ee8fa;color:#10203a}
 select,input[type=text]{background:#232a5c;border:2px solid #ffffff44;border-radius:12px;padding:9px 12px;font-size:18px;min-height:46px}
-.spieler{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.spieler{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:26px 0 14px}
 .sp{--f:#fff;background:#ffffff14;border:4px solid var(--f);border-radius:22px;padding:10px 12px;width:196px;position:relative;transition:transform .3s}
 .sp .tier{font-size:42px;line-height:1.1}
 .sp .nm{font-weight:900;font-size:20px;overflow-wrap:anywhere}
@@ -56,6 +56,10 @@ select,input[type=text]{background:#232a5c;border:2px solid #ffffff44;border-rad
 .zaehl{font-size:clamp(40px,10vw,110px);font-weight:900;color:#ffd23f;min-height:1.3em;text-shadow:0 6px 0 #0007}
 .faust{font-size:clamp(80px,18vw,180px);animation:schuettel .6s ease-in-out infinite;display:inline-block}
 @keyframes schuettel{50%{transform:translateY(-36px) rotate(-18deg)}}
+.frage{background:#ffffff14;border:3px solid var(--f,#ffffff44);border-radius:22px;padding:14px;margin:12px auto;max-width:720px;font-weight:800;font-size:clamp(18px,2.6vw,26px)}
+.aussage{background:#fff;color:#1b1b3a;border-radius:14px;padding:10px;margin:10px 0}
+.antwort{display:block;width:100%;margin:8px 0;padding:12px;min-height:52px;border-radius:14px;border:3px solid #ffffff55;background:#ffffff12;font-weight:700;font-size:.85em;cursor:pointer}
+.antwort:disabled{cursor:default}.antwort.ok{background:#2e9e56;border-color:#a5f36b}.antwort.nein{background:#b3334f;border-color:#ff7aa8}
 .regel{background:#ffffff14;border-radius:18px;padding:12px;display:inline-block;margin-top:14px;font-weight:700}
 .erg{font-size:clamp(20px,3.5vw,32px);font-weight:900;margin:10px 0}
 .pokal{font-size:110px;animation:pop .8s ease}
@@ -64,7 +68,7 @@ select,input[type=text]{background:#232a5c;border:2px solid #ffffff44;border-rad
 .url{font-size:13px;opacity:.7;overflow-wrap:anywhere}
 .kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
 .kopf button{padding:8px 14px;min-height:44px;font-size:16px}
-@media(max-width:560px){.sp{width:46%}.sp .bild{height:100px}.sp .bild svg{width:100px;height:100px}.wuerfe{gap:8px;flex-wrap:nowrap}.wurf{flex:1;width:auto;min-width:0;border-radius:16px;padding:4px}}
+@media(max-width:560px){.sp{width:46%}.sp .bild{height:100px}.sp .bild svg{width:100px;height:100px}.wuerfe{gap:8px;flex-wrap:nowrap}.wurf{flex:1 1 0;width:auto;min-width:0;border-radius:16px;padding:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
@@ -73,32 +77,48 @@ select,input[type=text]{background:#232a5c;border:2px solid #ffffff44;border-rad
 <main id="app"></main>
 <script src="qrlib.js"></script>
 <script src="konfetti.js"></script>
+<script src="Stein_Schere_Papier_Fragen.js"></script>
 <script>
 "use strict";
 /* ---------- Grafiken (eigene Figuren als SVG) ---------- */
 function augen(x1,x2,y){return [x1,x2].map(x=>`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#222" stroke-width="2.5"/><circle cx="${x+2}" cy="${y+1}" r="4" fill="#222"/>`).join("");}
+function blase(farbe,z){return `<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="150" rx="50" ry="6" fill="#0004"/><path d="M20 20h120q12 0 12 12v70q0 12-12 12H78l-40 30 8-30H20q-12 0-12-12V32q0-12 12-12Z" fill="${farbe}" stroke="#3b4256" stroke-width="5" stroke-linejoin="round"/><text x="132" y="96" font-size="64" font-weight="900" text-anchor="middle" fill="#1b1b3a" font-family="Arial">${z}</text>${augen(46,82,56)}<path d="M48 82q16 14 32 0" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>`;}
 const SVG={
  r:`<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="142" rx="58" ry="8" fill="#0004"/><path d="M22 112 16 76 42 40 80 24 122 36 146 74 138 118 108 138 52 138Z" fill="#9aa3b5" stroke="#3b4256" stroke-width="5" stroke-linejoin="round"/><path d="M42 40 80 24 122 36 98 54 58 56Z" fill="#c3cad8"/><path d="M138 118 108 138 114 100 146 74Z" fill="#7a8398"/>${augen(63,99,82)}<path d="M62 108q19 14 38 0" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>`,
  p:`<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="146" rx="52" ry="7" fill="#0004"/><path d="M36 16H104L132 44V140H36Z" fill="#fdfbf2" stroke="#3b4256" stroke-width="5" stroke-linejoin="round"/><path d="M104 16V44H132Z" fill="#cfe6ff" stroke="#3b4256" stroke-width="5" stroke-linejoin="round"/><g stroke="#8ec5ff" stroke-width="4" stroke-linecap="round"><path d="M50 36H88M50 52H92M50 118H118M50 130H104"/></g>${augen(66,100,76)}<path d="M66 96q17 14 34 0" fill="#ff7aa8" stroke="#222" stroke-width="4" stroke-linejoin="round"/></svg>`,
- s:`<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="148" rx="50" ry="7" fill="#0004"/><g stroke="#3b4256" stroke-width="5" stroke-linejoin="round" fill="#dde6f2"><path d="M34 10 50 8 98 92 80 104Z"/><path d="M126 10 110 8 62 92 80 104Z"/></g><g fill="none" stroke="#3b4256" stroke-width="22"><circle cx="50" cy="118" r="20"/><circle cx="110" cy="118" r="20"/></g><g fill="none" stroke="#ff5c7a" stroke-width="13"><circle cx="50" cy="118" r="20"/><circle cx="110" cy="118" r="20"/></g><circle cx="80" cy="92" r="6" fill="#3b4256"/>${augen(64,96,62)}</svg>`
+ s:`<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="148" rx="50" ry="7" fill="#0004"/><g stroke="#3b4256" stroke-width="5" stroke-linejoin="round" fill="#dde6f2"><path d="M34 10 50 8 98 92 80 104Z"/><path d="M126 10 110 8 62 92 80 104Z"/></g><g fill="none" stroke="#3b4256" stroke-width="22"><circle cx="50" cy="118" r="20"/><circle cx="110" cy="118" r="20"/></g><g fill="none" stroke="#ff5c7a" stroke-width="13"><circle cx="50" cy="118" r="20"/><circle cx="110" cy="118" r="20"/></g><circle cx="80" cy="92" r="6" fill="#3b4256"/>${augen(64,96,62)}</svg>`,
+ w:`<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="148" rx="58" ry="7" fill="#0004"/><g stroke="#3b4256" stroke-width="5" stroke-linejoin="round"><path d="M40 90V40M120 90V40" fill="none" stroke="#8a5a34" stroke-width="10"/><path d="M22 46 80 8 138 46Z" fill="#e8674a"/><ellipse cx="80" cy="84" rx="56" ry="14" fill="#2b4a7a"/><path d="M24 84v48q56 24 112 0V84q-56 24-112 0Z" fill="#c98b5f"/></g><path d="M26 112q54 22 108 0M54 98v16M104 98v16M80 126v16" fill="none" stroke="#8a5a34" stroke-width="4"/>${augen(64,96,118)}<path d="M66 134q14 9 28 0" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/></svg>`,
+ E:blase("#ff7aa8","!"),F:blase("#7ee8fa","?"),
+ A:`<svg viewBox="0 0 160 160" aria-hidden="true"><ellipse cx="80" cy="150" rx="44" ry="6" fill="#0004"/><g stroke="#ffd23f" stroke-width="7" stroke-linecap="round"><path d="M80 4v12M24 28l10 9M136 28l-10 9M8 76h14M152 76h-14"/></g><path d="M80 24c-28 0-46 20-46 45 0 17 10 26 17 36 4 6 5 10 5 15h48c0-5 1-9 5-15 7-10 17-19 17-36 0-25-18-45-46-45Z" fill="#ffd23f" stroke="#3b4256" stroke-width="5"/><path d="M58 122h44v12H58zM64 134h32l-7 12H71Z" fill="#9aa3b5" stroke="#3b4256" stroke-width="4" stroke-linejoin="round"/>${augen(64,96,66)}<path d="M62 88q18 16 36 0" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>`
 };
 /* ---------- Sprachen (Deutsch bleibt immer sichtbar) ---------- */
-const SPRACHEN={de:"Deutsch",vi:"Tiếng Việt",ar:"العربية",pt:"Português",es:"Español",uk:"Українська",tr:"Türkçe"};
+const SPRACHEN={de:"Deutsch",vi:"Tiếng Việt",ar:"العربية",pt:"Português",es:"Español",uk:"Українська",tr:"Türkçe",ru:"Русский"};
 const W={
- r:["Stein","Búa","حجر","Pedra","Piedra","Камінь","Taş"],
- s:["Schere","Kéo","مقص","Tesoura","Tijera","Ножиці","Makas"],
- p:["Papier","Bao","ورقة","Papel","Papel","Папір","Kâğıt"],
- waehle:["Wähle!","Hãy chọn!","اختر!","Escolhe!","¡Elige!","Обирай!","Seç!"],
- warte:["Warte auf die anderen …","Chờ các bạn khác …","انتظر الآخرين …","Espera pelos outros …","Espera a los demás …","Зачекай на інших …","Diğerlerini bekle …"],
- gew:["Gewonnen!","Bạn thắng!","لقد فزت!","Ganhaste!","¡Has ganado!","Ти переміг!","Kazandın!"],
- verl:["Verloren","Bạn thua","خسرت","Perdeste","Has perdido","Програш","Kaybettin"],
- un:["Unentschieden","Hòa","تعادل","Empate","Empate","Нічия","Berabere"],
- name:["Dein Name","Tên của bạn","اسمك","O teu nome","Tu nombre","Твоє ім'я","Adın"],
- los:["Mitspielen","Tham gia","انضم","Entrar","Unirse","Приєднатися","Katıl"],
- drin:["Du bist dabei! Schau zur Tafel.","Bạn đã vào! Nhìn lên bảng.","أنت معنا! انظر إلى السبورة.","Já estás dentro! Olha para o quadro.","¡Estás dentro! Mira la pizarra.","Ти в грі! Дивись на дошку.","Oyundasın! Tahtaya bak."],
- voll:["Das Spiel ist voll (5).","Đã đủ người (5).","اللعبة ممتلئة (5).","O jogo está cheio (5).","El juego está lleno (5).","Гра заповнена (5).","Oyun dolu (5)."]
+ r:["Stein","Búa","حجر","Pedra","Piedra","Камінь","Taş","Камень"],
+ s:["Schere","Kéo","مقص","Tesoura","Tijera","Ножиці","Makas","Ножницы"],
+ p:["Papier","Bao","ورقة","Papel","Papel","Папір","Kâğıt","Бумага"],
+ waehle:["Wähle!","Hãy chọn!","اختر!","Escolhe!","¡Elige!","Обирай!","Seç!","Выбирай!"],
+ warte:["Warte auf die anderen …","Chờ các bạn khác …","انتظر الآخرين …","Espera pelos outros …","Espera a los demás …","Зачекай на інших …","Diğerlerini bekle …","Жди остальных …"],
+ gew:["Gewonnen!","Bạn thắng!","لقد فزت!","Ganhaste!","¡Has ganado!","Ти переміг!","Kazandın!","Ты победил!"],
+ verl:["Verloren","Bạn thua","خسرت","Perdeste","Has perdido","Програш","Kaybettin","Проигрыш"],
+ un:["Unentschieden","Hòa","تعادل","Empate","Empate","Нічия","Berabere","Ничья"],
+ name:["Dein Name","Tên của bạn","اسمك","O teu nome","Tu nombre","Твоє ім'я","Adın","Твоё имя"],
+ los:["Mitspielen","Tham gia","انضم","Entrar","Unirse","Приєднатися","Katıl","Участвовать"],
+ drin:["Du bist dabei! Schau zur Tafel.","Bạn đã vào! Nhìn lên bảng.","أنت معنا! انظر إلى السبورة.","Já estás dentro! Olha para o quadro.","¡Estás dentro! Mira la pizarra.","Ти в грі! Дивись на дошку.","Oyundasın! Tahtaya bak.","Ты в игре! Смотри на доску."],
+ voll:["Das Spiel ist voll (5).","Đã đủ người (5).","اللعبة ممتلئة (5).","O jogo está cheio (5).","El juego está lleno (5).","Гра заповнена (5).","Oyun dolu (5).","Игра заполнена (5)."],
+ w:["Brunnen", "Giếng", "بئر", "Poço", "Pozo", "Криниця", "Kuyu", "Колодец"],
+ E:["Einwand", "Ý kiến phản đối", "اعتراض", "Objeção", "Objeción", "Заперечення", "İtiraz", "Возражение"],
+ F:["Frage", "Câu hỏi", "سؤال", "Pergunta", "Pregunta", "Запитання", "Soru", "Вопрос"],
+ A:["Argument", "Lý lẽ", "حجة", "Argumento", "Argumento", "Аргумент", "Argüman", "Аргумент"],
+ richtig:["Richtig!", "Đúng!", "صحيح!", "Certo!", "¡Correcto!", "Правильно!", "Doğru!", "Верно!"],
+ falsch:["Leider falsch", "Tiếc là sai", "للأسف خطأ", "Infelizmente errado", "Lástima, incorrecto", "На жаль, неправильно", "Maalesef yanlış", "К сожалению, неверно"],
+ frage:["Beantworte für deine Punkte:", "Trả lời để lấy điểm:", "أجب لتحصل على نقاطك:", "Responde para ganhar os pontos:", "Responde para ganar tus puntos:", "Відповідай, щоб отримати бали:", "Puan için cevapla:", "Ответь, чтобы получить очки:"],
+ satzE:["Sag als Kunde einen Einwand!", "Đóng vai khách, nêu một ý phản đối!", "قل اعتراضًا بصفتك زبونًا!", "Como cliente, diz uma objeção!", "Como cliente, di una objeción!", "Як клієнт, назви заперечення!", "Müşteri olarak bir itiraz söyle!", "Скажи возражение от лица клиента!"],
+ satzF:["Stell eine passende Frage!", "Đặt một câu hỏi phù hợp!", "اطرح سؤالًا مناسبًا!", "Faz uma pergunta adequada!", "¡Haz una pregunta adecuada!", "Постав влучне запитання!", "Uygun bir soru sor!", "Задай подходящий вопрос!"],
+ satzA:["Nenne ein Argument mit Kundennutzen!", "Nêu một lý lẽ có lợi ích cho khách!", "اذكر حجة تبيّن فائدة الزبون!", "Diz um argumento com vantagem para o cliente!", "¡Di un argumento con beneficio para el cliente!", "Наведи аргумент із користю для клієнта!", "Müşteri faydası içeren bir argüman söyle!", "Назови аргумент с выгодой для клиента!"],
+ hoer:["Hör gut zu!", "Hãy lắng nghe!", "استمع جيدًا!", "Ouve com atenção!", "¡Escucha bien!", "Уважно слухай!", "İyi dinle!", "Слушай внимательно!"]
 };
-const LI=["de","vi","ar","pt","es","uk","tr"];
+const LI=["de","vi","ar","pt","es","uk","tr","ru"];
 let lang="de";try{lang=localStorage.getItem("ssp_lang")||"de";}catch(e){}
 if(LI.indexOf(lang)<0)lang="de";
 function T(k){const i=LI.indexOf(lang);return W[k][0]+(i>0?`<span class="fremd" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${W[k][i]}</span>`:"");}
@@ -107,11 +127,13 @@ function sprachBind(f){const e=$("lang");if(e)e.onchange=()=>{lang=e.value;try{l
 
 /* ---------- Spielregeln ---------- */
 const FARBEN=["#ffb45e","#ff7aa8","#7ee8fa","#a5f36b","#c9a0ff"],TIERE=["🦊","🐙","🐼","🐸","🦁"];
-const SCHLAEGT={r:"s",s:"p",p:"r"};
+const SCHLAEGT={r:["s"],s:["p"],p:["r","w"],w:["r","s"],E:["A"],F:["E"],A:["F"]};
+const SIT=[["Eine Kundin sagt zu einer Winterjacke: „Die ist mir zu teuer.“","Một khách nói về áo khoác đông: “Cái này đắt quá.”","تقول زبونة عن معطف شتوي: «إنه غالٍ جدًا.»","Uma cliente diz sobre um casaco de inverno: «É demasiado caro.»","Una clienta dice de un abrigo: «Es demasiado caro.»","Клієнтка каже про зимову куртку: «Вона задорога.»","Bir müşteri kışlık mont için: “Bu çok pahalı.” diyor.","Клиентка говорит о зимней куртке: «Слишком дорого.»"],["Ein Kunde sucht Sportschuhe: „Ich weiß noch nicht, welche.“","Một khách tìm giày thể thao: “Tôi chưa biết chọn đôi nào.”","زبون يبحث عن حذاء رياضي: «لا أعرف بعد أيّ واحد.»","Um cliente procura sapatilhas: «Ainda não sei quais.»","Un cliente busca zapatillas: «Aún no sé cuáles.»","Клієнт шукає кросівки: «Ще не знаю, які.»","Bir müşteri spor ayakkabı arıyor: “Henüz hangisi olacağını bilmiyorum.”","Клиент ищет кроссовки: «Пока не знаю, какие.»"],["Eine Kundin schaut eine Kaffeemaschine an: „Die ist bestimmt kompliziert.“","Một khách xem máy pha cà phê: “Chắc là khó dùng lắm.”","زبونة تنظر إلى آلة قهوة: «إنها معقدة بالتأكيد.»","Uma cliente olha para uma máquina de café: «Deve ser complicada.»","Una clienta mira una cafetera: «Seguro que es complicada.»","Клієнтка дивиться на кавоварку: «Мабуть, вона складна.»","Bir müşteri kahve makinesine bakıyor: “Kesin kullanımı zordur.”","Клиентка смотрит на кофеварку: «Наверное, она сложная.»"],["Ein Kunde sagt zu einem Rucksack: „Im Internet ist er billiger.“","Một khách nói về ba lô: “Trên mạng rẻ hơn.”","يقول زبون عن حقيبة ظهر: «إنها أرخص على الإنترنت.»","Um cliente diz sobre uma mochila: «Na internet é mais barata.»","Un cliente dice de una mochila: «En internet es más barata.»","Клієнт каже про рюкзак: «В інтернеті дешевше.»","Bir müşteri sırt çantası için: “İnternette daha ucuz.” diyor.","Клиент говорит о рюкзаке: «В интернете дешевле.»"],["Eine Kundin sucht ein Geschenk für ihren Vater.","Một khách tìm quà tặng cho bố.","زبونة تبحث عن هدية لأبيها.","Uma cliente procura uma prenda para o pai.","Una clienta busca un regalo para su padre.","Клієнтка шукає подарунок для тата.","Bir müşteri babasına hediye arıyor.","Клиентка ищет подарок для отца."],["Ein Kunde probiert Kopfhörer: „Ich muss noch überlegen.“","Một khách thử tai nghe: “Tôi phải suy nghĩ thêm.”","زبون يجرّب سماعات: «عليّ أن أفكر بعد.»","Um cliente experimenta auscultadores: «Tenho de pensar.»","Un cliente prueba unos auriculares: «Tengo que pensarlo.»","Клієнт приміряє навушники: «Мені треба подумати.»","Bir müşteri kulaklık deniyor: “Biraz düşünmem lazım.”","Клиент пробует наушники: «Мне надо подумать.»"],["Eine Kundin sagt zu einer Creme: „Die kenne ich nicht.“","Một khách nói về loại kem: “Tôi không biết loại này.”","تقول زبونة عن كريم: «لا أعرفه.»","Uma cliente diz sobre um creme: «Não o conheço.»","Una clienta dice de una crema: «No la conozco.»","Клієнтка каже про крем: «Я його не знаю.»","Bir müşteri krem için: “Bunu tanımıyorum.” diyor.","Клиентка говорит о креме: «Я такой не знаю.»"],["Ein Kunde will eine Jeans: „Die alte ging schnell kaputt.“","Một khách muốn mua quần jean: “Cái cũ hỏng nhanh quá.”","زبون يريد بنطال جينز: «القديم تلف بسرعة.»","Um cliente quer umas calças de ganga: «As antigas estragaram-se depressa.»","Un cliente quiere unos vaqueros: «Los viejos se rompieron pronto.»","Клієнт хоче джинси: «Старі швидко порвалися.»","Bir müşteri kot pantolon istiyor: “Eskisi çabuk yıprandı.”","Клиент хочет джинсы: «Старые быстро порвались.»"],["Eine Kundin sagt zu einem Sofa: „Die Farbe gefällt mir nicht.“","Một khách nói về ghế sofa: “Tôi không thích màu này.”","تقول زبونة عن أريكة: «لا يعجبني اللون.»","Uma cliente diz sobre um sofá: «Não gosto da cor.»","Una clienta dice de un sofá: «No me gusta el color.»","Клієнтка каже про диван: «Мені не подобається колір.»","Bir müşteri kanepe için: “Rengini beğenmedim.” diyor.","Клиентка говорит о диване: «Мне не нравится цвет.»"],["Ein Kunde kauft ein Smartphone und fragt: „Brauche ich noch etwas dazu?“","Một khách mua điện thoại hỏi: “Tôi có cần mua thêm gì không?”","زبون يشتري هاتفًا ذكيًا ويسأل: «هل أحتاج شيئًا آخر معه؟»","Um cliente compra um smartphone e pergunta: «Preciso de mais alguma coisa?»","Un cliente compra un móvil y pregunta: «¿Necesito algo más?»","Клієнт купує смартфон і питає: «Мені потрібно ще щось?»","Bir müşteri akıllı telefon alırken soruyor: “Yanında başka bir şey lazım mı?”","Клиент покупает смартфон и спрашивает: «Нужно что-то ещё?»"]].map(a=>Object.fromEntries(LI.map((l,i)=>[l,a[i]])));
+const ANFANG={"E": ["„Ich weiß nicht, ob …“", "„Das ist mir zu …“"], "F": ["„Wofür möchten Sie …?“", "„Was ist Ihnen wichtig bei …?“"], "A": ["„Der Vorteil für Sie ist …“", "„Damit können Sie …“"]};
 /* Ergebnis einer Runde: {id:Punkte}. modus "alle": 1 Punkt je besiegtem Gegner. "klassisch": 1 Punkt nur, wenn genau zwei Zeichen liegen */
 function werten(picks,modus){
   const ids=Object.keys(picks),d={},arten=new Set(ids.map(i=>picks[i]));
-  ids.forEach(i=>{const n=ids.filter(j=>SCHLAEGT[picks[i]]===picks[j]).length;d[i]=modus==="klassisch"?(arten.size===2&&n?1:0):n;});
+  ids.forEach(i=>{const n=ids.filter(j=>SCHLAEGT[picks[i]].indexOf(picks[j])>-1).length;d[i]=modus==="klassisch"?(arten.size===2&&n?1:0):n;});
   return d;
 }
 /* Gesamtsieg: Ziel erreicht und allein vorne (sonst Stechen) */
@@ -139,9 +161,9 @@ function countdown(fertig){
   (function schritt(){if(nr!==lauf)return;if(i<3){$("z").textContent=worte[i];ton(i<2?330:660,.25);i++;setTimeout(schritt,650);}else fertig();})();
 }
 function kopfTitel(){return "<span>Stein</span> · <span>Schere</span> · <span>Papier</span>";}
-function karten(players,picks,delta,weg){
+function karten(players,picks,delta,weg,offen){
   return `<div class="spieler">${players.map(p=>{const c=picks&&picks[p.id],d=delta?delta[p.id]||0:0;
-    return `<div class="sp ${picks&&c?(d?"sieg":(Object.values(delta).some(x=>x)?"verl":"")):""}" style="--f:${FARBEN[p.f]}">${d?`<div class="plus">+${d}</div>`:""}${weg?`<button class="weg" data-weg="${p.id}" title="Entfernen" aria-label="${esc(p.n)} entfernen">✕</button>`:""}<div class="tier">${TIERE[p.f]}</div><div class="nm">${esc(p.n)}</div>${c?`<div class="bild flip">${SVG[c]}</div><b>${T(c)}</b>`:""}<div class="pkt">${p.pts}</div></div>`;}).join("")}</div>`;
+    return `<div class="sp ${picks&&c?(d?"sieg":(Object.values(delta).some(x=>x)?"verl":"")):""}" style="--f:${FARBEN[p.f]}">${d?`<div class="plus">+${d}${offen?"?":""}</div>`:""}${weg?`<button class="weg" data-weg="${p.id}" title="Entfernen" aria-label="${esc(p.n)} entfernen">✕</button>`:""}<div class="tier">${TIERE[p.f]}</div><div class="nm">${esc(p.n)}</div>${c?`<div class="bild flip">${SVG[c]}</div><b>${T(c)}</b>`:""}<div class="pkt">${p.pts}</div></div>`;}).join("")}</div>`;
 }
 function ergText(players,delta){
   const g=players.filter(p=>delta[p.id]).sort((a,b)=>delta[b.id]-delta[a.id]);
@@ -156,19 +178,56 @@ function siegerBild(players,id,knoepfe){
 }
 
 /* ---------- Einstellungen ---------- */
-const cfg=Object.assign({ziel:5,modus:"alle"},speicher(localStorage,"ssp_cfg")||{});
-function einstellungen(){return `<div class="reihe"><div class="opt">Punkte zum Sieg: ${[3,5,10].map(z=>`<button data-ziel="${z}" aria-pressed="${cfg.ziel===z}">${z}</button>`).join("")}</div>
- <div class="opt">Wertung: <button data-modus="alle" aria-pressed="${cfg.modus==="alle"}">1 Punkt je Besiegtem</button><button data-modus="klassisch" aria-pressed="${cfg.modus==="klassisch"}">Klassisch</button></div></div>
- <p style="opacity:.8;font-size:15px">${cfg.modus==="alle"?"Du bekommst für jede Person, die du schlägst, 1 Punkt. Gut ab 3 Parteien.":"Punkte gibt es nur, wenn genau zwei Zeichen liegen. Alle drei oder alle gleich = unentschieden."}</p>`;}
-function einstellBind(f){app.querySelectorAll("[data-ziel]").forEach(b=>b.onclick=()=>{cfg.ziel=+b.dataset.ziel;speicher(localStorage,"ssp_cfg",cfg);f();});
-  app.querySelectorAll("[data-modus]").forEach(b=>b.onclick=()=>{cfg.modus=b.dataset.modus;speicher(localStorage,"ssp_cfg",cfg);f();});}
+const cfg=Object.assign({ziel:5,modus:"alle",art:"normal",brunnen:false,thema:"beide"},speicher(localStorage,"ssp_cfg")||{});
+const zeichen=()=>cfg.art==="verkauf"?["F","E","A"]:cfg.brunnen?["r","s","p","w"]:["r","s","p"];
+const POOL=window.SSP_FRAGEN||[];
+function einstellungen(){
+  const g=(titel,key,liste)=>`<div class="opt">${titel} ${liste.map(([w,t])=>`<button data-k="${key}" data-w="${w}" aria-pressed="${String(cfg[key])===String(w)}">${t}</button>`).join("")}</div>`;
+  const info={normal:"",fach:"Wer eine Runde gewinnt, beantwortet eine Fachfrage. Punkte gibt es nur, wenn die Antwort stimmt.",
+    verkauf:"Frage schlägt Einwand · Einwand schlägt Argument · Argument schlägt Frage. Wer gewinnt, sagt den passenden Satz. Die Klasse entscheidet, ob er zählt."}[cfg.art];
+  return `<div class="reihe">${g("Spielart:","art",[["normal","Klassisch"],["fach","❓ Fachfragen-Duell"],["verkauf","🗣️ Verkaufs-Duell"]])}
+  ${cfg.art==="fach"?g("Fragen:","thema",[["LF2","LF 2"],["WiSo1","WiSo 1"],["beide","beides"]]):""}
+  ${cfg.art!=="verkauf"?g("Brunnen:","brunnen",[[false,"aus"],[true,"an"]]):""}</div>
+  <div class="reihe">${g("Punkte zum Sieg:","ziel",[[3,3],[5,5],[10,10]])}${g("Wertung:","modus",[["alle","1 Punkt je Besiegtem"],["klassisch","Klassisch"]])}</div>
+  <p style="opacity:.85;font-size:15px">${info} ${cfg.art!=="verkauf"&&cfg.brunnen?"Brunnen schlägt Stein und Schere, Papier schlägt den Brunnen.":""}</p>`;
+}
+function einstellBind(f){app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,w=b.dataset.w;
+  cfg[k]=k==="ziel"?+w:k==="brunnen"?w==="true":w;speicher(localStorage,"ssp_cfg",cfg);f();});}
+
+/* ---------- Fachfragen und Verkaufssätze ---------- */
+function tx(o){const f=lang!=="de"&&o[lang];return esc(o.de)+(f?`<span class="fremd" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(f)}</span>`:"");}
+function mischen(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function neueFrage(benutzt){
+  const pool=POOL.map((f,i)=>i).filter(i=>cfg.thema==="beide"||POOL[i].th===cfg.thema);
+  let frei=pool.filter(i=>benutzt.indexOf(i)<0);if(!frei.length){benutzt.length=0;frei=pool;}
+  const q=frei[Math.floor(Math.random()*frei.length)];benutzt.push(q);
+  return {q,perm:mischen(POOL[q].o.map((x,i)=>i))};
+}
+/* Aufgaben für alle, die Punkte bekommen würden (null = keine Prüfung nötig) */
+function aufgaben(art,delta,picks,benutzt){
+  const ids=Object.keys(delta).filter(i=>delta[i]);if(art==="normal"||!ids.length||(art==="fach"&&!POOL.length))return null;
+  const o={};ids.forEach(i=>o[i]=Object.assign({d:delta[i],ok:null},art==="fach"?neueFrage(benutzt):{z:picks[i]}));return o;
+}
+const fertig=A=>Object.values(A).every(a=>a.ok!==null);
+const verdient=A=>Object.fromEntries(Object.entries(A).map(([i,a])=>[i,a.ok?a.d:0]));
+/* Frage als HTML: klickbar, solange ok===null und knoepfe=true */
+function frageHTML(a,p,knoepfe){
+  const f=POOL[a.q],offen=a.ok===null;
+  return `<div class="frage" style="--f:${FARBEN[p.f]}"><div>${TIERE[p.f]} ${esc(p.n)} <small>· ${f.th} ${f.m}</small></div><p>${tx(f.q)}</p>${f.z?`<div class="aussage">${tx(f.z)}</div>`:""}
+  ${a.perm.map(i=>`<button class="antwort ${offen?"":i===f.r?"ok":i===a.a?"nein":""}" data-a="${i}" ${offen&&knoepfe?"":"disabled"}>${tx(f.o[i])}</button>`).join("")}</div>`;
+}
+function satzHTML(a,p,sit){
+  return `<div class="frage" style="--f:${FARBEN[p.f]}"><div>${TIERE[p.f]} ${esc(p.n)} · ${T(a.z)}</div><p>${T("satz"+a.z)}</p><div class="aussage">${tx(SIT[sit])}</div><p style="font-size:.8em">${ANFANG[a.z].join(" &nbsp; ")}</p></div>`;
+}
+const sitHTML=sit=>`<div class="frage">🛍️ ${tx(SIT[sit])}</div>`;
+const neueSit=alt=>(alt==null?Math.floor(Math.random()*SIT.length):(alt+1+Math.floor(Math.random()*(SIT.length-1)))%SIT.length);
 
 function start(){
   lauf++;
   app.innerHTML=`<h1>${kopfTitel()}</h1><div class="held">${SVG.r}${SVG.s}${SVG.p}</div><p>Das Duell für 2 bis 5 Personen oder Teams</p>
   <div class="reihe"><button class="wahlkarte" id="mQR"><b>📱</b><strong>Mit QR-Code</strong>Jede Partei spielt am eigenen Handy. Die Tafel zeigt das Ergebnis.</button>
   <button class="wahlkarte" id="mTisch"><b>🪑</b><strong>Am Tisch</strong>Ein Tablet oder Handy für alle. Reihum geheim wählen.</button></div>
-  <div class="regel">Stein schlägt Schere ✂️ · Schere schlägt Papier 📄 · Papier schlägt Stein 🪨</div>
+  <div class="regel">Stein schlägt Schere ✂️ · Schere schlägt Papier 📄 · Papier schlägt Stein 🪨<br>Neu: ❓ Fachfragen-Duell (LF 2, WiSo 1) · 🗣️ Verkaufs-Duell · Brunnen – wählbar im nächsten Schritt</div>
   <div class="reihe">${sprachWahl()}<button class="btn neben" id="ton">${tonAn?"🔊 Ton an":"🔇 Ton aus"}</button></div>`;
   $("mTisch").onclick=tischAufbau;$("mQR").onclick=host;$("ton").onclick=()=>{tonAn=!tonAn;start();};sprachBind(start);
 }
@@ -187,18 +246,18 @@ function tischAufbau(){
   einstellBind(tischAufbau);$("zur").onclick=start;
   $("go").onclick=()=>{P.forEach(p=>p.pts=0);tisch.r=0;tischRunde();};
 }
-function tischRunde(){tisch.r++;tisch.picks={};uebergabe(0);}
+function tischRunde(){tisch.r++;tisch.picks={};tisch.benutzt=tisch.benutzt||[];if(cfg.art==="verkauf")tisch.sit=neueSit(tisch.sit);uebergabe(0);}
 function kopf(r){return `<div class="kopf"><button class="btn neben" id="ende">✕ Beenden</button><span>Runde ${r} · bis ${cfg.ziel} Punkte</span><span></span></div>`;}
 function uebergabe(i){
   lauf++;const p=tisch.players[i];
-  app.innerHTML=`${kopf(tisch.r)}<div class="tier" style="font-size:110px">${TIERE[p.f]}</div><h2>Gerät an <span style="color:${FARBEN[p.f]}">${esc(p.n)}</span></h2><p>Die anderen schauen weg! 🙈</p>
+  app.innerHTML=`${kopf(tisch.r)}<div class="tier" style="font-size:110px">${TIERE[p.f]}</div><h2>Gerät an <span style="color:${FARBEN[p.f]}">${esc(p.n)}</span></h2><p>Die anderen schauen weg! 🙈</p>${cfg.art==="verkauf"?sitHTML(tisch.sit):""}
   <div class="reihe"><button class="btn" id="ich">Ich bin ${esc(p.n)}</button></div>${karten(tisch.players)}`;
   $("ende").onclick=tischAufbau;$("ich").onclick=()=>waehlen(i);
 }
-function wurfKnoepfe(){return `<div class="wuerfe">${["r","s","p"].map(c=>`<button class="wurf" data-c="${c}">${SVG[c]}${T(c)}</button>`).join("")}</div>`;}
+function wurfKnoepfe(liste){return `<div class="wuerfe">${liste.map(c=>`<button class="wurf" data-c="${c}">${SVG[c]}${T(c)}</button>`).join("")}</div>`;}
 function waehlen(i){
   const p=tisch.players[i];
-  app.innerHTML=`${kopf(tisch.r)}<h2>${TIERE[p.f]} ${esc(p.n)}: ${T("waehle")}</h2>${wurfKnoepfe()}`;
+  app.innerHTML=`${kopf(tisch.r)}<h2>${TIERE[p.f]} ${esc(p.n)}: ${T("waehle")}</h2>${cfg.art==="verkauf"?sitHTML(tisch.sit):""}${wurfKnoepfe(zeichen())}`;
   $("ende").onclick=tischAufbau;
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{tisch.picks[p.id]=b.dataset.c;ton(440,.1);
     if(i+1<tisch.players.length)uebergabe(i+1);else bereit();});
@@ -208,9 +267,29 @@ function bereit(){
   $("ende").onclick=tischAufbau;$("auf").onclick=()=>countdown(tischErgebnis);
 }
 function tischErgebnis(){
-  const P=tisch.players,d=werten(tisch.picks,cfg.modus);P.forEach(p=>p.pts+=d[p.id]);
-  const s=gesamtsieger(P,cfg.ziel);ergToene(d);
-  app.innerHTML=`${kopf(tisch.r)}<div class="erg" aria-live="polite">${ergText(P,d)}</div>${karten(P,tisch.picks,d)}
+  const P=tisch.players,d=werten(tisch.picks,cfg.modus),A=aufgaben(cfg.art,d,tisch.picks,tisch.benutzt);
+  if(!A){tischEnde(d,null);return;}
+  const offen=Object.keys(A);ergToene(d);
+  app.innerHTML=`${kopf(tisch.r)}<div class="erg">${ergText(P,d)}</div>${karten(P,tisch.picks,d,false,true)}
+  <div class="reihe"><button class="btn" id="weiter">${cfg.art==="fach"?"❓ Zur Frage":"🗣️ Zum Satz"}</button></div>`;
+  $("ende").onclick=tischAufbau;$("weiter").onclick=()=>tischAufgabe(A,offen,0);
+}
+function tischAufgabe(A,ids,i){
+  if(i>=ids.length){tischEnde(verdient(A),A);return;}
+  lauf++;const id=ids[i],a=A[id],p=tisch.players.find(x=>x.id===id),fach=cfg.art==="fach";
+  app.innerHTML=`${kopf(tisch.r)}<div class="reihe">${sprachWahl()}</div><h2>${fach?"Gerät an "+esc(p.n)+"!":esc(p.n)+" spricht!"}</h2>${fach?frageHTML(a,p,true):satzHTML(a,p,tisch.sit)}
+  <div class="reihe">${!fach&&a.ok===null?`<button class="btn" id="ja">✔ Passt</button><button class="btn neben" id="nein">✘ Passt nicht</button>`:""}
+  ${fach&&a.ok!==null?`<span class="erg">${T(a.ok?"richtig":"falsch")}</span><button class="btn" id="weiter">▶ Weiter</button>`:""}</div>`;
+  $("ende").onclick=tischAufbau;sprachBind(()=>tischAufgabe(A,ids,i));
+  if(fach){app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{a.a=+b.dataset.a;a.ok=a.a===POOL[a.q].r;ergToene({x:a.ok});tischAufgabe(A,ids,i);});
+    if($("weiter"))$("weiter").onclick=()=>tischAufgabe(A,ids,i+1);}
+  else{const u=ok=>{a.ok=ok;ergToene({x:ok});tischAufgabe(A,ids,i+1);};$("ja").onclick=()=>u(true);$("nein").onclick=()=>u(false);}
+}
+function tischEnde(d,A){
+  const P=tisch.players;P.forEach(p=>p.pts+=d[p.id]||0);
+  const s=gesamtsieger(P,cfg.ziel);if(!A)ergToene(d);
+  const keiner=!Object.values(d).some(x=>x);
+  app.innerHTML=`${kopf(tisch.r)}<div class="erg" aria-live="polite">${A&&keiner?"Diesmal keine Punkte.":ergText(P,d)}</div>${karten(P,tisch.picks,d)}
   <div class="reihe"><button class="btn" id="weiter">${s?"🏆 Zur Siegerehrung":"▶ Nächste Runde"}</button></div>`;
   $("ende").onclick=tischAufbau;
   $("weiter").onclick=()=>{if(!s){tischRunde();return;}
@@ -272,7 +351,7 @@ function netz(onMsg,onStatus){
 const verbText=ok=>ok?"🟢 verbunden":"🔴 verbinde …";
 
 /* ---------- QR-Modus: Tafel ---------- */
-let H=null,hNet=null,hOk=false,hTimer=null,hZeigt="";
+let H=null,hNet=null,hOk=false,hTimer=null,hZaehlt=false;
 const joinUrl=()=>location.href.split(/[?#]/)[0]+"?s="+H.code+(LOCAL?"&bc=1":"");
 function drawQR(cv,text){
   const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
@@ -284,11 +363,11 @@ function drawQR(cv,text){
 function hSenden(){
   H.seq=Math.max(Date.now(),(H.seq||0)+1);speicher(sessionStorage,"ssp_host",H);
   hNet.pub(H.code+"/state",{seq:H.seq,ph:H.ph,r:H.r,players:H.players,picked:Object.keys(H.picks),
-    picks:H.ph==="auf"||H.ph==="ende"?H.picks:null,delta:H.delta,sieger:H.sieger,ziel:cfg.ziel},true);
+    picks:H.ph==="wahl"||H.ph==="lobby"?null:H.picks,delta:H.delta,sieger:H.sieger,ziel:cfg.ziel,art:cfg.art,zeichen:zeichen(),sit:H.sit,aufg:H.aufg},true);
 }
 function host(){
   H=speicher(sessionStorage,"ssp_host")||{code:rnd(5,"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"),ph:"lobby",r:0,players:[],picks:{},delta:null,sieger:null};
-  hZeigt="";
+  hZaehlt=false;H.benutzt=H.benutzt||[];
   hNet=netz(hEmpfang,ok=>{const neu=ok&&!hOk;hOk=ok;const e=$("conn");if(e)e.textContent=verbText(ok);if(neu)hSenden();});
   hNet.sub(H.code+"/in");
   clearInterval(hTimer);hTimer=setInterval(()=>{if(H)hSenden();},3000);
@@ -310,21 +389,28 @@ function hEmpfang(t,m){
     if(H.players.length>=5){hNet.pub(H.code+"/state",{seq:0,ph:"voll",fuer:id});return;}
     const frei=[0,1,2,3,4].find(f=>!H.players.some(p=>p.f===f));
     H.players.push({id,f:frei,n:sauber(m.n,14)||"Spieler "+(frei+1),pts:0});ton(700,.15);hSenden();hBild();
-  }else if(m.t==="pick"&&da&&H.ph==="wahl"&&m.r===H.r&&SCHLAEGT[m.c]&&!H.picks[id]){
+  }else if(m.t==="antwort"&&da&&H.ph==="pruef"&&m.r===H.r){
+    const a=H.aufg[id];if(!a||a.ok!==null||a.q==null||a.perm.indexOf(m.a)<0)return;
+    a.a=m.a;a.ok=m.a===POOL[a.q].r;ton(520,.12);hPruefen();
+  }else if(m.t==="pick"&&da&&H.ph==="wahl"&&m.r===H.r&&zeichen().indexOf(m.c)>-1&&!H.picks[id]){
     H.picks[id]=m.c;ton(520,.12);
     if(H.players.every(p=>H.picks[p.id]))hAufdecken();else{hSenden();hBild();}
   }
 }
-function hRunde(){H.ph="wahl";H.r++;H.picks={};H.delta=null;H.sieger=null;hSenden();hBild();}
+function hRunde(){H.ph="wahl";H.r++;H.picks={};H.delta=H.sieger=H.aufg=null;if(cfg.art==="verkauf")H.sit=neueSit(H.sit);hSenden();hBild();}
 function hNeu(){H.players.forEach(p=>p.pts=0);H.r=0;hRunde();}
 function hAufdecken(){
-  H.delta=werten(H.picks,cfg.modus);H.players.forEach(p=>p.pts+=H.delta[p.id]||0);
-  H.sieger=gesamtsieger(H.players,cfg.ziel);H.ph="auf";hSenden();hZeigt="";
-  countdown(()=>{hZeigt="auf";hBild();ergToene(H.delta);});
+  const d=werten(H.picks,cfg.modus);H.aufg=aufgaben(cfg.art,d,H.picks,H.benutzt);H.delta=d;
+  if(H.aufg)H.ph="pruef";else hPunkte(d);
+  hZaehlt=true;hSenden();
+  countdown(()=>{hZaehlt=false;hBild();ergToene(d);});
 }
+function hPunkte(d){H.delta=d;H.players.forEach(p=>p.pts+=d[p.id]||0);H.sieger=gesamtsieger(H.players,cfg.ziel);H.ph="auf";}
+/* nach jeder Antwort bzw. Entscheidung: sind alle fertig? */
+function hPruefen(){if(fertig(H.aufg)){const d=verdient(H.aufg);hPunkte(d);ergToene(d);}hSenden();hBild();}
 function hBild(){
   if(!H)return;
-  if(H.ph==="auf"&&hZeigt!=="auf"){if(!$("z")){hZeigt="auf";}else return;}
+  if(hZaehlt)return;
   lauf++;
   const kopfz=`<div class="kopf"><button class="btn neben" id="ende">✕ Beenden</button><span>Code <b>${H.code}</b>${H.r?` · Runde ${H.r} · bis ${cfg.ziel}`:""}</span><span id="conn">${verbText(hOk)}</span></div>`;
   if(H.ph==="lobby"){
@@ -334,17 +420,28 @@ function hBild(){
     drawQR($("qr"),joinUrl());einstellBind(()=>{hSenden();hBild();});$("go").onclick=hNeu;
   }else if(H.ph==="wahl"){
     const n=Object.keys(H.picks).length;
-    app.innerHTML=`${kopfz}<div class="faust">✊</div><h2>Wählt jetzt am Handy! (${n}/${H.players.length})</h2>
+    app.innerHTML=`${kopfz}<div class="faust">✊</div><h2>Wählt jetzt am Handy! (${n}/${H.players.length})</h2>${cfg.art==="verkauf"?sitHTML(H.sit):""}
     <div class="spieler">${H.players.map(p=>`<div class="sp" style="--f:${FARBEN[p.f]}"><button class="weg" data-weg="${p.id}" aria-label="${esc(p.n)} entfernen">✕</button><div class="tier">${TIERE[p.f]}</div><div class="nm">${esc(p.n)}</div><div class="bild" style="font-size:70px;height:90px">${H.picks[p.id]?"✅":"🤔"}</div><div class="pkt">${p.pts}</div></div>`).join("")}</div>
     <div class="reihe"><button class="btn neben" id="jetzt" ${n<2?"disabled":""}>Ohne die Fehlenden aufdecken</button></div>`;
     $("jetzt").onclick=hAufdecken;
+  }else if(H.ph==="pruef"){
+    const fach=cfg.art==="fach";
+    app.innerHTML=`${kopfz}<h2>${fach?"❓ Die Sieger antworten am Handy":"🗣️ Die Sieger sagen ihren Satz"}</h2>${karten(H.players,H.picks,H.delta,false,true)}
+    ${H.players.filter(p=>H.aufg[p.id]).map(p=>{const a=H.aufg[p.id];
+      if(fach)return a.ok===null?frageHTML(a,p,false):`<div class="frage" style="--f:${FARBEN[p.f]}">${TIERE[p.f]} ${esc(p.n)} hat geantwortet ✅</div>`;
+      return satzHTML(a,p,H.sit)+(a.ok===null?`<div class="reihe"><button class="btn" data-u="${p.id}" data-ok="1">✔ Passt</button><button class="btn neben" data-u="${p.id}" data-ok="">✘ Passt nicht</button></div>`:`<p>${a.ok?"✔ zählt":"✘ zählt nicht"}</p>`);}).join("")}
+    ${fach?`<div class="reihe"><button class="btn neben" id="ohne">Ohne die fehlenden Antworten weiter</button></div>`:""}`;
+    if($("ohne"))$("ohne").onclick=()=>{Object.values(H.aufg).forEach(a=>{if(a.ok===null)a.ok=false;});hPruefen();};
+    app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{H.aufg[b.dataset.u].ok=!!b.dataset.ok;hPruefen();});
   }else if(H.ph==="auf"){
-    app.innerHTML=`${kopfz}<div class="erg" aria-live="polite">${ergText(H.players,H.delta)}</div>${karten(H.players,H.picks,H.delta)}
-    <div class="reihe"><button class="btn" id="weiter">${H.sieger?"🏆 Zur Siegerehrung":"▶ Nächste Runde"}</button></div>`;
+    const keiner=H.aufg&&!Object.values(H.delta).some(x=>x);
+    app.innerHTML=`${kopfz}<div class="erg" aria-live="polite">${keiner?"Diesmal keine Punkte.":ergText(H.players,H.delta)}</div>${karten(H.players,H.picks,H.delta)}
+    <div class="reihe"><button class="btn" id="weiter">${H.sieger?"🏆 Zur Siegerehrung":"▶ Nächste Runde"}</button></div>
+    ${H.aufg&&cfg.art==="fach"?H.players.filter(p=>H.aufg[p.id]).map(p=>frageHTML(H.aufg[p.id],p,false)).join(""):""}`;
     $("weiter").onclick=()=>{if(H.sieger){H.ph="ende";hSenden();hBild();}else hRunde();};
   }else{
     siegerBild(H.players,H.sieger,`<button class="btn" id="rev">🔁 Revanche</button><button class="btn neben" id="lob">Zur Anmeldung</button><button class="btn neben" id="ende">✕ Beenden</button>`);
-    $("rev").onclick=hNeu;$("lob").onclick=()=>{H.ph="lobby";H.r=0;H.picks={};H.delta=H.sieger=null;H.players.forEach(p=>p.pts=0);hSenden();hBild();};
+    $("rev").onclick=hNeu;$("lob").onclick=()=>{H.ph="lobby";H.r=0;H.picks={};H.delta=H.sieger=H.aufg=null;H.players.forEach(p=>p.pts=0);hSenden();hBild();};
   }
   $("ende").onclick=hostEnde;
   app.querySelectorAll("[data-weg]").forEach(b=>b.onclick=()=>{H.players=H.players.filter(p=>p.id!==b.dataset.weg);delete H.picks[b.dataset.weg];
@@ -356,7 +453,7 @@ function hBild(){
 /* ---------- QR-Modus: Handy ---------- */
 function handy(code){
   let id=speicher(sessionStorage,"ssp_id");if(!id){id=rnd(10);speicher(sessionStorage,"ssp_id",id);}
-  let name=speicher(sessionStorage,"ssp_name")||"",S=null,seq=0,meinWurf=null,wurfRunde=0,stand="",ok=false,voll=false,warDrin=false,zaehlt=false;
+  let name=speicher(sessionStorage,"ssp_name")||"",S=null,seq=0,meinWurf=null,wurfRunde=0,antwort=null,antwortRunde=0,stand="",ok=false,voll=false,warDrin=false,zaehlt=false,zaehlLaeuft=false;
   const net=netz((t,m)=>{
     if(m.ph==="voll"){if(m.fuer===id){voll=true;bild();}return;}
     if(!(m.seq>seq))return;seq=m.seq;S=m;bild();
@@ -368,6 +465,7 @@ function handy(code){
     if(!name||!S||S.ph==="zu")return;
     if(!ich()){if(!voll&&!warDrin)net.pub(code+"/in",{t:"join",id,n:name});}
     else if(S.ph==="wahl"&&meinWurf&&wurfRunde===S.r&&S.picked.indexOf(id)<0)net.pub(code+"/in",{t:"pick",id,r:S.r,c:meinWurf});
+    else if(S.ph==="pruef"&&antwortRunde===S.r&&S.aufg&&S.aufg[id]&&S.aufg[id].ok===null)net.pub(code+"/in",{t:"antwort",id,r:S.r,a:antwort});
   },1500);
   function seite(inhalt){app.innerHTML=`<div class="kopf"><span>Code <b>${esc(code)}</b></span><span id="conn">${verbText(ok)}</span>${sprachWahl()}</div>${inhalt}`;sprachBind(()=>{stand="";bild();});}
   function bild(){
@@ -381,19 +479,31 @@ function handy(code){
     if(!p){const k=warDrin?"Du bist nicht mehr im Spiel.":S?"Anmeldung läuft …":"Suche das Spiel … Ist die Tafel offen?";
       if(stand!=="such"+k+lang){stand="such"+k+lang;seite(`<div class="faust">✊</div><h2>${k}</h2>`);}return;}
     const schon=S.ph==="wahl"&&(S.picked.indexOf(id)>-1||(meinWurf&&wurfRunde===S.r));
-    const k=[S.ph,S.r,schon,p.pts,lang].join("|");if(k===stand)return;stand=k;
+    const meine=S.aufg&&S.aufg[id];
+    if(zaehlLaeuft)return;
+    const k=[S.ph,S.r,schon,p.pts,lang,meine&&meine.ok].join("|");if(k===stand)return;stand=k;
     const oben=`<div class="tier" style="font-size:60px">${TIERE[p.f]}</div><h2 style="color:${FARBEN[p.f]}">${esc(p.n)} · ${p.pts} / ${S.ziel}</h2>`;
     if(S.ph==="lobby"){seite(`${oben}<h2>${T("drin")}</h2><div class="faust">✊</div>`);}
     else if(S.ph==="wahl"){
+      const sit=S.art==="verkauf"?sitHTML(S.sit):"";
       if(schon){const c=meinWurf&&wurfRunde===S.r?meinWurf:null;seite(`${oben}${c?`<div class="held">${SVG[c]}</div><h2>${T(c)}</h2>`:""}<p>${T("warte")}</p>`);return;}
-      seite(`${oben}<h2>${T("waehle")}</h2>${wurfKnoepfe()}`);
+      seite(`${oben}<h2>${T("waehle")}</h2>${sit}${wurfKnoepfe(S.zeichen)}`);
       app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{meinWurf=b.dataset.c;wurfRunde=S.r;ton(440,.1);net.pub(code+"/in",{t:"pick",id,r:S.r,c:meinWurf});bild();});
     }else{
       const c=S.picks&&S.picks[id],d=(S.delta&&S.delta[id])||0,keiner=!S.delta||!Object.values(S.delta).some(x=>x);
       const zeigen=()=>{if(S.ph==="ende"){const g=S.sieger===id;seite(`${oben}<div class="pokal">${g?"🏆":"👏"}</div><h2>${g?T("gew"):T("verl")}</h2>`);if(g&&window.konfettiRegen)konfettiRegen(4000);return;}
-        seite(`${oben}${c?`<div class="held">${SVG[c]}</div>`:""}<div class="erg">${d?T("gew")+" +"+d:keiner?T("un"):c?T("verl"):"–"}</div>`);};
-      if(S.ph==="auf"&&c&&zaehlt!==S.r){zaehlt=S.r;const nr=S.r;seite(`${oben}<div class="faust">✊</div>`);
-        setTimeout(()=>{if(S.ph==="auf"&&S.r===nr){ergToene({x:d});zeigen();}},1950);}else zeigen();
+        const a=S.aufg&&S.aufg[id];
+        if(S.ph==="pruef"){
+          if(!a){seite(`${oben}<div class="faust">👂</div><h2>${T("hoer")}</h2>`);return;}
+          if(S.art!=="fach"){seite(`${oben}${satzHTML(a,p,S.sit)}`);return;}
+          if(a.ok!==null||antwortRunde===S.r){seite(`${oben}<p>${T("warte")}</p>`);return;}
+          seite(`${oben}<h2>${T("frage")}</h2>${frageHTML(a,p,true)}`);
+          app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{antwort=+b.dataset.a;antwortRunde=S.r;net.pub(code+"/in",{t:"antwort",id,r:S.r,a:antwort});zeigen();});return;
+        }
+        const erg=a?(a.ok?T("richtig")+" +"+d:T("falsch")):d?T("gew")+" +"+d:c&&!keiner?T("verl"):keiner&&!S.aufg?T("un"):"–";
+        seite(`${oben}${c?`<div class="held">${SVG[c]}</div>`:""}<div class="erg">${erg}</div>${a&&S.art==="fach"?frageHTML(a,p,false):""}`);};
+      if((S.ph==="auf"||S.ph==="pruef")&&c&&zaehlt!==S.r){zaehlt=S.r;zaehlLaeuft=true;const nr=S.r;seite(`${oben}<div class="faust">✊</div>`);
+        setTimeout(()=>{zaehlLaeuft=false;if(S.r!==nr||S.ph==="zu"){stand="";bild();return;}ergToene({x:d});zeigen();},1950);}else zeigen();
     }
   }
   bild();
