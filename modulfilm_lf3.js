@@ -1,20 +1,6 @@
 /* Eigene Grafiken für die Videoeinstiege LF 3 (Kasse). Schlüssel: lf3_<Modul>_<Szene>. Alles hängt nur an p/Sekunden. */
 (function(){"use strict";
-const c=v=>Math.max(0,Math.min(1,v)),ein=(p,a,d=.1)=>c((p-a)/d);
-const T=(x,y,t,g=14,f="#111",a="middle",w=700)=>`<text x="${x}" y="${y}" font-size="${g}" fill="${f}" font-weight="${w}" text-anchor="${a}">${t}</text>`;
-const R=(x,y,w,h,f="#f1f5f9",r=8,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="3"`:""}/>`;
-const L=(x1,y1,x2,y2,f="#334155",w=3,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:""}/>`;
-const G=(o,i)=>`<g opacity="${o}" transform="translate(0 ${(1-o)*14})">${i}</g>`;
-const svg=i=>`<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">${R(0,0,400,220,"#fff",14)}${i}</svg>`;
-const GR="#dcfce7",BL="#dbeafe",GE="#fef9c3",RO="#fee2e2",OR="#fdba74",dg="#166534",dr="#b91c1c";
-
-/* ---------- Bausteine ---------- */
-/* Karten nebeneinander: [Zeichen, Titel, Zeile1, Zeile2, Farbe] */
-const karten=(p,l)=>{const n=l.length,w=(388-(n-1)*8)/n;return svg(l.map((k,i)=>{const x=6+i*(w+8),m=x+w/2;return G(ein(p,.05+i*.2),R(x,14,w,192,k[4]||BL)+T(m,76,k[0],42)+T(m,118,k[1],k[1].length*9>w?w/k[1].length*1.75:17)+[k[2],k[3]].map((z,j)=>z?T(m,150+j*24,z,Math.min(14,w/z.length*1.8),"#334155","middle",600):"").join(""));}).join(""));};
-/* Ablauf mit Pfeilen: [Zeichen, Wort]; hervor = Nummer des wichtigen Schritts */
-const ablauf=(p,l,hervor,unten)=>{const n=l.length,w=(388-(n-1)*22)/n;return svg(l.map((k,i)=>{const x=6+i*(w+22),m=x+w/2;return G(ein(p,.05+i*.2),R(x,44,w,112,i===hervor?OR:BL)+T(m,98,k[0],36)+T(m,138,k[1],Math.min(15,w/k[1].length*1.75))+(i?T(x-11,108,"➜",20):""));}).join("")+(unten?G(ein(p,.7),T(200,192,unten,17,dg)):""));};
-/* Rechenweg Zeile für Zeile, Ergebnis grün */
-const rechnen=(p,titel,zeilen,erg,zeichen)=>svg(T(200,30,titel,17,"#334155")+zeilen.map((z,i)=>G(ein(p,.08+i*.2),T(zeichen?180:200,72+i*34,z,z.length>30?17:22))).join("")+(zeichen?T(372,100,zeichen,40):"")+G(ein(p,.12+zeilen.length*.2),R(60,156,280,46,GR,10,dg)+T(200,187,erg,erg.length>24?18:24,dg)));
+const {c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,rechnen,zwei}=window.FILMH;
 /* Kassenbon */
 const bon=(p,zeilen,mark,pfeil)=>{let o=R(96,8,208,204,"#fffef7",4,"#94a3b8")+T(200,30,"KAUFHAUS HANSA",13);zeilen.forEach((z,i)=>{const y=56+i*24;o+=G(ein(p,.05+i*.1),(i===mark?R(102,y-16,196,22,OR,4):"")+T(108,y,z[0],12,"#111","start",600)+T(292,y,z[1],12,"#111","end",600));});return svg(o+(pfeil?G(ein(p,.65),T(48,120,pfeil,30)):""));};
 /* Geldschein; teil = hervorgehobenes Merkmal */
@@ -23,8 +9,6 @@ function schein(p,teil,text){const hi=k=>teil===k||teil==="alle";const ring=(x,y
  (hi("wasser")?ring(130,112,40):"")+(hi("smaragd")?ring(96,138,30):"")+(hi("holo")?ring(317,100,44):"")+(hi("relief")?ring(120,56,48):"")+(hi("faden")?ring(196,100,22):"")+G(ein(p,.5),T(200,202,text,18,dr)));}
 /* Altersstrahl von 0 bis 20 Jahren */
 const strahl=(p,teile,marke,oben)=>{const x=a=>20+a*18;return svg(T(200,32,oben,17)+teile.map((t,i)=>G(ein(p,.08+i*.2),R(x(t[0]),86,x(t[1])-x(t[0])-3,44,t[3],6)+T((x(t[0])+x(t[1]))/2,112,t[2],Math.min(14,(x(t[1])-x(t[0]))/t[2].length*1.8)))).join("")+[0,7,14,16,18].map(a=>T(x(a),152,a,13)+L(x(a),130,x(a),138)).join("")+(marke!=null?G(ein(p,.6),T(x(marke),78,"▼",24,dr)+T(x(marke),56,marke+" Jahre",16,dr)):""));};
-/* Waage / Gegenüberstellung mit großem Ergebnis */
-const zwei=(p,a,b,unten)=>svg(G(ein(p,.05),R(12,16,180,150,BL)+T(102,70,a[0],40)+T(102,110,a[1],18)+T(102,138,a[2],13,"#334155","middle",600))+G(ein(p,.3),R(208,16,180,150,GE)+T(298,70,b[0],40)+T(298,110,b[1],18)+T(298,138,b[2],13,"#334155","middle",600))+G(ein(p,.6),T(200,200,unten,18,dg)));
 
 const B={
 /* M1 Kasse und Bon */
