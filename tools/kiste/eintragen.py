@@ -32,7 +32,7 @@ for datei, icon, titel, text in SPIELE:
     lang = [] if 'Lager' in datei else ALLE
     mods.append({'id': f'S{nr}', 'label': icon, 'title': titel, 'blurb': text,
                  'mats': [{'u': u, 'label': f'{titel} (Spielen · mehrere Geräte oder eins)', 't': 'web', 'lang': lang, 'mt': mt, 'c': 'lernspiel', 'gruen': 1}],
-                 'fit': 'Deutsch, mit Lagerfragen.' if 'Lager' in datei else 'Mit Fachfragen aus LF 1, LF 2, LF 4 oder WiSo 1 (wählbar) oder ohne.'})
+                 'fit': 'Deutsch, mit Lagerfragen.' if 'Lager' in datei else 'Mit Fachfragen aus LF 1 bis LF 5 oder WiSo 1 (wählbar) oder ohne.'})
 p.write_text('window.UEB=' + json.dumps(U, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 mpfad.write_text(json.dumps(M, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print('eingetragen')
