@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<script src="punkte_konto.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frosch-Treppe – Das Verkaufsgespräch (LF 2)</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(#bfe6ff,#e5f7d9 45%,#9fd18b) fixed;color:#17351f;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:12px}
+h1{font-size:clamp(1.6rem,6vw,2.6rem);margin:.2em 0;text-align:center;color:#1d6b2c}
+h2{margin:.2em 0;font-size:1.15rem}
+.mitte{text-align:center}
+.karte{background:#fff;border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 3px 12px #0002}
+button,select{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:#2f8f3e;color:#fff;cursor:pointer;margin:3px}
+button.hell,select{background:#e3f2df;color:#17351f}
+button:disabled{opacity:.4;cursor:default}
+input[type=text]{font:inherit;font-size:16px;padding:10px;border:2px solid #9bc48f;border-radius:12px;max-width:100%}
+.u{display:block;font-weight:400;font-size:.88em;opacity:.8}
+.treppe{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.feld{margin:0;min-height:76px;border-radius:12px;padding:6px 8px;text-align:start;background:#3f7f9c;color:#fff;font-size:.9rem;overflow-wrap:anywhere;hyphens:auto}
+.feld.offen{background:#fffbe9;color:#17351f;box-shadow:inset 0 0 0 3px #8cc26d}
+.feld:disabled{opacity:1}
+.feld.tippbar{box-shadow:0 0 0 3px #ffb300;cursor:pointer}
+.feld em{display:block;font-style:normal;font-weight:400;font-size:.82em;margin-top:4px;border-top:1px dashed #8886;padding-top:3px}
+.hand{background:#fffbe9;border:3px solid #ffb300;border-radius:14px;padding:12px;font-size:1.15rem;font-weight:700;margin:8px 0}
+.mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.mini span{width:28px;height:34px;border-radius:5px;background:#3f7f9c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.mini span.o{background:#8cc26d}
+.meldung{font-weight:700}
+.qr{width:min(260px,80%);image-rendering:pixelated}
+#status{font-size:.8rem;text-align:center;opacity:.75}
+/* Einstieg an der Tafel */
+.einstieg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.einstieg button{margin:0;font-size:1.2rem;text-align:start}
+.falsch{animation:wackel .3s 2;background:#ffd5d0!important}
+@keyframes wackel{50%{transform:translateX(8px)}}
+/* Papier */
+body.druck{background:#fff}
+.seite{break-after:page;padding:4px 0}
+.seite:last-child{break-after:auto}
+.blatt{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.zettel{border:1px dashed #555;min-height:36mm;padding:6px;font-size:11pt;break-inside:avoid;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.seite.kurz td{padding:4px 8px;font-size:11pt}
+.seite table{width:100%;border-collapse:collapse}
+.seite td,.seite th{border:1px solid #444;padding:7px 8px;vertical-align:top;text-align:start}
+.seite td.leer{width:18mm}
+@media print{@page{size:A4;margin:12mm}.nichtdrucken{display:none!important}main{max-width:none;padding:0}}
+</style>
+<link rel="stylesheet" href="ipad_touch.css">
+</head>
+<body>
+<main>
+<div class="mitte nichtdrucken"><label>🌐 <select id="sprache" aria-label="Sprache / Language"></select></label></div>
+<div id="app"></div>
+<section id="chat" class="karte nichtdrucken" hidden><h2>💬 Chat</h2><div id="chatliste"></div><form id="chatform"><input type="text" id="chattext" maxlength="120" aria-label="Chat"><button>➤</button></form></section>
+<div id="status" class="nichtdrucken"></div>
+</main>
+<script>window.LIVE_NS="froschtreppe1";window.PKK_TITEL=function(){return 'LF2 · Frosch-Treppe';};</script>
+<script src="live_net.js"></script>
+<script src="qrlib.js"></script>
+<script>
+"use strict";
+const PHASEN=[
+["Begrüßung und Kontaktaufnahme","Chào hỏi và tiếp xúc","الترحيب وبدء التواصل","Selamlama ve iletişim kurma","Привітання та встановлення контакту","Приветствие и установление контакта","Saludo y toma de contacto","Saudação e primeiro contacto"],
+["Bedarfsermittlung","Tìm hiểu nhu cầu","تحديد الحاجة","İhtiyaç belirleme","Визначення потреб","Выявление потребности","Análisis de necesidades","Identificação das necessidades"],
+["Warenvorlage","Giới thiệu hàng hóa","عرض السلعة","Ürün sunumu","Показ товару","Показ товара","Presentación del producto","Apresentação do produto"],
+["Verkaufsargumentation","Lập luận bán hàng","حجج البيع","Satış argümanları","Аргументація продажу","Аргументация продажи","Argumentación de venta","Argumentação de venda"],
+["Preisnennung","Nói giá","ذكر السعر","Fiyatı söyleme","Називання ціни","Называние цены","Indicación del precio","Indicação do preço"],
+["Kundeneinwände","Phản đối của khách hàng","اعتراضات الزبون","Müşteri itirazları","Заперечення клієнта","Возражения клиента","Objeciones del cliente","Objeções do cliente"],
+["Ergänzungs-, Zusatz- und Alternativangebote","Đề xuất bổ sung, thêm và thay thế","عروض مكمّلة وإضافية وبديلة","Tamamlayıcı, ek ve alternatif teklifler","Додаткові та альтернативні пропозиції","Дополнительные и альтернативные предложения","Ofertas complementarias, adicionales y alternativas","Ofertas complementares, adicionais e alternativas"],
+["Kaufabschluss, Service und Verabschiedung","Chốt đơn, dịch vụ và chào tạm biệt","إتمام البيع والخدمة والوداع","Satışı tamamlama, hizmet ve veda","Завершення покупки, сервіс і прощання","Завершение покупки, сервис и прощание","Cierre de la venta, servicio y despedida","Fecho da venda, serviço e despedida"]];
+const SAETZE=[[["Guten Tag! Schauen Sie sich gern in Ruhe um.","Xin chào! Mời quý khách cứ thong thả xem.","مرحباً! تفضل بإلقاء نظرة على راحتك.","İyi günler! Rahat rahat bakabilirsiniz.","Добрий день! Спокійно оглядайтеся.","Добрый день! Спокойно осматривайтесь.","¡Buenos días! Mire con toda tranquilidad.","Bom dia! Esteja à vontade para ver."],["Guten Morgen! Wenn Sie Fragen haben, bin ich gleich hier.","Chào buổi sáng! Nếu cần hỏi gì, tôi ở ngay đây.","صباح الخير! إذا كان لديك سؤال فأنا هنا.","Günaydın! Sorunuz olursa hemen buradayım.","Доброго ранку! Якщо матимете запитання, я поруч.","Доброе утро! Если будут вопросы, я рядом.","¡Buenos días! Si tiene preguntas, estoy aquí mismo.","Bom dia! Se tiver perguntas, estou aqui."],["Sie schauen sich die Winterjacken an – die sind neu eingetroffen.","Quý khách đang xem áo khoác mùa đông – hàng mới về đấy ạ.","أرى أنك تنظر إلى السترات الشتوية – لقد وصلت حديثاً.","Kışlık montlara bakıyorsunuz – yeni geldiler.","Ви дивитеся на зимові куртки – вони щойно надійшли.","Вы смотрите зимние куртки – они только что поступили.","Está mirando las chaquetas de invierno; acaban de llegar.","Está a ver os casacos de inverno – acabaram de chegar."],["Blickkontakt, lächeln und kurz grüßen.","Nhìn vào mắt, mỉm cười và chào ngắn gọn.","تواصل بصري وابتسامة وتحية قصيرة.","Göz teması, gülümseme ve kısa bir selam.","Зоровий контакт, усмішка й коротке привітання.","Зрительный контакт, улыбка и короткое приветствие.","Contacto visual, sonreír y saludar brevemente.","Contacto visual, sorrir e cumprimentar."]],[["Wofür möchten Sie die Jacke tragen?","Quý khách định mặc áo khoác vào dịp nào?","لأي غرض تريد ارتداء السترة؟","Montu ne için giyeceksiniz?","Для чого вам потрібна куртка?","Для чего вам нужна куртка?","¿Para qué quiere usar la chaqueta?","Para que quer usar o casaco?"],["Welche Farbe gefällt Ihnen?","Quý khách thích màu nào?","أي لون يعجبك؟","Hangi rengi beğeniyorsunuz?","Який колір вам подобається?","Какой цвет вам нравится?","¿Qué color le gusta?","Que cor prefere?"],["Was ist Ihnen bei einer Jacke besonders wichtig?","Ở một chiếc áo khoác, điều gì quan trọng nhất với quý khách?","ما الأهم بالنسبة لك في السترة؟","Bir montta sizin için en önemli şey nedir?","Що для вас найважливіше в куртці?","Что для вас особенно важно в куртке?","¿Qué es lo más importante para usted en una chaqueta?","O que é mais importante para si num casaco?"],["Zuhören, nicken und nachfragen.","Lắng nghe, gật đầu và hỏi thêm.","الاستماع وإيماءة الرأس وطرح أسئلة إضافية.","Dinlemek, başla onaylamak ve tekrar sormak.","Слухати, кивати й перепитувати.","Слушать, кивать и переспрашивать.","Escuchar, asentir y volver a preguntar.","Ouvir, acenar com a cabeça e perguntar."]],[["Ich zeige Ihnen diese zwei Modelle.","Tôi xin giới thiệu hai mẫu này.","سأريك هذين الموديلين.","Size bu iki modeli göstereyim.","Я покажу вам ці дві моделі.","Я покажу вам эти две модели.","Le enseño estos dos modelos.","Vou mostrar-lhe estes dois modelos."],["Probieren Sie die Jacke gern an.","Mời quý khách mặc thử áo.","تفضل بتجربة السترة.","Montu deneyebilirsiniz.","Приміряйте куртку, будь ласка.","Примерьте куртку, пожалуйста.","Pruébese la chaqueta sin compromiso.","Experimente o casaco à vontade."],["Fühlen Sie mal, wie leicht der Stoff ist.","Quý khách sờ thử xem vải nhẹ thế nào.","المس القماش لتشعر كم هو خفيف.","Kumaşın ne kadar hafif olduğunu bir hissedin.","Відчуйте, яка легка тканина.","Потрогайте, какая лёгкая ткань.","Toque y note lo ligera que es la tela.","Sinta como o tecido é leve."],["Die Ware in die Hand geben.","Đưa hàng vào tay khách.","وضع السلعة في يد الزبون.","Ürünü müşterinin eline vermek.","Дати товар клієнтові в руки.","Дать товар покупателю в руки.","Poner el producto en la mano del cliente.","Entregar o produto na mão do cliente."]],[["Die Jacke ist wasserdicht. So bleiben Sie auch bei Regen trocken.","Áo này chống nước, trời mưa quý khách vẫn khô ráo.","السترة مقاومة للماء، فتبقى جافاً حتى في المطر.","Mont su geçirmez. Yağmurda bile kuru kalırsınız.","Куртка водонепроникна, тож ви залишитеся сухими під дощем.","Куртка непромокаемая, вы останетесь сухими даже в дождь.","La chaqueta es impermeable: se mantendrá seco aunque llueva.","O casaco é impermeável. Fica seco mesmo à chuva."],["Das Futter ist aus Fleece, damit frieren Sie nicht.","Lớp lót bằng nỉ nên quý khách không bị lạnh.","البطانة من الصوف الصناعي فلن تشعر بالبرد.","Astarı polar, böylece üşümezsiniz.","Підкладка з флісу, тож ви не змерзнете.","Подкладка из флиса, поэтому вы не замёрзнете.","El forro es polar, así no pasará frío.","O forro é polar, assim não passa frio."],["Mit den großen Taschen haben Sie alles sicher dabei.","Với túi lớn, quý khách mang theo mọi thứ an toàn.","بفضل الجيوب الكبيرة تحمل كل أغراضك بأمان.","Büyük cepler sayesinde her şeyiniz güvende.","Завдяки великим кишеням усе завжди з вами.","Благодаря большим карманам всё при вас.","Con los bolsillos grandes lo lleva todo seguro.","Com os bolsos grandes leva tudo em segurança."],["Merkmal nennen und den Nutzen erklären.","Nêu đặc điểm và giải thích lợi ích.","ذكر الخاصية وشرح الفائدة منها.","Özelliği söylemek ve faydasını açıklamak.","Назвати властивість і пояснити користь.","Назвать свойство и объяснить пользу.","Nombrar la característica y explicar el beneficio.","Referir a característica e explicar o benefício."]],[["Diese warme Jacke kostet 129 € und hält viele Jahre.","Chiếc áo ấm này giá 129 € và bền nhiều năm.","هذه السترة الدافئة سعرها 129 يورو وتدوم سنوات.","Bu sıcak mont 129 € ve yıllarca dayanır.","Ця тепла куртка коштує 129 € і служить роками.","Эта тёплая куртка стоит 129 € и прослужит много лет.","Esta chaqueta abrigada cuesta 129 € y dura muchos años.","Este casaco quente custa 129 € e dura muitos anos."],["Sandwich-Methode: Vorteil – Preis – Vorteil.","Phương pháp bánh mì kẹp: lợi ích – giá – lợi ích.","طريقة الشطيرة: ميزة – سعر – ميزة.","Sandviç yöntemi: avantaj – fiyat – avantaj.","Метод «сендвіча»: перевага – ціна – перевага.","Метод «сэндвича»: преимущество – цена – преимущество.","Método sándwich: ventaja – precio – ventaja.","Método sanduíche: vantagem – preço – vantagem."],["Für 89 € bekommen Sie eine Jacke, die Sie waschen können.","Với 89 €, quý khách có chiếc áo giặt được.","مقابل 89 يورو تحصل على سترة يمكن غسلها.","89 € karşılığında yıkanabilen bir mont alırsınız.","За 89 € ви отримуєте куртку, яку можна прати.","За 89 € вы получаете куртку, которую можно стирать.","Por 89 € tiene una chaqueta que se puede lavar.","Por 89 € leva um casaco que pode lavar."],["„Was kostet die?“ – „79 €, und dabei ist die Kapuze abnehmbar.“","“Cái này bao nhiêu?” – “79 €, mà mũ còn tháo rời được.”","«كم سعرها؟» – «79 يورو، والقلنسوة قابلة للفك.»","“Kaç para?” – “79 €, üstelik kapüşonu çıkarılabiliyor.”","«Скільки коштує?» – «79 €, і капюшон знімається».","«Сколько стоит?» – «79 €, и капюшон отстёгивается».","«¿Cuánto cuesta?» «79 €, y la capucha es desmontable».","«Quanto custa?» – «79 €, e o capuz é amovível»."]],[["„Zu teuer!“ – „Ich verstehe. Dafür hält die Jacke viele Winter.“","“Đắt quá!” – “Tôi hiểu. Nhưng áo này mặc được nhiều mùa đông.”","«غالية جداً!» – «أفهمك، لكنها تدوم لعدة فصول شتاء.»","“Çok pahalı!” – “Anlıyorum. Ama bu mont birçok kış dayanır.”","«Задорого!» – «Розумію. Зате куртка прослужить багато зим».","«Слишком дорого!» – «Понимаю. Зато куртка прослужит много зим».","«¡Demasiado caro!» «Entiendo. Pero dura muchos inviernos».","«Muito caro!» – «Compreendo. Mas dura muitos invernos»."],["„Womit vergleichen Sie den Preis?“","“Quý khách đang so giá với cái gì ạ?”","«بماذا تقارن السعر؟»","“Fiyatı neyle karşılaştırıyorsunuz?”","«З чим ви порівнюєте ціну?»","«С чем вы сравниваете цену?»","«¿Con qué compara el precio?»","«Com o que está a comparar o preço?»"],["Kunde: „Im Internet ist die billiger.“ – „Hier können Sie sie gleich anprobieren.“","Khách: “Trên mạng rẻ hơn.” – “Ở đây quý khách được thử ngay.”","الزبون: «في الإنترنت أرخص.» – «هنا يمكنك تجربتها فوراً.»","Müşteri: “İnternette daha ucuz.” – “Burada hemen deneyebilirsiniz.”","Клієнт: «В інтернеті дешевше». – «Тут можна відразу приміряти».","Клиент: «В интернете дешевле». – «Здесь можно сразу примерить».","Cliente: «En internet es más barata». «Aquí puede probársela ya».","Cliente: «Na internet é mais barato.» – «Aqui pode experimentar já»."],["Ja-aber-Methode oder Gegenfrage anwenden.","Dùng cách “vâng, nhưng” hoặc hỏi ngược lại.","استخدام طريقة «نعم، ولكن» أو سؤال مضاد.","“Evet, ama” yöntemini ya da karşı soruyu kullanmak.","Застосувати метод «так, але» або зустрічне запитання.","Применить метод «да, но» или встречный вопрос.","Usar el método «sí, pero» o una contrapregunta.","Usar o método «sim, mas» ou uma contrapergunta."]],[["Passend dazu haben wir warme Handschuhe.","Chúng tôi có găng tay ấm rất hợp với áo.","لدينا قفازات دافئة تناسبها.","Buna uygun sıcak eldivenlerimiz var.","До неї в нас є теплі рукавички.","К ней у нас есть тёплые перчатки.","Tenemos guantes calientes que combinan.","Temos luvas quentes a condizer."],["Die blaue Jacke gibt es nicht in M, aber dieses Modell.","Áo xanh không có cỡ M, nhưng mẫu này thì có.","السترة الزرقاء غير متوفرة بمقاس M، لكن هذا الموديل متوفر.","Mavi montun M bedeni yok ama bu model var.","Синьої куртки в розмірі M немає, але є ця модель.","Синей куртки в размере M нет, но есть эта модель.","La chaqueta azul no hay en M, pero este modelo sí.","O casaco azul não há em M, mas este modelo há."],["Möchten Sie auch ein Imprägnierspray?","Quý khách có muốn thêm bình xịt chống thấm không?","هل تريد أيضاً بخاخاً مقاوماً للماء؟","Su itici sprey de ister misiniz?","Бажаєте ще спрей для просочення?","Хотите ещё спрей для пропитки?","¿Quiere también un espray impermeabilizante?","Deseja também um spray impermeabilizante?"],["Haben Sie schon eine passende Mütze zur Jacke?","Quý khách đã có mũ hợp với áo chưa?","هل لديك قبعة تناسب السترة؟","Monta uygun bir bereniz var mı?","У вас уже є шапка до цієї куртки?","У вас уже есть шапка к этой куртке?","¿Tiene ya un gorro que combine con la chaqueta?","Já tem um gorro a condizer com o casaco?"]],[["Nehmen Sie die blaue oder die schwarze Jacke?","Quý khách lấy áo xanh hay áo đen?","هل تأخذ السترة الزرقاء أم السوداء؟","Mavi montu mu, siyah montu mu alıyorsunuz?","Ви берете синю чи чорну куртку?","Вы берёте синюю или чёрную куртку?","¿Se lleva la chaqueta azul o la negra?","Leva o casaco azul ou o preto?"],["Zahlen Sie bar oder mit Karte?","Quý khách trả tiền mặt hay thẻ?","هل تدفع نقداً أم بالبطاقة؟","Nakit mi kartla mı ödeyeceksiniz?","Ви платите готівкою чи карткою?","Вы платите наличными или картой?","¿Paga en efectivo o con tarjeta?","Paga em dinheiro ou com cartão?"],["Vielen Dank für Ihren Einkauf. Auf Wiedersehen!","Cảm ơn quý khách đã mua hàng. Hẹn gặp lại!","شكراً جزيلاً على تسوقك. إلى اللقاء!","Alışverişiniz için teşekkürler. Güle güle!","Дякуємо за покупку. До побачення!","Спасибо за покупку. До свидания!","Muchas gracias por su compra. ¡Hasta la vista!","Muito obrigado pela sua compra. Adeus!"],["Den Kassenbon geben und den Umtausch erklären.","Đưa hóa đơn và giải thích việc đổi hàng.","تسليم الإيصال وشرح الاستبدال.","Fişi vermek ve değişimi anlatmak.","Дати чек і пояснити умови обміну.","Дать чек и объяснить условия обмена.","Entregar el ticket y explicar el cambio.","Entregar o talão e explicar as trocas."]]];
+function frosch(farbe,extra){return `<svg viewBox="0 0 100 90" aria-hidden="true"><ellipse cx="50" cy="58" rx="38" ry="28" fill="${farbe}"/><circle cx="30" cy="30" r="15" fill="${farbe}"/><circle cx="70" cy="30" r="15" fill="${farbe}"/><circle cx="30" cy="29" r="9" fill="#fff"/><circle cx="70" cy="29" r="9" fill="#fff"/><circle cx="32" cy="31" r="4" fill="#123"/><circle cx="68" cy="31" r="4" fill="#123"/><path d="M30 61q20 17 40 0" stroke="#14461f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="24" cy="57" r="5" fill="#f7a1a1"/><circle cx="76" cy="57" r="5" fill="#f7a1a1"/>${extra||''}</svg>`;}
+const KRONE='<path d="M38 18l2-14 7 8 3-11 3 11 7-8 2 14z" fill="#ffc400" stroke="#8a6100" stroke-width="1.5"/>';
+
+const SPR=['de','vi','ar','tr','uk','ru','es','pt'];
+const SPRNAME=['Deutsch','Tiếng Việt','العربية','Türkçe','Українська','Русский','Español','Português'];
+const ICON=["👋","🔍","🧥","💬","💶","🤔","🎁","🛍️"];
+const FAIL=[
+["Du schaust auf dein Handy.","Bạn nhìn điện thoại.","تنظر إلى هاتفك.","Telefonuna bakıyorsun.","Ти дивишся в телефон.","Ты смотришь в телефон.","Miras tu móvil.","Olhas para o telemóvel."],
+["Du sagst: „Keine Ahnung.“","Bạn nói: “Tôi không biết.”","تقول: «لا أعرف.»","“Hiçbir fikrim yok” diyorsun.","Ти кажеш: «Без поняття».","Ты говоришь: «Понятия не имею».","Dices: «Ni idea».","Dizes: «Não faço ideia.»"],
+["Du isst an der Kasse.","Bạn ăn ở quầy thu ngân.","تأكل عند صندوق الدفع.","Kasada yemek yiyorsun.","Ти їси на касі.","Ты ешь на кассе.","Comes en la caja.","Comes na caixa."]];
+const UI={
+titel:["Frosch-Treppe","Cầu thang ếch","درج الضفادع","Kurbağa Merdiveni","Жаб’ячі сходи","Лягушачья лестница","La escalera de las ranas","A escada das rãs"],
+unter:["Das Verkaufsgespräch in 8 Stufen","Cuộc trò chuyện bán hàng qua 8 bước","حديث البيع في 8 مراحل","8 basamakta satış konuşması","Продажна розмова у 8 кроків","Продающий разговор в 8 шагов","La conversación de venta en 8 pasos","A conversa de venda em 8 passos"],
+name:["Dein Vorname","Tên của bạn","اسمك الأول","Adın","Твоє ім’я","Твоё имя","Tu nombre","O teu nome"],
+neu:["Neues Spiel eröffnen","Mở ván mới","ابدأ لعبة جديدة","Yeni oyun aç","Створити гру","Создать игру","Crear partida","Criar jogo"],
+mit:["Mitspielen","Tham gia","انضم إلى اللعبة","Oyuna katıl","Приєднатися","Присоединиться","Unirse","Participar"],
+regel:["Lies den Satz. In welche Stufe gehört er? Wähle die Stufe. Richtig: Du legst ihn ab und bekommst die Karte, die dort lag. Falsch oder schon belegt: Die Nächsten sind dran. Wer zuerst alle 8 Stufen voll hat, gewinnt.","Đọc câu. Câu đó thuộc bước nào? Hãy chọn bước đó. Đúng: bạn đặt thẻ và nhận thẻ đang nằm ở đó. Sai hoặc đã có: đến lượt người khác. Ai lấp đầy 8 bước trước thì thắng.","اقرأ الجملة. إلى أي مرحلة تنتمي؟ اختر المرحلة. صحيح: تضع البطاقة وتأخذ التي كانت هناك. خطأ أو المرحلة ممتلئة: يأتي دور غيرك. من يملأ المراحل الثماني أولاً يفوز.","Cümleyi oku. Hangi basamağa ait? Basamağı seç. Doğruysa: kartı koyar, oradaki kartı alırsın. Yanlış ya da dolu: sıra başkasında. 8 basamağı ilk dolduran kazanır.","Прочитай речення. До якого кроку воно належить? Вибери крок. Правильно: ти кладеш картку й береш ту, що там лежала. Неправильно або зайнято: хід переходить далі. Хто першим заповнить усі 8 кроків, той переміг.","Прочитай фразу. К какому шагу она относится? Выбери шаг. Верно: ты кладёшь карточку и берёшь ту, что там лежала. Неверно или занято: ход переходит дальше. Кто первым заполнит все 8 шагов, победил.","Lee la frase. ¿A qué paso pertenece? Elige el paso. Correcto: dejas la carta y coges la que había. Incorrecto u ocupado: turno del siguiente. Gana quien llene primero los 8 pasos.","Lê a frase. A que passo pertence? Escolhe o passo. Certo: pousas a carta e ficas com a que lá estava. Errado ou ocupado: é a vez do próximo. Ganha quem preencher primeiro os 8 passos."],
+teich:["Wer spielt mit?","Ai cùng chơi?","من يلعب؟","Kimler oynuyor?","Хто грає?","Кто играет?","¿Quién juega?","Quem joga?"],
+scan:["Mit dem Handy scannen und mitspielen","Quét bằng điện thoại để tham gia","امسح الرمز بهاتفك للانضمام","Telefonla tara ve katıl","Відскануй телефоном, щоб грати","Отсканируй телефоном, чтобы играть","Escanea con el móvil para jugar","Lê o código com o telemóvel para jogar"],
+link:["Link kopieren","Sao chép liên kết","انسخ الرابط","Bağlantıyı kopyala","Копіювати посилання","Скопировать ссылку","Copiar enlace","Copiar ligação"],
+bot:["Computer-Frosch dazu","Thêm ếch máy","أضف ضفدع الحاسوب","Bilgisayar kurbağası ekle","Додати комп’ютерну жабу","Добавить компьютерную лягушку","Añadir rana del ordenador","Adicionar rã do computador"],
+los:["Start","Bắt đầu","ابدأ","Başla","Почати","Начать","Empezar","Começar"],
+chat:["Chat erlauben","Cho phép chat","السماح بالدردشة","Sohbete izin ver","Дозволити чат","Разрешить чат","Permitir chat","Permitir chat"],
+gleich:["Gleich geht es los …","Sắp bắt đầu …","سنبدأ حالاً …","Birazdan başlıyor …","Зараз почнемо …","Сейчас начнём …","Empezamos enseguida …","Vai começar …"],
+du:["Du bist dran!","Đến lượt bạn!","دورك!","Sıra sende!","Твій хід!","Твой ход!","¡Te toca!","É a tua vez!"],
+dran:["ist dran","đang đi","دوره الآن","oynuyor","ходить","ходит","juega","está a jogar"],
+zieh:["Karte ziehen","Rút thẻ","اسحب بطاقة","Kart çek","Взяти картку","Взять карточку","Robar carta","Tirar carta"],
+nimm:["Von der Ablage nehmen","Lấy thẻ đã bỏ","خذ من البطاقات المرمية","Atılan karttan al","Взяти зі скиду","Взять из сброса","Coger del descarte","Tirar do descarte"],
+wohin:["Tippe auf die richtige Stufe.","Chạm vào bước đúng.","المس المرحلة الصحيحة.","Doğru basamağa dokun.","Торкнися правильного кроку.","Нажми на правильный шаг.","Toca el paso correcto.","Toca no passo certo."],
+joker:["Froschkönig: Joker! Wähle eine verdeckte Stufe.","Ếch hoàng tử: thẻ Joker! Chọn một bước đang úp.","ملك الضفادع: جوكر! اختر مرحلة مغطاة.","Kurbağa kral: Joker! Kapalı bir basamak seç.","Жаб’ячий король: джокер! Вибери закритий крок.","Лягушачий король: джокер! Выбери закрытый шаг.","Rana rey: ¡comodín! Elige un paso tapado.","Rei sapo: joker! Escolhe um passo tapado."],
+fail:["Verkaufs-Panne!","Sự cố bán hàng!","خطأ في البيع!","Satış kazası!","Провал у продажу!","Провал в продаже!","¡Fallo de venta!","Gafe na venda!"],
+weiter:["Weiter","Tiếp tục","متابعة","Devam","Далі","Дальше","Seguir","Continuar"],
+richtig:["richtig","đúng","صحيح","doğru","правильно","верно","correcto","certo"],
+falsch:["Falsch. Richtig wäre:","Sai. Đúng là:","خطأ. الصحيح:","Yanlış. Doğrusu:","Неправильно. Правильно:","Неверно. Правильно:","Incorrecto. Sería:","Errado. O certo é:"],
+voll:["Richtig, aber die Stufe ist schon voll:","Đúng, nhưng bước này đã có thẻ:","صحيح، لكن المرحلة ممتلئة:","Doğru ama basamak dolu:","Правильно, але крок уже зайнятий:","Верно, но шаг уже занят:","Correcto, pero el paso ya está ocupado:","Certo, mas o passo já está ocupado:"],
+sieg:["gewinnt!","thắng!","يفوز!","kazandı!","перемагає!","побеждает!","¡gana!","ganha!"],
+nochmal:["Noch ein Spiel","Chơi ván nữa","لعبة أخرى","Bir oyun daha","Ще одна гра","Ещё игра","Otra partida","Outro jogo"],
+skip:["Zug überspringen","Bỏ qua lượt","تخطَّ الدور","Sırayı atla","Пропустити хід","Пропустить ход","Saltar turno","Saltar a vez"],
+suche:["Ich suche das Spiel …","Đang tìm ván chơi …","أبحث عن اللعبة …","Oyun aranıyor …","Шукаю гру …","Ищу игру …","Buscando la partida …","A procurar o jogo …"],
+offline:["Keine Verbindung zur Spielleitung.","Mất kết nối với chủ phòng.","لا اتصال بمدير اللعبة.","Oyun yöneticisiyle bağlantı yok.","Немає зв’язку з ведучим.","Нет связи с ведущим.","Sin conexión con quien dirige.","Sem ligação a quem gere o jogo."],
+einstieg:["Einstieg an der Tafel","Khởi động trên bảng","تمهيد على السبورة","Tahtada giriş","Розминка на дошці","Разминка у доски","Calentamiento en la pizarra","Aquecimento no quadro"],
+ordne:["Was kommt als Nächstes? Tippt die Sätze in der richtigen Reihenfolge an.","Tiếp theo là gì? Chạm vào các câu theo đúng thứ tự.","ما التالي؟ المسوا الجمل بالترتيب الصحيح.","Sırada ne var? Cümlelere doğru sırayla dokunun.","Що далі? Торкайтеся речень у правильному порядку.","Что дальше? Нажимайте фразы по порядку.","¿Qué viene después? Tocad las frases en orden.","O que vem a seguir? Toquem nas frases pela ordem."],
+papier:["Papierversion drucken","In bản giấy","اطبع النسخة الورقية","Kâğıt sürümünü yazdır","Надрукувати паперову версію","Распечатать бумажную версию","Imprimir versión en papel","Imprimir versão em papel"],
+pa1:["Einstieg: Schreibe zu jedem Satz die Nummer der Stufe (1–8).","Khởi động: Viết số bước (1–8) cho mỗi câu.","تمهيد: اكتب رقم المرحلة (1–8) بجانب كل جملة.","Giriş: Her cümleye basamak numarasını (1–8) yaz.","Розминка: напиши біля кожного речення номер кроку (1–8).","Разминка: напиши у каждой фразы номер шага (1–8).","Inicio: escribe en cada frase el número del paso (1–8).","Aquecimento: escreve em cada frase o número do passo (1–8)."],
+pa2:["Spielplan: je Person einmal. Karten ausschneiden, mischen. Jede Person legt 8 Karten verdeckt auf die 8 Stufen.","Bàn chơi: mỗi người một tờ. Cắt thẻ, trộn. Mỗi người úp 8 thẻ lên 8 bước.","لوحة اللعب: واحدة لكل شخص. قصّ البطاقات واخلطها. يضع كل شخص 8 بطاقات مقلوبة على المراحل.","Oyun tahtası: kişi başı bir tane. Kartları kes, karıştır. Herkes 8 basamağa 8 kartı kapalı koyar.","Ігрове поле: по одному на кожного. Виріжте й перемішайте картки. Кожен кладе 8 карток сорочкою вгору.","Игровое поле: по одному на человека. Вырежьте и перемешайте карточки. Каждый кладёт 8 карточек рубашкой вверх.","Tablero: uno por persona. Recortad y barajad las cartas. Cada persona pone 8 cartas boca abajo.","Tabuleiro: um por pessoa. Recortem e baralhem as cartas. Cada pessoa põe 8 cartas viradas para baixo."],
+loes:["Lösung","Đáp án","الحل","Cevap anahtarı","Відповіді","Ответы","Solución","Soluções"]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const holen=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const merken=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const params=new URLSearchParams(location.search);
+let L=Math.max(0,SPR.indexOf(params.get('lang')||holen('ft_lang')||'de'));
+/* Deutsch groß, Muttersprache darunter */
+const zwei=a=>esc(a[0])+(L?`<span class="u" lang="${SPR[L]}" dir="auto">${esc(a[L])}</span>`:'');
+const T=k=>zwei(UI[k]);
+const t1=k=>L?UI[k][0]+' · '+UI[k][L]:UI[k][0];
+const phase=p=>zwei(PHASEN[p]);
+function mische(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- Regeln: Karte = Zahl (Phase*10+Satz), 'F' Joker, 'M0'…'M2' Panne ---------- */
+const MAXP=6;
+const pvon=c=>typeof c==='number'?Math.floor(c/10):-1;
+const satz=c=>SAETZE[pvon(c)][c%10];
+function deck(){const d=[];for(let k=0;k<2;k++)for(let p=0;p<8;p++)for(let s=0;s<4;s++)d.push(p*10+s);for(let i=0;i<4;i++)d.push('F');for(let i=0;i<6;i++)d.push('M'+i%3);return mische(d);}
+function starte(G){G.deck=deck();for(const p of G.players)p.slots=Array.from({length:8},()=>({v:G.deck.pop(),o:false}));G.ablage=[];G.hand=null;G.zuege=0;G.phase='zug';G.sieger=null;G.log=[];}
+function nachschub(G){if(G.deck.length)return;G.deck=mische(G.ablage);G.ablage=[];if(!G.deck.length)G.deck=deck();}
+function melde(G,m){G.log.push(m);if(G.log.length>5)G.log.shift();}
+function ende(G){G.hand=null;G.zuege++;G.dran=(G.dran+1)%G.players.length;}
+const frei=s=>!s.o||s.v==='F';
+function aktion(G,pid,a){
+  const p=G.players[G.dran];
+  if(G.phase!=='zug'||!p||p.pid!==pid)return false;
+  if(a.t==='zieh'&&G.hand===null){nachschub(G);G.hand=G.deck.pop();return true;}
+  if(a.t==='nimm'&&G.hand===null&&G.zuege>0&&G.ablage.length&&typeof G.ablage[G.ablage.length-1]==='number'){G.hand=G.ablage.pop();return true;}
+  if(a.t==='lege'&&G.hand!==null){
+    const c=G.hand,s=p.slots[a.i];if(!s)return false;
+    if(typeof c==='number'){
+      const richtig=pvon(c)===a.i;
+      if(!richtig||!frei(s)){melde(G,{k:richtig?'voll':'falsch',n:p.name,c});G.ablage.push(c);ende(G);return true;}
+      melde(G,{k:'richtig',n:p.name,c});
+    }else if(c!=='F'||s.o)return false;
+    const alt=s.v;p.slots[a.i]={v:c,o:true};G.hand=alt;
+    if(p.slots.every(x=>x.o)){G.ablage.push(alt);G.hand=null;G.phase='ende';G.sieger=p.pid;}
+    return true;
+  }
+  if(a.t==='weg'&&G.hand!==null&&(typeof G.hand==='string')){
+    if(G.hand==='F'&&p.slots.some(x=>!x.o))return false;
+    G.ablage.push(G.hand);ende(G);return true;
+  }
+  return false;
+}
+function botZug(G){
+  const p=G.players[G.dran],c=G.hand;
+  if(c===null)return {t:'zieh'};
+  if(c==='F'){const i=p.slots.findIndex(s=>!s.o);return i<0?{t:'weg'}:{t:'lege',i};}
+  if(typeof c==='string')return {t:'weg'};
+  return {t:'lege',i:Math.random()<.6?pvon(c):Math.floor(Math.random()*8)};
+}
+
+/* ---------- Netz ---------- */
+const test=LiveNet.broker==='bc';
+const speicher=test?sessionStorage:localStorage;
+let ich=speicher.getItem('ft_pid');if(!ich){ich=LiveNet.rnd(8);speicher.setItem('ft_pid',ich);}
+let name=speicher.getItem('ft_name')||'';
+let raum=(location.hash.match(/r=([a-z0-9]{4,12})/)||[])[1]||'';
+let istHost=false,G=null,V=null,net=null,start=true,oben=false,zuletzt=0,botTimer=null;
+function sicht(){return {phase:G.phase,dran:G.dran,hand:G.hand,zuege:G.zuege,sieger:G.sieger,log:G.log,chat:G.chat,chatAn:G.chatAn,
+  oben:G.ablage.length?G.ablage[G.ablage.length-1]:null,
+  players:G.players.map(p=>({pid:p.pid,name:p.name,bot:!!p.bot,slots:p.slots.map(s=>s.o?s.v:null)}))};}
+function senden(){if(!istHost)return;merken('ft_host_'+raum,G);V=sicht();net.pub(raum+'/stand',{v:V},true);zeige();botPruefen();}
+function botPruefen(){
+  if(!istHost||botTimer||G.phase!=='zug'||!G.players[G.dran].bot)return;
+  botTimer=setTimeout(()=>{botTimer=null;const p=G.players[G.dran];if(G.phase==='zug'&&p.bot){aktion(G,p.pid,botZug(G));senden();}},1500);
+}
+function hostAktion(pid,a){
+  if(!a||typeof a.t!=='string'||typeof pid!=='string')return;
+  if(a.t==='join'){
+    const n=String(a.name||'').trim().slice(0,16);if(!n)return;
+    const da=G.players.find(p=>p.pid===pid);
+    if(da)da.name=n;else if(G.phase==='lobby'&&G.players.length<MAXP)G.players.push({pid,name:n,slots:[]});
+  }else if(a.t==='chat'){
+    const da=G.players.find(p=>p.pid===pid),text=String(a.text||'').slice(0,120);if(!G.chatAn||!da||!text)return;
+    G.chat.push({w:da.name,t:text});if(G.chat.length>30)G.chat.shift();
+  }else if(!aktion(G,pid,a))return;
+  senden();
+}
+function tu(a){if(istHost)hostAktion(ich,a);else net.pub(raum+'/tat',{pid:ich,a});}
+function verbinden(){
+  net=new LiveNet.Net((t,m)=>{
+    if(istHost&&t===raum+'/tat')hostAktion(m.pid,m.a);
+    else if(!istHost&&t===raum+'/stand'&&m.v){const neu=JSON.stringify(m.v)!==JSON.stringify(V);V=m.v;zuletzt=Date.now();if(neu)zeige();}
+  },c=>{oben=c.up;if(c.up&&istHost)setTimeout(senden,200);status();});
+  net.sub(raum+(istHost?'/tat':'/stand'));
+}
+setInterval(()=>{
+  if(!net)return;
+  if(istHost)net.pub(raum+'/stand',{v:sicht()},true);
+  else if(V&&V.phase==='lobby'&&!V.players.some(p=>p.pid===ich))tu({t:'join',name});
+  status();
+},3000);
+function status(){
+  if(!net){$('status').textContent='';return;}
+  $('status').textContent=(oben?'🟢':'🔴')+(!istHost&&zuletzt&&Date.now()-zuletzt>12000?' '+t1('offline'):'');
+}
+const link=()=>location.href.split(/[?#]/)[0]+(test?'?broker=bc':'')+'#r='+raum;
+function eroeffnen(){raum=LiveNet.rnd(6);istHost=true;G={phase:'lobby',players:[{pid:ich,name,slots:[]}],deck:[],ablage:[],dran:0,hand:null,zuege:0,sieger:null,log:[],chat:[],chatAn:false};history.replaceState(null,'','#r='+raum);start=false;merken('ft_host_'+raum,G);verbinden();V=sicht();zeige();}
+function beitreten(){start=false;const alt=holen('ft_host_'+raum);if(alt&&alt.players[0].pid===ich){istHost=true;G=alt;V=sicht();}verbinden();if(!istHost)setTimeout(()=>tu({t:'join',name}),800);zeige();botPruefen();}
+
+/* ---------- Anzeige ---------- */
+function kartentext(c){
+  if(c==='F')return frosch('#59b84a',KRONE).replace('<svg','<svg style="width:70px;display:block;margin:auto"')+T('joker');
+  if(typeof c==='string')return '💥 '+T('fail')+'<br>'+zwei(FAIL[+c[1]]);
+  return zwei(satz(c));
+}
+const kopf=()=>`<h1>🐸 ${T('titel')}</h1><p class="mitte">${T('unter')}</p>`;
+function zeige(){
+  document.documentElement.lang='de';
+  const app=$('app');$('chat').hidden=!(V&&V.chatAn&&!start);
+  if(start){
+    app.innerHTML=`${kopf()}<div class="karte mitte"><p>${T('name')}</p><input type="text" id="name" maxlength="16" value="${esc(name)}" aria-label="${esc(t1('name'))}"><p><button id="go">${T(raum?'mit':'neu')}</button></p></div>
+    <div class="karte"><p>${T('regel')}</p></div>
+    ${raum?'':`<div class="karte mitte"><button class="hell" id="ein">${T('einstieg')}</button> <button class="hell" id="pap">${T('papier')}</button></div>`}`;
+    $('go').onclick=()=>{name=$('name').value.trim();if(!name){$('name').focus();return;}speicher.setItem('ft_name',name);raum?beitreten():eroeffnen();};
+    if($('ein'))$('ein').onclick=()=>{ansicht='einstieg';zeige2();};
+    if($('pap'))$('pap').onclick=()=>{ansicht='druck';zeige2();};
+    return;
+  }
+  if(!V){app.innerHTML=`<div class="karte mitte"><h2>${T('suche')}</h2></div>`;return;}
+  const meinI=V.players.findIndex(p=>p.pid===ich),ich_=V.players[meinI],amZug=V.players[V.dran],binDran=V.phase==='zug'&&amZug&&amZug.pid===ich,c=V.hand;
+  let h='';
+  if(V.phase==='lobby'){
+    h=`${kopf()}<div class="karte mitte"><h2>${T('teich')} (${V.players.length}/${MAXP})</h2><p>${V.players.map(p=>(p.bot?'🤖 ':'🐸 ')+esc(p.name)).join(' · ')}</p>
+    <p>${T('scan')}</p><canvas class="qr" id="qr" width="420" height="420"></canvas><p><button class="hell" id="kopie">🔗 ${T('link')}</button></p>
+    ${istHost?`<p><label><input type="checkbox" id="rchat" ${V.chatAn?'checked':''}> ${T('chat')}</label></p><p><button class="hell" id="bot" ${V.players.length>=MAXP?'disabled':''}>🤖 ${T('bot')}</button> <button id="los" ${V.players.length<2?'disabled':''}>${T('los')}</button></p>`:`<p>${T('gleich')}</p>`}</div>`;
+  }else{
+    const m=V.log[V.log.length-1];
+    if(m)h+=`<div class="karte meldung" role="status">${m.k==='richtig'?'✅ ':m.k==='voll'?'🔒 ':'❌ '}${esc(m.n)}: ${m.k==='richtig'?T('richtig'):T(m.k)} ${m.k==='richtig'?'':ICON[pvon(m.c)]+' '+(pvon(m.c)+1)+'. '+phase(pvon(m.c))}<br><span class="u">„${esc(satz(m.c)[0])}“</span></div>`;
+    if(V.phase==='ende'){
+      const s=V.players.find(p=>p.pid===V.sieger);
+      h+=`<div class="karte mitte">${frosch('#59b84a',KRONE).replace('<svg','<svg style="width:130px"')}<h2>👑 ${esc(s.name)} – ${T('sieg')}</h2>${istHost?`<button id="nochmal">${T('nochmal')}</button>`:''}</div>`;
+    }else{
+      h+=`<div class="karte mitte"><h2>${binDran?T('du'):esc(amZug.name)+' – '+T('dran')}</h2>`;
+      if(c===null){if(binDran)h+=`<button id="zieh">${T('zieh')}</button>${V.zuege>0&&typeof V.oben==='number'?`<div class="hand">${kartentext(V.oben)}<button class="hell" id="nimm">${T('nimm')}</button></div>`:''}`;}
+      else{
+        h+=`<div class="hand">${kartentext(c)}</div>`;
+        if(binDran&&typeof c==='number')h+=`<p><b>${T('wohin')}</b></p>`;
+        if(binDran&&typeof c==='string'&&!(c==='F'&&ich_.slots.some(v=>v===null)))h+=`<button id="weg">${T('weiter')}</button>`;
+      }
+      if(istHost&&!binDran&&!amZug.bot)h+=`<p><button class="hell" id="skip">${T('skip')}</button></p>`;
+      h+='</div>';
+    }
+    if(ich_){
+      h+=`<div class="karte"><div class="treppe">${ich_.slots.map((v,i)=>{
+        const tipp=binDran&&(typeof c==='number'||(c==='F'&&v===null));
+        return `<button class="feld ${v===null?'':'offen'} ${tipp?'tippbar':''}" data-i="${i}" ${tipp?'':'disabled'}>${ICON[i]} ${i+1}. ${phase(i)}${v===null?'':`<em>${v==='F'?'👑 Joker':esc(satz(v)[0])}</em>`}</button>`;}).join('')}</div></div>`;
+    }
+    h+=V.players.filter(p=>p.pid!==ich).map(p=>`<div class="karte"><b>${p.bot?'🤖 ':''}${esc(p.name)}</b><div class="mini">${p.slots.map((v,i)=>`<span class="${v===null?'':'o'}">${i+1}</span>`).join('')}</div></div>`).join('');
+  }
+  app.innerHTML=h;
+  const an=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  an('zieh',()=>tu({t:'zieh'}));an('nimm',()=>tu({t:'nimm'}));an('weg',()=>tu({t:'weg'}));
+  app.querySelectorAll('.feld.tippbar').forEach(b=>b.onclick=()=>tu({t:'lege',i:+b.dataset.i}));
+  an('kopie',()=>{if(navigator.clipboard)navigator.clipboard.writeText(link()).then(()=>{$('kopie').textContent='✅';});else prompt('Link',link());});
+  an('bot',()=>{const n=['Kuno','Frieda','Lurchi','Molli','Quaxi'].find(x=>!G.players.some(p=>p.name===x))||'Quaxi 2';G.players.push({pid:'bot'+LiveNet.rnd(5),name:n,slots:[],bot:true});senden();});
+  an('los',()=>{G.dran=Math.floor(Math.random()*G.players.length);starte(G);senden();});
+  an('nochmal',()=>{starte(G);senden();});
+  an('skip',()=>{if(G.hand!==null)G.ablage.push(G.hand);ende(G);senden();});
+  const ch=$('rchat');if(ch)ch.onchange=()=>{G.chatAn=ch.checked;senden();};
+  const qr=$('qr');if(qr){const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(link());q.make();const x=qr.getContext('2d'),n=q.getModuleCount(),z=Math.floor(420/(n+4)),o=(420-z*n)/2;x.fillStyle='#fff';x.fillRect(0,0,420,420);x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect(o+b*z,o+a*z,z,z);}
+  $('chatliste').innerHTML=(V.chat||[]).map(m=>`<p><b>${esc(m.w)}:</b> ${esc(m.t)}</p>`).join('');
+  status();
+}
+
+/* ---------- Einstieg (Tafel) und Papierversion ---------- */
+let ansicht='',einstiegKarten=null,weit=0;
+function zurueck(){ansicht='';document.body.className='';zeige();}
+function zeige2(){
+  const app=$('app');
+  if(ansicht==='einstieg'){
+    if(!einstiegKarten){einstiegKarten=mische(SAETZE.map((s,p)=>({p,s:s[Math.floor(Math.random()*3)]})));weit=0;}
+    app.innerHTML=`${kopf()}<div class="karte"><p><b>${T('ordne')}</b></p><ol>${PHASEN.slice(0,weit).map((x,i)=>`<li>${ICON[i]} ${phase(i)}<span class="u">„${esc(SAETZE[i][0][0])}“</span></li>`).join('')}</ol>
+    <div class="einstieg">${einstiegKarten.filter(k=>k.p>=weit).map(k=>`<button class="hell" data-p="${k.p}">${zwei(k.s)}</button>`).join('')}</div>${weit===8?'<h2 class="mitte">🎉🐸</h2>':''}</div>
+    <div class="mitte"><button id="zur">←</button></div>`;
+    app.querySelectorAll('.einstieg button').forEach(b=>b.onclick=()=>{if(+b.dataset.p===weit){weit++;zeige2();}else{b.classList.remove('falsch');void b.offsetWidth;b.classList.add('falsch');}});
+  }else{
+    document.body.className='druck';
+    const misch=[3,6,0,5,2,7,1,4],tab=(z)=>`<table>${z}</table>`;
+    const karten=[];for(let p=0;p<8;p++)for(let s=0;s<4;s++)karten.push(zwei(SAETZE[p][s]));
+    for(let i=0;i<4;i++)karten.push('👑 Joker');for(let i=0;i<3;i++)karten.push('💥 '+zwei(FAIL[i]));
+    app.innerHTML=`<div class="mitte nichtdrucken"><button id="zur">←</button> <button id="drucken">🖨 ${T('papier')}</button></div>
+    <div class="seite"><h2>🐸 ${T('titel')} – ${T('unter')}</h2><p>Name: ______________________</p><p><b>${T('pa1')}</b></p>${tab(misch.map(p=>`<tr><td>${zwei(SAETZE[p][1])}</td><td class="leer"></td></tr>`).join(''))}</div>
+    <div class="seite"><h2>🐸 ${T('titel')}</h2><p>${T('pa2')}</p><p>${T('regel')}</p>${tab(PHASEN.map((x,i)=>`<tr><td style="height:19mm;width:45%">${ICON[i]} ${i+1}. ${phase(i)}</td><td></td></tr>`).join(''))}</div>
+    <div class="seite"><div class="blatt">${karten.map(k=>`<div class="zettel">${k}</div>`).join('')}</div></div>
+    ${params.has('loesung')?`<div class="seite kurz"><h2>${T('loes')}</h2>${tab(PHASEN.map((x,i)=>`<tr><td>${i+1}. ${phase(i)}</td><td>${SAETZE[i].map(s=>esc(s[0])).join('<br>')}</td></tr>`).join(''))}</div>`:''}`;
+    $('drucken').onclick=()=>window.print();
+  }
+  $('zur').onclick=()=>{einstiegKarten=null;zurueck();};
+}
+SPRNAME.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('sprache').appendChild(o);});
+$('sprache').value=L;
+$('sprache').onchange=()=>{L=+$('sprache').value;merken('ft_lang',SPR[L]);ansicht?zeige2():zeige();};
+$('chatform').onsubmit=e=>{e.preventDefault();const t=$('chattext').value.trim();if(t)tu({t:'chat',text:t});$('chattext').value='';};
+/* Punktekonto: der Sieger bekommt am eigenen Gerät 1 Punkt (nur wenn die Lehrkraft Buchen eingeschaltet hat) */
+window.PKK&&PKK.sieger&&PKK.sieger(function(){return V&&V.phase==='ende'&&V.sieger===ich?[name]:null;});
+if(params.has('einstieg')){ansicht='einstieg';zeige2();}else if(params.has('druck')){ansicht='druck';zeige2();}else zeige();
+</script>
+</body>
+</html>
