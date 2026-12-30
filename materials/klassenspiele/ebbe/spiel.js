@@ -353,7 +353,8 @@ function zeichne(){
   }
 
   const dran=G.players[G.dran],ichDran=G.phase!=='aufdecken'&&dran.pid===ICH.pid,warte=!!offenA;
-  if(modusZug!==G.zug||!G.drawn){modus=null;modusZug=G.zug;sturmMein=null;}
+  /* Auswahl merken, solange sie zum Zug passt: „Ablage“ gilt ohne gezogene Karte, alles andere nur mit */
+  if(modusZug!==G.zug||(modus==='ablage'&&G.drawn)||(modus==='weg'&&!G.drawn)){modus=null;modusZug=G.zug;sturmMein=null;}
   if(ichDran&&meinPling!==G.zug){meinPling=G.zug;ton('pling');}
   let hinweis='',klick=null,klau=null,knoepfe='',fragebox='',gegner=false,talk='';
   const spitz=k=>k&&!k.o&&!k.g;
