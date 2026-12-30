@@ -53,6 +53,6 @@ Alle Übersetzungen sind **maschinell erstellt** und noch **nicht** von Muttersp
 ## Große Spiele
 „Das Erdbeer-Imperium“ (LF 4) ist mit allen Spielszenen, Aufgaben und Gästebeschreibungen übersetzt (VI, AR, UK, ES, PT, RU, TR; kein Tigrinya). Preisschilder auf Produkten bleiben absichtlich deutsch. Zusammengesetzte Sätze werden über `patterns` in der `config.json` der Seite übersetzt.
 
-Die Escape Rooms „Frischmarkt“ (LF 1), „Kassensturz“ (LF 3) sowie 1 und 2 (WiSo 2) und die Rechentrainer LF 1, LF 2, LF 3, LF 6 und WiSo 1 sind in diesen sieben Sprachen übersetzt, ebenso das Wett-Quiz (LF 1, Modul 4), das Wirtschaftskreislauf-Spiel (LF 1, Modul 1), die Popcorn-Börse (LF 1, Modul 5) und die Outlet-Tour (LF 1, Modul 7).
+Die Escape Rooms „Frischmarkt“ (LF 1), „Kassensturz“ (LF 3) sowie 1 und 2 (WiSo 2) und die Rechentrainer LF 1, LF 2, LF 3, LF 6 und WiSo 1 sind in diesen sieben Sprachen übersetzt, ebenso das Wett-Quiz (LF 1, Modul 4), das Wirtschaftskreislauf-Spiel (LF 1, Modul 1), die Popcorn-Börse (LF 1, Modul 5), die Outlet-Tour (LF 1, Modul 7) und die Sortiments-Detektive (LF 1, Modul 8).
 
 „Countdown Hafenstraße“ (LF 5), „Akte Nordstadt“ und „Escape Room B“ (beide WiSo 1) sind ebenfalls mit den Spielinhalten in diesen sieben Sprachen übersetzt. Die Leiste oben (Tafel-Modus, Vollbild, Punktekonto) bleibt deutsch, ebenso die einzeln antippbaren Wörter beim Markieren im Profi-Modus der Akte. Die Übersetzungen sind maschinell erstellt und nicht muttersprachlich geprüft.
