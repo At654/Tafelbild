@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut Stein_Schere_Papier_Fragen.js (Fachfragen-Duell) aus den Aufgaben der KLA-Lern-Apps (LF1–LF10 und WiSo 1. Lehrjahr).
+"""Baut Stein_Schere_Papier_Fragen.js (Fachfragen-Duell) aus den Aufgaben der KLA-Lern-Apps (LF1–LF10, WiSo 1. und 2. Lehrjahr, WPF).
 Quiz -> Auswahlfrage, Fehler -> Richtig/Falsch, Paare -> "Was passt?". Erneut ausführen, wenn sich die Apps ändern."""
 import json, pathlib, re
 R = pathlib.Path(__file__).resolve().parents[2]
@@ -12,7 +12,7 @@ WAHR = dict(zip(SPR, ["Richtig oder falsch?", "Đúng hay sai?", "صحيح أم 
 PASST = dict(zip(SPR, ["Was passt dazu?", "Cái nào phù hợp?", "ما الذي يناسبه؟", "O que corresponde?", "¿Qué corresponde?", "Що підходить?", "Buna ne uyar?", "Что подходит?"]))
 out = []
 for f in sorted(A.glob("*.json"), key=lambda f: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", f.name)]):
-    m = re.match(r"(LF\d+|WiSo1)-([MC])(\d+)", f.name)
+    m = re.match(r"(LF\d+|WiSo\d|WPF-[A-Za-z]+)-([MC])(\d+)", f.name)
     if not m: continue
     thema, modul = m[1], m[2] + m[3]
     def neu(q, o, r, z=None):
