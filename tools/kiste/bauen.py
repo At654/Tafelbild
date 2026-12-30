@@ -12,6 +12,14 @@ SPIELE = {
     'lager': ('Spiel_Das_unsichtbare_Lager.html', 'Das unsichtbare Lager'),
     'deckwort': ('Spiel_Deckwort.html', 'Deckwort'),
     'maubiswow': ('Spiel_Von_mau_bis_wow.html', 'Von mau bis wow'),
+    'stadtland': ('Spiel_Stadt_Land_Ware.html', 'Stadt, Land, Ware'),
+    'punktewand': ('Spiel_Punktewand.html', 'Die Punktewand', 'klasse'),
+    'vierreihe': ('Spiel_Vier_auf_dem_Regal.html', 'Vier auf dem Regal'),
+    'versteck': ('Spiel_Versteckt_im_Regal.html', 'Versteckt im Regal'),
+    'volletuete': ('Spiel_Volle_Tuete.html', 'Volle Tüte', 'klasse'),
+    'muehle': ('', 'Mühle', 'privat'),
+    'dame': ('', 'Dame', 'privat'),
+    'hafenrennen': ('', 'Hafenrennen', 'privat'),
 }
 def seite(sid, titel, klasse):
     base = '' if klasse else '../materials/klassenspiele/'
@@ -38,7 +46,10 @@ def seite(sid, titel, klasse):
 </body>
 </html>
 '''
-for sid, (datei, titel) in SPIELE.items():
-    (R / 'materials/klassenspiele' / datei).write_text(seite(sid, titel, True), encoding='utf-8')
-    (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8')
-print(len(SPIELE) * 2, 'Seiten')
+n = 0
+for sid, (datei, titel, *nur) in SPIELE.items():
+    if nur != ['privat']:
+        (R / 'materials/klassenspiele' / datei).write_text(seite(sid, titel, True), encoding='utf-8'); n += 1
+    if nur != ['klasse']:
+        (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8'); n += 1
+print(n, 'Seiten')
