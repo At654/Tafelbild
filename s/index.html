@@ -124,9 +124,12 @@ chips.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b
   Array.prototype.forEach.call(chips.children,function(c){c.classList.toggle('on',c===b);});render();window.scrollTo(0,0);});
 document.getElementById('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();render();});
 function gOrder(id){var o=Object.keys(GN);var i=o.indexOf(id);return i<0?99:i;}
+/* Sprachlisten in Namen („DE · VI · AR“, „8 Sprachen“) als Weltkugel zeigen */
+function kurz(t){var k='(?:DE|VI|AR|UK|TR|ES|PT|RU|EN|TI)';
+  return t.replace(new RegExp('\\b'+k+'(?:\\s*[·/-]\\s*'+k+')+\\b','g'),'🌐').replace(/(in )?\b(\d+|neun|acht|sieben) Sprachen\b/gi,'🌐').replace(/\(🌐\)/g,'🌐');}
 function card(i,s){
-  var m=[];if(i.mod)m.push(i.mod);if(i.lang.length&&!/ · /.test(i.l))m.push(i.lang.map(function(l){return l.toUpperCase();}).join(' · '));
-  return '<a class="it" href="'+i.u+'" target="_blank" rel="noopener"><span class="ic">'+s.ic+'</span><span class="tx"><span class="t">'+(i.neu?'<span class="nw">NEU</span>':'')+esc(i.l)+'</span>'+(m.length?'<div class="m">'+esc((GN[i.g]?GN[i.g]+' · ':'')+m.join(' · '))+'</div>':'')+'</span><span class="go">›</span></a>';
+  var m=[];if(i.mod)m.push(i.mod);if(i.lang.length&&kurz(i.l).indexOf('🌐')<0)m.push('🌐'); /* Weltkugel = mit Übersetzung */
+  return '<a class="it" href="'+i.u+'" target="_blank" rel="noopener"><span class="ic">'+s.ic+'</span><span class="tx"><span class="t">'+(i.neu?'<span class="nw">NEU</span>':'')+esc(kurz(i.l))+'</span>'+(m.length?'<div class="m">'+esc((GN[i.g]?GN[i.g]+' · ':'')+m.join(' · '))+'</div>':'')+'</span><span class="go">›</span></a>';
 }
 function render(){
   var h='',any=false;
