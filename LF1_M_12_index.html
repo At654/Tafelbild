@@ -154,6 +154,10 @@ summary{font-weight:700;cursor:pointer}
 .big{font-family:var(--display);font-size:46px;text-align:center;margin:10px 0}
 label.f{display:block;font-weight:700;margin:14px 0 6px}
 @media (max-width:900px){.lobby,.twocol,.rank{grid-template-columns:1fr}.qopts{grid-template-columns:1fr}}
+.qopt .i18n-u,.qbtn .i18n-u,header .i18n-u,.tab .i18n-u,.btn.primary .i18n-u,.dept.sel .i18n-u,.why .i18n-u{color:inherit!important;opacity:.92}
+.bfoot{padding-right:170px!important}
+.grid .i18n-u{margin:0!important;line-height:1.15!important;font-size:.85em!important}
+.grid td{padding-top:4px!important;padding-bottom:4px!important}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
 </head>
@@ -179,7 +183,7 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
   </div>
 </div>
 
-<dialog id="dlgSet">
+<dialog id="dlgSet" translate="no">
   <h2>Einstellungen</h2>
   <label class="f" for="setUrl">Adresse der Seite im Netz (z. B. GitHub Pages)</label>
   <input type="text" id="setUrl" placeholder="https://deinname.github.io/organisations-arena/">
@@ -189,7 +193,7 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
   <p style="text-align:right"><button class="btn primary" id="setOk">Fertig</button></p>
 </dialog>
 
-<dialog id="dlgInfo">
+<dialog id="dlgInfo" translate="no">
   <h2>Ablauf und Begründung</h2>
   <table>
     <tr><td><b>Ankommen</b><br>5 Min.</td><td>2 Fragen aus Modul 11 aus dem Kopf. <span class="muted">Abrufen statt Nachlesen festigt Wissen stärker (Testeffekt, verteiltes Wiederholen).</span></td></tr>
@@ -1774,7 +1778,7 @@ function startBoard(){
       const c=S.cards;const done=Object.keys(S.players).filter(id=>!S.blocked[id]&&c.v.every(v=>v[id]!==undefined)).length;
       let rows=CARDS.map((k,i)=>{const v=c.v[i];const n=answered(v);const cnt=DEPTS.map(()=>0);for(const id in v)if(S.players[id]&&!S.blocked[id])cnt[v[id]]++;
         const top=Math.max(...cnt);const agree=n?top/n:0;const contested=(n>=3&&agree<0.6)||(c.rev&&k.lead);
-        return '<tr><td class="l" data-f="'+i+'">'+h(k.t)+(contested?'<span class="tag warn">strittig</span>':"")+(c.rev&&k.lead?'<span class="tag pro">Leitung</span>':"")+'</td>'+
+        return '<tr><td class="l" data-f="'+i+'"><div>'+h(k.t)+'</div>'+(contested?'<div><span class="tag warn">strittig</span></div>':"")+(c.rev&&k.lead?'<div><span class="tag pro">Leitung</span></div>':"")+'</td>'+
           cnt.map((x,j)=>{const pc=n?x/n:0;const sol=c.rev&&k.a.includes(j)&&k.a.length<6;
             return '<td class="'+(sol?"sol":"")+'" style="background:color-mix(in srgb,var(--brand) '+Math.round(pc*70)+'%,var(--surface))'+(pc>.45?';color:var(--brand-ink)':'')+'">'+(x||"")+'</td>';}).join("")+
           '<td>'+(n?Math.round(agree*100)+" %":"")+'</td></tr>';}).join("");
@@ -1787,7 +1791,7 @@ function startBoard(){
       if(c.focus>=0){const k=CARDS[c.focus];const v={};for(const id in c.v[c.focus])if(S.players[id]&&!S.blocked[id])v[id]=c.v[c.focus][id];
         const ov=document.createElement("div");ov.className="overlay";
         ov.innerHTML='<div class="card"><div class="kicker">Aufgabenkarte</div><h2 class="bigq">'+h(k.t)+'</h2>'+bars(DEPTS,v,-1,false)+
-          (c.rev?'<div class="why">Lösung: '+(k.a.length===6?"":h(k.a.map(j=>DEPTS[j]).join(" oder "))+". ")+h(k.n||"")+(k.lead?" "+LEADNOTE:"")+'</div>':'<p class="muted">Fragt nach: Wer hat das gewählt – und warum? Woran erkennt man die richtige Abteilung?</p>')+
+          (c.rev?'<div class="why">'+(k.a.length===6?"":'<div><b>Lösung: '+h(k.a.map(j=>DEPTS[j]).join(" oder "))+'</b></div>')+(k.n?'<div>'+h(k.n)+'</div>':"")+(k.lead?'<div>'+LEADNOTE+'</div>':"")+'</div>':'<p class="muted">Fragt nach: Wer hat das gewählt – und warum? Woran erkennt man die richtige Abteilung?</p>')+
           '<p style="text-align:right"><button class="btn primary">Schließen</button></p></div>';
         ov.onclick=e=>{if(e.target===ov||e.target.tagName==="BUTTON"){c.focus=-1;sched();}};st.appendChild(ov);}
     }
@@ -1829,7 +1833,7 @@ function startBoard(){
     else if(S.ph==="final"){
       const {ids}=ranking();const tm=teams();const top=ids.slice(0,3);const order=[1,0,2].filter(i=>top[i]);const hgt=[220,160,120];
       st.innerHTML='<div class="kicker">Siegerehrung</div><h2 class="bigq" style="text-align:center">Die Organisations-Profis</h2><div class="podium">'+
-        order.map(i=>'<div class="pod"><div class="nm">'+h(S.players[top[i]].n)+'<br><span class="muted" style="font-size:18px">'+(S.quiz.score[top[i]]||0)+' Punkte</span></div><div class="blk" style="height:'+hgt[i]+'px">'+(i+1)+'</div></div>').join("")+'</div>'+
+        order.map(i=>'<div class="pod"><div class="nm"><div>'+h(S.players[top[i]].n)+'</div><div class="muted" style="font-size:18px">'+(S.quiz.score[top[i]]||0)+' Punkte</div></div><div class="blk" style="height:'+hgt[i]+'px">'+(i+1)+'</div></div>').join("")+'</div>'+
         (tm.length?'<p style="text-align:center;font-size:26px">Bester Tisch: <b>Tisch '+tm[0].tb+'</b> <span class="muted">(Ø '+tm[0].avg+' Punkte)</span></p>':"")+
         '<div class="card" style="max-width:900px;margin:20px auto 0;font-size:20px"><b>Und jetzt sichern:</b> Selbsttest machen und Aufgabe 8 ausfüllen – erst schätzen, dann testen, dann eintragen.</div>';
     }
@@ -1893,13 +1897,13 @@ function startStudent(code){
     if(ST.ph==="final")k+=JSON.stringify(myRes());
     if(k===key)return; key=k;
     const m=$("sMain");
-    if(ST.ph==="lobby"){m.innerHTML='<div class="note ok"><b>Du bist drin!</b> Gleich geht\'s los.</div><p class="muted">Schau zur Tafel. Ändern: <button class="btn small" id="reN">Name/Tisch</button></p>'+words();
+    if(ST.ph==="lobby"){m.innerHTML='<div class="note ok"><div><b>Du bist drin!</b></div><div>Gleich geht\'s los.</div></div><div class="muted"><div>Schau zur Tafel. Ändern:</div><button class="btn small" id="reN">Name/Tisch</button></div>'+words();
       $("reN").onclick=()=>{key="";join();};}
     else if(ST.ph==="warm"){
       const i=ST.w.i,Q=WARM[i],mine=A.w[i],rev=ST.w.rev;
       m.innerHTML='<div class="kicker">Ankommen · Frage '+(i+1)+'/'+WARM.length+'</div><div class="s-q">'+h(Q.q)+'</div>'+
         Q.o.map((o,j)=>'<button class="opt'+(rev?(j===Q.a?" right":j===mine?" wrong":""):(j===mine?" sel":""))+'" data-o="'+j+'"'+(rev?" disabled":"")+'>'+h(o)+'</button>').join("")+
-        (rev?(window.PKK&&PKK.urteil(Q.q,mine===Q.a?1:0),'<div class="note ')+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"Richtig! ":mine===undefined?"":"Nicht ganz. ")+h(Q.w)+'</div>':'<p class="muted">Aus dem Kopf antworten. Du kannst noch ändern.</p>');
+        (rev?(window.PKK&&PKK.urteil(Q.q,mine===Q.a?1:0),'<div class="note ')+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"<div><b>Richtig!</b></div>":mine===undefined?"":"<div><b>Nicht ganz.</b></div>")+'<div>'+h(Q.w)+'</div></div>':'<p class="muted">Aus dem Kopf antworten. Du kannst noch ändern.</p>');
       m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{A.w[i]=+b.dataset.o;save();send("w",{i,o:A.w[i]});key="";render();});
     }
     else if(ST.ph==="cards")renderCards(m,A);
@@ -1907,8 +1911,8 @@ function startStudent(code){
     else if(ST.ph==="quiz")renderQuiz(m,A);
     else if(ST.ph==="final"){
       window.PKK&&PKK.fertig();const r=myRes();
-      m.innerHTML='<div class="kicker">Finale</div>'+(r?'<div class="big">Platz '+r[1]+'</div><p style="text-align:center">von '+RES.np+' · <b>'+r[0]+' Punkte</b><br>Dein Tisch: Platz '+r[3]+' von '+RES.nt+'</p>':'<p>Schau zur Tafel!</p>')+
-        '<div class="note"><b>Jetzt sichern:</b> Selbsttest machen und Aufgabe 8 ausfüllen.<br>Erst schätzen: Wie viele der 16 Punkte schaffst du?</div>';
+      m.innerHTML='<div class="kicker">Finale</div>'+(r?'<div class="big">Platz '+r[1]+'</div><div style="text-align:center"><div>von '+RES.np+' · <b>'+r[0]+' Punkte</b></div><div>Dein Tisch: Platz '+r[3]+' von '+RES.nt+'</div></div>':'<p>Schau zur Tafel!</p>')+
+        '<div class="note"><div><b>Jetzt sichern:</b> Selbsttest machen und Aufgabe 8 ausfüllen.</div><div>Erst schätzen: Wie viele der 16 Punkte schaffst du?</div></div>';
     }
   }
   let curCard=0;
@@ -1918,11 +1922,11 @@ function startStudent(code){
     const doneAll=CARDS.every((_,i)=>A.c[i]!==undefined);
     const K=CARDS[curCard],mine=A.c[curCard];
     let fb="";
-    if(rev){const s=status(curCard);fb='<div class="note '+(s==="ok"?"ok":s==="bad"?"bad":"warn")+'">'+(K.a.length===6?"":"Lösung: "+h(K.a.map(j=>DEPTS[j]).join(" oder "))+". ")+h(K.n||"")+(K.lead?" "+LEADNOTE:"")+'</div>';}
+    if(rev){const s=status(curCard);fb='<div class="note '+(s==="ok"?"ok":s==="bad"?"bad":"warn")+'">'+(K.a.length===6?"":'<div><b>Lösung: '+h(K.a.map(j=>DEPTS[j]).join(" oder "))+'</b></div>')+(K.n?'<div>'+h(K.n)+'</div>':"")+(K.lead?'<div>'+LEADNOTE+'</div>':"")+'</div>';}
     m.innerHTML='<div class="kicker">Zuordnen · Karte '+(curCard+1)+'/'+CARDS.length+'</div><p class="muted" style="margin:0">Wer macht das im Central-Supermarkt?</p>'+
       '<div class="kcard">'+h(K.t)+'</div><div class="depts">'+DEPTS.map((d,j)=>'<button class="dept'+(j===mine?" sel":"")+'" data-d="'+j+'"'+(rev?" disabled":"")+'>'+h(d)+'</button>').join("")+'</div>'+fb+
       (doneAll&&!rev?'<div class="note ok">Alle 12 zugeordnet! Vergleicht am Tisch: Wo seid ihr anderer Meinung – und warum?</div>':"")+
-      '<div class="mini">'+CARDS.map((c,i)=>'<button class="'+(i===curCard?"cur ":"")+(rev?status(i):"")+'" data-c="'+i+'">'+h(c.t)+'<br><b>'+(A.c[i]!==undefined?h(DSHORT[A.c[i]]):"–")+'</b></button>').join("")+'</div>'+words();
+      '<div class="mini">'+CARDS.map((c,i)=>'<button class="'+(i===curCard?"cur ":"")+(rev?status(i):"")+'" data-c="'+i+'"><div>'+h(c.t)+'</div><div><b>'+(A.c[i]!==undefined?h(DSHORT[A.c[i]]):"–")+'</b></div></button>').join("")+'</div>'+words();
     m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{A.c[curCard]=+b.dataset.d;save();send("c",{i:curCard,c:A.c[curCard]});
       const nx=CARDS.findIndex((_,i)=>i>curCard&&A.c[i]===undefined);const nx2=CARDS.findIndex((_,i)=>A.c[i]===undefined);
       curCard=nx>=0?nx:(nx2>=0?nx2:curCard);key="";render();});
@@ -1935,14 +1939,14 @@ function startStudent(code){
     const optBtns=(sel,dis,showRight)=>Q.o.map((o,j)=>'<button class="opt'+(showRight?(j===Q.a?" right":j===sel?" wrong":""):(j===sel?" sel":""))+'" data-o="'+j+'"'+(dis?" disabled":"")+'>'+h(o)+'</button>').join("");
     if(st==="v1")html+=optBtns(v1,false,false)+'<p class="muted">Entscheide allein – noch nicht absprechen!</p>';
     else if(st==="talk"){
-      html+='<p>Deine Wahl: <b>'+(v1!==undefined?h(Q.o[v1]):"–")+'</b></p><div class="note">Erklärt euch gegenseitig am Tisch, warum ihr so gewählt habt. Wer anders gewählt hat, fängt an.</div>'+
+      html+='<p>Deine Wahl:</p><p><b>'+(v1!==undefined?h(Q.o[v1]):"–")+'</b></p><div class="note">Erklärt euch gegenseitig am Tisch, warum ihr so gewählt habt. Wer anders gewählt hat, fängt an.</div>'+
         '<label class="f" for="pt">Dein bestes Argument (erscheint an der Tafel)</label><div class="bricks">'+BRICKS.map((b,j)=>'<button class="brick" data-b="'+j+'">'+h(b)+'</button>').join("")+'</div>'+
         '<textarea id="pt" maxlength="220" placeholder="Ich bin für …, weil …"></textarea><p><button class="btn primary" id="ps" style="width:100%">An die Tafel senden</button></p><div id="pmsg"></div>'+
         '<details><summary>Für Profis</summary><p>'+h(Q.pro)+'</p><textarea id="pp" maxlength="220"></textarea><p><button class="btn" id="pps" style="width:100%">Profi-Antwort senden</button></p></details>'+words();
     }
     else if(st==="v2")html+=optBtns(v2,false,false)+'<p class="muted">Hat dich jemand überzeugt? Stimme nochmal ab.</p>';
     else{const mine=v2!==undefined?v2:v1;
-      html+=optBtns(mine,true,true)+(window.PKK&&PKK.urteil(Q.q,mine===Q.a?1:0),'<div class="note ')+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"Richtig! ":"")+h(Q.w)+'</div>'+
+      html+=optBtns(mine,true,true)+(window.PKK&&PKK.urteil(Q.q,mine===Q.a?1:0),'<div class="note ')+(mine===Q.a?"ok":"bad")+'">'+(mine===Q.a?"<div><b>Richtig!</b></div>":"")+'<div>'+h(Q.w)+'</div></div>'+
         (v1!==undefined&&v2!==undefined&&v1!==Q.a&&v2===Q.a?'<div class="note ok">Stark: Du hast dich in der Diskussion verbessert!</div>':"");}
     m.innerHTML=html;
     m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=+b.dataset.o;if(st==="v1"){A.p1[i]=o;send("p1",{i,o});}else{A.p2[i]=o;send("p2",{i,o});}save();key="";render();});
@@ -1957,7 +1961,7 @@ function startStudent(code){
     if(q.st==="intro"){m.innerHTML='<div class="kicker">Wettkampf</div><div class="big">Bereit?</div><p style="text-align:center">Je schneller richtig, desto mehr Punkte. Nur die erste Antwort zählt!</p>';return;}
     const Q=QUIZ[q.i],mine=A.q[q.qid];
     if(q.st==="q"){
-      if(mine){m.innerHTML='<div class="kicker">Frage '+(q.i+1)+'/'+QUIZ.length+'</div><div class="s-q">'+h(Q.q)+'</div><div class="note">Antwort gespeichert: <b>'+LETTERS[mine.o]+' – '+h(Q.o[mine.o])+'</b><br>Warte auf die Auflösung …</div>';return;}
+      if(mine){m.innerHTML='<div class="kicker">Frage '+(q.i+1)+'/'+QUIZ.length+'</div><div class="s-q">'+h(Q.q)+'</div><div class="note"><div>Antwort gespeichert:</div><div><b>'+LETTERS[mine.o]+' – '+h(Q.o[mine.o])+'</b></div><div>Warte auf die Auflösung …</div></div>';return;}
       m.innerHTML='<div class="kicker">Frage '+(q.i+1)+'/'+QUIZ.length+'</div><div class="s-q">'+h(Q.q)+'</div>'+
         Q.o.map((o,j)=>'<button class="qbtn o'+j+'" data-o="'+j+'"><span class="k">'+LETTERS[j]+'</span><span>'+h(o)+'</span></button>').join("");
       m.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(A.q[q.qid])return;const o=+b.dataset.o;const ms=Math.max(0,Date.now()-qStart-400);
@@ -1968,9 +1972,9 @@ function startStudent(code){
     if(q.st==="rev"){
       m.innerHTML='<div class="kicker">Frage '+(q.i+1)+'/'+QUIZ.length+'</div><div class="big" style="color:'+(ok?"var(--ok)":"var(--bad)")+'">'+(ok?"Richtig!":mine?"Leider falsch":"Zu spät")+'</div>'+
         (r&&RES.qid===q.qid?'<p style="text-align:center;font-size:20px">+'+r[2]+' Punkte · gesamt <b>'+r[0]+'</b></p>':"")+
-        '<div class="note"><b>'+LETTERS[Q.a]+' – '+h(Q.o[Q.a])+'</b><br>'+h(Q.w)+'</div>';
+        '<div class="note"><div><b>'+LETTERS[Q.a]+' – '+h(Q.o[Q.a])+'</b></div><div>'+h(Q.w)+'</div></div>';
     }else{
-      m.innerHTML='<div class="kicker">Zwischenstand</div>'+(r?'<div class="big">Platz '+r[1]+'</div><p style="text-align:center">von '+RES.np+' · <b>'+r[0]+' Punkte</b><br>Dein Tisch: Platz '+r[3]+' von '+RES.nt+'</p>':'<p>Schau zur Tafel!</p>');
+      m.innerHTML='<div class="kicker">Zwischenstand</div>'+(r?'<div class="big">Platz '+r[1]+'</div><div style="text-align:center"><div>von '+RES.np+' · <b>'+r[0]+' Punkte</b></div><div>Dein Tisch: Platz '+r[3]+' von '+RES.nt+'</div></div>':'<p>Schau zur Tafel!</p>');
     }
   }
   render();
@@ -1981,5 +1985,6 @@ const sCode=clean(params.get("s"),8).toUpperCase().replace(/[^A-Z0-9]/g,"");
 if(sCode)startStudent(sCode);else startBoard();
 </script>
 <script src="tafel_zoom.js"></script>
+<script src="i18n/i18n.js" defer></script>
 </body>
 </html>
