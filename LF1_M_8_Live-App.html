@@ -170,6 +170,8 @@ table.mt td.ok{background:color-mix(in srgb,var(--ok) 22%,var(--surface));font-w
 .okc{color:var(--ok);font-weight:700}.badc{color:var(--bad);font-weight:700}
 @media (max-width:900px){.shelf{grid-template-columns:1fr 1fr}}
 .hbar{grid-template-columns:150px 1fr 90px}
+/* Übersetzung auf farbigem Grund lesbar halten */
+.tc .i18n-u,.opt .i18n-u,.popt .i18n-u,.yn button .i18n-u,header .i18n-u{color:inherit!important;opacity:.92}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
 </head>
@@ -1604,7 +1606,7 @@ function pyramidSVG(mark){
 /* cells: [schmal+tief, breit+tief, schmal+flach, breit+flach] */
 function kreuzHTML(cells,rev){
   const cell=i=>`<div class="kz"><div class="ql">${rev?QNAME[i]:""}</div><div class="qd">${QDESC[i]}</div>${cells[i]||""}</div>`;
-  return `<div class="kreuz"><div class="ax-y">${rev?"<b>flach</b>&nbsp; wenig Auswahl ⟶ viel Auswahl in einer Gruppe &nbsp;<b>tief</b>":"wenig Auswahl ⟶ viel Auswahl in einer Gruppe"}</div>
+  return `<div class="kreuz"><div class="ax-y" translate="no">${rev?"<b>flach</b>&nbsp; wenig Auswahl ⟶ viel Auswahl in einer Gruppe &nbsp;<b>tief</b>":"wenig Auswahl ⟶ viel Auswahl in einer Gruppe"}</div>
     ${cell(0)}${cell(1)}${cell(2)}${cell(3)}
     <div class="ax-x">${rev?"<b>schmal</b>&nbsp; wenige Warengruppen ⟶ viele Warengruppen &nbsp;<b>breit</b>":"wenige Warengruppen ⟶ viele Warengruppen"}</div></div>`;}
 const tc=(i,txt,cls)=>`<span class="tc tc${i} ${cls||""}">${txt}</span>`;
@@ -1754,14 +1756,14 @@ function tafelApp(){
       const sv=SHOPS.map((_,g)=>A.filter(U=>U.g===g).length),top=sv.indexOf(Math.max(...sv));
       const w1=A.filter(U=>U.w===1).length,a1=A.filter(U=>U.a===1).length;
       return `<tr><td>${tc(t,"Tüte "+X.id)}</td><td>${A.length}/${nA}</td>
-        <td class="${rev&&top===X.s&&A.length?"ok":""}">${A.length?h(SHOPS[top])+" ("+sv[top]+")":"–"}${rev?`<br><b>${SHOPS[X.s]}</b>`:""}</td>
-        <td class="${rev&&A.length&&(w1*2>A.length)===(X.w===1)?"ok":""}">${w1} viele · ${A.length-w1} wenige${rev?`<br><b>${W_F[X.w]}</b>`:""}</td>
-        <td class="${rev&&A.length&&(a1*2>A.length)===(X.a===1)?"ok":""}">${a1} viel · ${A.length-a1} wenig${rev?`<br><b>${A_F[X.a]}</b>`:""}</td></tr>`;}).join("");
+        <td class="${rev&&top===X.s&&A.length?"ok":""}"><div>${A.length?h(SHOPS[top])+" ("+sv[top]+")":"–"}</div>${rev?`<div><b>${SHOPS[X.s]}</b></div>`:""}</td>
+        <td class="${rev&&A.length&&(w1*2>A.length)===(X.w===1)?"ok":""}"><div>${w1} viele · ${A.length-w1} wenige</div>${rev?`<div><b>${W_F[X.w]}</b></div>`:""}</td>
+        <td class="${rev&&A.length&&(a1*2>A.length)===(X.a===1)?"ok":""}"><div>${a1} viel · ${A.length-a1} wenig</div>${rev?`<div><b>${A_F[X.a]}</b></div>`:""}</td></tr>`;}).join("");
     const cells=["","","",""];
-    if(!rev){for(const t of L){const A=ans(t),c=[0,0,0,0];A.forEach(U=>c[quad(U.w,U.a)]++);c.forEach((k,q)=>{if(k)cells[q]+=tc(t,TUETEN[t].id+" ×"+k);});}}
-    else{for(const t of L){const X=TUETEN[t];cells[quad(X.w,X.a)]+=tc(t,`Tüte ${X.id} · ${SHOPS[X.s]}`,"big");}
+    if(!rev){for(const t of L){const A=ans(t),c=[0,0,0,0];A.forEach(U=>c[quad(U.w,U.a)]++);c.forEach((k,q)=>{if(k)cells[q]+=`<div>${tc(t,TUETEN[t].id+" ×"+k)}</div>`;});}}
+    else{for(const t of L){const X=TUETEN[t];cells[quad(X.w,X.a)]+=`<div>${tc(t,`Tüte ${X.id} · ${SHOPS[X.s]}`,"big")}</div>`;}
       const dv=Object.keys(T.dc).filter(id=>T.pl[id]),dOk=dv.filter(id=>T.dc[id]===2).length;
-      cells[2]+=tc(0,`Discounter${dv.length?` (Profi-Tipps: ${dOk} von ${dv.length} richtig)`:""}`,"dash big");
+      cells[2]+=tc(0,`<div>Discounter</div>${dv.length?`<div>(Profi-Tipps: ${dOk} von ${dv.length} richtig)</div>`:""}`,"dash big");
       cells[1]+=tc(0,"echtes großes Warenhaus","dash big");}
     M.innerHTML=`<h2 class="big">Tütenrätsel: Aus welchem Geschäft kommt die Tüte?</h2>
       <div class="two"><div>
@@ -1799,8 +1801,8 @@ function tafelApp(){
     const cnt=(i,c)=>ids.filter(id=>T.sc[id][i]===c).length;
     const sv=Object.keys(T.sp).filter(id=>T.pl[id]),sc4=SAISON.o.map((_,c)=>sv.filter(id=>T.sp[id]===c).length);
     M.innerHTML=`<h2 class="big">Im Schuhgeschäft: Was ist wichtig, was ist Beiwerk?</h2>
-      <div class="two"><div><table class="mt"><tr><th>Karte</th>${[0,1,2].map(c=>`<th>${rev?`<b>${SCHUH_F[c]}</b><br>`:""}${SCHUH_L[c]}</th>`).join("")}</tr>
-        ${SCHUH.map((S,i)=>`<tr><td style="text-align:left"><b>${h(S.t)}</b><br><small class="muted">${h(S.d)}</small></td>${[0,1,2].map(c=>`<td class="${rev&&S.k===c?"ok":""}">${cnt(i,c)}</td>`).join("")}</tr>`).join("")}</table>
+      <div class="two"><div><table class="mt"><tr><th>Karte</th>${[0,1,2].map(c=>`<th>${rev?`<div><b>${SCHUH_F[c]}</b></div>`:""}<div>${SCHUH_L[c]}</div></th>`).join("")}</tr>
+        ${SCHUH.map((S,i)=>`<tr><td style="text-align:left"><div><b>${h(S.t)}</b></div><div class="muted"><small>${h(S.d)}</small></div></td>${[0,1,2].map(c=>`<td class="${rev&&S.k===c?"ok":""}">${cnt(i,c)}</td>`).join("")}</tr>`).join("")}</table>
         <p class="muted">${ids.length} von ${players().length} fertig</p></div>
       <div>${rev?`<div class="merk"><span class="term">Kernsortiment</span>: Hauptteil, ständig vorrätig, bringt den Hauptumsatz.<span class="satz">Herren-, Damen-, Kinderschuhe</span></div>
           <div class="merk"><span class="term">Zusatzsortiment</span>: ergänzt das Kernsortiment – der Kunde bekommt alles für seinen Wunsch („One-Stop-Shopping“).<span class="satz">Ledertasche, Schuhcreme, Socken</span></div>
@@ -1917,13 +1919,13 @@ function phoneApp(){
       if(!sel){P.innerHTML=top+`<h2>Die Sortimentspyramide</h2>${pyramidSVG()}`;return;}
       const ok=sel.filter((c,i)=>c===i).length;
       P.innerHTML=top+`<h2>Deine Treppe: ${ok} von 7 richtig</h2>
-        <div class="stair">${sel.map((c,i)=>`<div class="sbtn ${c===i?"ok":"bad"}"><span class="lv">${i+1}</span><span>${h(TREPPE[c].t)}<br><small>${c===i?"<span class='okc'>richtig</span>":"<span class='badc'>gehört auf Stufe "+(c+1)+"</span>"}</small></span></div>`).join("")}</div>
+        <div class="stair">${sel.map((c,i)=>`<div class="sbtn ${c===i?"ok":"bad"}"><span class="lv">${i+1}</span><span><div>${h(TREPPE[c].t)}</div><div><small>${c===i?"<span class='okc'>richtig</span>":"<span class='badc'>gehört auf Stufe "+(c+1)+"</span>"}</small></div></span></div>`).join("")}</div>
         ${pyramidSVG()}<div class="merk">Die <span class="term">Sorte</span> ist genau diese eine Flasche, die du in die Hand nimmst.</div>`;return;}
     if(m.tr){P.innerHTML=top+`<h2>Eistee-Treppe</h2>`+wait()+`<p class="muted">Vergleiche mit deinem Nachbarn: Wo seid ihr euch nicht einig?</p>`;return;}
     const ord=order("oTr",7),rest=ord.filter(c=>!dTr.includes(c));
     P.innerHTML=top+`<h2>Eistee-Treppe</h2><p>Tippe die Karten <b>von unten nach oben</b> an. Zuerst das Kleinste: eine einzelne Flasche.</p>
       <p class="muted" style="margin:0">Deine Treppe (antippen = zurücklegen)</p>
-      <div class="stair">${dTr.length?dTr.map((c,i)=>`<button class="sbtn on" data-r="${i}"><span class="lv">${i+1}</span>${h(TREPPE[c].t)}</button>`).join(""):`<span class="muted">noch leer</span>`}</div>
+      <div class="stair">${dTr.length?dTr.map((c,i)=>`<button class="sbtn on" data-r="${i}"><span class="lv">${i+1}</span><div>${h(TREPPE[c].t)}</div></button>`).join(""):`<span class="muted">noch leer</span>`}</div>
       ${rest.length?`<p class="muted" style="margin:0">Noch übrig</p>${rest.map(c=>`<button class="sbtn" data-c="${c}">${h(TREPPE[c].t)}</button>`).join("")}`
         :`<button class="pri" id="bS" style="width:100%;margin-top:8px">Treppe abgeben</button>`}`;
     P.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{dTr.splice(+b.dataset.r,1);redraw();});
@@ -1938,11 +1940,11 @@ function phoneApp(){
     const X=TUETEN[m.t],sel=me.sel.tu&&me.sel.tu.t===m.t?me.sel.tu:null,badge=tc(m.t,"Tüte "+X.id,"big");
     if(S.rev.tu){
       if(!sel){P.innerHTML=top+`<h2>${badge}</h2><p><b>${SHOPS[X.s]}</b>: ${W_F[X.w]} und ${A_F[X.a]}.</p><p>${h(X.x)}</p>`;return;}
-      const r=(ok,mine,right)=>`<span class="${ok?"okc":"badc"}">${h(mine)}</span>${ok?"":` → <b>${h(right)}</b>`}`;
+      const r=(ok,mine,right)=>`<div class="${ok?"okc":"badc"}">${h(mine)}</div>${ok?"":`<div>→ <b>${h(right)}</b></div>`}`;
       P.innerHTML=top+`<h2>${badge} Auflösung</h2><div class="box res">
         <span>Geschäft</span><span>${r(sel.g===X.s,SHOPS[sel.g],SHOPS[X.s])}</span>
-        <span>Warengruppen</span><span>${r(sel.w===X.w,W_L[sel.w],W_L[X.w])} = <b>${W_F[X.w]}</b></span>
-        <span>Auswahl</span><span>${r(sel.a===X.a,A_L[sel.a],A_L[X.a])} = <b>${A_F[X.a]}</b></span></div>
+        <span>Warengruppen</span><span>${r(sel.w===X.w,W_L[sel.w],W_L[X.w])}<div>= <b>${W_F[X.w]}</b></div></span>
+        <span>Auswahl</span><span>${r(sel.a===X.a,A_L[sel.a],A_L[X.a])}<div>= <b>${A_F[X.a]}</b></div></span></div>
         <p>${h(X.x)}</p><div class="merk">Sag es in einem Satz: „Das Geschäft hat ein ${W_F[X.w]}es und ${A_F[X.a]}es Sortiment, weil …“</div>`;return;}
     if(m.tu){const dc=me.sel.dc;
       P.innerHTML=top+`<h2>${badge}</h2>`+wait("Abgegeben ✓")+`<p class="muted">Wer hat auch Tüte ${X.id}? Vergleicht eure Antworten.</p>
@@ -1996,7 +1998,7 @@ function phoneApp(){
       if(!sel){P.innerHTML=top+`<h2>Schuhgeschäft</h2><div class="merk"><span class="term">Kernsortiment</span>: ständig vorrätig, Hauptumsatz · <span class="term">Zusatzsortiment</span>: passt dazu · <span class="term">Randsortiment</span>: selten verlangt, rundet ab.</div>`;return;}
       const ok=sel.filter((c,i)=>c===SCHUH[i].k).length;
       P.innerHTML=top+`<h2>Schuhgeschäft: ${ok} von 8 richtig</h2>
-        ${SCHUH.map((s,i)=>`<div class="sbtn ${sel[i]===s.k?"ok":"bad"}" style="margin:6px 0"><span><b>${h(s.t)}</b> → ${SCHUH_F[s.k]}${sel[i]===s.k?"":`<br><small class="badc">du: ${SCHUH_F[sel[i]]}</small>`}</span></div>`).join("")}
+        ${SCHUH.map((s,i)=>`<div class="sbtn ${sel[i]===s.k?"ok":"bad"}" style="margin:6px 0"><span><div><b>${h(s.t)}</b></div><div>→ ${SCHUH_F[s.k]}</div>${sel[i]===s.k?"":`<div class="badc"><small>du: ${SCHUH_F[sel[i]]}</small></div>`}</span></div>`).join("")}
         ${me.sel.sp!=null?`<div class="status ${me.sel.sp===SAISON.k?"ok":"bad"}">Profi: Gummistiefel im Herbst = <b>Saisonsortiment</b></div>`:""}
         <div class="merk"><span class="term">Kernsortiment</span>: ständig vorrätig, Hauptumsatz · <span class="term">Zusatzsortiment</span>: passt dazu · <span class="term">Randsortiment</span>: selten verlangt, rundet ab.</div>`;return;}
     if(m.sc){
@@ -2020,11 +2022,11 @@ function phoneApp(){
   function pRegal(P,top,m){
     const sel=me.sel.rg;
     if(S.rev.rg){
-      if(!sel){P.innerHTML=top+`<h2>Regal-Blitz</h2>${REGAL.map(R=>`<div class="icard"><b>${R.id}: ${h(R.n)}</b>${ART[R.k]}</div>`).join("")}`;return;}
+      if(!sel){P.innerHTML=top+`<h2>Regal-Blitz</h2>${REGAL.map(R=>`<div class="icard"><b>${R.id}: ${h(R.n)}</b><div>${ART[R.k]}</div></div>`).join("")}`;return;}
       const ok=sel.filter((c,i)=>c===REGAL[i].k).length;
       P.innerHTML=top+`<h2>Regal-Blitz: ${ok} von 4 richtig</h2>
-        ${REGAL.map((R,i)=>`<div class="icard" style="border-color:${sel[i]===R.k?"var(--ok)":"var(--bad)"}"><b>${R.id}: ${h(R.n)} · ${eur(R.p)}</b>
-          <span class="${sel[i]===R.k?"okc":"badc"}">${ART[R.k]}</span>${sel[i]===R.k?"":` <small>(du: ${ART[sel[i]]})</small>`}<br><small>${ART_X[R.k]}</small></div>`).join("")}
+        ${REGAL.map((R,i)=>`<div class="icard" style="border-color:${sel[i]===R.k?"var(--ok)":"var(--bad)"}"><b>${R.id}: ${h(R.n)}</b><div>${eur(R.p)}</div>
+          <div class="${sel[i]===R.k?"okc":"badc"}">${ART[R.k]}</div>${sel[i]===R.k?"":`<div><small>(du: ${ART[sel[i]]})</small></div>`}<div><small>${ART_X[R.k]}</small></div></div>`).join("")}
         <div class="merk">Die Handelsmarke hat einen Namen – den des Händlers. Der No-Name-Artikel hat gar keinen.</div>`;return;}
     if(m.rg){P.innerHTML=top+`<h2>Regal-Blitz</h2>`+wait()+`<div class="box"><span class="pro">Profi</span> Frischmarkt führt eine eigene Marke („Frischmarkt Klassik“). Nenne zwei Vorteile für Frischmarkt. Du stellst sie gleich vor.</div>`;return;}
     const i=dRg.length;if(i>=4){P.innerHTML=top+`<p>Gesendet …</p>`;return;}
@@ -2056,7 +2058,7 @@ function phoneApp(){
     const my=qSel[S.q],ok=my===Q.k;
     P.innerHTML=top+`<p class="muted">Frage ${S.q+1} von ${QUIZ.length}</p>
       <div class="status ${my==null?"":ok?"ok":"bad"}">${my==null?"Keine Antwort.":ok?"<b>Richtig!</b> +"+sc[2]+" Punkte":"<b>Leider falsch.</b>"}</div>
-      <p><b>Richtig: ${h(Q.o[Q.k])}</b><br>${h(Q.x)}</p>
+      <p><b>Richtig: ${h(Q.o[Q.k])}</b></p><div style="margin-bottom:10px">${h(Q.x)}</div>
       <div class="box"><div class="bigpts">${sc[0]} Punkte</div>Platz ${sc[1]} von ${S.np||"?"}</div>`;
   }
 
@@ -2161,5 +2163,6 @@ const Music=(()=>{
 })();
 </script>
 <script src="tafel_zoom.js"></script>
+<script src="i18n/i18n.js" defer></script>
 </body>
 </html>
