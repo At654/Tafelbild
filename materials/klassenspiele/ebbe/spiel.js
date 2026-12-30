@@ -9,15 +9,18 @@ const schreib=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 const Q=new URLSearchParams(location.search);
 const R=(location.hash.match(/r=([a-z0-9]{8,40})/)||[])[1]||null;
 const KLASSE=window.EBBE_MODUS==='klasse';
-const FRAGEN=window.EBBE_FRAGEN||[];
+const FRAGEN={3:window.EBBE_FRAGEN_LF3||[],4:window.EBBE_FRAGEN||[],5:window.EBBE_FRAGEN_LF5||[]};
+const MODULE={3:18,4:11,5:11};
+const alle=lf=>Array.from({length:MODULE[lf]},(_,i)=>i+1);
+const lfWahl=MODULE[Q.get('lf')]?+Q.get('lf'):4;
 const MERK=KLASSE?'ebbe_letzter_klasse':'ebbe_letzter';
 /* Schalter aus dem Klassenlink der Lehrkraft (?set=1&…) */
 const FEST=KLASSE&&Q.get('set')==='1';
 function vorgabe(){
   if(!KLASSE)return {};
-  if(!FEST)return {quiz:true,chat:'schnell'};
+  if(!FEST)return {quiz:true,chat:'schnell',lf:lfWahl};
   const j=k=>Q.get(k)==='1';
-  return {quiz:j('quiz'),sonder:j('sonder'),kurz:j('kurz'),preis:j('preis'),rechnen:j('rechnen'),talk:j('talk'),ehrung:j('ehrung'),chat:Q.get('chat')||'schnell',module:(Q.get('m')||'').split(',').map(Number)};
+  return {quiz:j('quiz'),sonder:j('sonder'),kurz:j('kurz'),preis:j('preis'),rechnen:j('rechnen'),talk:j('talk'),ehrung:j('ehrung'),chat:Q.get('chat')||'schnell',lf:lfWahl,module:(Q.get('m')||'').split(',').map(Number)};
 }
 /* ---------- Sprache (nur Schülerversion) ---------- */
 const SPR=['de','es','pt','ru','vi','ar','tr','uk'];
@@ -38,7 +41,7 @@ verfallen:['Nicht benutzen'],schieben:['Wie sollen die Karten zusammenrutschen?'
 
 /* ---------- Titelseite ---------- */
 function titel(inhalt){
-  app.innerHTML=`<div class="mitte"><h1>EBBE!</h1><p class="unter">${KLASSE?'Die Quiz-Möwe · Lernfeld 4<br>Wer wenig hat, gewinnt. Wer viel weiß, spickt.':'Die Möwe will weniger.<br>Das Kartenspiel, bei dem Angeber verlieren.'}</p>${TITELBILD}${inhalt}</div>`;
+  app.innerHTML=`<div class="mitte"><h1>EBBE!</h1><p class="unter">${KLASSE?'Die Quiz-Möwe'+(Q.get('lf')||FEST?' · Lernfeld '+lfWahl:'')+'<br>Wer wenig hat, gewinnt. Wer viel weiß, spickt.':'Die Möwe will weniger.<br>Das Kartenspiel, bei dem Angeber verlieren.'}</p>${TITELBILD}${inhalt}</div>`;
 }
 const REGELN=`<details class="box"><summary>So wird gespielt</summary><ul>
 <li><b>Ziel:</b> so wenige Punkte wie möglich. Die Karten zählen −1 bis 11.</li>
@@ -51,15 +54,15 @@ const REGELN=`<details class="box"><summary>So wird gespielt</summary><ul>
 <li><b>Sonderkarten</b> (wenn an): 🔭 Fernglas = eine eigene verdeckte Karte ansehen. 🌊 Sturmflut = eine Karte mit jemandem tauschen.</li></ul></details>`;
 
 /* ---------- Schalter ---------- */
-const SCHALTER=[['quiz','🎓 Quiz-Ebbe (Fragen aus Lernfeld 4)'],['sonder','🔭 Sonderkarten Fernglas und Sturmflut'],['kurz','⏱️ Kurze Runde (bis 50 Punkte)'],['preis','💶 Preis-Ebbe (Euro und Kassenbon)'],['rechnen','🧮 Punkte selbst ausrechnen'],['talk','🇬🇧 Shop Talk (Zug auf Englisch ansagen)'],['ehrung','🎺 Geräusche und Siegerehrung']];
+const SCHALTER=[['quiz','🎓 Quiz-Ebbe (Fragen aus dem Lernfeld)'],['sonder','🔭 Sonderkarten Fernglas und Sturmflut'],['kurz','⏱️ Kurze Runde (bis 50 Punkte)'],['preis','💶 Preis-Ebbe (Euro und Kassenbon)'],['rechnen','🧮 Punkte selbst ausrechnen'],['talk','🇬🇧 Shop Talk (Zug auf Englisch ansagen)'],['ehrung','🎺 Geräusche und Siegerehrung']];
 const CHATS={frei:'frei schreiben',schnell:'nur Schnellantworten',aus:'aus'};
 function schalterHtml(o,chats){
   return `<div class="schalter">${SCHALTER.map(([k,n])=>`<label><input type="checkbox" data-o="${k}"${o[k]?' checked':''}>${n}</label>`).join('')}
   <label>💬 Chat <select data-o="chat">${chats.map(c=>`<option value="${c}"${o.chat===c?' selected':''}>${CHATS[c]}</option>`).join('')}</select></label>
-  <div ${o.quiz?'':'hidden'} data-mod><small>Module für die Fragen:</small><div class="module">${[1,2,3,4,5,6,7,8,9,10,11].map(m=>`<label><input type="checkbox" data-m4="${m}"${o.module.includes(m)?' checked':''}>M ${m}</label>`).join('')}</div></div></div>`;
+  <div ${o.quiz?'':'hidden'} data-mod><label>📚 Lernfeld <select data-o="lf">${[[3,'LF 3 Kasse'],[4,'LF 4 Waren präsentieren'],[5,'LF 5 Werben']].map(([v,n])=>`<option value="${v}"${o.lf===v?' selected':''}>${n}</option>`).join('')}</select></label><small>Module für die Fragen:</small><div class="module">${alle(o.lf).map(m=>`<label><input type="checkbox" data-m4="${m}"${o.module.includes(m)?' checked':''}>M ${m}</label>`).join('')}</div></div></div>`;
 }
 function lehrkraftFeld(){
-  return `<details class="box" id="lk"><summary>Für die Lehrkraft: Schalter und Klassenlink</summary>${schalterHtml(Object.assign({},Ebbe.STANDARD,{quiz:true,chat:'schnell'}),['schnell','aus','frei'])}
+  return `<details class="box" id="lk"><summary>Für die Lehrkraft: Schalter und Klassenlink</summary>${schalterHtml(Object.assign({},Ebbe.STANDARD,{quiz:true,chat:'schnell',lf:lfWahl,module:alle(lfWahl)}),['schnell','aus','frei'])}
   <button class="gelb breit" id="lkKopie">Klassenlink kopieren</button><canvas id="lkQr" width="330" height="330"></canvas><p class="link" id="lkLink"></p></details>`;
 }
 function klassenlink(){
@@ -77,7 +80,7 @@ function qrMalen(cv,text){
 function lehrkraftBinden(){
   const f=$('lk');if(!f)return;
   const neu=()=>{f.querySelector('[data-mod]').hidden=!f.querySelector('[data-o=quiz]').checked;const l=klassenlink();$('lkLink').textContent=l;qrMalen($('lkQr'),l);};
-  f.addEventListener('change',neu);f.addEventListener('toggle',neu);
+  f.addEventListener('change',e=>{if(e.target.dataset.o==='lf')f.querySelector('.module').innerHTML=alle(+e.target.value).map(m=>`<label><input type="checkbox" data-m4="${m}" checked>M ${m}</label>`).join('');neu();});f.addEventListener('toggle',neu);
   $('lkKopie').onclick=()=>{neu();const l=klassenlink();navigator.clipboard.writeText(l).then(()=>{$('lkKopie').textContent='Kopiert ✓';},()=>prompt('Link kopieren:',l));};
 }
 
@@ -151,7 +154,7 @@ function hostAktion(m){
   /* veraltete Züge (doppelt getippt, verspätet angekommen) verwerfen */
   if(m.zug!=null&&m.a.t!=='join'&&m.zug!==HOST.G.zug){hostStand();return;}
   const a=Object.assign({},m.a);
-  if(a.t==='start')a.fragen=FRAGEN.map((q,id)=>({id,r:q.r,n:q.o.length,m:q.m})).filter(q=>HOST.G.opt.module.includes(q.m));
+  if(a.t==='start')a.fragen=FRAGEN[HOST.G.opt.lf||4].map((q,id)=>({id,r:q.r,n:q.o.length,m:q.m})).filter(q=>HOST.G.opt.module.includes(q.m));
   if(a.t==='join'){const g=HOST.G.players.find(p=>p.name.toLowerCase()===String(a.name||'').trim().toLowerCase());a.uebernehmen=!!g&&!online().includes(g.pid);}
   const vorher=HOST.G.phase;
   Ebbe.aktion(HOST.G,m.pid,a);
@@ -320,7 +323,7 @@ function zeichne(){
 
   if(G.phase==='lobby'){
     const bot=G.players.some(p=>p.pid===Ebbe.BOT),o=G.opt;
-    const an=SCHALTER.filter(([k])=>o[k]).map(x=>x[1]).concat('💬 Chat: '+CHATS[o.chat]);
+    const an=SCHALTER.filter(([k])=>o[k]).map(x=>x[0]==='quiz'?x[1]+': LF '+(o.lf||4):x[1]).concat('💬 Chat: '+CHATS[o.chat]);
     const chats=KLASSE?['schnell','aus'].concat(o.chat==='frei'?['frei']:[]):['frei','schnell','aus'];
     const schalter=chef?`<div class="box"><div class="schalter"><label><input type="checkbox" id="botK"${bot?' checked':''}>🐦 Computer-Möwe spielt mit</label></div>${HOST.fest?`<p><small>Von der Lehrkraft eingestellt:<br>${an.join('<br>')}</small></p>`:`<details${HOST.offen?' open':''} id="opt"><summary>⚙️ Spiel einstellen</summary>${schalterHtml(o,chats)}</details>`}</div>`:`<div class="box"><small>${an.join('<br>')}</small></div>`;
     if(setze(`${wegText}<div class="mitte"><h2>Wer ist an Bord?</h2><ul class="namen">${G.players.map(p=>`<li>${esc(p.name)}${p.pid===ICH.pid?' (du)':''}<span>${p.pid===S.host?'⚓ Gastgeber:in':p.pid===Ebbe.BOT?'🤖':S.online.includes(p.pid)?'🟢':'⚪'}</span></li>`).join('')}</ul>
@@ -330,7 +333,7 @@ function zeichne(){
       const d=$('opt');
       if(d){d.ontoggle=()=>{HOST.offen=d.open;};
         d.onchange=e=>{const x=e.target;let opt;
-          if(x.dataset.o)opt={[x.dataset.o]:x.type==='checkbox'?x.checked:x.value};
+          if(x.dataset.o)opt={[x.dataset.o]:x.type==='checkbox'?x.checked:x.dataset.o==='lf'?+x.value:x.value};
           else opt={module:[...d.querySelectorAll('[data-m4]:checked')].map(m=>+m.dataset.m4)};
           tu({t:'opt',opt});};}
     }
@@ -372,7 +375,7 @@ function zeichne(){
     const n=Ebbe.offen(ich.grid);
     if(n<2){hinweis=T('aufdecken');klick=k=>!k.o;talk='I turn over two cards.';}else hinweis=T('warte');
   }else if(G.phase==='quiz'||G.phase==='spicken'){
-    const F=G.frage,q=FRAGEN[F.id],auf=G.phase==='spicken';
+    const F=G.frage,q=FRAGEN[G.opt.lf||4][F.id],auf=G.phase==='spicken';
     if(!ichDran)hinweis=`${esc(dran.name)} ${T('andere')}`;
     else{
       hinweis=!auf?T('quiz'):F.ok?T('richtig'):T('falsch');
@@ -464,6 +467,8 @@ app.addEventListener('click',e=>{
     setInterval(()=>{const n=HOST.G.abwurf?HOST.G.abwurf.n:0;if(n!==botSah){botSah=n;botAb=Date.now()+ABWURF_MS;}
       if(Date.now()>=botAb&&Ebbe.botWartet(HOST.G)){const vorher=HOST.G.phase;Ebbe.botZug(HOST.G);pokalPruefen(vorher);hostStand();}},1300);
   }
+  /* Punktekonto: bei Fragen aus LF 3 oder 5 unter diesem Lernfeld buchen (LF 4 behält den Dateinamen als Titel) */
+  if(KLASSE)window.PKK_TITEL=()=>{const o=S&&S.G&&S.G.opt;return o&&o.quiz&&o.lf&&o.lf!==4?'LF'+o.lf+' · EBBE! Quiz-Möwe':'';};
   if(KLASSE&&window.PKK)PKK.teams(()=>{
     const G=S&&S.G,ich=G&&G.players.find(p=>p.pid===ICH.pid);
     return G&&G.phase==='ende'&&ich&&G.opt.quiz&&(ich.gefragt||0)>=5?[{name:ich.name,r:ich.richtig||0,n:ich.gefragt}]:null;

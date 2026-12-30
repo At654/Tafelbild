@@ -5,13 +5,14 @@ const SP=eval('({'+fs.readFileSync(path.join(__dirname,'bauen.py'),'utf8').match
 (async()=>{
   const b=await chromium.launch();let fehler=0;
   const hash='86658974808eb034ecc19e0d6231afe6de8eea1c8fdadf8ecf5eea818cbbbdde';
-  for(const [id,[datei]] of Object.entries(SP)){
+  for(const [id,[datei,,nur]] of Object.entries(SP)){
+    if(process.argv.length>2&&!process.argv.includes(id))continue;
     const err=[];const melde=m=>err.push(m);
     const ctx=await b.newContext({viewport:{width:390,height:800}});
     const neu=async(u)=>{const p=await ctx.newPage();p.on('pageerror',e=>melde(e.message));p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/ERR_|WebSocket|Failed to load/.test(m.text()))melde(m.text());});await p.goto(u);return p;};
     const breit=async(p,w)=>{const x=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(x>1)melde('Querscrollen '+w+' '+x);};
     try{
-      for(const [url,priv] of [['file://'+R+'/materials/klassenspiele/'+datei,false],['file://'+R+'/privat-spiele/'+id+'.html',true]]){
+      for(const [url,priv] of [['file://'+R+'/materials/klassenspiele/'+datei,false],['file://'+R+'/privat-spiele/'+id+'.html',true]].filter(([,pr])=>nur!==(pr?'klasse':'privat'))){
         const u=url+'?broker=bc&schnell=1';
         if(priv){const p=await neu(u);await p.waitForURL(/index\.html/,{timeout:4000});await p.evaluate(h=>localStorage.setItem('spieleabend_ok',h),hash);await p.close();}
         /* Raum mit Gast */
@@ -24,7 +25,7 @@ const SP=eval('({'+fs.readFileSync(path.join(__dirname,'bauen.py'),'utf8').match
         await g.waitForSelector('#kiBrett > *',{timeout:5000});await h.waitForSelector('#kiBrett > *',{timeout:3000});
         await breit(h,'host');await breit(g,'gast');
         await g.selectOption('#kiLang','ar').catch(()=>{});await breit(g,'gast ar');
-        if(!priv)await g.screenshot({path:'/tmp/claude-0/s/282956984988/scratchpad/gast_'+id+'.png'});
+        if(!priv)await g.screenshot({path:(process.env.SCHIRM||require('os').tmpdir())+'/gast_'+id+'.png'});
         await h.close();await g.close();
         /* nur Computer, Tafel schaut zu */
         const t=await neu(u);await t.check('#kiTafel');await t.click('#kiNeu');
