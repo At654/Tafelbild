@@ -27,6 +27,32 @@ create table if not exists md_liga (   -- je Woche, Klasse und Spitzname
 alter table md_liga enable row level security;
 revoke all on md_liga from anon, authenticated;
 
+-- Lehrer-Einstellung: nur Stoff des 1. Lehrjahres (Standard) oder alles
+create table if not exists md_einstellung (id int primary key check (id = 1), nur1 boolean not null);
+insert into md_einstellung values (1, true) on conflict (id) do nothing;
+alter table md_einstellung enable row level security;
+revoke all on md_einstellung from anon, authenticated;
+
+create or replace function md_einstellung() returns boolean
+language sql stable security definer set search_path = public as $$ select nur1 from md_einstellung where id = 1; $$;
+
+-- Ändern darf nur die angemeldete Lehrkraft.
+create or replace function md_einstellen(p_nur1 boolean) returns boolean
+language sql security definer set search_path = public as $$ update md_einstellung set nur1 = p_nur1 where id = 1 returning nur1; $$;
+revoke all on function md_einstellen(boolean) from public, anon;
+grant execute on function md_einstellen(boolean) to authenticated;
+
+-- Themen, die in einem Duell gerade erlaubt sind
+create or replace function md_themen(p jsonb) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare erste constant text[] := array['LF1','LF2','LF3','LF4','LF5','WiSo1','WPF-Methoden','WPF-Grafiken','WPF-Rechenfit']; r jsonb;
+begin
+  if not md_einstellung() then return p; end if;
+  select jsonb_agg(t) into r from jsonb_array_elements_text(p) t where t = any(erste);
+  return coalesce(r, to_jsonb(erste));
+end $$;
+revoke all on function md_themen(jsonb) from public, anon, authenticated;
+
 drop function if exists md_neu(text,jsonb);
 drop function if exists md_beitreten(text,text);
 drop function if exists md_waehlen(text,text,text,jsonb);
@@ -105,7 +131,7 @@ begin
                 then jsonb_set(e, array[case ich when 1 then 'b' else 'a' end], '[]'::jsonb) else e end order by n), '[]'::jsonb)
     into r from jsonb_array_elements(d.runden) with ordinality as x(e, n);
   return json_build_object('code', d.code, 'ich', ich, 'name1', d.name1, 'name2', d.name2,
-                           'themen', d.themen, 'tafel', d.tafel, 'runden', r, 'revanche', d.revanche);
+                           'themen', md_themen(d.themen), 'tafel', d.tafel, 'runden', r, 'revanche', d.revanche);
 end $$;
 
 -- Runde eröffnen: Thema und drei Fragen. Person 1 wählt die Runden 1, 3, 5, Person 2 die Runden 2, 4, 6.
@@ -119,7 +145,7 @@ begin
   n := jsonb_array_length(d.runden);
   if n < 6 and ich = (case when n % 2 = 0 then 1 else 2 end)
      and (n = 0 or (jsonb_array_length(d.runden->(n-1)->'a') = 3 and jsonb_array_length(d.runden->(n-1)->'b') = 3))
-     and d.themen ? p_thema and jsonb_typeof(p_fragen) = 'array' and jsonb_array_length(p_fragen) = 3
+     and md_themen(d.themen) ? p_thema and jsonb_typeof(p_fragen) = 'array' and jsonb_array_length(p_fragen) = 3
      and length(p_fragen::text) < 100 and length(coalesce(p_loesung::text,'')) < 40 then
     update md_duell set runden = runden || jsonb_build_array(jsonb_build_object('kat', p_thema, 'fr', p_fragen, 'l', p_loesung, 'a', '[]'::jsonb, 'b', '[]'::jsonb)),
                         geaendert = now() where code = d.code;
@@ -182,5 +208,5 @@ begin
   return json_build_object('code', c, 'token', p_token);
 end $$;
 
-grant execute on function md_neu(text,jsonb,text,boolean), md_beitreten(text,text,text), md_holen(text,text), md_rangliste(),
+grant execute on function md_neu(text,jsonb,text,boolean), md_beitreten(text,text,text), md_holen(text,text), md_rangliste(), md_einstellung(),
   md_waehlen(text,text,text,jsonb,jsonb), md_antwort(text,text,int,int,int), md_revanche(text,text) to anon, authenticated;

@@ -78,10 +78,14 @@ const TH={
  'WPF-Grafiken':['Grafiken lesen','Đọc biểu đồ','قراءة الرسوم البيانية','Leer gráficos','Ler gráficos','Читання графіків','Чтение графиков','Grafik okuma'],
  'WPF-Rechenfit':['Rechnen','Tính toán','الحساب','Cálculo','Cálculo','Рахунок','Счёт','Hesaplama']
 };
+/* Lehrer-Einstellung (lehrer.html): nur 1. Lehrjahr oder alles */
+const ERSTES=['LF1','LF2','LF3','LF4','LF5','WiSo1','WPF-Methoden','WPF-Grafiken','WPF-Rechenfit'];
 const app=document.getElementById('app');
 const merk=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 let lang=merk('md_lang')||'de', name=merk('md_name')||'', duell=null, ich=null, nr=0, uhr=0, poll=0;
 const liste=()=>merk('md_duelle')||[];
+let nur1=merk('md_nur1')!==false;
+const erlaubt=t=>!nur1||ERSTES.includes(t);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const li=()=>L.indexOf(lang);
 const fuelle=(s,n)=>esc(s).replace('{n}',esc(n));
@@ -128,7 +132,11 @@ const api={
     const d=merk('md_'+e.code),r=d.runden[runde];if(r.a.length===n)r.a.push(w);merk('md_'+e.code,d);return botHolen(e.code);}
 };
 /* Themen zur Auswahl: aus dem Code berechnet, damit Neuladen nichts ändert */
-function angebot(d){return reihe(d.themen.filter(t=>F[t]),d.code+d.runden.length).slice(0,3);}
+function angebot(d){
+  let t=d.themen.filter(x=>F[x]);
+  if(lokal(d.code)){t=t.filter(erlaubt);if(!t.length)t=ERSTES.filter(x=>F[x]);} /* bei Server-Duellen filtert die Datenbank */
+  return reihe(t,d.code+d.runden.length).slice(0,3);
+}
 function fragenFuer(d,kat){
   const weg=new Set(d.runden.flatMap(r=>r.fr)),ids=F[kat].map(q=>q.i),frei=ids.filter(i=>!weg.has(i));
   return reihe(frei.length>=3?frei:ids,d.code+kat+Math.random()).slice(0,3);
@@ -152,17 +160,17 @@ function merkeDuell(e){const l=liste().filter(x=>x.code!==e.code);l.unshift(e);m
 
 function start(){
   duell=null;ich=null;history.replaceState(null,'',location.pathname);
-  const wahl=merk('md_themen')||Object.keys(TH).filter(t=>t!=='LFX');
+  const ohne=merk('md_ohne')||['LFX'];
   zeige('<h1>🐦 Möwen-Duell</h1><p class="mitte">'+T('unter')+'</p>'+sprachWahl()+
    '<div class="karte"><label for="nm">'+T('name')+'</label><input id="nm" maxlength="16" autocomplete="off" value="'+esc(name)+'">'+klassenWahl()+
    '<details><summary style="min-height:44px;padding:10px 0;cursor:pointer">'+T('themen')+'</summary><div class="themen">'+
-   Object.keys(TH).filter(t=>F[t]&&F[t].length>=3).map(t=>'<label><input type="checkbox" value="'+t+'"'+(wahl.includes(t)?' checked':'')+'><span>'+zwei(TH[t])+'</span></label>').join('')+'</div></details>'+
+   Object.keys(TH).filter(t=>erlaubt(t)&&F[t]&&F[t].length>=3).map(t=>'<label><input type="checkbox" value="'+t+'"'+(ohne.includes(t)?'':' checked')+'><span>'+zwei(TH[t])+'</span></label>').join('')+'</div></details>'+
    '<button class="gelb" id="neu">⚔️ '+T('freund')+'</button><button id="bot">🐦 '+T('moewe')+'</button><button id="taf">📺 '+T('tafel')+'</button><p id="meld" role="alert"></p></div>'+
    kisteKarte()+'<button id="lg">🏆 '+T('liga')+'</button>'+
    '<div class="karte"><label for="cd">'+T('code')+'</label><input id="cd" maxlength="6" autocapitalize="characters" autocomplete="off"><button id="rein">'+T('mit')+'</button></div>'+
    (liste().length?'<div class="karte"><h2>'+T('meine')+'</h2>'+liste().map((e,i)=>'<button data-i="'+i+'">'+(lokal(e.code)?'🐦 ':'⚔️ ')+esc(e.gegner||e.code)+' <span class="klein">'+esc(e.stand||'')+'</span></button>').join('')+'</div>':''));
   sprachBinden(start);
-  const themen=()=>{let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);if(!t.length)t=['LF1','LF2','WiSo1'];merk('md_themen',t);return t;};
+  const themen=()=>{let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);merk('md_ohne',[...app.querySelectorAll('.themen input:not(:checked)')].map(x=>x.value));if(!t.length)t=['LF1','LF2','WiSo1'];return t;};
   klick('neu',async ev=>{if(!braucheName())return;const b=ev.currentTarget;b.disabled=true;
     try{const e=await rpcMit('md_neu',{p_name:name,p_themen:themen()},mitKlasse());merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('taf',async ev=>{namen();const b=ev.currentTarget;b.disabled=true;
@@ -348,6 +356,14 @@ async function liga(){
   zeige('<h1>🏆</h1>'+block(d.zeilen.filter(r=>r.woche===d.woche),T('liga'))+block(d.zeilen.filter(r=>r.woche!==d.woche),T('vorwoche'))+'<button id="z">'+T('zurueck')+'</button>');
   klick('z',start);
 }
+
+/* Einstellung vom Server holen; ist supabase.sql noch alt, ist alles erlaubt. */
+async function einstellung(){
+  let neu;try{neu=(await rpc('md_einstellung',{}))!==false;}catch(x){if(x!=='nichtfrei')return;neu=false;}
+  if(neu===nur1)return;nur1=neu;merk('md_nur1',neu);
+  if(!duell&&document.getElementById('taf')){namen();start();}
+}
+einstellung();
 
 /* Einstieg: ?liga = Rangliste, ?duell=CODE = Einladung, #k=CODE.token = eigenes Duell auf neuem Gerät */
 const k=location.hash.match(/^#k=([A-Z0-9]+)\.([0-9a-f-]+)$/i), einl=new URLSearchParams(location.search).get('duell');
