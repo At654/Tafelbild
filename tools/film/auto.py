@@ -168,7 +168,7 @@ def seiten():
         # eigene Grafiken eines Lernfelds (modulfilm_<fach>.js): ersetzen die Merk-Szenen
         eigen = ''
         if 'code' in a:
-            fach, _, nr = a['code'].rsplit('_', 2); js = R / f'modulfilm_{fach.lower()}.js'
+            fach, typ, nr = a['code'].rsplit('_', 2); nr = nr if typ == 'M' else typ.lower() + nr; js = R / f'modulfilm_{fach.lower()}.js'
             if js.exists():
                 eigen = f'\n<script src="{js.name}"></script>'
                 for i, s in enumerate(a['szenen'][1:5], 1): s['bild'] = f'{fach.lower()}_{nr}_{i}'
