@@ -102,6 +102,7 @@ function lagerfrage(esc,ton,cb){
 }
 
 Kiste.spiel({
+  stufen:true,
   icon:'📦',name:W('Das unsichtbare Lager'),nurDeutsch:true,min:1,max:4,botPause:900,
   kurz:W('Hole deine Aufträge aus dem Lager. Aber Vorsicht: Die Regalwände sind unsichtbar!'),
   regeln:W('<li>Würfle und gehe Feld für Feld zu deiner Ware.</li><li>Zwischen manchen Feldern steht eine unsichtbare Wand.</li><li>Stößt du dagegen, leuchtet sie kurz auf. Du musst zurück zu deinem Startplatz.</li><li>Merke dir alle Wände, auch die von den anderen!</li><li>Ware erreicht: 1 Auftrag fertig. Danach ist die nächste Person dran.</li><li>Wer zuerst 5 Aufträge hat, gewinnt.</li><li>Im Unterricht: Beantworte die Lagerfrage richtig, dann darfst du 1 Schritt mehr gehen.</li>'),
@@ -140,8 +141,8 @@ Kiste.spiel({
     const von=s.pos[i];
     const moeglich=[0,1,2,3].filter(d=>nach(von,d)>=0);
     /* Der Computer merkt sich nur gezeigte Wände und vergisst manchmal eine. */
-    const w=new Set(s.bekannt.filter(()=>ctx.rnd(10)<8));
-    let d=ctx.rnd(12)?weg(von,s.auftrag[i].feld,w,ctx.misch([0,1,2,3])):-1;
+    const w=new Set(s.bekannt.filter(()=>ctx.profi||ctx.rnd(10)<(ctx.anfaenger?7:8)));
+    let d=ctx.profi||ctx.rnd(ctx.anfaenger?6:12)?weg(von,s.auftrag[i].feld,w,ctx.misch([0,1,2,3])):-1;
     if(d<0)d=moeglich[ctx.rnd(moeglich.length)];
     return {a:'geh',d};
   },

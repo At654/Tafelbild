@@ -80,7 +80,9 @@ function frage(cb){
 /* ---------- Zustand ---------- */
 const S={rolle:null,raum:null,key:null,sp:[],ich:-1,tafel:false,s:null,sicht:null,lauf:0,thema:'',lokal:{},zeigt:-1,chat:[],net:null,cid:null,offen:false,botT:null};
 const zufall=n=>Math.floor(Math.random()*n);
-const ctx=()=>({rnd:zufall,klasse:KLASSE,misch:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=zufall(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;},spieler:S.sp.map(p=>({name:p.name,bot:!!p.bot}))});
+/* Stärke der Computer-Mitspieler – nur privat wählbar; im Unterricht bleiben beide Werte false */
+const stufe=()=>KLASSE||!G.stufen?'':(store('stufe')==='profi'?'profi':'anfaenger');
+const ctx=()=>({rnd:zufall,klasse:KLASSE,profi:stufe()==='profi',anfaenger:stufe()==='anfaenger',misch:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=zufall(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;},spieler:S.sp.map(p=>({name:p.name,bot:!!p.bot}))});
 
 /* ---------- Netz (verschlüsselt, Schlüssel steht nur im Link) ---------- */
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -211,6 +213,7 @@ function lobby(){
    <p id="kiNetz" class="kiHinweis">${online&&(!S.net||!S.net.count().up)?esc(t(U.getrennt)):''}</p>
    <ol class="kiListe">${S.sp.map((p,i)=>`<li>${p.bot?'🤖':'🙂'} ${esc(p.name)} ${host&&(i>0||S.tafel)?`<button class="kiWeg" data-i="${i}" aria-label="entfernen">✕</button>`:''}</li>`).join('')}</ol>
    ${host?`${S.sp.length<G.max?(S.rolle==='lokal'?`<div class="kiZeile"><input id="kiMehr" maxlength="16" aria-label="${esc(t(U.name))}" placeholder="${esc(t(U.name))}"><button class="kiBtn kiHell" id="kiPerson">${esc(t(U.person))}</button></div>`:'')+`<button class="kiBtn kiHell" id="kiBot">${esc(t(U.computer))}</button>`:''}
+   ${stufe()&&S.sp.some(p=>p.bot)?`<label class="kiZeile">🤖 Computer-Stärke <select id="kiStufe"><option value="anfaenger"${stufe()==='anfaenger'?' selected':''}>Anfänger</option><option value="profi"${stufe()==='profi'?' selected':''}>Profi</option></select></label>`:''}
    ${themaWahl()}<button class="kiBtn" id="kiStart" ${S.sp.length<G.min?'disabled':''}>${esc(t(U.start))} (${S.sp.length}/${G.max})</button>${S.sp.length<G.min?`<p class="kiHinweis">${esc(t(U.frageZahl))} (min. ${G.min})</p>`:''}`
    :`<p class="kiHinweis">${esc(t(S.voll?U.voll:U.wartet))}</p>`}${regeln()}</div>`);
   const g=id=>document.getElementById(id);
@@ -220,6 +223,7 @@ function lobby(){
   if(g('kiBot'))g('kiBot').onclick=()=>{const N=['Robo-Möwe','Robo-Robbe','Robo-Krabbe','Robo-Frosch','Robo-Igel','Robo-Eule'];S.sp.push({name:N.find(n=>!S.sp.some(p=>p.name===n))||'Robo '+S.sp.length,bot:true});verteile();zeichne();};
   if(g('kiPerson'))g('kiPerson').onclick=()=>{const n=g('kiMehr').value.trim()||'Spieler '+(S.sp.length+1);S.sp.push({name:n,bot:false});zeichne();};
   app.querySelectorAll('.kiWeg').forEach(b=>b.onclick=()=>{S.sp.splice(+b.dataset.i,1);verteile();zeichne();});
+  if(g('kiStufe'))g('kiStufe').onchange=e=>{store('stufe',e.target.value);zeichne();};
   if(g('kiThema'))g('kiThema').onchange=e=>{S.thema=e.target.value;store('thema',S.thema);verteile();};
   g('kiStart').onclick=starte;
 }

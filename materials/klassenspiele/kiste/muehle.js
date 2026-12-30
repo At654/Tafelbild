@@ -23,7 +23,42 @@ function weiter(s){
   if(!s.setzen[n]&&(anzahl(s,n)<3||!zuege(s,n).length))s.sieger=1-n;
   if(s.ruhe>=100)s.remis=true;
 }
+/* Profi: Minimax mit Alpha-Beta. Schlagen nach einer Mühle gehört zum selben Zug (gleiche Person). */
+function probe(s,z){
+  const c={f:s.f.slice(),setzen:s.setzen.slice(),dran:s.dran,nehmen:s.nehmen,ruhe:s.ruhe,letzt:-1,sieger:-1,remis:false};
+  if(z.a==='nimm'){c.f[z.p]=-1;c.nehmen=false;weiter(c);return c;}
+  if(z.a==='setz'){c.f[z.p]=c.dran;c.setzen[c.dran]--;}else{c.f[z.von]=-1;c.f[z.p]=c.dran;c.ruhe++;}
+  if(inMuehle(c.f,z.p))c.nehmen=true;else weiter(c);
+  return c;
+}
+function wert(s,i){
+  let w=0;
+  for(const p of [0,1]){const v=p===i?1:-1;
+    w+=v*100*(anzahl(s,p)+s.setzen[p]);
+    s.f.forEach((x,q)=>{if(x===p)w+=v*3*NB[q].filter(n=>s.f[n]<0).length;});
+    for(const m of MUEHLEN){const n=m.filter(q=>s.f[q]===p).length,frei=m.filter(q=>s.f[q]<0).length;
+      if(n===3)w+=v*15;else if(n===2&&frei===1)w+=v*12;}}
+  return w;
+}
+function suche(s,i,tiefe,a,b){
+  if(s.sieger>=0)return s.sieger===i?1e6+tiefe:-1e6-tiefe;
+  if(s.remis)return 0;
+  if(tiefe<=0&&!s.nehmen)return wert(s,i);
+  const max=s.dran===i;let best=max?-1e9:1e9;
+  for(const z of zuege(s,s.dran)){
+    const w=suche(probe(s,z),i,tiefe-1,a,b);
+    if(max){if(w>best)best=w;if(w>a)a=w;}else{if(w<best)best=w;if(w<b)b=w;}
+    if(a>=b)break;
+  }
+  return best;
+}
+function profiZug(s,i,ctx){
+  let best=-1e9,l=[];const t=s.setzen[0]+s.setzen[1]>0?3:4;
+  for(const z of zuege(s,i)){const w=suche(probe(s,z),i,t,best-1,1e9);if(w>best){best=w;l=[z];}else if(w===best)l.push(z);}
+  return l[ctx.rnd(l.length)];
+}
 Kiste.spiel({
+  stufen:true,
   icon:'⚪',name:W('Mühle'),nurDeutsch:true,min:2,max:2,botPause:900,
   kurz:W('Das alte Brettspiel: Drei in einer Reihe und ein fremder Stein geht raus.'),
   regeln:W('<li>Setzt abwechselnd je 9 Steine auf die Punkte.</li><li>Danach zieht ihr entlang der Linien auf freie Nachbarpunkte.</li><li>3 in einer Reihe ist eine Mühle: Nimm einen Stein weg (nicht aus einer Mühle, wenn es andere gibt).</li><li>Wer nur noch 3 Steine hat, darf springen.</li><li>Verloren hat, wer nur noch 2 Steine hat oder nicht ziehen kann.</li><li>50 Züge je Person ohne Mühle: unentschieden.</li>'),
@@ -39,7 +74,10 @@ Kiste.spiel({
     return true;
   },
   bot(s,i,ctx){
+    if(ctx.profi)return profiZug(s,i,ctx);
     const l=ctx.misch(zuege(s,i));
+    /* Anfänger zieht meistens ohne Plan */
+    if(ctx.anfaenger&&ctx.rnd(10)<6)return l[0];
     const baut=(z,wer)=>{const f=s.f.slice();if(z.von!==undefined)f[z.von]=-1;f[z.p]=wer;return inMuehle(f,z.p);};
     if(s.nehmen)return l.find(z=>MUEHLEN.some(m=>m.includes(z.p)&&m.filter(q=>s.f[q]===1-i).length>=2))||l[0];
     return l.find(z=>baut(z,i))||l.find(z=>baut({p:z.p},1-i))||l[0];

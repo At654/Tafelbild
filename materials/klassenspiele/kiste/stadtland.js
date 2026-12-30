@@ -45,7 +45,7 @@ function neueRunde(s,ctx){
   s.antw=Array(s.n).fill(null);s.fertig=Array(s.n).fill(false);
 }
 Kiste.spiel({
-  icon:'🔤',ohneThema:true,min:2,max:8,geheim:true,botPause:700,
+  stufen:true,icon:'🔤',ohneThema:true,min:2,max:8,geheim:true,botPause:700,
   name:W('Stadt, Land, Ware','Thành phố, đất nước, hàng hóa','مدينة، بلد، سلعة','Ciudad, país, producto','Cidade, país, produto','Місто, країна, товар'),
   kurz:W('Ein Buchstabe, vier Felder: Wer findet die besten Wörter?','Một chữ cái, bốn ô: ai tìm được từ hay nhất?','حرف واحد وأربع خانات: من يجد أفضل الكلمات؟','Una letra, cuatro casillas: ¿quién encuentra las mejores palabras?','Uma letra, quatro campos: quem encontra as melhores palavras?','Одна літера, чотири поля: хто знайде найкращі слова?'),
   regeln:W('<li>Alle bekommen denselben Buchstaben.</li><li>Schreibt zu jedem Feld ein deutsches Wort mit diesem Buchstaben.</li><li>Danach prüft ihr: Passt ein Wort nicht, tippe 👎. Sind die meisten dagegen, gibt es 0 Punkte.</li><li>Allein in einem Feld: 20 Punkte. Eigenes Wort: 10. Gleiches Wort: 5.</li><li>Nach 3 Runden gewinnt, wer die meisten Punkte hat.</li>',
@@ -80,7 +80,7 @@ Kiste.spiel({
   },
   bot(s,i,ctx){
     if(s.phase==='pruefen')return {a:'ok'};
-    return {a:'abgeben',w:s.kat.map(k=>{const l=liste(s)[k][1].split(' ').filter(x=>passt(x,s.buch));return l.length&&ctx.rnd(4)?l[ctx.rnd(l.length)].replace(/-/g,' '):'';})};
+    return {a:'abgeben',w:s.kat.map(k=>{const l=liste(s)[k][1].split(' ').filter(x=>passt(x,s.buch));return l.length&&(ctx.profi||(ctx.anfaenger?ctx.rnd(2):ctx.rnd(4)))?l[ctx.rnd(l.length)].replace(/-/g,' '):'';})};
   },
   ende(s){if(s.runde<4)return null;const m=Math.max(...s.summe);return {sieger:s.summe.map((p,i)=>p===m?i:-1).filter(i=>i>=0),text:W('{p} Punkte','{p} điểm','{p} نقطة','{p} puntos','{p} pontos','{p} балів'),vars:{p:m}};},
   zeichne(el,s,api){

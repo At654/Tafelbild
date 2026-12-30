@@ -35,7 +35,45 @@ function zuege(s,i){
   const r=[],k=[];s.f.forEach((st,p)=>{if(st&&st.w===i){const z=fuer(s,p);r.push(...z.ruhig);k.push(...z.schlag);}});
   return k.length?k:r;
 }
+/* Ein Schritt auf einer Kopie (auch Mehrfachschlag) – für die Suche des Computers */
+function probe(s,z){
+  const c={f:s.f.slice(),dran:s.dran,kette:-1,weg:s.weg,ruhe:s.ruhe,sieger:-1,remis:false};
+  const st=c.f[z.von],i=c.dran;c.f[z.p]={w:st.w,d:st.d};c.f[z.von]=null;
+  c.ruhe=z.o!==undefined||!st.d?0:c.ruhe+1;
+  if(z.o!==undefined){c.f[z.o]=null;if(fuer(c,z.p).schlag.length){c.kette=z.p;return c;}}
+  if((z.p>>3)===(st.w===0?0:7))c.f[z.p].d=true;
+  c.dran=1-i;
+  if(!zuege(c,c.dran).length)c.sieger=i;else if(c.ruhe>=60)c.remis=true;
+  return c;
+}
+function wert(s,i){
+  let w=0;s.f.forEach((st,p)=>{if(!st)return;const y=p>>3,x=p%8;
+    let v=st.d?300:100+4*(st.w===0?7-y:y)+(y===(st.w===0?7:0)?8:0);
+    if(x>1&&x<6&&y>1&&y<6)v+=5;
+    w+=st.w===i?v:-v;});
+  return w;
+}
+function suche(s,i,tiefe,a,b){
+  if(s.sieger>=0)return s.sieger===i?1e6+tiefe:-1e6-tiefe;
+  if(s.remis)return 0;
+  const l=zuege(s,s.dran);
+  /* nie mitten in einem Schlagabtausch bewerten */
+  if(tiefe<=0&&(tiefe<-6||!l.length||l[0].o===undefined))return wert(s,i);
+  const max=s.dran===i;let best=max?-1e9:1e9;
+  for(const z of l){
+    const w=suche(probe(s,z),i,tiefe-1,a,b);
+    if(max){if(w>best)best=w;if(w>a)a=w;}else{if(w<best)best=w;if(w<b)b=w;}
+    if(a>=b)break;
+  }
+  return best;
+}
+function profiZug(s,i,ctx){
+  let best=-1e9,l=[];
+  for(const z of zuege(s,i)){const w=suche(probe(s,z),i,5,best-1,1e9);if(w>best){best=w;l=[z];}else if(w===best)l.push(z);}
+  return l[ctx.rnd(l.length)];
+}
 Kiste.spiel({
+  stufen:true,
   icon:'👑',name:W('Dame'),nurDeutsch:true,min:2,max:2,botPause:900,
   kurz:W('Der Brettspiel-Klassiker auf den dunklen Feldern.'),
   regeln:W('<li>Steine ziehen ein Feld schräg nach vorn.</li><li>Schlagen: über einen fremden Stein auf das freie Feld dahinter springen.</li><li>Wer schlagen kann, muss schlagen – auch mehrmals hintereinander.</li><li>Wer die letzte Reihe erreicht, bekommt eine Dame. Sie zieht beliebig weit schräg.</li><li>Verloren hat, wer nicht mehr ziehen kann.</li><li>60 Züge ohne Schlagen und ohne Steinzug: unentschieden.</li>'),
@@ -55,7 +93,9 @@ Kiste.spiel({
     return true;
   },
   bot(s,i,ctx){
+    if(ctx.profi){const z=profiZug(s,i,ctx);return {von:z.von,p:z.p};}
     const l=ctx.misch(zuege(s,i));
+    if(ctx.anfaenger&&ctx.rnd(10)<7)return {von:l[0].von,p:l[0].p};
     const sicher=l.find(z=>{const c=JSON.parse(JSON.stringify(s));c.f[z.p]=c.f[z.von];c.f[z.von]=null;if(z.o!==undefined)c.f[z.o]=null;c.kette=-1;return !zuege(c,1-i).some(x=>x.o===z.p);});
     const z=sicher||l[0];return {von:z.von,p:z.p};
   },

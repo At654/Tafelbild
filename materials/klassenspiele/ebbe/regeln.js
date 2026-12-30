@@ -11,6 +11,7 @@ function optSetzen(G,o){
   const n=Object.assign({},STANDARD,G.opt);
   for(const k of ['quiz','sonder','kurz','preis','rechnen','talk','ehrung'])if(typeof o[k]==='boolean')n[k]=o[k];
   if(['frei','schnell','aus'].includes(o.chat))n.chat=o.chat;
+  if(['anfaenger','profi'].includes(o.staerke))n.staerke=o.staerke;
   if(MODULE[o.lf]&&+o.lf!==n.lf){n.lf=+o.lf;n.module=alleModule(n.lf);}
   if(Array.isArray(o.module)){const m=o.module.map(Number).filter(x=>x>=1&&x<=MODULE[n.lf]);if(m.length)n.module=m;}
   G.opt=n;
@@ -254,21 +255,71 @@ function botWartet(G){
   if(G.phase==='aufdecken')return offen(b.grid)<2;
   return (G.phase==='zug'||G.phase==='hilo')&&G.players[G.dran]===b;
 }
+/* Profi: schätzt für jede Karte, was Tauschen oder Aufdecken bringt – inklusive Möwenklau.
+   Verdeckte Karten zählen mit dem Durchschnitt (5). */
+const ERWARTET=5;
+function profiSumme(g){
+  const L=linien(g).map(l=>l.z.reduce((s,[r,c])=>s+g[r][c].v,0)),klau=Math.max(0,...L);
+  let s=karten(g).reduce((a,k)=>a+(k.o||k.g?k.v:ERWARTET),0)-klau;
+  /* zwei gleiche Farben in einer Linie: Chance auf einen späteren Klau */
+  const R=g.length,C=R?g[0].length:0,reihen=[];
+  if(C===3)for(let r=0;r<R;r++)reihen.push([0,1,2].map(c=>g[r][c]));
+  if(R===3)for(let c=0;c<C;c++)reihen.push([0,1,2].map(r=>g[r][c]));
+  for(const z of reihen){const o=z.filter(k=>k&&k.o);if(o.length===2&&o[0].c===o[1].c&&!klau)s-=Math.max(0,o[0].v+o[1].v)/4;}
+  return s;
+}
+function profiPlatz(p,karte){
+  let best=null;
+  p.grid.forEach((z,r)=>z.forEach((k,c)=>{if(!k)return;
+    const g=p.grid.map(x=>x.slice());g[r][c]={c:karte.c,v:karte.v,o:true};
+    const w=profiSumme(g);if(!best||w<best.w)best={r,c,w};}));
+  return best;
+}
+function profiZug(G,p,tu,rnd){
+  const H=G.hilo;
+  if(G.phase==='hilo'){
+    if(H.schieben){const w=d=>profiSumme(schieben(p.grid,d));return tu({t:'schieben',d:w('seit')<w('hoch')?'seit':'hoch'});}
+    let i=0,best=-Infinity;
+    H.linien.forEach((l,j)=>{const s=l.z.reduce((a,[r,c])=>a+p.grid[r][c].v,0);if(s>best){best=s;i=j;}});
+    return best<=0&&!H.pflicht?tu({t:'liegen'}):tu({t:'klau',i});
+  }
+  const jetzt=profiSumme(p.grid);
+  if(!G.drawn){
+    const t=G.ablage[G.ablage.length-1];
+    if(t){const x=profiPlatz(p,t);if(x&&jetzt-x.w>=3)return tu({t:'ablage',r:x.r,c:x.c});}
+    return tu({t:'ziehen'});
+  }
+  if(G.drawn.s==='f')for(let r=0;r<p.grid.length;r++)for(let c=0;c<p.grid[r].length;c++){const k=p.grid[r][c];if(k&&!k.o&&!k.g)return tu({t:'fernglas',r,c});}
+  if(G.drawn.s)return tu({t:'verfallen'});
+  const x=profiPlatz(p,G.drawn),zu=[];
+  p.grid.forEach((z,r)=>z.forEach((k,c)=>{if(k&&!k.o)zu.push({r,c,k});}));
+  if(x&&(jetzt-x.w>=1||!zu.length))return tu({t:'tausch',r:x.r,c:x.c});
+  /* lieber eine unbekannte Karte aufdecken als eine angeschaute */
+  const y=zu.find(z=>!z.k.g)||zu[0];
+  return tu({t:'weg',r:y.r,c:y.c});
+}
+
 function botZug(G,rnd){
   rnd=rnd||Math.random;if(!botWartet(G))return false;
   const p=spieler(G,BOT),tu=a=>aktion(G,BOT,a,rnd);
   const zellen=[];p.grid.forEach((z,r)=>z.forEach((k,c)=>k&&zellen.push({r,c,k})));
   const zu=zellen.filter(x=>!x.k.o),zufall=l=>l[Math.floor(rnd()*l.length)];
   if(G.phase==='aufdecken'){const x=zufall(zu);return tu({t:'aufdecken',r:x.r,c:x.c});}
+  const stufe=G.opt&&G.opt.staerke;
+  if(stufe==='profi')return profiZug(G,p,tu,rnd);
+  const anfaenger=stufe==='anfaenger'&&rnd()<.5;
   if(G.phase==='hilo')return tu(G.hilo.schieben?{t:'schieben',d:'hoch'}:{t:'klau',i:0});
   const hoch=zellen.filter(x=>x.k.o).sort((a,b)=>b.k.v-a.k.v)[0];
   const platz=v=>hoch&&hoch.k.v>=v+3?hoch:(zu.length?zufall(zu):hoch||zellen[0]);
   if(!G.drawn){
     const t=G.ablage[G.ablage.length-1];
-    if(t&&t.v<=3){const x=platz(t.v);return tu({t:'ablage',r:x.r,c:x.c});}
+    if(t&&t.v<=3&&!anfaenger){const x=platz(t.v);return tu({t:'ablage',r:x.r,c:x.c});}
     return tu({t:'ziehen'});
   }
   if(G.drawn.s)return tu({t:'verfallen'});
+  if(anfaenger){ /* planlos: irgendwohin tauschen oder wegwerfen */
+    if(zu.length&&rnd()<.5){const x=zufall(zu);return tu({t:'weg',r:x.r,c:x.c});}
+    const x=zufall(zellen);return tu({t:'tausch',r:x.r,c:x.c});}
   if(G.drawn.v<=5){const x=platz(G.drawn.v);return tu({t:'tausch',r:x.r,c:x.c});}
   if(zu.length){const x=zufall(zu);return tu({t:'weg',r:x.r,c:x.c});}
   return tu({t:'tausch',r:hoch.r,c:hoch.c});

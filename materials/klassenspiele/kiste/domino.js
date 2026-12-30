@@ -61,6 +61,7 @@ const CSS=`.md-info{text-align:center;font-size:14px;margin:6px 0}
 const nest=kueken=>`<svg class="md-nest" viewBox="0 0 20 20" aria-hidden="true">${kueken?'<circle cx="10" cy="9" r="6" fill="#ffd34d"/><circle cx="8" cy="8" r="1" fill="#14264f"/><circle cx="12" cy="8" r="1" fill="#14264f"/><path d="M8.5 10h3L10 12.5z" fill="#e8741c"/>':'<path d="M5 12a5 7 0 0 1 10 0l-2.500-2-2.5 2-2.500-2z" fill="#eef"/>'}<path d="M2 12q8 9 16 0z" fill="#b07a3a" stroke="#fff" stroke-width=".7"/></svg>`;
 
 Kiste.spiel({
+ stufen:true,
  icon:'🐣',
  name:W('Möwenmarkt-Domino','Domino Chợ Hải Âu','دومينو سوق النورس','Dominó del mercado de gaviotas','Dominó do mercado das gaivotas','Доміно чайчиного ринку','Домино чаячьего рынка','Martı Pazarı Dominosu'),
  kurz:W('Baue deinen eigenen Markt. Gleiche Waren nebeneinander bringen Möwennester.','Xây chợ của riêng bạn. Hàng giống nhau nằm cạnh nhau sẽ có tổ hải âu.','ابنِ سوقك. البضائع المتشابهة المتجاورة تعطيك أعشاش نورس.','Construye tu mercado. Productos iguales juntos dan nidos de gaviota.','Constrói o teu mercado. Produtos iguais lado a lado dão ninhos de gaivota.','Збудуй свій ринок. Однакові товари поруч дають чайчині гнізда.','Построй свой рынок. Одинаковые товары рядом дают чаячьи гнёзда.','Kendi pazarını kur. Yan yana aynı ürünler martı yuvası getirir.'),
@@ -101,9 +102,13 @@ Kiste.spiel({
  sicht(s){return Object.assign({},s,{stapel:[]});},
  bot(s,i,ctx){
   const L=alle(s,i);if(!L.length)return {weg:true,k:0};
+  if(ctx.anfaenger&&ctx.rnd(10)<7){const z=L[ctx.rnd(L.length)];return {k:z.k,i:z.i,d:z.d};}
   let best=null,w=-1;
   L.forEach(z=>{const b=s.p[i].b.slice(),k=s.offen[z.k];b[z.i]=k[0];b[zweites(z.i,z.d)]=k[1];
-   const v=z.n*3+gebiet(b)*2+ctx.rnd(100)/40;if(v>w){w=v;best=z;}});
+   let v=z.n*3+gebiet(b)*2+ctx.rnd(100)/40;
+   /* Profi: hält den Markt offen – wie viele Sorten passen danach noch an freie Felder? */
+   if(ctx.profi){let frei=0;b.forEach((a,f)=>{if(a!==null)return;const um=neben(f);if(um.some(x=>b[x]===null))frei+=new Set(um.map(x=>b[x]).filter(x=>x!==null)).size;});
+    v=z.n*4+gebiet(b)*3+frei*.5+ctx.rnd(100)/400;}if(v>w){w=v;best=z;}});
   return {k:best.k,i:best.i,d:best.d};
  },
  ende(s){
