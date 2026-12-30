@@ -20,6 +20,15 @@ SPIELE = {
     'muehle': ('', 'Mühle', 'privat'),
     'dame': ('', 'Dame', 'privat'),
     'hafenrennen': ('', 'Hafenrennen', 'privat'),
+    'kasse': ('Spiel_Halt_an_Kasse_3.html', 'Halt an Kasse 3!', 'klasse'),
+    'wimmel': ('Spiel_Stolperfalle.html', 'Stolperfalle', 'klasse'),
+    'regal': ('Spiel_Regalprofi.html', 'Regalprofi', 'klasse'),
+    'chef': ('Spiel_Heute_bist_du_der_Chef.html', 'Heute bist du der Chef', 'klasse'),
+    'kundschaft': ('Spiel_Die_Kundschaft_hat_gesprochen.html', 'Die Kundschaft hat gesprochen', 'klasse'),
+    'pitch': ('Spiel_Gruender-Buehne.html', 'Gründer-Bühne', 'klasse'),
+    'laufdiktat': ('Spiel_Merken_und_Flitzen.html', 'Merken und Flitzen', 'klasse'),
+    'flunkern': ('Spiel_Wer_flunkert.html', 'Wer flunkert?', 'klasse'),
+    'tauziehen': ('Spiel_Tauziehen_im_Lager.html', 'Tauziehen im Lager', 'klasse'),
 }
 def seite(sid, titel, klasse):
     base = '' if klasse else '../materials/klassenspiele/'
