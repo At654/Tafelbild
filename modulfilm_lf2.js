@@ -1,14 +1,7 @@
 /* Eigene Grafiken für die Videoeinstiege LF 2 (Verkaufsgespräch). Schlüssel: lf2_<Modul>_<Szene>. */
 (function(){"use strict";
 const {c,ein,T,R,L,G,svg,GR,BL,GE,RO,OR,dg,dr,karten,ablauf,zwei}=window.FILMH;
-const K=(x,y,r,f,s)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="3"`:""}/>`;
-const unten=(p,t,f=dg,a=.65)=>G(ein(p,a),T(200,206,t,t.length>44?14:16,f));
-/* Sprechblase mit 1–3 Zeilen, Zipfel links oder rechts */
-const blase=(x,y,w,zeilen,f=BL,rechts,g=14)=>{const h=zeilen.length*(g+6)+14,z=rechts?x+w-34:x+18;return R(x,y,w,h,f,14)+`<path d="M${z} ${y+h-2} l${rechts?18:-4} 18 l${rechts?-2:18} -18 z" fill="${f}"/>`+zeilen.map((t,i)=>T(x+w/2,y+g+9+i*(g+6),t,g)).join("");};
-/* Kunde fragt / sagt etwas, Antwort der Verkäuferin */
-const gespraech=(p,a,b,text,farbe)=>svg(G(ein(p,.05),blase(20,14,260,a,GE)+T(46,a.length*20+80,"🧑",40))+(b?G(ein(p,.4),blase(130,88,250,b,GR,true)+T(352,b.length*20+154,"🧑‍💼",40)):"")+unten(p,text,farbe,b?.7:.5));
-/* Liste mit Haken oder Kreuz */
-const liste=(p,titel,l,x)=>svg(T(200,30,titel,17,"#334155")+l.map((z,i)=>G(ein(p,.08+i*.15),R(60,44+i*(x||38),280,(x||38)-6,z[1]||BL,8)+T(200,44+i*(x||38)+((x||38)-6)/2+6,z[0],16))).join(""));
+const {K,unten,blase,gespraech,liste}=window.FILMH;
 /* Treppe der acht Verkaufsphasen */
 const PH=["Kontakt","Bedarf","Vorlage","Argumente","Preis","Einwände","Zusatz","Abschluss"];
 const treppe=(p,hervor,text)=>svg(PH.map((n,i)=>{const x=10+i*48,h=72+i*13;return G(ein(p,.04+i*.06),R(x,184-h,44,h,hervor.includes(i)?OR:BL,4)+T(x+22,184-h-6,i+1,13)+`<text transform="translate(${x+27} 178) rotate(-90)" font-size="12" font-weight="700" fill="#111">${n}</text>`);}).join("")+unten(p,text));
