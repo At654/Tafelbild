@@ -7,3 +7,11 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 - Eintrag in der Übersicht: `python3 tools/duell/eintragen.py`.
 - 6 Runden mit je 3 Fragen, 60 Sekunden je Frage. Duelle werden nach 60 Tagen ohne Zug gelöscht.
 - Die Antworten wertet das Gerät aus; wer technisch versiert ist, kann schummeln. Nicht für Noten verwenden.
+
+## Liga, Tafel-Duell, Fehlerkiste, Joker
+
+- **Liga** (`Spiel_Moewen-Duell.html?liga`): nur wer eine Klasse wählt, erscheint mit Spitzname. Richtige Antworten zählen sofort, Siege am Ende; dieselben zwei Namen höchstens zweimal pro Woche. Klassenliste: `KLASSEN` in `duell.js`.
+- Unpassenden Namen entfernen (SQL Editor): `delete from md_liga where name = '…';`
+- **Tafel-Duell:** An der Tafel „Klasse gegen Lehrerin“ antippen, die Lehrerin scannt den QR-Code. Zählt nicht für die Liga.
+- **Fehlerkiste:** nur auf dem Gerät; falsche Fragen nach 2 Tagen wieder, nach zweimal richtig erledigt.
+- **Joker:** einmal pro Duell 50:50 oder +30 Sekunden.
