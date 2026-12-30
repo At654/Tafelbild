@@ -1,0 +1,27 @@
+/* Eigene Grafiken für die Videoeinstiege LFX (Zusatzthemen). */
+window.FILMH.bilder("lfx",{
+"1_1":["s","👩","Name und Adresse","personenbezogene Daten","b"],
+"1_2":["s","🛡️","Menschen schützen","vor Missbrauch ihrer Daten","g"],
+"1_3":["s","💾","tägliche Sicherung","Datensicherheit","y"],
+"1_4":["s","🔒","Bildschirm sperren","auch bei kurzer Pause","o"],
+"2_1":["s","🏢","Intranet","Netz nur für den Betrieb","b"],
+"2_2":["z",["🏢","Intranet","intern ✓"],["🌐","Internet","nicht für Internes"],"Firmeninfos: intern suchen"],
+"2_3":["a",[["✉️","1 E-Mail"],["⚡","sofort"],["👥👥","viele"]],2,"schnell an viele"],
+"2_4":["k",[["📟","Eingabe","Ware","scannen"],["⚙️","Verarbeitung","Summe","bilden"],["🖨️","Ausgabe","Liste","drucken"]]],
+"3_1":["s","🛡️","Verbraucherschutz","schützt vor Benachteiligung","g"],
+"3_2":["s","⚖️","Grundpreis angeben","so kann man vergleichen","b"],
+"3_3":["a",[["🧪","Test"],["📊","Vergleich"],["👀","Überblick"]],2,"der Markt wird klarer"],
+"3_4":["k",[["🏷️","Grundpreis","Preisangaben-","verordnung"],["📣","Werbung","nicht","irreführen: UWG"],["↩️","Widerruf","online 14 Tage:","BGB"]]],
+"4_1":["s","🎓","IHK","zuständig für die Ausbildung","b"],
+"4_2":["s","🦺","Berufsgenossenschaft","Regeln gegen Unfälle","y"],
+"4_3":["s","⚖️","Eichamt","prüft die Waagen","g"],
+"4_4":["k",[["🎓","IHK","Prüfungen",""],["🦺","BG","Unfall-","versicherung"],["🧼","Überwachung","Hygiene bei","Lebensmitteln"]]],
+"5_1":["a",[["▶️","Start"],["🛠️","Arbeit"],["🎯","Ziel erreicht"]],2,"befristet und mit Ziel"],
+"5_2":["s","🛎️","Service-Point neu","ein Projekt: einmalig, mit Ziel","g"],
+"5_3":["a",[["🎯","Ziel vorstellen"],["📅","Grobtermine"],["👥","loslegen"]],0,"erste Sitzung"],
+"5_4":["a",[["🎯","Ziel"],["📝","planen"],["🛠️","durchführen"],["🏁","abschließen"]],-1,"immer in dieser Reihenfolge"],
+"6_1":["z",["😫","Stress","zu viel"],["🏃","Betriebssport","bewegen"],"Bewegung hilft"],
+"6_2":["z",["👏","Anerkennung","Lob"],["💬","Gespräche","offen"],"gutes Betriebsklima"],
+"6_3":["a",[["😊","gutes Klima"],["💪","gesund"],["📉","weniger Fehlzeiten"]],2,"das lohnt sich für alle"],
+"6_4":["s","🪑","ergonomisch","Stuhl passt zum Körper","b"]
+});
