@@ -8,6 +8,7 @@
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+body{--fx-zeichen:'🪷';--fx-ruecken:#3f7f9c}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(#bfe6ff,#e5f7d9 45%,#9fd18b);color:#17351f;min-height:100vh}
 main{max-width:860px;margin:0 auto;padding:12px}
 h1{font-size:clamp(1.7rem,7vw,2.8rem);margin:.2em 0;text-align:center;color:#1d6b2c;text-shadow:2px 2px 0 #fff}
@@ -63,6 +64,7 @@ input{font:inherit;font-size:16px;padding:10px;border:2px solid #9bc48f;border-r
 <script>window.LIVE_NS="kroetenwanderung1";</script>
 <script src="../live_net.js"></script>
 <script src="pokal.js"></script>
+<script src="../materials/klassenspiele/ebbe/effekte.js"></script>
 <script>
 "use strict";
 /* ---------- Regeln ---------- */
@@ -211,6 +213,7 @@ function quak(tief){try{audio=audio||new (window.AudioContext||window.webkitAudi
 function flieg(t,wer){const d=document.createElement('div');d.className='flieg';d.style.left=(5+Math.random()*75)+'vw';d.textContent=t;const s=document.createElement('small');s.textContent=wer;d.appendChild(s);document.body.appendChild(d);setTimeout(()=>d.remove(),2700);}
 
 /* ---------- Anzeige ---------- */
+let rundeGesehen;
 function zeige(){
   const app=$('app');$('chat').hidden=start||!V;
   if(start){
@@ -231,14 +234,14 @@ function zeige(){
     if(V.phase==='zug'){
       h+=`<div class="karte mitte"><h2>Runde ${V.runde} · ${binDran?'Du bist dran!':esc(amZug.name)+' ist dran'}</h2><div class="stapel">
       <div><button class="feld" id="zieh" ${binDran&&V.hand===null?'':'disabled'}><span class="zahl">?</span></button>Ziehen (${V.deck})</div>
-      <div><button class="feld offen" id="nimm" ${binDran&&V.hand===null&&V.zuege>0&&V.oben!==null&&ziele(sichtSpieler(V.players[meinI]),V.oben).length?'':'disabled'}>${V.oben===null?'':feldInhalt(V.oben)}</button>Ablage</div>
-      <div><div class="feld offen">${V.hand===null?'':feldInhalt(V.hand)}</div>${binDran?'In deiner Hand':'In der Hand'}</div></div>
+      <div><button class="feld offen" id="nimm" data-dk="ablage" data-dv="${V.oben===null?'':V.oben}" ${binDran&&V.hand===null&&V.zuege>0&&V.oben!==null&&ziele(sichtSpieler(V.players[meinI]),V.oben).length?'':'disabled'}>${V.oben===null?'':feldInhalt(V.oben)}</button>Ablage</div>
+      <div><div class="feld offen" data-dk="hand" data-dv="${V.hand===null?'':V.hand}">${V.hand===null?'':feldInhalt(V.hand)}</div>${binDran?'In deiner Hand':'In der Hand'}</div></div>
       ${binDran&&V.hand!==null&&darfWeg(sichtSpieler(V.players[meinI]),V.hand)?`<p><button id="weg">${V.hand==='M'?'💩 Ab in den Schlamm':V.hand==='S'?'Storch wegschicken':'Ablegen'}</button></p>`:''}
       ${binDran&&V.hand==='S'?'<p><b>🦩 Tippe unten bei jemandem auf ein offenes Feld – es wird wieder zugedeckt.</b></p>':''}
       ${istHost&&!binDran&&!amZug.bot?'<p><button class="hell" id="skip">Zug überspringen (falls jemand weg ist)</button></p>':''}</div>`;
     }else{
       const s=V.players.find(p=>p.pid===V.sieger);
-      h+=`<div class="karte mitte">${frosch('#59b84a',KRONE).replace('<svg','<svg style="width:130px"')}<h2>${V.phase==='ende'?'👑 '+esc(s.name)+' gewinnt das Spiel!':'🎉 '+esc(s.name)+' gewinnt Runde '+V.runde+'!'}</h2>
+      h+=`<div class="karte mitte" data-spaeter>${frosch('#59b84a',KRONE).replace('<svg','<svg style="width:130px"')}<h2>${V.phase==='ende'?'👑 '+esc(s.name)+' gewinnt das Spiel!':'🎉 '+esc(s.name)+' gewinnt Runde '+V.runde+'!'}</h2>
       ${V.phase==='runde'&&meinI>=0?'<button id="weiter">Nächste Runde</button>':''}${V.phase==='ende'&&istHost?'<button id="neu">Revanche!</button>':''}
       ${V.phase==='ende'&&istHost&&Pokal.an()?'<p><b>🏆 Spieleabend-Pokal</b><br>'+Pokal.html()+'</p>':''}</div>`;
     }
@@ -247,12 +250,16 @@ function zeige(){
       const p=V.players[i],dran=V.phase==='zug'&&i===V.dran;
       if(i===meinI){
         const z=dran&&V.hand!==null?ziele(sichtSpieler(p),V.hand):[];
-        h+=`<div class="karte ${dran?'dran':''}"><h2>Deine Seerosen</h2><div class="reihe">${p.slots.map((v,j)=>`<button class="feld ${v!==null?'offen':''} ${z.includes(j)?'ziel':''}" data-i="${j}" ${z.includes(j)?'':'disabled'} aria-label="Feld ${j+1}${v===null?', verdeckt':''}">${v===null?'<span class="zahl">🪷</span><small>'+(j+1)+'</small>':feldInhalt(v)}</button>`).join('')}</div></div>`;
-      }else h+=`<div class="karte ${dran?'dran':''}"><b>${p.bot?'🤖 ':''}${esc(p.name)}</b> (${p.n} Seerosen)<div class="mini">${p.slots.map((v,j)=>v===null?`<span>${j+1}</span>`:binDran&&V.hand==='S'?`<button class="o storchziel" data-p="${i}" data-j="${j}" aria-label="Feld ${j+1} zudecken">${v==='F'?'👑':v}</button>`:`<span class="o">${v==='F'?'👑':v}</span>`).join('')}</div></div>`;
+        h+=`<div class="karte ${dran?'dran':''}"><h2>Deine Seerosen</h2><div class="reihe" data-fertig="${p.slots.every(v=>v!==null)?1:0}">${p.slots.map((v,j)=>`<button class="feld ${v!==null?'offen':''} ${z.includes(j)?'ziel':''}" data-dk="${p.pid}|${j}" data-dv="${v===null?'':v}" data-i="${j}" ${z.includes(j)?'':'disabled'} aria-label="Feld ${j+1}${v===null?', verdeckt':''}">${v===null?'<span class="zahl">🪷</span><small>'+(j+1)+'</small>':feldInhalt(v)}</button>`).join('')}</div></div>`;
+      }else h+=`<div class="karte ${dran?'dran':''}"><b>${p.bot?'🤖 ':''}${esc(p.name)}</b> (${p.n} Seerosen)<div class="mini" data-fertig="${p.slots.every(v=>v!==null)?1:0}">${p.slots.map((v,j)=>v===null?`<span data-dk="${p.pid}|${j}" data-dv="">${j+1}</span>`:binDran&&V.hand==='S'?`<button class="o storchziel" data-dk="${p.pid}|${j}" data-dv="${v}" data-p="${i}" data-j="${j}" aria-label="Feld ${j+1} zudecken">${v==='F'?'👑':v}</button>`:`<span class="o" data-dk="${p.pid}|${j}" data-dv="${v}">${v==='F'?'👑':v}</span>`).join('')}</div></div>`;
     }
     h+=`<div class="karte"><small>${V.log.slice().reverse().map(esc).join('<br>')}</small></div>`;
   }
   app.innerHTML=h;
+  /* neue Runde: alle sehen das Mischen */
+  if(V.phase==='zug'&&V.runde!==rundeGesehen&&(rundeGesehen!==undefined||V.players.every(p=>p.slots.every(v=>v===null))))Effekte.neueRunde();
+  rundeGesehen=V.phase==='lobby'?0:V.runde;
+  Effekte.anwenden(app);
   const an=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
   an('zieh',()=>tu({t:'zieh'}));an('nimm',()=>tu({t:'nimm'}));an('weg',()=>tu({t:'weg'}));an('weiter',()=>tu({t:'weiter'}));
   app.querySelectorAll('.storchziel').forEach(b=>b.onclick=()=>tu({t:'storch',p:+b.dataset.p,i:+b.dataset.j}));
@@ -267,7 +274,7 @@ function zeige(){
   an('skip',()=>{if(G.hand!==null)G.ablage.push(G.hand);ende(G);senden();botPruefen();});
   /* Chat nur bei Änderung neu zeichnen, damit das Eingabefeld nicht springt */
   const c=JSON.stringify(V.chat);if(c!==chatStand){chatStand=c;const l=$('chatliste');l.innerHTML=V.chat.map(m=>`<p><b>${esc(m.w)}:</b> ${esc(m.t)}</p>`).join('');l.scrollTop=l.scrollHeight;}
-  if(evGesehen!==null&&V.ev&&V.ev.n!==evGesehen){quak(V.ev.art==='matsch');flieg(V.ev.art==='matsch'?'💩':'🎉',V.ev.text);}
+  if(evGesehen!==null&&V.ev&&V.ev.n!==evGesehen){quak(V.ev.art==='matsch');const art=V.ev.art,text=V.ev.text;setTimeout(()=>flieg(art==='matsch'?'💩':'🎉',text),Effekte.rest());}
   evGesehen=V.ev?V.ev.n:0;
   if(reaktGesehen!==null&&V.re&&V.re.n!==reaktGesehen){flieg(V.re.t,V.re.w);if(V.re.t==='🐸')quak();}
   reaktGesehen=V.re?V.re.n:0;
