@@ -15,3 +15,8 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 - **Tafel-Duell:** An der Tafel „Klasse gegen Lehrerin“ antippen, die Lehrerin scannt den QR-Code. Zählt nicht für die Liga.
 - **Fehlerkiste:** nur auf dem Gerät; falsche Fragen nach 2 Tagen wieder, nach zweimal richtig erledigt.
 - **Joker:** einmal pro Duell 50:50 oder +30 Sekunden.
+
+## Lehrjahr einstellen
+
+`duell/lehrer.html`, Anmeldung wie beim Punktekonto. Standard: nur 1. Lehrjahr (LF 1–5, WiSo 1, WPF).
+„Alles“ nimmt LF 6–10, LF X und WiSo 2 dazu. Gilt sofort für alle, auch für laufende Duelle (ab der nächsten Runde).

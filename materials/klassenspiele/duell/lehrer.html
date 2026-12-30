@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Möwen-Duell · Einstellung</title>
+<link rel="stylesheet" href="duell.css">
+<link rel="stylesheet" href="../../../ipad_touch.css">
+</head>
+<body>
+<main>
+<h1>🐦 Möwen-Duell</h1>
+<p class="mitte">Welcher Stoff wird abgefragt?</p>
+<form class="karte" id="an">
+  <label for="em">E-Mail (wie beim Punktekonto)</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button class="gelb">Anmelden</button>
+</form>
+<div class="karte" id="wahl" hidden>
+  <button id="eins">1. Lehrjahr<br><small>LF 1–5, WiSo 1, Wahlpflicht</small></button>
+  <button id="alle">Alles<br><small>zusätzlich LF 6–10, LF X, WiSo 2</small></button>
+</div>
+<p class="mitte" id="meld" role="alert"></p>
+<p class="mitte"><a href="../Spiel_Moewen-Duell.html" style="color:#ffd34d">Zum Spiel</a></p>
+</main>
+<script>
+(function(){
+var SB='https://ujbeugydrnmgawdubmts.supabase.co',KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H',token='';
+var $=function(i){return document.getElementById(i);};
+function post(pfad,daten){
+  var h={apikey:KEY,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
+  return fetch(SB+pfad,{method:'POST',headers:h,body:JSON.stringify(daten)}).then(function(r){
+    return r.json().then(function(j){if(!r.ok)throw r.status;return j;});});
+}
+function zeige(nur1){
+  $('eins').className=nur1?'gelb':'';$('alle').className=nur1?'':'gelb';
+  $('meld').textContent='Eingestellt: '+(nur1?'nur 1. Lehrjahr':'alles')+' ✓';
+}
+function fehler(s){$('meld').textContent=s===404?'Bitte zuerst die neue supabase.sql in Supabase ausführen.':'Das hat nicht geklappt. Bitte neu anmelden.';}
+$('an').onsubmit=function(e){
+  e.preventDefault();token='';
+  post('/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value}).then(function(s){
+    token=s.access_token;
+    return post('/rest/v1/rpc/md_einstellung',{}).then(function(n){$('an').hidden=true;$('wahl').hidden=false;zeige(n!==false);},fehler);
+  },function(){$('meld').textContent='E-Mail oder Passwort falsch.';});
+};
+[['eins',true],['alle',false]].forEach(function(x){
+  $(x[0]).onclick=function(){post('/rest/v1/rpc/md_einstellen',{p_nur1:x[1]}).then(zeige,fehler);};
+});
+})();
+</script>
+</body>
+</html>
