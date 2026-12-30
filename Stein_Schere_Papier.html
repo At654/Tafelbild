@@ -72,12 +72,12 @@ select,input[type=text]{background:#232a5c;border:2px solid #ffffff44;border-rad
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
+<script src="punkte_konto.js" data-pkk-live></script>
 </head>
 <body>
 <main id="app"></main>
 <script src="qrlib.js"></script>
 <script src="konfetti.js"></script>
-<script src="Stein_Schere_Papier_Fragen.js"></script>
 <script>
 "use strict";
 /* ---------- Grafiken (eigene Figuren als SVG) ---------- */
@@ -153,6 +153,16 @@ let ac=null,tonAn=true;
 function ton(f,d,wann){if(!tonAn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(wann||0);o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}}
 
+/* ---------- Punktekonto: Sieger bekommt 1 Punkt, ab 3 richtigen Antworten bzw. passenden Sätzen (Klassisch: keine) ---------- */
+const PK_MIN=3;
+let pkWer=null;
+/* merkt je Partei die richtigen Antworten und aus welchem Fach sie kamen */
+function merke(players,A){if(A)players.forEach(p=>{const a=A[p.id];if(!a||!a.ok)return;const th=a.f?a.f.th:"LF2";p.th=p.th||{};p.th[th]=(p.th[th]||0)+1;p.ok=(p.ok||0)+1;});}
+const nullen=players=>players.forEach(p=>{p.pts=0;p.ok=0;p.th={};});
+window.PKK_TITEL=()=>{if(!pkWer||!pkWer.th)return "";const t=Object.keys(pkWer.th).sort((a,b)=>pkWer.th[b]-pkWer.th[a])[0];return t?(t==="WPF-LFX"?"LFX":t)+" · Stein-Schere-Papier":"";};
+if(window.PKK)PKK.sieger(()=>pkWer&&pkWer.ok>=PK_MIN?[pkWer.n]:null);
+const pkHinweis=()=>window.PKK?`<p style="font-size:14px;opacity:.75">${cfg.art==="normal"?"🏅 Punktekonto: Klassisch ist reines Glück, dafür gibt es keine Punkte.":"🏅 Punktekonto: Die Siegerpartei bekommt 1 Punkt (ab "+PK_MIN+(cfg.art==="fach"?" richtigen Antworten":" passenden Sätzen")+"), wenn „Buchen“ eingeschaltet ist."}</p>`:"";
+
 /* ---------- Schnick, Schnack, Schnuck ---------- */
 let lauf=0; /* bricht alte Countdowns ab, wenn die Ansicht wechselt */
 function countdown(fertig){
@@ -178,30 +188,40 @@ function siegerBild(players,id,knoepfe){
 }
 
 /* ---------- Einstellungen ---------- */
-const cfg=Object.assign({ziel:5,modus:"alle",art:"normal",brunnen:false,thema:"beide"},speicher(localStorage,"ssp_cfg")||{});
+const cfg=Object.assign({ziel:5,modus:"alle",art:"normal",brunnen:false,themen:["LF2","WiSo1"]},speicher(localStorage,"ssp_cfg")||{});
 const zeichen=()=>cfg.art==="verkauf"?["F","E","A"]:cfg.brunnen?["r","s","p","w"]:["r","s","p"];
-const POOL=window.SSP_FRAGEN||[];
+const THEMEN=["LF1","LF2","LF3","LF4","LF5","LF6","LF7","LF8","LF9","LF10","WiSo1","WiSo2","WPF-Methoden","WPF-Grafiken","WPF-Rechenfit","WPF-LFX"];
+const thName=t=>t.replace(/^WPF-/,"WPF ").replace(/^LF(?=\d)/,"LF ").replace("WiSo","WiSo ");
+if(!Array.isArray(cfg.themen)||!cfg.themen.some(t=>THEMEN.indexOf(t)>-1))cfg.themen=["LF2","WiSo1"];
+/* Fragen nur an Tafel bzw. Tisch laden; die Handys bekommen die jeweilige Frage von der Tafel */
+let POOL=[],ladeNr=0;
+function ladeFragen(){if(POOL.length||ladeNr)return;ladeNr=1;const s=document.createElement("script");s.src="Stein_Schere_Papier_Fragen.js";
+  s.onload=()=>{POOL=window.SSP_FRAGEN||[];};s.onerror=()=>{ladeNr=0;s.remove();};document.head.appendChild(s);}
+const themenWahl=()=>`<div class="opt">Fragen aus: ${THEMEN.map(t=>`<button data-th="${t}" aria-pressed="${cfg.themen.indexOf(t)>-1}">${thName(t)}</button>`).join("")}<button data-th="alle" aria-pressed="${cfg.themen.length===THEMEN.length}">alle</button></div>`;
 function einstellungen(){
   const g=(titel,key,liste)=>`<div class="opt">${titel} ${liste.map(([w,t])=>`<button data-k="${key}" data-w="${w}" aria-pressed="${String(cfg[key])===String(w)}">${t}</button>`).join("")}</div>`;
   const info={normal:"",fach:"Wer eine Runde gewinnt, beantwortet eine Fachfrage. Punkte gibt es nur, wenn die Antwort stimmt.",
     verkauf:"Frage schlägt Einwand · Einwand schlägt Argument · Argument schlägt Frage. Wer gewinnt, sagt den passenden Satz. Die Klasse entscheidet, ob er zählt."}[cfg.art];
   return `<div class="reihe">${g("Spielart:","art",[["normal","Klassisch"],["fach","❓ Fachfragen-Duell"],["verkauf","🗣️ Verkaufs-Duell"]])}
-  ${cfg.art==="fach"?g("Fragen:","thema",[["LF2","LF 2"],["WiSo1","WiSo 1"],["beide","beides"]]):""}
+  ${cfg.art==="fach"?themenWahl():""}
   ${cfg.art!=="verkauf"?g("Brunnen:","brunnen",[[false,"aus"],[true,"an"]]):""}</div>
   <div class="reihe">${g("Punkte zum Sieg:","ziel",[[3,3],[5,5],[10,10]])}${g("Wertung:","modus",[["alle","1 Punkt je Besiegtem"],["klassisch","Klassisch"]])}</div>
   <p style="opacity:.85;font-size:15px">${info} ${cfg.art!=="verkauf"&&cfg.brunnen?"Brunnen schlägt Stein und Schere, Papier schlägt den Brunnen.":""}</p>`;
 }
 function einstellBind(f){app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,w=b.dataset.w;
-  cfg[k]=k==="ziel"?+w:k==="brunnen"?w==="true":w;speicher(localStorage,"ssp_cfg",cfg);f();});}
+  cfg[k]=k==="ziel"?+w:k==="brunnen"?w==="true":w;speicher(localStorage,"ssp_cfg",cfg);f();});
+  app.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const t=b.dataset.th,L=cfg.themen;
+    if(t==="alle")cfg.themen=L.length===THEMEN.length?["LF2"]:THEMEN.slice();else if(L.indexOf(t)<0)L.push(t);else if(L.length>1)L.splice(L.indexOf(t),1);
+    speicher(localStorage,"ssp_cfg",cfg);f();});}
 
 /* ---------- Fachfragen und Verkaufssätze ---------- */
 function tx(o){const f=lang!=="de"&&o[lang];return esc(o.de)+(f?`<span class="fremd" lang="${lang}" dir="${lang==="ar"?"rtl":"ltr"}">${esc(f)}</span>`:"");}
 function mischen(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function neueFrage(benutzt){
-  const pool=POOL.map((f,i)=>i).filter(i=>cfg.thema==="beide"||POOL[i].th===cfg.thema);
+  const pool=POOL.map((f,i)=>i).filter(i=>cfg.themen.indexOf(POOL[i].th)>-1);
   let frei=pool.filter(i=>benutzt.indexOf(i)<0);if(!frei.length){benutzt.length=0;frei=pool;}
   const q=frei[Math.floor(Math.random()*frei.length)];benutzt.push(q);
-  return {q,perm:mischen(POOL[q].o.map((x,i)=>i))};
+  return {q,f:POOL[q],perm:mischen(POOL[q].o.map((x,i)=>i))};
 }
 /* Aufgaben für alle, die Punkte bekommen würden (null = keine Prüfung nötig) */
 function aufgaben(art,delta,picks,benutzt){
@@ -212,8 +232,8 @@ const fertig=A=>Object.values(A).every(a=>a.ok!==null);
 const verdient=A=>Object.fromEntries(Object.entries(A).map(([i,a])=>[i,a.ok?a.d:0]));
 /* Frage als HTML: klickbar, solange ok===null und knoepfe=true */
 function frageHTML(a,p,knoepfe){
-  const f=POOL[a.q],offen=a.ok===null;
-  return `<div class="frage" style="--f:${FARBEN[p.f]}"><div>${TIERE[p.f]} ${esc(p.n)} <small>· ${f.th} ${f.m}</small></div><p>${tx(f.q)}</p>${f.z?`<div class="aussage">${tx(f.z)}</div>`:""}
+  const f=a.f,offen=a.ok===null;
+  return `<div class="frage" style="--f:${FARBEN[p.f]}"><div>${TIERE[p.f]} ${esc(p.n)} <small>· ${thName(f.th)} ${f.m}</small></div><p>${tx(f.q)}</p>${f.z?`<div class="aussage">${tx(f.z)}</div>`:""}
   ${a.perm.map(i=>`<button class="antwort ${offen?"":i===f.r?"ok":i===a.a?"nein":""}" data-a="${i}" ${offen&&knoepfe?"":"disabled"}>${tx(f.o[i])}</button>`).join("")}</div>`;
 }
 function satzHTML(a,p,sit){
@@ -223,11 +243,11 @@ const sitHTML=sit=>`<div class="frage">🛍️ ${tx(SIT[sit])}</div>`;
 const neueSit=alt=>(alt==null?Math.floor(Math.random()*SIT.length):(alt+1+Math.floor(Math.random()*(SIT.length-1)))%SIT.length);
 
 function start(){
-  lauf++;
+  lauf++;pkWer=null;
   app.innerHTML=`<h1>${kopfTitel()}</h1><div class="held">${SVG.r}${SVG.s}${SVG.p}</div><p>Das Duell für 2 bis 5 Personen oder Teams</p>
   <div class="reihe"><button class="wahlkarte" id="mQR"><b>📱</b><strong>Mit QR-Code</strong>Jede Partei spielt am eigenen Handy. Die Tafel zeigt das Ergebnis.</button>
   <button class="wahlkarte" id="mTisch"><b>🪑</b><strong>Am Tisch</strong>Ein Tablet oder Handy für alle. Reihum geheim wählen.</button></div>
-  <div class="regel">Stein schlägt Schere ✂️ · Schere schlägt Papier 📄 · Papier schlägt Stein 🪨<br>Neu: ❓ Fachfragen-Duell (LF 2, WiSo 1) · 🗣️ Verkaufs-Duell · Brunnen – wählbar im nächsten Schritt</div>
+  <div class="regel">Stein schlägt Schere ✂️ · Schere schlägt Papier 📄 · Papier schlägt Stein 🪨<br>Neu: ❓ Fachfragen-Duell (LF 1–10, WiSo, WPF) · 🗣️ Verkaufs-Duell · Brunnen – wählbar im nächsten Schritt</div>
   <div class="reihe">${sprachWahl()}<button class="btn neben" id="ton">${tonAn?"🔊 Ton an":"🔇 Ton aus"}</button></div>`;
   $("mTisch").onclick=tischAufbau;$("mQR").onclick=host;$("ton").onclick=()=>{tonAn=!tonAn;start();};sprachBind(start);
 }
@@ -235,18 +255,18 @@ function start(){
 /* ---------- Am Tisch (ein Gerät) ---------- */
 let tisch=null;
 function tischAufbau(){
-  lauf++;
+  lauf++;pkWer=null;ladeFragen();
   if(!tisch)tisch={players:[0,1].map(f=>({id:"t"+f,f,n:"Spieler "+(f+1),pts:0}))};
   const P=tisch.players;
   app.innerHTML=`<h2>🪑 Am Tisch – wer spielt?</h2><div class="reihe"><div class="opt">Parteien: ${[2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${P.length===n}">${n}</button>`).join("")}</div></div>
   <div class="spieler">${P.map((p,i)=>`<div class="sp" style="--f:${FARBEN[p.f]}"><div class="tier">${TIERE[p.f]}</div><input type="text" maxlength="14" data-i="${i}" value="${esc(p.n)}" aria-label="Name ${i+1}"></div>`).join("")}</div>
-  ${einstellungen()}<div class="reihe"><button class="btn neben" id="zur">← Zurück</button><button class="btn" id="go">▶ Los geht's</button></div>`;
+  ${einstellungen()}${pkHinweis()}<div class="reihe"><button class="btn neben" id="zur">← Zurück</button><button class="btn" id="go">▶ Los geht's</button></div>`;
   app.querySelectorAll("input").forEach(e=>{e.oninput=()=>{P[+e.dataset.i].n=sauber(e.value,14)||"Spieler "+(+e.dataset.i+1);};e.onfocus=()=>e.select();});
   app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;while(P.length<n){const f=P.length;P.push({id:"t"+f,f,n:"Spieler "+(f+1),pts:0});}P.length=n;tischAufbau();});
   einstellBind(tischAufbau);$("zur").onclick=start;
-  $("go").onclick=()=>{P.forEach(p=>p.pts=0);tisch.r=0;tischRunde();};
+  $("go").onclick=()=>{nullen(P);tisch.r=0;tischRunde();};
 }
-function tischRunde(){tisch.r++;tisch.picks={};tisch.benutzt=tisch.benutzt||[];if(cfg.art==="verkauf")tisch.sit=neueSit(tisch.sit);uebergabe(0);}
+function tischRunde(){pkWer=null;tisch.r++;tisch.picks={};tisch.benutzt=tisch.benutzt||[];if(cfg.art==="verkauf")tisch.sit=neueSit(tisch.sit);uebergabe(0);}
 function kopf(r){return `<div class="kopf"><button class="btn neben" id="ende">✕ Beenden</button><span>Runde ${r} · bis ${cfg.ziel} Punkte</span><span></span></div>`;}
 function uebergabe(i){
   lauf++;const p=tisch.players[i];
@@ -281,20 +301,20 @@ function tischAufgabe(A,ids,i){
   <div class="reihe">${!fach&&a.ok===null?`<button class="btn" id="ja">✔ Passt</button><button class="btn neben" id="nein">✘ Passt nicht</button>`:""}
   ${fach&&a.ok!==null?`<span class="erg">${T(a.ok?"richtig":"falsch")}</span><button class="btn" id="weiter">▶ Weiter</button>`:""}</div>`;
   $("ende").onclick=tischAufbau;sprachBind(()=>tischAufgabe(A,ids,i));
-  if(fach){app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{a.a=+b.dataset.a;a.ok=a.a===POOL[a.q].r;ergToene({x:a.ok});tischAufgabe(A,ids,i);});
+  if(fach){app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{a.a=+b.dataset.a;a.ok=a.a===a.f.r;ergToene({x:a.ok});tischAufgabe(A,ids,i);});
     if($("weiter"))$("weiter").onclick=()=>tischAufgabe(A,ids,i+1);}
   else{const u=ok=>{a.ok=ok;ergToene({x:ok});tischAufgabe(A,ids,i+1);};$("ja").onclick=()=>u(true);$("nein").onclick=()=>u(false);}
 }
 function tischEnde(d,A){
-  const P=tisch.players;P.forEach(p=>p.pts+=d[p.id]||0);
+  const P=tisch.players;P.forEach(p=>p.pts+=d[p.id]||0);merke(P,A);
   const s=gesamtsieger(P,cfg.ziel);if(!A)ergToene(d);
   const keiner=!Object.values(d).some(x=>x);
   app.innerHTML=`${kopf(tisch.r)}<div class="erg" aria-live="polite">${A&&keiner?"Diesmal keine Punkte.":ergText(P,d)}</div>${karten(P,tisch.picks,d)}
   <div class="reihe"><button class="btn" id="weiter">${s?"🏆 Zur Siegerehrung":"▶ Nächste Runde"}</button></div>`;
   $("ende").onclick=tischAufbau;
   $("weiter").onclick=()=>{if(!s){tischRunde();return;}
-    siegerBild(P,s,`<button class="btn" id="rev">🔁 Revanche</button><button class="btn neben" id="neu">Neue Runde einrichten</button>`);
-    $("rev").onclick=()=>{P.forEach(p=>p.pts=0);tisch.r=0;tischRunde();};$("neu").onclick=tischAufbau;};
+    pkWer=P.find(p=>p.id===s);siegerBild(P,s,`<button class="btn" id="rev">🔁 Revanche</button><button class="btn neben" id="neu">Neue Runde einrichten</button>`);
+    $("rev").onclick=()=>{nullen(P);tisch.r=0;tischRunde();};$("neu").onclick=tischAufbau;};
 }
 
 /* ---------- Verbindung: kleiner MQTT-Client über WebSocket (wie Popcorn-Börse) ---------- */
@@ -352,7 +372,7 @@ const verbText=ok=>ok?"🟢 verbunden":"🔴 verbinde …";
 
 /* ---------- QR-Modus: Tafel ---------- */
 let H=null,hNet=null,hOk=false,hTimer=null,hZaehlt=false;
-const joinUrl=()=>location.href.split(/[?#]/)[0]+"?s="+H.code+(LOCAL?"&bc=1":"");
+const joinUrl=()=>location.href.split(/[?#]/)[0]+"?s="+H.code+(window.PKK?PKK.q():"")+(LOCAL?"&bc=1":"");
 function drawQR(cv,text){
   const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);
   if(typeof QRLib==="undefined")return;
@@ -366,6 +386,7 @@ function hSenden(){
     picks:H.ph==="wahl"||H.ph==="lobby"?null:H.picks,delta:H.delta,sieger:H.sieger,ziel:cfg.ziel,art:cfg.art,zeichen:zeichen(),sit:H.sit,aufg:H.aufg},true);
 }
 function host(){
+  ladeFragen();
   H=speicher(sessionStorage,"ssp_host")||{code:rnd(5,"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"),ph:"lobby",r:0,players:[],picks:{},delta:null,sieger:null};
   hZaehlt=false;H.benutzt=H.benutzt||[];
   hNet=netz(hEmpfang,ok=>{const neu=ok&&!hOk;hOk=ok;const e=$("conn");if(e)e.textContent=verbText(ok);if(neu)hSenden();});
@@ -391,21 +412,21 @@ function hEmpfang(t,m){
     H.players.push({id,f:frei,n:sauber(m.n,14)||"Spieler "+(frei+1),pts:0});ton(700,.15);hSenden();hBild();
   }else if(m.t==="antwort"&&da&&H.ph==="pruef"&&m.r===H.r){
     const a=H.aufg[id];if(!a||a.ok!==null||a.q==null||a.perm.indexOf(m.a)<0)return;
-    a.a=m.a;a.ok=m.a===POOL[a.q].r;ton(520,.12);hPruefen();
+    a.a=m.a;a.ok=m.a===a.f.r;ton(520,.12);hPruefen();
   }else if(m.t==="pick"&&da&&H.ph==="wahl"&&m.r===H.r&&zeichen().indexOf(m.c)>-1&&!H.picks[id]){
     H.picks[id]=m.c;ton(520,.12);
     if(H.players.every(p=>H.picks[p.id]))hAufdecken();else{hSenden();hBild();}
   }
 }
 function hRunde(){H.ph="wahl";H.r++;H.picks={};H.delta=H.sieger=H.aufg=null;if(cfg.art==="verkauf")H.sit=neueSit(H.sit);hSenden();hBild();}
-function hNeu(){H.players.forEach(p=>p.pts=0);H.r=0;hRunde();}
+function hNeu(){nullen(H.players);H.r=0;hRunde();}
 function hAufdecken(){
   const d=werten(H.picks,cfg.modus);H.aufg=aufgaben(cfg.art,d,H.picks,H.benutzt);H.delta=d;
   if(H.aufg)H.ph="pruef";else hPunkte(d);
   hZaehlt=true;hSenden();
   countdown(()=>{hZaehlt=false;hBild();ergToene(d);});
 }
-function hPunkte(d){H.delta=d;H.players.forEach(p=>p.pts+=d[p.id]||0);H.sieger=gesamtsieger(H.players,cfg.ziel);H.ph="auf";}
+function hPunkte(d){merke(H.players,H.aufg);H.delta=d;H.players.forEach(p=>p.pts+=d[p.id]||0);H.sieger=gesamtsieger(H.players,cfg.ziel);H.ph="auf";}
 /* nach jeder Antwort bzw. Entscheidung: sind alle fertig? */
 function hPruefen(){if(fertig(H.aufg)){const d=verdient(H.aufg);hPunkte(d);ergToene(d);}hSenden();hBild();}
 function hBild(){
@@ -415,7 +436,7 @@ function hBild(){
   const kopfz=`<div class="kopf"><button class="btn neben" id="ende">✕ Beenden</button><span>Code <b>${H.code}</b>${H.r?` · Runde ${H.r} · bis ${cfg.ziel}`:""}</span><span id="conn">${verbText(hOk)}</span></div>`;
   if(H.ph==="lobby"){
     app.innerHTML=`${kopfz}<h2>📱 Scannt den Code und macht mit!</h2><canvas id="qr" width="720" height="720"></canvas><div class="code">${H.code}</div><div class="url">${esc(joinUrl())}</div>
-    <p><b>${H.players.length}</b> von 5 dabei</p>${karten(H.players,null,null,true)}${einstellungen()}
+    <p><b>${H.players.length}</b> von 5 dabei</p>${karten(H.players,null,null,true)}${einstellungen()}${pkHinweis()}
     <div class="reihe"><button class="btn" id="go" ${H.players.length<2?"disabled":""}>▶ Spiel starten</button></div>`;
     drawQR($("qr"),joinUrl());einstellBind(()=>{hSenden();hBild();});$("go").onclick=hNeu;
   }else if(H.ph==="wahl"){
@@ -441,7 +462,7 @@ function hBild(){
     $("weiter").onclick=()=>{if(H.sieger){H.ph="ende";hSenden();hBild();}else hRunde();};
   }else{
     siegerBild(H.players,H.sieger,`<button class="btn" id="rev">🔁 Revanche</button><button class="btn neben" id="lob">Zur Anmeldung</button><button class="btn neben" id="ende">✕ Beenden</button>`);
-    $("rev").onclick=hNeu;$("lob").onclick=()=>{H.ph="lobby";H.r=0;H.picks={};H.delta=H.sieger=H.aufg=null;H.players.forEach(p=>p.pts=0);hSenden();hBild();};
+    $("rev").onclick=hNeu;$("lob").onclick=()=>{H.ph="lobby";H.r=0;H.picks={};H.delta=H.sieger=H.aufg=null;nullen(H.players);hSenden();hBild();};
   }
   $("ende").onclick=hostEnde;
   app.querySelectorAll("[data-weg]").forEach(b=>b.onclick=()=>{H.players=H.players.filter(p=>p.id!==b.dataset.weg);delete H.picks[b.dataset.weg];
@@ -469,7 +490,7 @@ function handy(code){
   },1500);
   function seite(inhalt){app.innerHTML=`<div class="kopf"><span>Code <b>${esc(code)}</b></span><span id="conn">${verbText(ok)}</span>${sprachWahl()}</div>${inhalt}`;sprachBind(()=>{stand="";bild();});}
   function bild(){
-    const p=ich();if(p)warDrin=true;
+    const p=ich();pkWer=S&&S.ph==="ende"&&S.sieger===id?p:null;if(p)warDrin=true;
     if(S&&S.ph==="zu"){seite(`<div class="pokal">👋</div><h2>Das Spiel ist beendet.</h2>`);return;}
     if(!name){ if(stand==="name"+lang)return;stand="name"+lang;
       seite(`<h1>${kopfTitel()}</h1><div class="held">${SVG.r}${SVG.s}${SVG.p}</div><h2>${T("name")}</h2><div class="reihe"><input type="text" id="nm" maxlength="14" autocomplete="off"><button class="btn" id="ok">${T("los")}</button></div>`);

@@ -97,6 +97,8 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
   function titel(){
+    /* Spiele mit wechselndem Fach (z. B. Stein-Schere-Papier) bestimmen den Titel selbst, z. B. „LF2 · Name“ */
+    if(typeof window.PKK_TITEL==='function'){var eigen=window.PKK_TITEL();if(eigen)return eigen;}
     /* Englisch Termin 13–20: Titel beginnt mit „ENG M..“, damit er im Punktekonto unter Englisch zählt */
     var en=datei.match(/^Englisch_M_(\d+)_(.+)$/);
     if(en&&blitz)return 'ENG M'+en[1]+' · Vorstunden-Blitz';
