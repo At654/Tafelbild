@@ -163,6 +163,8 @@ svg text{font-family:var(--body)}
 .prow .fchip{margin-top:6px}
 @media (max-width:900px){.srow,.obar{grid-template-columns:1fr}.opts.six,.fgrid,.fgrid.c{grid-template-columns:1fr}}
 #phone .fgrid{grid-template-columns:1fr}
+/* Übersetzung auf farbigem Grund lesbar halten */
+.fhead .i18n-u,.fchip .i18n-u,.opt .i18n-u,.popt .i18n-u,.yn button .i18n-u,header .i18n-u{color:inherit!important;opacity:.92}
 </style>
 <link rel="stylesheet" href="ipad_touch.css">
 </head>
@@ -1598,8 +1600,8 @@ const PHASES=["Start","Ankommen","Outlet-Tour","Begriffe","Zuordnungs-Blitz","On
 /* Merk-Inhalte (Tafel und Handy) */
 function merkHtml(compact){
   return `<div class="merk">Der Einzelhandel steht zwischen Hersteller bzw. Großhandel und Verbraucher. Er versorgt die Verbraucher <span class="term">bedarfsgerecht</span> mit Waren und übernimmt dabei <span class="term">Aufgaben</span> <span class="alt">(Funktionen)</span>, die der Verbraucher sonst selbst erledigen müsste.</div>
-  <div class="fgrid${compact?" c":""}">${FN.map((f,i)=>`<div class="fcard"><div class="fhead o${i}">${ICO[i]}<span>${f.t}${f.alt?`<small> (${f.alt})</small>`:""}</span></div>
-    <div class="fbody"><b>${f.e}</b><br><span class="muted">Outlet-Tour: ${f.b}</span><br><span class="sig">Signalwort: ${f.sw}</span></div></div>`).join("")}</div>
+  <div class="fgrid${compact?" c":""}">${FN.map((f,i)=>`<div class="fcard"><div class="fhead o${i}">${ICO[i]}<span><div>${f.t}</div>${f.alt?`<small>(${f.alt})</small>`:""}</span></div>
+    <div class="fbody"><div><b>${f.e}</b></div><div class="muted">Outlet-Tour: ${f.b}</div><div class="sig">Signalwort: ${f.sw}</div></div></div>`).join("")}</div>
   <div class="merk"><b>Prüfungsregel:</b> Die Hauptaufgabe des Einzelhandels ist, ein <span class="term">Sortiment</span> zusammenzustellen und an die Verbraucher zu <span class="term">verkaufen</span> – also ihren Bedarf zu befriedigen. Der Einzelhandel <b>stellt nichts her</b> und <b>plant keine Produktion</b>.</div>
   <div class="merk"><b>Satzbausteine:</b> Mein Betrieb übernimmt die Aufgabe …, indem er … · Ein Beispiel dafür ist … · Ohne meinen Betrieb müsste der Kunde …</div>`;}
 
@@ -1746,7 +1748,7 @@ function tafelApp(){
       <div class="ctrl"><button class="pri" id="b2">Auflösen</button></div>`;
     else{const c=onCount(),n=Math.max(1,no),v=voteRes();
       body=`<div class="two"><div>${FN.map((f,i)=>`<div class="obar ${ON_OK[i]?"yes":"no"}">${fchip(i,1)}<div class="sbar"><i style="width:${Math.round(100*c[i]/n)}%"></i><b>${c[i]}</b></div>
-          <div class="ox"><b>${ON_OK[i]?"Ja – muss er selbst machen.":"Nein – das fehlt!"}</b> ${h(ON_X[i])}</div></div>`).join("")}</div>
+          <div class="ox"><div><b>${ON_OK[i]?"Ja – muss er selbst machen.":"Nein – das fehlt!"}</b></div><div>${h(ON_X[i])}</div></div></div>`).join("")}</div>
         <div><div class="box"><h3>Eure Vermutung: Braucht man den Modeladen noch?</h3><p class="big">Ja: <b>${v.y}</b> · Nein: <b>${v.n}</b></p></div>
           <div class="merk" style="font-size:1.1rem"><b>Die Aufgaben verschwinden nicht.</b> Wenn der Händler wegfällt, muss der Hersteller sie selbst übernehmen – oder der Kunde. Nur die <span class="term">Sortimentsbildung</span> über viele Marken kann ein einzelner Hersteller nicht bieten.</div>
           <div class="merk"><b>Profi-Frage:</b> Wird der stationäre Einzelhandel überflüssig? Nenne ein Argument dafür und zwei dagegen.
@@ -1776,7 +1778,7 @@ function tafelApp(){
       quiz:["Prüfungs-Check",`${len} Fragen, Aufgaben im Stil der IHK-Prüfung. Die letzten beiden für Profis <span class="pro">Profi</span>. Richtig ist wichtiger als schnell.`]}[set];
     const NEXT={warm:[2,"Weiter: Outlet-Tour"],blitz:[5,"Weiter: Online-Schock"],quiz:[8,"Zur Siegerehrung"]}[set];
     if(ci<0){M.innerHTML=`<h2 class="big">${INTRO[0]}</h2><p style="font-size:1.25rem">${INTRO[1]}</p>
-      ${set==="blitz"?`<div class="fgrid c">${FN.map((f,i)=>`<div class="fhead o${i}">${ICO[i]}<span>${f.t}<small><br>${f.sw}</small></span></div>`).join("")}</div>`:""}
+      ${set==="blitz"?`<div class="fgrid c">${FN.map((f,i)=>`<div class="fhead o${i}">${ICO[i]}<span><div>${f.t}</div><small><div>${f.sw}</div></small></span></div>`).join("")}</div>`:""}
       <div class="ctrl"><button class="pri" id="bQ">Erste Frage →</button>${nextBtn(NEXT[0],"Überspringen: "+NEXT[1].replace("Weiter: ",""))}</div>`;
       $("bQ").onclick=()=>openQ(set,0);bindGo(M);return;}
     const gi=a+ci,Q=ALLQ[gi],A=T.qAns[gi]||{},open=T.qOpen&&T.q===gi,cnt=Q.o.map((_,i)=>Object.values(A).filter(x=>x.c===i).length),n=Object.keys(A).length;
@@ -1881,7 +1883,7 @@ function phoneApp(){
   function rBegriffe(P,top){
     const ord=S.ord&&S.ord.length?S.ord:STMT.map((_,i)=>i),open=ord.slice(0,S.rev||0),mine=me.sel.tour;let ok=0;
     const rows=open.map(i=>{const s=STMT[i],chose=mine.includes(i),right=chose===(s.f>=0);if(right)ok++;
-      return `<div class="prow ${right?"ok":"bad"}"><div><b>${right?"✓":"✗"}</b> ${h(s.t)} <span class="muted">(${chose?"gewählt":"nicht gewählt"})</span></div>
+      return `<div class="prow ${right?"ok":"bad"}"><div><b>${right?"✓":"✗"}</b></div><div>${h(s.t)}</div><div class="muted">(${chose?"gewählt":"nicht gewählt"})</div>
         ${s.f>=0?`${fchip(s.f,1)}<span class="satz">Der Modeladen übernimmt ${FN[s.f].a} ${FN[s.f].t}, ${h(s.s)}</span>`:`<span class="nein">${h(s.w)}</span>`}</div>`;}).join("");
     P.innerHTML=top+`<h2>Wie heißt das im Buch?</h2><p>Schau an die Tafel. Vermute zuerst – dann wird aufgedeckt.</p>
       ${open.length?`<div class="status">${ok} von ${open.length} richtig eingeschätzt</div>`:""}${rows}`;
@@ -1902,7 +1904,7 @@ function phoneApp(){
       P.innerHTML=head;multi(P,"on",FN.map((f,i)=>fchip(i,1)),"Welche Aufgaben muss der Hersteller jetzt selbst übernehmen?");return;}
     const mine=me.sel.on;
     P.innerHTML=head+`<h2>Auflösung</h2>${FN.map((f,i)=>{const right=mine.includes(i)===ON_OK[i];
-      return `<div class="prow ${right?"ok":"bad"}"><div><b>${right?"✓":"✗"}</b> ${fchip(i,1)} <span class="muted">(${mine.includes(i)?"gewählt":"nicht gewählt"})</span></div><span class="satz"><b>${ON_OK[i]?"Ja.":"Nein – das fehlt!"}</b> ${h(ON_X[i])}</span></div>`;}).join("")}
+      return `<div class="prow ${right?"ok":"bad"}"><div><b>${right?"✓":"✗"}</b> ${fchip(i,1)}</div><div class="muted">(${mine.includes(i)?"gewählt":"nicht gewählt"})</div><div class="satz"><div><b>${ON_OK[i]?"Ja.":"Nein – das fehlt!"}</b></div><div>${h(ON_X[i])}</div></div></div>`;}).join("")}
       <div class="merk">Die Aufgaben verschwinden nicht. Fällt der Händler weg, macht sie der Hersteller – oder der Kunde.</div>`;
   }
 
@@ -1924,7 +1926,7 @@ function phoneApp(){
     const my=qSel[S.q],ok=my===Q.k;
     P.innerHTML=top+`<p class="muted">${name} · Frage ${nr} von ${len}</p>
       <div class="status ${my==null?"":ok?"ok":"bad"}">${my==null?"Keine Antwort.":ok?"<b>Richtig!</b>"+(set==="warm"?"":" +"+sc[2]+" Punkte"):"<b>Leider falsch.</b>"}</div>
-      <p><b>Richtig: ${h(Q.o[Q.k])}</b><br>${h(Q.x)}</p>
+      <p><b>Richtig: ${h(Q.o[Q.k])}</b></p><div style="margin-bottom:10px">${h(Q.x)}</div>
       ${set==="warm"?"":`<div class="box"><div class="bigpts">${sc[0]} Punkte</div>Platz ${sc[1]} von ${S.np||"?"}</div>`}`;
   }
   render();
@@ -2021,5 +2023,6 @@ const Music=(()=>{
 })();
 </script>
 <script src="tafel_zoom.js"></script>
+<script src="i18n/i18n.js" defer></script>
 </body>
 </html>
