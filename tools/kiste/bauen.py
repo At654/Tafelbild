@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Baut je Spiel zwei Seiten: Unterrichtsversion (materials/klassenspiele/) und private Version (privat-spiele/)."""
+from pathlib import Path
+R = Path(__file__).resolve().parents[2]
+# id: (Dateiname Unterricht, Titel)
+SPIELE = {
+    'kaufhaus': ('Spiel_Nachts_im_Kaufhaus.html', 'Nachts im Kaufhaus'),
+    'ladenschluss': ('Spiel_Ladenschluss.html', 'Ladenschluss!'),
+    'pssst': ('Spiel_Pssst.html', 'Pssst! Nur Geräusche'),
+    'ersterladen': ('Spiel_Der_erste_Laden.html', 'Der erste Laden'),
+    'domino': ('Spiel_Moewenmarkt-Domino.html', 'Möwenmarkt-Domino'),
+    'lager': ('Spiel_Das_unsichtbare_Lager.html', 'Das unsichtbare Lager'),
+    'deckwort': ('Spiel_Deckwort.html', 'Deckwort'),
+    'maubiswow': ('Spiel_Von_mau_bis_wow.html', 'Von mau bis wow'),
+}
+def seite(sid, titel, klasse):
+    base = '' if klasse else '../materials/klassenspiele/'
+    root = '../../' if klasse else '../'
+    zus = (f'<script src="{base}kiste/fragen.js"></script>\n<script src="{root}punkte_konto.js"></script>\n' if klasse
+           else '<script src="zugang.js"></script>\n')
+    return f'''<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{titel}{'' if klasse else ' (privat)'}</title>
+<link rel="stylesheet" href="{base}kiste/kit.css">
+<link rel="stylesheet" href="{root}ipad_touch.css">
+</head>
+<body>
+<main id="app"></main>
+<script>window.KISTE_MODUS="{'klasse' if klasse else 'privat'}";window.LIVE_NS="kiste-{sid}";</script>
+<script src="{root}live_net.js"></script>
+<script src="{root}qrlib.js"></script>
+{zus}<script src="{base}kiste/kit.js"></script>
+<script src="{base}kiste/{sid}.js"></script>
+</body>
+</html>
+'''
+for sid, (datei, titel) in SPIELE.items():
+    (R / 'materials/klassenspiele' / datei).write_text(seite(sid, titel, True), encoding='utf-8')
+    (R / 'privat-spiele' / f'{sid}.html').write_text(seite(sid, titel, False), encoding='utf-8')
+print(len(SPIELE) * 2, 'Seiten')
