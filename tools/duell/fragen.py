@@ -34,6 +34,28 @@ for f in sorted(glob.glob(str(R / 'materials/vorstunden-blitz/*.html'))):
         if i not in gesehen:
             gesehen.add(i)
             aus[thema].append(e)
+# Eigene Prüfungsfragen für die Prüfungs-Varianten
+from pruefung import K
+ueb = {}
+for f in sorted(glob.glob(str(R / 'tools/duell/pruefung_ueb*.txt'))):
+    for zeile in pathlib.Path(f).read_text(encoding='utf-8').splitlines():
+        if zeile.startswith('#'):
+            nr = int(zeile[1:])
+        elif zeile:
+            l, *teile = zeile.split('|')
+            assert len(teile) == 6 and l not in ueb.setdefault(nr, {}), (nr, l)
+            ueb[nr][l] = teile
+nr = 0
+for thema, fragen in zip(['ZP', 'APW', 'APV', 'APS'], K.values()):
+    aus[thema] = []
+    for f, richtig, falsch, x in fragen:
+        nr += 1
+        de = [f, richtig, *falsch, x]
+        assert sorted(ueb[nr]) == sorted(L[1:]), nr
+        t = [dict(de=de[k], **{l: de[k] if ueb[nr][l][k] == '=' else ueb[nr][l][k] for l in L[1:]}) for k in range(6)]
+        aus[thema].append({'i': hashlib.sha1((f + richtig).encode()).hexdigest()[:8], 'f': t[0], 'o': t[1:5], 'r': 0, 'x': t[5]})
+assert nr == len(ueb)
+
 z = R / 'materials/klassenspiele/duell/fragen.js'
 z.write_text('/* erzeugt mit tools/duell/fragen.py */\nwindow.DUELL_FRAGEN=' + json.dumps(aus, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 print({k: len(v) for k, v in aus.items()}, z.stat().st_size)
