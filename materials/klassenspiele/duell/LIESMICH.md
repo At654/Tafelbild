@@ -25,3 +25,8 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 
 Der Knopf braucht Spitzname und Klasse. Er tritt dem ältesten wartenden Duell einer anderen Klasse bei (höchstens 7 Tage alt),
 sonst wird ein neues Duell eröffnet, das wartet. Man kann die erste Runde sofort spielen.
+
+## Prüfungs-Varianten
+
+`../Spiel_Moewen-Duell_Zwischenpruefung.html` (LF 1–4, WiSo 1) und `../Spiel_Moewen-Duell_Abschlusspruefung.html`
+(LF 1–10, WiSo 1 und 2). Feste Themen, unabhängig vom Lehrjahr-Schalter; gesucht wird nur in derselben Variante. Liga gemeinsam.

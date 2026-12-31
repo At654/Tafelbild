@@ -83,12 +83,18 @@ const TH={
 };
 /* Lehrer-Einstellung (lehrer.html): nur 1. Lehrjahr oder alles */
 const ERSTES=['LF1','LF2','LF3','LF4','LF5','WiSo1','WPF-Methoden','WPF-Grafiken','WPF-Rechenfit'];
+/* Prüfungs-Varianten: feste Themen, eigene Seite (window.DUELL_ART) */
+const ARTEN={zp:{themen:['LF1','LF2','LF3','LF4','WiSo1'],seite:'Spiel_Moewen-Duell_Zwischenpruefung.html',name:['Zwischenprüfung','Thi giữa khóa','الامتحان المرحلي','Examen intermedio','Exame intermédio','Проміжний іспит','Промежуточный экзамен','Ara sınav']},
+  ap:{themen:['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10','WiSo1','WiSo2'],seite:'Spiel_Moewen-Duell_Abschlusspruefung.html',name:['Abschlussprüfung','Thi tốt nghiệp','الامتحان النهائي','Examen final','Exame final','Випускний іспит','Выпускной экзамен','Bitirme sınavı']}};
+const ARTNAME=ARTEN[window.DUELL_ART]?window.DUELL_ART:null, ART=ARTEN[ARTNAME];
+const artMit=ARTNAME?{p_art:ARTNAME}:{};
 const app=document.getElementById('app');
 const merk=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
 let lang=merk('md_lang')||'de', name=merk('md_name')||'', duell=null, ich=null, nr=0, uhr=0, poll=0;
-const liste=()=>merk('md_duelle')||[];
+const alleDuelle=()=>merk('md_duelle')||[];
+const liste=()=>alleDuelle().filter(e=>(e.art||null)===ARTNAME); /* jede Variante zeigt ihre eigenen Duelle */
 let nur1=merk('md_nur1')!==false;
-const erlaubt=t=>!nur1||ERSTES.includes(t);
+const erlaubt=t=>ART?ART.themen.includes(t):!nur1||ERSTES.includes(t);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const li=()=>L.indexOf(lang);
 const fuelle=(s,n)=>esc(s).replace('{n}',esc(n));
@@ -137,7 +143,7 @@ const api={
 /* Themen zur Auswahl: aus dem Code berechnet, damit Neuladen nichts ändert */
 function angebot(d){
   let t=d.themen.filter(x=>F[x]);
-  if(lokal(d.code)){t=t.filter(erlaubt);if(!t.length)t=ERSTES.filter(x=>F[x]);} /* bei Server-Duellen filtert die Datenbank */
+  if(lokal(d.code)){t=t.filter(erlaubt);if(!t.length)t=(ART?ART.themen:ERSTES).filter(x=>F[x]);} /* bei Server-Duellen filtert die Datenbank */
   return reihe(t,d.code+d.runden.length).slice(0,3);
 }
 function fragenFuer(d,kat){
@@ -159,30 +165,31 @@ function sprachWahl(neu){return '<select id="sp" aria-label="Übersetzung">'+L.m
 function sprachBinden(neu){const s=document.getElementById('sp');if(s)s.onchange=()=>{namen();lang=s.value;merk('md_lang',lang);neu();};}
 function namen(){const s=document.getElementById('kl');if(s){klasse=s.value;merk('md_klasse',klasse);}const i=document.getElementById('nm');if(i){name=i.value.trim().slice(0,16);merk('md_name',name);}return name;}
 function braucheName(){if(namen())return true;fehler('nameFehlt');document.getElementById('nm').focus();return false;}
-function merkeDuell(e){const l=liste().filter(x=>x.code!==e.code);l.unshift(e);merk('md_duelle',l.slice(0,20));}
+function merkeDuell(e){const l=alleDuelle().filter(x=>x.code!==e.code);l.unshift(Object.assign({art:ARTNAME},e));merk('md_duelle',l.slice(0,40));}
 
 function start(){
   duell=null;ich=null;history.replaceState(null,'',location.pathname);
   const ohne=merk('md_ohne')||['LFX'];
-  zeige('<h1>🐦 Möwen-Duell</h1><p class="mitte">'+T('unter')+'</p>'+sprachWahl()+
+  zeige('<h1>🐦 Möwen-Duell</h1>'+(ART?'<h2 class="mitte">🎓 '+zwei(ART.name)+'</h2>':'')+'<p class="mitte">'+T('unter')+'</p>'+sprachWahl()+
    '<div class="karte"><label for="nm">'+T('name')+'</label><input id="nm" maxlength="16" autocomplete="off" value="'+esc(name)+'">'+klassenWahl()+
-   '<details><summary style="min-height:44px;padding:10px 0;cursor:pointer">'+T('themen')+'</summary><div class="themen">'+
+   '<details'+(ART?' hidden':'')+'><summary style="min-height:44px;padding:10px 0;cursor:pointer">'+T('themen')+'</summary><div class="themen">'+
    Object.keys(TH).filter(t=>erlaubt(t)&&F[t]&&F[t].length>=3).map(t=>'<label><input type="checkbox" value="'+t+'"'+(ohne.includes(t)?'':' checked')+'><span>'+zwei(TH[t])+'</span></label>').join('')+'</div></details>'+
    '<button class="gelb" id="neu">⚔️ '+T('freund')+'</button><button class="gelb" id="zuf">🎲 '+T('zufall')+'</button><button id="bot">🐦 '+T('moewe')+'</button><button id="taf">📺 '+T('tafel')+'</button><p id="meld" role="alert"></p></div>'+
    kisteKarte()+'<button id="lg">🏆 '+T('liga')+'</button>'+
+   '<div class="karte">'+(ART?'<a class="art" href="Spiel_Moewen-Duell.html">🐦 Möwen-Duell</a>':'')+Object.keys(ARTEN).filter(k=>k!==ARTNAME).map(k=>'<a class="art" href="'+ARTEN[k].seite+'">🎓 '+zwei(ARTEN[k].name)+'</a>').join('')+'</div>'+
    '<div class="karte"><label for="cd">'+T('code')+'</label><input id="cd" maxlength="6" autocapitalize="characters" autocomplete="off"><button id="rein">'+T('mit')+'</button></div>'+
    (liste().length?'<div class="karte"><h2>'+T('meine')+'</h2>'+liste().map((e,i)=>'<button data-i="'+i+'">'+(lokal(e.code)?'🐦 ':'⚔️ ')+'<span class="wer">'+esc(e.gegner||e.code)+'</span> <span class="klein">'+esc(e.stand||'')+'</span></button>').join('')+'</div>':''));
   sprachBinden(start);
-  const themen=()=>{let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);merk('md_ohne',[...app.querySelectorAll('.themen input:not(:checked)')].map(x=>x.value));if(!t.length)t=['LF1','LF2','WiSo1'];return t;};
+  const themen=()=>{if(ART)return ART.themen;let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);merk('md_ohne',[...app.querySelectorAll('.themen input:not(:checked)')].map(x=>x.value));if(!t.length)t=['LF1','LF2','WiSo1'];return t;};
   klick('neu',async ev=>{if(!braucheName())return;const b=ev.currentTarget;b.disabled=true;
-    try{const e=await rpcMit('md_neu',{p_name:name,p_themen:themen()},mitKlasse());merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
+    try{const e=await rpcMit('md_neu',Object.assign({p_name:name,p_themen:themen()},artMit),mitKlasse());merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('taf',async ev=>{namen();const b=ev.currentTarget;b.disabled=true;
-    try{const e=await rpc('md_neu',{p_name:klasse?'Klasse '+klasse:'Die Klasse',p_themen:themen(),p_tafel:true});e.tafel=true;merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
+    try{const e=await rpc('md_neu',{p_name:klasse?'Klasse '+klasse:'Die Klasse',p_themen:themen(),p_tafel:true,...artMit});e.tafel=true;merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('lg',liga);klick('fk',kiste);
   klick('zuf',async ev=>{if(!braucheName())return;if(!klasse){fehler('klasseFehlt');document.getElementById('kl').focus();return;}
     const offen=liste().find(e=>e.sucht);if(offen)return oeffne(offen); /* nur eine Suche zur selben Zeit */
     const b=ev.currentTarget;b.disabled=true;
-    try{const e=await rpc('md_zufall',{p_name:name,p_klasse:klasse,p_themen:themen()});merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
+    try{const e=await rpc('md_zufall',{p_name:name,p_klasse:klasse,p_themen:themen(),...artMit});merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('bot',()=>{if(!braucheName())return;const c='BOT'+Date.now().toString(36).toUpperCase();
     merk('md_'+c,{code:c,ich:1,name1:name,name2:BOT,themen:themen(),runden:[]});const e={code:c,token:'bot'};merkeDuell(e);oeffne(e);});
   klick('rein',()=>{const c=document.getElementById('cd').value.trim().toUpperCase();if(c)beitreten(c);});
@@ -201,7 +208,7 @@ async function frisch(){
     const wer=(d.ich===1?d.name2:d.name1)||d.code;
     b.querySelector('.wer').textContent=wer;
     b.querySelector('.klein').textContent=p(s)+' : '+p(g)+(aus?' ✔':dran?' ▶':' ⏳');
-    const m=liste(),x=m.find(y=>y.code===e.code);if(x){x.gegner=wer;x.stand=b.querySelector('.klein').textContent;x.sucht=d.suche&&!d.name2;merk('md_duelle',m);}
+    const m=alleDuelle(),x=m.find(y=>y.code===e.code);if(x){x.gegner=wer;x.stand=b.querySelector('.klein').textContent;x.sucht=d.suche&&!d.name2;merk('md_duelle',m);}
   }));
 }
 
@@ -249,7 +256,7 @@ function kaestchen(r,s){
 
 function uebersicht(){
   const z=amZug(),ich_=punkte(meins()),er=punkte(seins()),bot=lokal(duell.code);
-  const l=liste(),e=l.find(x=>x.code===duell.code);if(e){e.sucht=duell.suche&&!duell.name2;e.gegner=duell.name2?gegner():duell.code;e.stand=ich_+' : '+er+(z==='ende'?' ✔':z==='warten'?' ⏳':' ▶');merk('md_duelle',l);}
+  const l=alleDuelle(),e=l.find(x=>x.code===duell.code);if(e){e.sucht=duell.suche&&!duell.name2;e.gegner=duell.name2?gegner():duell.code;e.stand=ich_+' : '+er+(z==='ende'?' ✔':z==='warten'?' ⏳':' ▶');merk('md_duelle',l);}
   let unten='';
   if(z==='ende')unten='<h2 class="mitte">'+(ich_>er?T('gewonnen'):ich_<er?T('verloren',gegner()):T('remis'))+'</h2><div id="pk"></div><button class="gelb" id="rv">🔁 '+T('revanche')+'</button>';
   else if(z==='antworten')unten='<button class="gelb" id="los">▶ '+T('los')+'</button>';
