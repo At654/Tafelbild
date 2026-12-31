@@ -58,6 +58,9 @@ const W={
  plus:['+30 Sekunden','+30 giây','+30 ثانية','+30 segundos','+30 segundos','+30 секунд','+30 секунд','+30 saniye'],
  tafel:['Klasse gegen Lehrerin (an der Tafel)','Cả lớp đấu với cô giáo (trên bảng)','الصف ضد المعلمة (على السبورة)','La clase contra la profesora (pizarra)','A turma contra a professora (quadro)','Клас проти вчительки (на дошці)','Класс против учительницы (на доске)','Sınıf öğretmene karşı (tahtada)'],
  scan:['Frau Lehrerin: QR-Code mit dem Handy scannen!','Cô giáo ơi: hãy quét mã QR bằng điện thoại!','يا معلمة: امسحي رمز QR بالهاتف!','Profe: ¡escanea el código QR con el móvil!','Professora: lê o código QR com o telemóvel!','Вчителько: відскануйте QR-код телефоном!','Учительница: отсканируйте QR-код телефоном!','Öğretmenim: QR kodunu telefonla okutun!'],
+ zufall:['Gegner aus anderer Klasse finden','Tìm đối thủ lớp khác','ابحث عن خصم من صف آخر','Buscar rival de otra clase','Encontrar adversário de outra turma','Знайти суперника з іншого класу','Найти соперника из другого класса','Başka sınıftan rakip bul'],
+ sucht:['Wir suchen jemanden aus einer anderen Klasse. Schau später wieder rein!','Đang tìm một bạn lớp khác. Hãy quay lại sau!','نبحث عن شخص من صف آخر. عُد لاحقًا!','Buscamos a alguien de otra clase. ¡Vuelve luego!','Procuramos alguém de outra turma. Volta mais tarde!','Шукаємо когось з іншого класу. Зайди пізніше!','Ищем кого-то из другого класса. Загляни позже!','Başka sınıftan birini arıyoruz. Sonra tekrar bak!'],
+ klasseFehlt:['Wähle zuerst deine Klasse.','Hãy chọn lớp của bạn trước.','اختر صفك أولًا.','Primero elige tu clase.','Escolhe primeiro a tua turma.','Спочатку обери свій клас.','Сначала выбери свой класс.','Önce sınıfını seç.'],
  nameFehlt:['Schreibe zuerst deinen Spitznamen.','Hãy viết biệt danh trước.','اكتب اسمك المستعار أولًا.','Primero escribe tu apodo.','Escreve primeiro a tua alcunha.','Спочатку напиши прізвисько.','Сначала напиши ник.','Önce takma adını yaz.']
 };
 const TH={
@@ -165,10 +168,10 @@ function start(){
    '<div class="karte"><label for="nm">'+T('name')+'</label><input id="nm" maxlength="16" autocomplete="off" value="'+esc(name)+'">'+klassenWahl()+
    '<details><summary style="min-height:44px;padding:10px 0;cursor:pointer">'+T('themen')+'</summary><div class="themen">'+
    Object.keys(TH).filter(t=>erlaubt(t)&&F[t]&&F[t].length>=3).map(t=>'<label><input type="checkbox" value="'+t+'"'+(ohne.includes(t)?'':' checked')+'><span>'+zwei(TH[t])+'</span></label>').join('')+'</div></details>'+
-   '<button class="gelb" id="neu">⚔️ '+T('freund')+'</button><button id="bot">🐦 '+T('moewe')+'</button><button id="taf">📺 '+T('tafel')+'</button><p id="meld" role="alert"></p></div>'+
+   '<button class="gelb" id="neu">⚔️ '+T('freund')+'</button><button class="gelb" id="zuf">🎲 '+T('zufall')+'</button><button id="bot">🐦 '+T('moewe')+'</button><button id="taf">📺 '+T('tafel')+'</button><p id="meld" role="alert"></p></div>'+
    kisteKarte()+'<button id="lg">🏆 '+T('liga')+'</button>'+
    '<div class="karte"><label for="cd">'+T('code')+'</label><input id="cd" maxlength="6" autocapitalize="characters" autocomplete="off"><button id="rein">'+T('mit')+'</button></div>'+
-   (liste().length?'<div class="karte"><h2>'+T('meine')+'</h2>'+liste().map((e,i)=>'<button data-i="'+i+'">'+(lokal(e.code)?'🐦 ':'⚔️ ')+esc(e.gegner||e.code)+' <span class="klein">'+esc(e.stand||'')+'</span></button>').join('')+'</div>':''));
+   (liste().length?'<div class="karte"><h2>'+T('meine')+'</h2>'+liste().map((e,i)=>'<button data-i="'+i+'">'+(lokal(e.code)?'🐦 ':'⚔️ ')+'<span class="wer">'+esc(e.gegner||e.code)+'</span> <span class="klein">'+esc(e.stand||'')+'</span></button>').join('')+'</div>':''));
   sprachBinden(start);
   const themen=()=>{let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);merk('md_ohne',[...app.querySelectorAll('.themen input:not(:checked)')].map(x=>x.value));if(!t.length)t=['LF1','LF2','WiSo1'];return t;};
   klick('neu',async ev=>{if(!braucheName())return;const b=ev.currentTarget;b.disabled=true;
@@ -176,10 +179,30 @@ function start(){
   klick('taf',async ev=>{namen();const b=ev.currentTarget;b.disabled=true;
     try{const e=await rpc('md_neu',{p_name:klasse?'Klasse '+klasse:'Die Klasse',p_themen:themen(),p_tafel:true});e.tafel=true;merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('lg',liga);klick('fk',kiste);
+  klick('zuf',async ev=>{if(!braucheName())return;if(!klasse){fehler('klasseFehlt');document.getElementById('kl').focus();return;}
+    const offen=liste().find(e=>e.sucht);if(offen)return oeffne(offen); /* nur eine Suche zur selben Zeit */
+    const b=ev.currentTarget;b.disabled=true;
+    try{const e=await rpc('md_zufall',{p_name:name,p_klasse:klasse,p_themen:themen()});merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('bot',()=>{if(!braucheName())return;const c='BOT'+Date.now().toString(36).toUpperCase();
     merk('md_'+c,{code:c,ich:1,name1:name,name2:BOT,themen:themen(),runden:[]});const e={code:c,token:'bot'};merkeDuell(e);oeffne(e);});
   klick('rein',()=>{const c=document.getElementById('cd').value.trim().toUpperCase();if(c)beitreten(c);});
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>oeffne(liste()[b.dataset.i]));
+  frisch();
+}
+/* „Meine Duelle“ auf den neuesten Stand bringen: ▶ = du bist dran, ⏳ = warten, ✔ = fertig */
+async function frisch(){
+  const knoepfe=[...app.querySelectorAll('[data-i]')],l=liste();
+  await Promise.all(knoepfe.map(async b=>{
+    const e=l[b.dataset.i];if(!e||lokal(e.code))return;
+    let d;try{d=await api.holen(e);}catch(x){return;}if(d.fehler||!b.isConnected)return;
+    const s=d.ich===1?'a':'b',g=d.ich===1?'b':'a',n=d.runden.length,r=d.runden[n-1];
+    const p=k=>d.runden.reduce((z,x)=>z+x[k].filter((w,i)=>alle[x.fr[i]]&&alle[x.fr[i]].r===w).length,0);
+    const aus=n===RUNDEN&&d.runden.every(satz),dran=!aus&&((r&&r[s].length<3)||((!r||satz(r))&&waehler(n)===d.ich));
+    const wer=(d.ich===1?d.name2:d.name1)||d.code;
+    b.querySelector('.wer').textContent=wer;
+    b.querySelector('.klein').textContent=p(s)+' : '+p(g)+(aus?' ✔':dran?' ▶':' ⏳');
+    const m=liste(),x=m.find(y=>y.code===e.code);if(x){x.gegner=wer;x.stand=b.querySelector('.klein').textContent;x.sucht=d.suche&&!d.name2;merk('md_duelle',m);}
+  }));
 }
 
 async function beitreten(code){
@@ -226,14 +249,14 @@ function kaestchen(r,s){
 
 function uebersicht(){
   const z=amZug(),ich_=punkte(meins()),er=punkte(seins()),bot=lokal(duell.code);
-  const l=liste(),e=l.find(x=>x.code===duell.code);if(e){e.gegner=duell.name2?gegner():duell.code;e.stand=ich_+' : '+er+(z==='ende'?' ✔':z==='warten'?' ⏳':' ▶');merk('md_duelle',l);}
+  const l=liste(),e=l.find(x=>x.code===duell.code);if(e){e.sucht=duell.suche&&!duell.name2;e.gegner=duell.name2?gegner():duell.code;e.stand=ich_+' : '+er+(z==='ende'?' ✔':z==='warten'?' ⏳':' ▶');merk('md_duelle',l);}
   let unten='';
   if(z==='ende')unten='<h2 class="mitte">'+(ich_>er?T('gewonnen'):ich_<er?T('verloren',gegner()):T('remis'))+'</h2><div id="pk"></div><button class="gelb" id="rv">🔁 '+T('revanche')+'</button>';
   else if(z==='antworten')unten='<button class="gelb" id="los">▶ '+T('los')+'</button>';
   else if(z==='waehlen')unten='<h2 class="mitte">'+T('waehle')+'</h2>'+angebot(duell).map(t=>'<button class="gelb" data-t="'+t+'">'+zwei(TH[t])+'</button>').join('');
-  else if(duell.name2)unten='<p class="mitte">⏳ '+T('warte',gegner())+'</p>'+(!bot?'<button id="er">🔔 '+T('erinnern')+'</button>':'');
-  const einlade=!bot&&!duell.name2?'<div class="karte mitte"><p>'+T(duell.tafel?'scan':'schicke')+'</p><button class="gelb" id="teil">📤 '+T('teilen')+'</button><div id="qr"></div><div class="code">'+esc(duell.code)+'</div></div>':'';
-  zeige((duell.tafel?einlade:'')+'<div class="karte stand"><div><div class="av">🧑</div>'+esc(meinName())+'</div><div class="zahl">'+ich_+' : '+er+'</div><div><div class="av">'+(bot?'🐦':'🧑‍🦱')+'</div>'+(duell.name2?esc(gegner()):T('offen'))+'</div></div>'+
+  else if(duell.name2)unten='<p class="mitte">⏳ '+T('warte',gegner())+'</p>'+(!bot&&!duell.suche?'<button id="er">🔔 '+T('erinnern')+'</button>':'');
+  const einlade=duell.suche&&!duell.name2?'<div class="karte mitte"><p>🎲 '+T('sucht')+'</p></div>':!bot&&!duell.name2?'<div class="karte mitte"><p>'+T(duell.tafel?'scan':'schicke')+'</p><button class="gelb" id="teil">📤 '+T('teilen')+'</button><div id="qr"></div><div class="code">'+esc(duell.code)+'</div></div>':'';
+  zeige((duell.tafel?einlade:'')+'<div class="karte stand"><div><div class="av">🧑</div>'+esc(meinName())+'</div><div class="zahl">'+ich_+' : '+er+'</div><div><div class="av">'+(bot?'🐦':'🧑‍🦱')+'</div>'+(duell.name2?esc(gegner())+(duell.klasse_gegner?'<br><span class="klein">'+esc(duell.klasse_gegner)+'</span>':''):T('offen'))+'</div></div>'+
     [...Array(RUNDEN).keys()].map(i=>{const r=duell.runden[i];return '<button class="zeile" data-r="'+i+'"'+(r&&r[meins()].length===3?'':' disabled')+'><span>'+kaestchen(r,meins())+'</span><span>'+(r?zwei(TH[r.kat]||[r.kat]):(i+1))+'</span><span>'+kaestchen(r,seins())+'</span></button>';}).join('')+
     (duell.runden.some(r=>r[meins()].length===3)?'<p class="mitte klein">'+T('ansehen')+'</p>':'')+
     '<p id="meld" role="alert"></p>'+unten+(duell.tafel?'':einlade)+
