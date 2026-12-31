@@ -35,7 +35,7 @@ for f in sorted(glob.glob(str(R / 'materials/vorstunden-blitz/*.html'))):
             gesehen.add(i)
             aus[thema].append(e)
 # Eigene Prüfungsfragen für die Prüfungs-Varianten
-from pruefung import K
+from pruefung import K, K2
 ueb = {}
 for f in sorted(glob.glob(str(R / 'tools/duell/pruefung_ueb*.txt'))):
     for zeile in pathlib.Path(f).read_text(encoding='utf-8').splitlines():
@@ -46,8 +46,8 @@ for f in sorted(glob.glob(str(R / 'tools/duell/pruefung_ueb*.txt'))):
             assert len(teile) == 6 and l not in ueb.setdefault(nr, {}), (nr, l)
             ueb[nr][l] = teile
 nr = 0
-for thema, fragen in zip(['ZP', 'APW', 'APV', 'APS'], K.values()):
-    aus[thema] = []
+for thema, fragen in [p for k in (K, K2) for p in zip(['ZP', 'APW', 'APV', 'APS'], k.values())]:
+    aus.setdefault(thema, [])
     for f, richtig, falsch, x in fragen:
         nr += 1
         de = [f, richtig, *falsch, x]
