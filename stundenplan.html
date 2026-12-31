@@ -241,7 +241,7 @@ function defaultParts(klasse,fach){
 }
 const PWORK={MATHE:'anhand von Rechenaufgaben aus dem Lageralltag',ENG:'anhand von Dialogen, Wortschatzarbeit und Rollenspielen','WPF-R':'anhand von Originalaufgaben aus Prüfungen','WPF-G':'anhand von Grafiken und Prüfungsaufgaben'};
 
-const AMP={gruen:'Im Plan',gelb:'Leicht im Verzug',rot:'Im Verzug'};
+const AMP={gruen:'Passt bis Schuljahresende',gelb:'Passt knapp nicht',rot:'Passt nicht'};
 const STAT={unterricht:'Unterricht',ferien:'Ferien',feiertag:'Feiertag',frei:'Schulfrei',fehlt:'Lehrkraft fehlt',klausur:'Klausur',exkursion:'Exkursion',puffer:'Puffer'};
 const ICON_COPY='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
 
@@ -599,11 +599,12 @@ function compute(){
   const past=occ.filter(o=>o.date<today);
   const sollH=Math.min(units.length,past.filter(o=>o.status!=='ferien'&&o.status!=='frei').length*2);
   const istH=past.reduce((a,o)=>a+o.hours,0);
-  const verzugStd=Math.max(0,sollH-istH),verzugDS=verzugStd/2;
-  const amp=verzugStd===0?'gruen':verzugStd<=4?'gelb':'rot';
+  /* Ampel: zählt nur, ob der restliche Stoff bis zum Schuljahres- bzw. Unterrichtsende passt. Klausuren, Exkursionen und Fehltage sind eingerechnet, weil sie Stunden belegen. */
+  const open=Math.ceil(Math.max(0,all.length-u)/2),puffer=occ.filter(o=>o.status==='puffer'&&o.date>=today).length;
+  const amp=open===0?'gruen':open<=2?'gelb':'rot';
   const planned=occ.filter(o=>o.unit),nextOcc=occ.find(o=>o.unit&&o.date>=today);
-  C.chains[key]={key,klasse,fach,units,all,occ,soll:sollH/2,ist:istH/2,verzugDS,verzugStd,amp,skipped:si,kend,
-   current:nextOcc?nextOcc.unit:(all[u]||null),open:Math.ceil(Math.max(0,all.length-u)/2),
+  C.chains[key]={key,klasse,fach,units,all,occ,soll:sollH/2,ist:istH/2,puffer,amp,skipped:si,kend,
+   current:nextOcc?nextOcc.unit:(all[u]||null),open,
    end:planned.length?planned[planned.length-1].date:null};
  });
 }
@@ -706,7 +707,7 @@ function renderHeader(){
  if(STUDENT||!list.length){hb.innerHTML='';return;}
  const worst=list.some(c=>c.amp==='rot')?'rot':list.some(c=>c.amp==='gelb')?'gelb':'gruen';
  const nr=list.filter(c=>c.amp==='rot').length;
- hb.innerHTML=`<span class="badge ${worst}">Gesamtstatus: ${worst==='rot'?`ROT – ${nr} Fach/Klasse im Verzug`:worst==='gelb'?'GELB – leichter Verzug':'GRÜN – im Plan'}</span>`;
+ hb.innerHTML=`<span class="badge ${worst}">Gesamtstatus: ${worst==='rot'?`ROT – bei ${nr} Fach/Klasse(n) passt der Stoff nicht`:worst==='gelb'?'GELB – passt knapp nicht':'GRÜN – alles passt bis Schuljahresende'}</span>`;
 }
 function renderTabs(){
  let tabs=[['woche','Wochenplan'],['status','Ampel / Status'],['verlauf','Verlauf & Einträge'],['lernstoff','📚 Verkäufer'],['fach','📦 Fachlageristen'],['admin','Admin'],['spiele','🎲 Spieleabend']];
@@ -1088,7 +1089,7 @@ function segHtml(g,o,multi){
 }
 function lessonCard(o){
  const ch=C.chains[o.key];
- const head=`<div class="les-h"><span>${esc(o.klasse)}</span><span class="fa">${esc(o.fach)}</span>${STUDENT?'':`<span class="dot amp-${ch.amp}" title="${AMP[ch.amp]} (${ch.verzugStd} Std Verzug)"></span>`}</div>`;
+ const head=`<div class="les-h"><span>${esc(o.klasse)}</span><span class="fa">${esc(o.fach)}</span>${STUDENT?'':`<span class="dot amp-${ch.amp}" title="${AMP[ch.amp]}${ch.open?` (${ch.open} DS zu viel)`:``}"></span>`}</div>`;
  let body='',cls='';
  const ent=`<button class="btn sm ghost" data-act="entry" data-id="${esc(o.id)}" title="${STUDENT?'':'Eintrag ansehen und Stunde planen (Klausur, Exkursion, Einzelstunde)'}">${STUDENT?kt('eintrag'):'Eintrag / Planen'}</button>`;
  const cp=STUDENT?"":`<button class="btn sm c-rd" data-act="copy" data-id="${esc(o.id)}" title="Klassenbuch-Eintrag kopieren">${ICON_COPY} ${kt('kopieren')}</button>`;
@@ -1141,18 +1142,18 @@ function renderWoche(){
   h+='</tr>';
  });
  h+='</tbody></table></div>';
- if(!STUDENT)h+=`<p class="small">Punkt rechts oben in der Stunde = Ampel des Fachs (grün: im Plan · gelb: bis 4 Std Verzug · rot: mehr als 4 Std Verzug). Klausur und Exkursion belegen nur die gewählte Doppelstunde, ein „Eigener Fehltag“ den ganzen Tag – alle folgenden Themen rutschen automatisch nach hinten. Über „Planen“ in der Stunde trägst du Klausur, Exkursion oder eine Einzelstunde ein.</p>`;
+ if(!STUDENT)h+=`<p class="small">Punkt rechts oben in der Stunde = Ampel des Fachs (grün: der Stoff passt bis Schuljahresende · gelb: bis 2 Doppelstunden passen nicht mehr · rot: mehr). Klausur und Exkursion belegen nur die gewählte Doppelstunde, ein „Eigener Fehltag“ den ganzen Tag – alle folgenden Themen rutschen automatisch nach hinten. Über „Planen“ in der Stunde trägst du Klausur, Exkursion oder eine Einzelstunde ein.</p>`;
  return h;
 }
 
 function renderStatus(){
  const list=chainsList();
  if(!list.length)return `<div class="card">Noch keine Stunden im Raster eingetragen (Admin → Stundenplan-Raster).</div>`;
- let h=`<div class="card"><h2>Lehrplan-Ampel</h2><p class="small">Soll = Doppelstunden, die bis zum Stichtag (${de(state.settings.stichtag||todayStr())}, ohne diesen Tag) planmäßig stattfinden würden – Ferien und schulfreie Tage sind im Plan berücksichtigt, einzelne Feiertage, eigene Fehltage und Klausuren dagegen nicht. Ist = tatsächlich unterrichtete Doppelstunden mit neuem Stoff. Verzug über 4 Unterrichtsstunden (2 Doppelstunden) = <b>ROT</b>.</p>
- <div class="scroll"><table class="tbl"><thead><tr><th>Status</th><th>Klasse</th><th>Fach</th><th>Aktuelles / nächstes Thema</th><th>Ist / Soll (DS)</th><th>Verzug</th><th>Voraussichtlich fertig</th></tr></thead><tbody>`;
+ let h=`<div class="card"><h2>Lehrplan-Ampel</h2><p class="small">Die Ampel zeigt nur, ob der restliche Stoff bis zum Ende des Schuljahres bzw. Unterrichts passt. Ferien, schulfreie Tage, eingetragene Klausuren, Exkursionen und Fehltage sind dabei berücksichtigt. <b>GRÜN</b> = alles passt, <b>GELB</b> = bis 2 Doppelstunden passen nicht mehr, <b>ROT</b> = mehr. Ist / Soll (DS) ist nur zur Information: unterrichtete Doppelstunden mit neuem Stoff bis ${de(state.settings.stichtag||todayStr())}.</p>
+ <div class="scroll"><table class="tbl"><thead><tr><th>Status</th><th>Klasse</th><th>Fach</th><th>Aktuelles / nächstes Thema</th><th>Ist / Soll (DS)</th><th>Puffer (DS)</th><th>Voraussichtlich fertig</th></tr></thead><tbody>`;
  list.forEach(c=>{
   const cur=c.current?`<b>${esc(unitTag(c.current))}</b>${c.current.item.lab?': '+esc(c.current.item.name):''} (DS ${c.current.dsNo}/${c.current.total})`:(c.units.length?'Stoffplan abgeschlossen':'Kein Modul aktiv');
-  h+=`<tr><td><span class="badge ${c.amp}">${c.amp==='gruen'?'GRÜN':c.amp==='gelb'?'GELB':'ROT'}</span></td><td>${esc(c.klasse)}</td><td>${esc(c.fach)}</td><td>${cur}</td><td>${fmtDS(c.ist)} / ${fmtDS(c.soll)}</td><td>${c.verzugStd} Std</td>
+  h+=`<tr><td><span class="badge ${c.amp}">${c.amp==='gruen'?'GRÜN':c.amp==='gelb'?'GELB':'ROT'}</span></td><td>${esc(c.klasse)}</td><td>${esc(c.fach)}</td><td>${cur}</td><td>${fmtDS(c.ist)} / ${fmtDS(c.soll)}</td><td>${c.puffer}</td>
   <td>${c.end?de(c.end):'–'}${c.open>0?`<br><span class="small" style="color:var(--r)">${c.open} DS passen nicht mehr bis ${c.kend?'zum Unterrichtsende ('+de(c.kend)+')':'ins Schuljahr'}</span>`:''}</td></tr>`;
  });
  return h+'</tbody></table></div></div>';
