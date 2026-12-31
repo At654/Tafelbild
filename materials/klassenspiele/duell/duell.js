@@ -79,13 +79,18 @@ const TH={
  WiSo2:['WiSo: Wirtschaft und Soziales','WiSo: Kinh tế và xã hội','WiSo: الاقتصاد والمجتمع','WiSo: economía y sociedad','WiSo: economia e sociedade','WiSo: економіка і суспільство','WiSo: экономика и общество','WiSo: ekonomi ve toplum'],
  'WPF-Methoden':['Lernmethoden','Phương pháp học','طرق التعلم','Métodos de estudio','Métodos de estudo','Методи навчання','Методы учёбы','Öğrenme yöntemleri'],
  'WPF-Grafiken':['Grafiken lesen','Đọc biểu đồ','قراءة الرسوم البيانية','Leer gráficos','Ler gráficos','Читання графіків','Чтение графиков','Grafik okuma'],
+ ZP:['Prüfungsfragen ZP','Câu hỏi thi giữa khóa','أسئلة الامتحان المرحلي','Preguntas de examen intermedio','Perguntas do exame intermédio','Питання проміжного іспиту','Вопросы промежуточного экзамена','Ara sınav soruları'],
+ APW:['Prüfung: Warenwirtschaft und Rechnen','Thi: quản lý hàng và tính toán','امتحان: إدارة البضائع والحساب','Examen: mercancías y cálculo','Exame: mercadorias e cálculo','Іспит: товарний облік і розрахунки','Экзамен: товарный учёт и расчёты','Sınav: mal yönetimi ve hesap'],
+ APV:['Prüfung: Verkauf und Werbung','Thi: bán hàng và quảng cáo','امتحان: البيع والإعلان','Examen: venta y publicidad','Exame: venda e publicidade','Іспит: продаж і реклама','Экзамен: продажи и реклама','Sınav: satış ve reklam'],
+ APS:['Prüfung: Wirtschaft und Soziales','Thi: kinh tế và xã hội','امتحان: الاقتصاد والمجتمع','Examen: economía y sociedad','Exame: economia e sociedade','Іспит: економіка і суспільство','Экзамен: экономика и общество','Sınav: ekonomi ve toplum'],
  'WPF-Rechenfit':['Rechnen','Tính toán','الحساب','Cálculo','Cálculo','Рахунок','Счёт','Hesaplama']
 };
 /* Lehrer-Einstellung (lehrer.html): nur 1. Lehrjahr oder alles */
 const ERSTES=['LF1','LF2','LF3','LF4','LF5','WiSo1','WPF-Methoden','WPF-Grafiken','WPF-Rechenfit'];
 /* Prüfungs-Varianten: feste Themen, eigene Seite (window.DUELL_ART) */
-const ARTEN={zp:{themen:['LF1','LF2','LF3','LF4','WiSo1'],seite:'Spiel_Moewen-Duell_Zwischenpruefung.html',name:['Zwischenprüfung','Thi giữa khóa','الامتحان المرحلي','Examen intermedio','Exame intermédio','Проміжний іспит','Промежуточный экзамен','Ara sınav']},
-  ap:{themen:['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10','WiSo1','WiSo2'],seite:'Spiel_Moewen-Duell_Abschlusspruefung.html',name:['Abschlussprüfung','Thi tốt nghiệp','الامتحان النهائي','Examen final','Exame final','Випускний іспит','Выпускной экзамен','Bitirme sınavı']}};
+const PRUEF=['ZP','APW','APV','APS']; /* eigene Prüfungsfragen, nur in den Varianten */
+const ARTEN={zp:{themen:['LF1','LF2','LF3','LF4','WiSo1','ZP'],seite:'Spiel_Moewen-Duell_Zwischenpruefung.html',name:['Zwischenprüfung','Thi giữa khóa','الامتحان المرحلي','Examen intermedio','Exame intermédio','Проміжний іспит','Промежуточный экзамен','Ara sınav']},
+  ap:{themen:['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10','WiSo1','WiSo2','APW','APV','APS'],seite:'Spiel_Moewen-Duell_Abschlusspruefung.html',name:['Abschlussprüfung','Thi tốt nghiệp','الامتحان النهائي','Examen final','Exame final','Випускний іспит','Выпускной экзамен','Bitirme sınavı']}};
 const ARTNAME=ARTEN[window.DUELL_ART]?window.DUELL_ART:null, ART=ARTEN[ARTNAME];
 const artMit=ARTNAME?{p_art:ARTNAME}:{};
 const app=document.getElementById('app');
@@ -94,7 +99,7 @@ let lang=merk('md_lang')||'de', name=merk('md_name')||'', duell=null, ich=null, 
 const alleDuelle=()=>merk('md_duelle')||[];
 const liste=()=>alleDuelle().filter(e=>(e.art||null)===ARTNAME); /* jede Variante zeigt ihre eigenen Duelle */
 let nur1=merk('md_nur1')!==false;
-const erlaubt=t=>ART?ART.themen.includes(t):!nur1||ERSTES.includes(t);
+const erlaubt=t=>ART?ART.themen.includes(t):!PRUEF.includes(t)&&(!nur1||ERSTES.includes(t));
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const li=()=>L.indexOf(lang);
 const fuelle=(s,n)=>esc(s).replace('{n}',esc(n));
@@ -144,7 +149,9 @@ const api={
 function angebot(d){
   let t=d.themen.filter(x=>F[x]);
   if(lokal(d.code)){t=t.filter(erlaubt);if(!t.length)t=(ART?ART.themen:ERSTES).filter(x=>F[x]);} /* bei Server-Duellen filtert die Datenbank */
-  return reihe(t,d.code+d.runden.length).slice(0,3);
+  /* In den Prüfungs-Varianten ist immer eines der drei Themen eine Prüfungskategorie */
+  const saat=d.code+d.runden.length,pr=reihe(t.filter(x=>PRUEF.includes(x)),saat).slice(0,1);
+  return pr.concat(reihe(t.filter(x=>!PRUEF.includes(x)),saat)).slice(0,3);
 }
 function fragenFuer(d,kat){
   const weg=new Set(d.runden.flatMap(r=>r.fr)),ids=F[kat].map(q=>q.i),frei=ids.filter(i=>!weg.has(i));
