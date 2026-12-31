@@ -21,6 +21,12 @@
   <button id="eins">1. Lehrjahr<br><small>LF 1–5, WiSo 1, Wahlpflicht</small></button>
   <button id="alle">Alles<br><small>zusätzlich LF 6–10, LF X, WiSo 2</small></button>
 </div>
+<div class="karte" id="chatk" hidden>
+  <h2>💬 Chat im Duell</h2>
+  <button id="chatan"></button>
+  <button id="chatneu">Nachrichten anzeigen / neu laden</button>
+  <div id="chatliste"></div>
+</div>
 <p class="mitte" id="meld" role="alert"></p>
 <p class="mitte"><a href="../Spiel_Moewen-Duell.html" style="color:#ffd34d">Zum Spiel</a></p>
 </main>
@@ -38,11 +44,24 @@ function zeige(nur1){
   $('meld').textContent='Eingestellt: '+(nur1?'nur 1. Lehrjahr':'alles')+' ✓';
 }
 function fehler(s){$('meld').textContent=s===404?'Bitte zuerst die neue supabase.sql in Supabase ausführen.':'Das hat nicht geklappt. Bitte neu anmelden.';}
+var chatAn=false;
+function chatKnopf(an){chatAn=!!an;$('chatan').className=chatAn?'gelb':'';$('chatan').textContent=chatAn?'Chat ist AN – tippen zum Ausschalten':'Chat ist AUS – tippen zum Einschalten';}
+function chatFehler(s){$('meld').textContent=s===404?'Für den Chat bitte zuerst duell/chat.sql in Supabase ausführen.':'Das hat nicht geklappt. Bitte neu anmelden.';}
+function chatStart(){$('chatk').hidden=false;post('/rest/v1/rpc/md_chat_an',{}).then(chatKnopf,function(s){$('chatan').hidden=$('chatneu').hidden=true;chatFehler(s);});}
+$('chatan').onclick=function(){post('/rest/v1/rpc/md_chat_einstellen',{p_an:!chatAn}).then(chatKnopf,chatFehler);};
+function chatLaden(){post('/rest/v1/rpc/md_chat_lehrer',{}).then(function(l){
+  var box=$('chatliste');box.textContent=l.length?'':'Noch keine Nachrichten.';
+  l.forEach(function(z){var p=document.createElement('p'),b=document.createElement('button');
+    p.textContent=new Date(z.zeit).toLocaleString('de-DE')+' · '+z.name+(z.klasse?' ('+z.klasse+')':'')+' · '+z.code+': '+z.text;
+    b.textContent='Löschen';b.onclick=function(){post('/rest/v1/rpc/md_chat_loeschen',{p_id:z.id}).then(chatLaden,chatFehler);};
+    box.appendChild(p);box.appendChild(b);});
+},chatFehler);}
+$('chatneu').onclick=chatLaden;
 $('an').onsubmit=function(e){
   e.preventDefault();token='';
   post('/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value}).then(function(s){
     token=s.access_token;
-    return post('/rest/v1/rpc/md_einstellung',{}).then(function(n){$('an').hidden=true;$('wahl').hidden=false;zeige(n!==false);},fehler);
+    return post('/rest/v1/rpc/md_einstellung',{}).then(function(n){$('an').hidden=true;$('wahl').hidden=false;zeige(n!==false);chatStart();},fehler);
   },function(){$('meld').textContent='E-Mail oder Passwort falsch.';});
 };
 [['eins',true],['alle',false]].forEach(function(x){
