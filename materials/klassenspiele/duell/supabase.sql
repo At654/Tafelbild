@@ -19,6 +19,7 @@ alter table md_duell add column if not exists klasse2 text;
 alter table md_duell add column if not exists tafel boolean not null default false;
 alter table md_duell add column if not exists fertig timestamptz;
 alter table md_duell add column if not exists suche boolean not null default false;
+alter table md_duell add column if not exists art text;   -- null = normal, 'zp', 'ap'
 
 create table if not exists md_liga (   -- je Woche, Klasse und Spitzname
   woche date not null, klasse text not null, name text not null,
@@ -43,7 +44,9 @@ language sql security definer set search_path = public as $$ update md_einstellu
 revoke all on function md_einstellen(boolean) from public, anon;
 grant execute on function md_einstellen(boolean) to authenticated;
 
--- Themen, die in einem Duell gerade erlaubt sind
+-- Themen, die in einem Duell gerade erlaubt sind. Die Prüfungs-Varianten haben feste Themen.
+drop function if exists md_neu(text,jsonb,text,boolean);
+drop function if exists md_zufall(text,text,jsonb);
 create or replace function md_themen(p jsonb) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare erste constant text[] := array['LF1','LF2','LF3','LF4','LF5','WiSo1','WPF-Methoden','WPF-Grafiken','WPF-Rechenfit']; r jsonb;
@@ -55,6 +58,11 @@ end $$;
 revoke all on function md_themen(jsonb) from public, anon, authenticated;
 
 drop function if exists md_neu(text,jsonb);
+create or replace function md_themen(p jsonb, p_art text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case p_art when 'ap' then p when 'zp' then p else md_themen(p) end;
+$$;
+revoke all on function md_themen(jsonb,text) from public, anon, authenticated;
 drop function if exists md_beitreten(text,text);
 drop function if exists md_waehlen(text,text,text,jsonb);
 
@@ -93,7 +101,7 @@ begin
 end $$;
 revoke all on function md_code() from public, anon, authenticated;
 
-create or replace function md_neu(p_name text, p_themen jsonb, p_klasse text default null, p_tafel boolean default false) returns json
+create or replace function md_neu(p_name text, p_themen jsonb, p_klasse text default null, p_tafel boolean default false, p_art text default null) returns json
 language plpgsql security definer set search_path = public as $$
 declare c text; t text := gen_random_uuid()::text;
 begin
@@ -104,7 +112,8 @@ begin
     raise exception 'ungueltig';
   end if;
   c := md_code();
-  insert into md_duell(code, themen, name1, tok1, klasse1, tafel) values (c, p_themen, left(trim(p_name),16), t, left(nullif(trim(p_klasse),''),8), coalesce(p_tafel,false));
+  insert into md_duell(code, themen, name1, tok1, klasse1, tafel, art) values (c, p_themen, left(trim(p_name),16), t, left(nullif(trim(p_klasse),''),8), coalesce(p_tafel,false),
+    case when p_art in ('zp','ap') then p_art end);
   return json_build_object('code', c, 'token', t);
 end $$;
 
@@ -119,20 +128,20 @@ begin
 end $$;
 
 -- Gegner aus einer anderen Klasse: einem wartenden Duell beitreten, sonst selbst eines eröffnen und warten.
-create or replace function md_zufall(p_name text, p_klasse text, p_themen jsonb) returns json
+create or replace function md_zufall(p_name text, p_klasse text, p_themen jsonb, p_art text default null) returns json
 language plpgsql security definer set search_path = public as $$
 declare c text; t text := gen_random_uuid()::text; k text := left(nullif(trim(p_klasse),''),8); x json;
 begin
   if length(trim(coalesce(p_name,''))) = 0 or k is null then raise exception 'ungueltig'; end if;
   perform pg_advisory_xact_lock(hashtext('md_zufall'));   -- damit zwei gleichzeitig Suchende sich finden
   select code into c from md_duell
-    where suche and tok2 is null and klasse1 <> k and geaendert > now() - interval '7 days'
+    where suche and tok2 is null and klasse1 <> k and art is not distinct from p_art and geaendert > now() - interval '7 days'
     order by geaendert limit 1 for update skip locked;
   if c is not null then
     update md_duell set name2 = left(trim(p_name),16), klasse2 = k, tok2 = t, geaendert = now() where code = c;
     return json_build_object('code', c, 'token', t);
   end if;
-  x := md_neu(p_name, p_themen, k, false);
+  x := md_neu(p_name, p_themen, k, false, p_art);
   update md_duell set suche = true where code = x->>'code';
   return x;
 end $$;
@@ -151,7 +160,7 @@ begin
                 then jsonb_set(e, array[case ich when 1 then 'b' else 'a' end], '[]'::jsonb) else e end order by n), '[]'::jsonb)
     into r from jsonb_array_elements(d.runden) with ordinality as x(e, n);
   return json_build_object('code', d.code, 'ich', ich, 'name1', d.name1, 'name2', d.name2,
-                           'themen', md_themen(d.themen), 'tafel', d.tafel, 'suche', d.suche, 'klasse_gegner', case ich when 1 then d.klasse2 else d.klasse1 end, 'runden', r, 'revanche', d.revanche);
+                           'themen', md_themen(d.themen, d.art), 'tafel', d.tafel, 'suche', d.suche, 'klasse_gegner', case ich when 1 then d.klasse2 else d.klasse1 end, 'runden', r, 'revanche', d.revanche);
 end $$;
 
 -- Runde eröffnen: Thema und drei Fragen. Person 1 wählt die Runden 1, 3, 5, Person 2 die Runden 2, 4, 6.
@@ -165,7 +174,7 @@ begin
   n := jsonb_array_length(d.runden);
   if n < 6 and ich = (case when n % 2 = 0 then 1 else 2 end)
      and (n = 0 or (jsonb_array_length(d.runden->(n-1)->'a') = 3 and jsonb_array_length(d.runden->(n-1)->'b') = 3))
-     and md_themen(d.themen) ? p_thema and jsonb_typeof(p_fragen) = 'array' and jsonb_array_length(p_fragen) = 3
+     and md_themen(d.themen, d.art) ? p_thema and jsonb_typeof(p_fragen) = 'array' and jsonb_array_length(p_fragen) = 3
      and length(p_fragen::text) < 100 and length(coalesce(p_loesung::text,'')) < 40 then
     update md_duell set runden = runden || jsonb_build_array(jsonb_build_object('kat', p_thema, 'fr', p_fragen, 'l', p_loesung, 'a', '[]'::jsonb, 'b', '[]'::jsonb)),
                         geaendert = now() where code = d.code;
@@ -222,11 +231,11 @@ begin
   c := d.revanche;
   if c is null or not exists (select 1 from md_duell where code = c) then
     c := md_code();
-    insert into md_duell(code, themen, name1, name2, tok1, tok2, klasse1, klasse2, tafel, suche) values (c, d.themen, d.name2, d.name1, d.tok2, d.tok1, d.klasse2, d.klasse1, d.tafel, d.suche);
+    insert into md_duell(code, themen, name1, name2, tok1, tok2, klasse1, klasse2, tafel, suche, art) values (c, d.themen, d.name2, d.name1, d.tok2, d.tok1, d.klasse2, d.klasse1, d.tafel, d.suche, d.art);
     update md_duell set revanche = c where code = d.code;
   end if;
   return json_build_object('code', c, 'token', p_token);
 end $$;
 
-grant execute on function md_neu(text,jsonb,text,boolean), md_beitreten(text,text,text), md_holen(text,text), md_rangliste(), md_einstellung(), md_zufall(text,text,jsonb),
+grant execute on function md_neu(text,jsonb,text,boolean,text), md_beitreten(text,text,text), md_holen(text,text), md_rangliste(), md_einstellung(), md_zufall(text,text,jsonb,text),
   md_waehlen(text,text,text,jsonb,jsonb), md_antwort(text,text,int,int,int), md_revanche(text,text) to anon, authenticated;
