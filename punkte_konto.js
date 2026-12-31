@@ -251,6 +251,12 @@
     gewinner=eins=true;lange=false;MAX=1;
     teams(function(){var l=fn();return l&&l.map(function(n){return {name:n,r:1,n:1,sieg:true};});});
   }
+  /* Duelle (Möwen-Duell): nur wer gewinnt, kann 1 Punkt buchen. Ohne el nur die Regel setzen (Text im Lehrkraft-Fenster). */
+  function nurSieger(el){
+    gewinner=eins=true;lange=false;MAX=1;
+    if(!el||!an()||el.querySelector('.pkk'))return;
+    stil();var d=document.createElement('div');d.className='pkk';el.appendChild(d);feld(d,1,1,null,true);
+  }
   function teams(fn){
     var box=null,zu='';
     setInterval(function(){
@@ -388,6 +394,6 @@
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,ziel:ziel,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,ziel:ziel,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,nurSieger:nurSieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();
