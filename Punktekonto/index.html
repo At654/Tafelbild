@@ -97,6 +97,7 @@ ru:['Мой счёт баллов','Твой код','Код ты получил
 tr:['Puan hesabım','Kodun','Kodu öğretmeninden aldın.','Aç','Bu cihazda hatırla','Kod bulunamadı. Harfleri ve sayıları kontrol et.','Bağlantı yok. Tekrar dene.','Merhaba','Toplam','Puan','Çalışma kâğıtları','Dijital öğrenme oyunları','Öğrenme durumları','Sunumlar','Meslek sohbetleri','Henüz puan yok.','Kendi kayıtlarım','Burada kendin bir şey yazabilirsin, örneğin neyi bitirdiğini ya da neyi telafi etmek istediğini. Bu kayıtlar puana sayılmaz.','Ne kaydetmek istiyorsun?','Not (isteğe bağlı)','Puan tahminim (isteğe bağlı)','Kaydet','Sil','Çıkış yap','Yenile','Hesabını yalnızca sen görürsün – koduyla. Kimseye verme.','Önce ne kaydetmek istediğini yaz.','Henüz kendi kaydın yok.','/','Güncel']
 };
 
+var SPIELP={de:['Spielepunkte','Zählen nicht zur Note. Sie werden trotzdem gezählt und können am Ende den Ausschlag geben.','Über der Höchstpunktzahl eines Moduls'],en:['Game points','Not part of your grade. They are still counted and may tip the balance at the end.','Above the maximum of a module'],ar:['نقاط الألعاب','لا تدخل في الدرجة، لكنها تُحسب وقد تُرجّح الكفة في النهاية.','فوق الحد الأقصى للوحدة'],vi:['Điểm trò chơi','Không tính vào điểm số, nhưng vẫn được đếm và cuối cùng có thể mang tính quyết định.','Vượt mức tối đa của một mô-đun'],pt:['Pontos de jogo','Não contam para a nota, mas são contados e no fim podem fazer a diferença.','Acima do máximo de um módulo'],es:['Puntos de juego','No cuentan para la nota, pero se suman y al final pueden inclinar la balanza.','Por encima del máximo de un módulo'],uk:['Ігрові бали','Не впливають на оцінку, але підраховуються і наприкінці можуть стати вирішальними.','Понад максимум модуля'],ru:['Игровые баллы','Не влияют на оценку, но считаются и в конце могут стать решающими.','Сверх максимума модуля'],tr:['Oyun puanları','Nota dahil değildir, ama sayılır ve sonunda belirleyici olabilir.','Bir modülün en yüksek puanının üstü']};
 var HOCH={de:'Arbeit hochladen',en:'Upload your work',ar:'ارفع عملك',vi:'Tải bài lên',pt:'Enviar trabalho',es:'Subir trabajo',uk:'Завантажити роботу',ru:'Загрузить работу',tr:'Çalışmanı yükle'};
 var NEU2={de:'Klausuren',en:'Exams',ar:'الامتحانات',vi:'Bài thi',pt:'Provas',es:'Exámenes',uk:'Контрольні роботи',ru:'Контрольные работы',tr:'Sınavlar'};
 var NEU={
@@ -180,9 +181,15 @@ function balken(s){var pr=s.m?Math.min(100,Math.round(s.p/s.m*100)):0;return '<d
 function pktText(s){return '<span class="p">'+zahl(s.p)+(s.m!=null?' '+t('of')+' '+zahl(s.m):'')+'</span>';}
 
 function zeichne(){
-  var k=konto,alle=k.eintraege||[],gd=PKNote.deckeln(alle),g=summe(gd.filter(function(e){return e.kategorie!=='klausur';}));
+  var k=konto,komplett=k.eintraege||[],sp=PKNote.spielePunkte(komplett,k.klasse),alle=komplett.filter(function(e){return !PKNote.istNurSpiel(e,k.klasse);}),gd=PKNote.deckeln(alle),g=summe(gd.filter(function(e){return e.kategorie!=='klausur';}));
   var h='<div class="karte"><div class="stand"><b>'+esc(t('hello'))+' '+esc(k.kuerzel)+' · '+esc(k.klasse)+'</b><span><button class="btn klein zweit" id="neu">'+esc(t('refresh'))+'</button> <button class="btn klein zweit" id="aus">'+esc(t('out'))+'</button></span></div></div>';
   h+='<div class="karte"><h2>'+esc(t('total'))+'</h2><div class="gesamt"><span class="zahl">'+zahl(g.p)+'</span><span class="von">'+(g.m!=null?esc(t('of'))+' '+zahl(g.m)+' ':'')+esc(t('pts'))+'</span></div>'+balken(g)+'</div>';
+  if(sp.p>0){
+    var sx=SPIELP[lang];
+    h+='<div class="karte"><h2>🎮 '+esc(sx[0])+'</h2><div class="gesamt"><span class="zahl">'+zahl(sp.p)+'</span><span class="von">'+esc(t('pts'))+'</span></div><p class="hinweis">'+esc(sx[1])+'</p>'+
+      '<details id="spielp"><summary><span class="kat"><b>'+esc(t('c_spiel'))+'</b></span></summary>'+(sp.ueber?'<div class="zeile"><span>'+esc(sx[2])+'</span><span class="p">'+zahl(sp.ueber)+'</span></div>':'')+
+      sp.liste.map(function(e){return '<div class="zeile"><span>'+esc(e.titel)+'<span class="d">'+datum(e.datum)+'</span></span><span class="p">'+zahl(e.punkte)+'</span></div>';}).join('')+'</details></div>';
+  }
   h+=PKStern.html(k,lang);
   var lfs=[];alle.forEach(function(e){var l=PKNote.lfVon(e.titel,k.klasse);if(l&&lfs.indexOf(l)<0)lfs.push(l);});
   lfs.sort(function(a,b){return a.localeCompare(b,'de',{numeric:true});}).forEach(function(lf){

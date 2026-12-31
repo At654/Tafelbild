@@ -92,12 +92,26 @@
     var max=mod*13+(ah.a||0)+(ah.v||0);
     return max?{p:r1(Math.min(lep,max)),max:r1(max)}:null;
   }
+  /* Spielepunkte (zählen nicht zur Note): weitere Erfolge („· Extra“), Spiele ohne Lernfeld und alles über dem Höchstwert je Modul. */
+  function istExtra(e){return e.kategorie==='spiel'&&/ · Extra /.test(e.titel||'');}
+  function istNurSpiel(e,klasse){return e.kategorie==='spiel'&&(istExtra(e)||!lfVon(e.titel,klasse));}
+  function spielePunkte(entries,klasse){
+    var liste=[],p=0,mod={},ueber=0;
+    entries.forEach(function(e){
+      if(e.kategorie!=='spiel')return;
+      if(istNurSpiel(e,klasse)){liste.push(e);p+=Number(e.punkte)||0;return;}
+      var lf=lfVon(e.titel,klasse),m=String(e.titel).match(MODUL_RE);
+      if(m){var k=lf+' '+m[1],x=mod[k]||(mod[k]={p:0,max:neu(klasse,lf)?SPIEL_NEU:SPIEL_JE_MODUL});x.p+=Number(e.punkte)||0;}
+    });
+    for(var k in mod)ueber+=Math.max(0,mod[k].p-mod[k].max);
+    return {liste:liste,ueber:r1(ueber),p:r1(p+ueber)};
+  }
   /* einst: {LF6:2,...} (Einstellungen der Klasse) */
   function klausurAnzahl(lf,einst){if(KL_FEST[lf])return KL_FEST[lf];var n=einst&&Number(einst[lf]);return n===2?2:1;}
   /* entries: Einträge einer Person (alle Lernfelder); max = max_punkte oder max */
   function berechne(entries,lf,n,klasse){
     var gew=gewVon(klasse,lf);
-    var en=entries.filter(function(e){return lfVon(e.titel,klasse)===lf;}),kp=[];
+    var en=entries.filter(function(e){return lfVon(e.titel,klasse)===lf&&!istExtra(e);}),kp=[];
     function mx(e){return e.max_punkte!=null?Number(e.max_punkte):(e.max!=null?Number(e.max):0);}
     for(var i=1;i<=n;i++){var k=en.filter(function(e){return e.kategorie==='klausur'&&e.titel===lf+' · Klausur '+i;})[0];
       kp.push(k&&mx(k)>0?Math.min(100,Number(k.punkte)/mx(k)*100):null);}
@@ -115,5 +129,5 @@
     var ges=sw?r1(sg/sw):null;
     return {gew:gew,bisher:lan&&neu(klasse,lf)?bisher(lel,lf,lep):null,neu:neu(klasse,lf),kp:kp,klP:klP,fgP:fgP,leP:leP,lep:lep,max:max,punkte:ges,note:ges===null?null:noteVon(ges),voll:klVoll&&fgP!==null&&leP!==null};
   }
-  g.PKNote={deckeln:deckeln,neu:neu,gewVon:gewVon,leMax:leMax,SPIEL_JE_MODUL:SPIEL_JE_MODUL,leSumme:leSumme,GEW:GEW,NOTEN:NOTEN,KL_FEST:KL_FEST,LE_MAX:LE_MAX,noteVon:noteVon,lfVon:lfVon,r1:r1,klausurAnzahl:klausurAnzahl,berechne:berechne};
+  g.PKNote={istNurSpiel:istNurSpiel,spielePunkte:spielePunkte,deckeln:deckeln,neu:neu,gewVon:gewVon,leMax:leMax,SPIEL_JE_MODUL:SPIEL_JE_MODUL,leSumme:leSumme,GEW:GEW,NOTEN:NOTEN,KL_FEST:KL_FEST,LE_MAX:LE_MAX,noteVon:noteVon,lfVon:lfVon,r1:r1,klausurAnzahl:klausurAnzahl,berechne:berechne};
 })(window);
