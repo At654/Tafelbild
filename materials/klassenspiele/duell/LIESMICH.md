@@ -30,4 +30,4 @@ sonst wird ein neues Duell eröffnet, das wartet. Man kann die erste Runde sofor
 ## Prüfungs-Varianten
 
 `../Spiel_Moewen-Duell_Zwischenpruefung.html` (LF 1–5, WiSo 1) und `../Spiel_Moewen-Duell_Abschlusspruefung.html`
-(LF 1–10, WiSo 1 und 2). Dazu 170 eigene Prüfungsfragen (`tools/duell/pruefung.py`). Feste Themen, unabhängig vom Lehrjahr-Schalter; gesucht wird nur in derselben Variante. Liga gemeinsam.
+(LF 1–10, WiSo 1 und 2). Dazu 206 eigene Prüfungsfragen (`tools/duell/pruefung.py`). Feste Themen, unabhängig vom Lehrjahr-Schalter; gesucht wird nur in derselben Variante. Liga gemeinsam.
