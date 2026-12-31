@@ -20,3 +20,8 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 
 `duell/lehrer.html`, Anmeldung wie beim Punktekonto. Standard: nur 1. Lehrjahr (LF 1–5, WiSo 1, WPF).
 „Alles“ nimmt LF 6–10, LF X und WiSo 2 dazu. Gilt sofort für alle, auch für laufende Duelle (ab der nächsten Runde).
+
+## Gegner aus anderer Klasse
+
+Der Knopf braucht Spitzname und Klasse. Er tritt dem ältesten wartenden Duell einer anderen Klasse bei (höchstens 7 Tage alt),
+sonst wird ein neues Duell eröffnet, das wartet. Man kann die erste Runde sofort spielen.
