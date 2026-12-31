@@ -17,6 +17,12 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 - **Fehlerkiste:** nur auf dem Gerät; falsche Fragen nach 2 Tagen wieder, nach zweimal richtig erledigt.
 - **Joker:** einmal pro Duell 50:50 oder +30 Sekunden.
 
+## Chat, Schluss-Effekte, Handy-Icon (`extras.js`)
+
+- **Chat:** einmalig `chat.sql` in Supabase ausführen, dann in `lehrer.html` ein- oder ausschalten (Standard aus). Dort auch mitlesen und löschen. Nicht bei Duellen gegen Käpt'n Möwe und an der Tafel.
+- **Handy-Icon:** Knopf auf der Startseite. iPhone: ohne Manifest, die Duelle reisen in der Adresse mit.
+- **Du bist dran:** wartende Duelle sind orange. Das Icon selbst ändert sich nicht.
+
 ## Lehrjahr einstellen
 
 `duell/lehrer.html`, Anmeldung wie beim Punktekonto. Standard: nur 1. Lehrjahr (LF 1–5, WiSo 1, WPF).

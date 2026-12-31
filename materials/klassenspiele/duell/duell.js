@@ -96,6 +96,7 @@ const ARTNAME=ARTEN[window.DUELL_ART]?window.DUELL_ART:null, ART=ARTEN[ARTNAME];
 const artMit=ARTNAME?{p_art:ARTNAME}:{};
 const app=document.getElementById('app');
 const merk=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+const X=window.DUELLX;X.uebernehmen(merk);
 let lang=merk('md_lang')||'de', name=merk('md_name')||'', duell=null, ich=null, nr=0, uhr=0, poll=0;
 const alleDuelle=()=>merk('md_duelle')||[];
 const liste=()=>alleDuelle().filter(e=>(e.art||null)===ARTNAME); /* jede Variante zeigt ihre eigenen Duelle */
@@ -103,6 +104,7 @@ let nur1=merk('md_nur1')!==false;
 const erlaubt=t=>ART?ART.themen.includes(t):!PRUEF.includes(t)&&(!nur1||ERSTES.includes(t));
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const li=()=>L.indexOf(lang);
+const TX=k=>zwei(X.W[k]);
 const fuelle=(s,n)=>esc(s).replace('{n}',esc(n));
 /* Deutsch, darunter die gewählte Sprache */
 const zwei=(arr,n)=>fuelle(arr[0],n)+(lang!=='de'?'<span class="tr" dir="auto">'+fuelle(arr[li()],n)+'</span>':'');
@@ -160,7 +162,7 @@ function fragenFuer(d,kat){
 }
 
 /* ---------- Ansichten ---------- */
-function stopp(){clearInterval(uhr);clearTimeout(poll);}
+function stopp(){clearInterval(uhr);clearTimeout(poll);X.stopp();}
 function zeige(html){stopp();if(window.PKK)window.PKK.schalterSichtbar(false);document.body.classList.toggle('tafel',!!(ich&&ich.tafel));app.innerHTML=html;window.scrollTo(0,0);}
 /* Neue Angaben (Klasse, Lösungen) weglassen, falls supabase.sql noch die alte Fassung ist */
 async function rpcMit(fn,daten,neu){try{return await rpc(fn,Object.assign({},daten,neu));}catch(x){if(x!=='nichtfrei')throw x;return rpc(fn,daten);}}
@@ -178,9 +180,10 @@ function merkeDuell(e){const l=alleDuelle().filter(x=>x.code!==e.code);l.unshift
 /* „Meine Duelle“ steht oben; Duelle der anderen Varianten führen auf deren Seite. */
 function meineDuelle(){
   const zeile=e=>(lokal(e.code)?'🐦 ':'⚔️ ')+'<span class="wer">'+esc(e.gegner||e.code)+'</span> <span class="klein">'+esc(e.stand||'')+'</span>';
-  const hier=liste().map((e,i)=>'<button data-i="'+i+'">'+zeile(e)+'</button>').join('');
-  const sonst=alleDuelle().filter(e=>(e.art||null)!==ARTNAME&&!lokal(e.code)).map(e=>'<a class="art" href="'+(ARTEN[e.art]?ARTEN[e.art].seite:'Spiel_Moewen-Duell.html')+'#k='+esc(e.code+'.'+e.token)+'">'+(ARTEN[e.art]?'🎓 ':'')+zeile(e)+'</a>').join('');
-  return hier||sonst?'<div class="karte"><h2>'+T('meine')+'</h2>'+hier+sonst+'</div>':'';
+  const farbe=e=>!lokal(e.code)&&/▶$/.test(e.stand||'')?' dran':'';
+  const hier=liste().map((e,i)=>'<button class="'+farbe(e)+'" data-i="'+i+'" data-c="'+esc(e.code)+'">'+zeile(e)+'</button>').join('');
+  const sonst=alleDuelle().filter(e=>(e.art||null)!==ARTNAME&&!lokal(e.code)).map(e=>'<a class="art'+farbe(e)+'" data-c="'+esc(e.code)+'" href="'+(ARTEN[e.art]?ARTEN[e.art].seite:'Spiel_Moewen-Duell.html')+'#k='+esc(e.code+'.'+e.token)+'">'+(ARTEN[e.art]?'🎓 ':'')+zeile(e)+'</a>').join('');
+  return hier||sonst?'<div class="banner" id="dran" hidden>▶ '+TX('dran')+'</div><div class="karte"><h2>'+T('meine')+'</h2>'+hier+sonst+'</div>':'';
 }
 
 function start(){
@@ -193,6 +196,7 @@ function start(){
    '<button class="gelb" id="neu">⚔️ '+T('freund')+'</button><button class="gelb" id="zuf">🎲 '+T('zufall')+'</button><button id="bot">🐦 '+T('moewe')+'</button><button id="taf">📺 '+T('tafel')+'</button><p id="meld" role="alert"></p></div>'+
    kisteKarte()+'<button id="lg">🏆 '+T('liga')+'</button>'+
    '<div class="karte">'+(ART?'<a class="art" href="Spiel_Moewen-Duell.html">🐦 Möwen-Duell</a>':'')+Object.keys(ARTEN).filter(k=>k!==ARTNAME).map(k=>'<a class="art" href="'+ARTEN[k].seite+'">🎓 '+zwei(ARTEN[k].name)+'</a>').join('')+'</div>'+
+   '<div class="karte mitte"><button id="icon">📲 '+TX('icon')+'</button><div id="iconhilfe"></div></div>'+
    '<div class="karte"><label for="cd">'+T('code')+'</label><input id="cd" maxlength="6" autocapitalize="characters" autocomplete="off"><button id="rein">'+T('mit')+'</button></div>');
   sprachBinden(start);
   const themen=()=>{if(ART)return ART.themen;let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);merk('md_ohne',[...app.querySelectorAll('.themen input:not(:checked)')].map(x=>x.value));if(!t.length)t=['LF1','LF2','WiSo1'];return t;};
@@ -200,6 +204,7 @@ function start(){
     try{const e=await rpcMit('md_neu',Object.assign({p_name:name,p_themen:themen()},artMit),mitKlasse());merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
   klick('taf',async ev=>{namen();const b=ev.currentTarget;b.disabled=true;
     try{const e=await rpc('md_neu',{p_name:klasse?'Klasse '+klasse:'Die Klasse',p_themen:themen(),p_tafel:true,...artMit});e.tafel=true;merkeDuell(e);oeffne(e);}catch(x){b.disabled=false;fehler(x);}});
+  klick('icon',()=>X.iconHilfe({merk,ziel:document.getElementById('iconhilfe'),T:TX}));
   klick('lg',liga);klick('fk',kiste);
   klick('zuf',async ev=>{if(!braucheName())return;if(!klasse){fehler('klasseFehlt');document.getElementById('kl').focus();return;}
     const offen=liste().find(e=>e.sucht);if(offen)return oeffne(offen); /* nur eine Suche zur selben Zeit */
@@ -213,9 +218,11 @@ function start(){
 }
 /* „Meine Duelle“ auf den neuesten Stand bringen: ▶ = du bist dran, ⏳ = warten, ✔ = fertig */
 async function frisch(){
-  const knoepfe=[...app.querySelectorAll('[data-i]')],l=liste();
+  const knoepfe=[...app.querySelectorAll('[data-c]')];if(!knoepfe.length)return;
+  const banner=()=>{const b=document.getElementById('dran');if(b)b.hidden=!app.querySelector('.dran');};
+  banner();
   await Promise.all(knoepfe.map(async b=>{
-    const e=l[b.dataset.i];if(!e||lokal(e.code))return;
+    const e=alleDuelle().find(x=>x.code===b.dataset.c);if(!e||lokal(e.code))return;
     let d;try{d=await api.holen(e);}catch(x){return;}if(d.fehler||!b.isConnected)return;
     const s=d.ich===1?'a':'b',g=d.ich===1?'b':'a',n=d.runden.length,r=d.runden[n-1];
     const p=k=>d.runden.reduce((z,x)=>z+x[k].filter((w,i)=>alle[x.fr[i]]&&alle[x.fr[i]].r===w).length,0);
@@ -223,8 +230,11 @@ async function frisch(){
     const wer=(d.ich===1?d.name2:d.name1)||d.code;
     b.querySelector('.wer').textContent=wer;
     b.querySelector('.klein').textContent=p(s)+' : '+p(g)+(aus?' ✔':dran?' ▶':' ⏳');
+    b.classList.toggle('dran',dran);
     const m=alleDuelle(),x=m.find(y=>y.code===e.code);if(x){x.gegner=wer;x.stand=b.querySelector('.klein').textContent;x.sucht=d.suche&&!d.name2;merk('md_duelle',m);}
   }));
+  if(!knoepfe[0].isConnected)return;
+  banner();clearTimeout(poll);poll=setTimeout(()=>{if(knoepfe[0].isConnected)frisch();},20000);
 }
 
 async function beitreten(code){
@@ -273,7 +283,7 @@ function uebersicht(){
   const z=amZug(),ich_=punkte(meins()),er=punkte(seins()),bot=lokal(duell.code);
   const l=alleDuelle(),e=l.find(x=>x.code===duell.code);if(e){e.sucht=duell.suche&&!duell.name2;e.gegner=duell.name2?gegner():duell.code;e.stand=ich_+' : '+er+(z==='ende'?' ✔':z==='warten'?' ⏳':' ▶');merk('md_duelle',l);}
   let unten='';
-  if(z==='ende')unten='<h2 class="mitte">'+(ich_>er?T('gewonnen'):ich_<er?T('verloren',gegner()):T('remis'))+'</h2><div id="pk"></div><button class="gelb" id="rv">🔁 '+T('revanche')+'</button>';
+  if(z==='ende')unten='<h2 class="mitte">'+(ich_>er?T('gewonnen'):ich_<er?T('verloren',gegner()):T('remis'))+'</h2>'+(ich_<er?X.trost()+'<p class="mitte">'+TX('naechstes')+'</p>':'')+'<div id="pk"></div><button class="gelb" id="rv">🔁 '+T('revanche')+'</button>';
   else if(z==='antworten')unten='<button class="gelb" id="los">▶ '+T('los')+'</button>';
   else if(z==='waehlen')unten='<h2 class="mitte">'+T('waehle')+'</h2>'+angebot(duell).map(t=>'<button class="gelb" data-t="'+t+'">'+zwei(TH[t])+'</button>').join('');
   else if(duell.name2)unten='<p class="mitte">⏳ '+T('warte',gegner())+'</p>'+(!bot&&!duell.suche?'<button id="er">🔔 '+T('erinnern')+'</button>':'');
@@ -281,9 +291,11 @@ function uebersicht(){
   zeige((duell.tafel?einlade:'')+'<div class="karte stand"><div><div class="av">🧑</div>'+esc(meinName())+'</div><div class="zahl">'+ich_+' : '+er+'</div><div><div class="av">'+(bot?'🐦':'🧑‍🦱')+'</div>'+(duell.name2?esc(gegner())+(duell.klasse_gegner?'<br><span class="klein">'+esc(duell.klasse_gegner)+'</span>':''):T('offen'))+'</div></div>'+
     [...Array(RUNDEN).keys()].map(i=>{const r=duell.runden[i];return '<button class="zeile" data-r="'+i+'"'+(r&&r[meins()].length===3?'':' disabled')+'><span>'+kaestchen(r,meins())+'</span><span>'+(r?zwei(TH[r.kat]||[r.kat]):(i+1))+'</span><span>'+kaestchen(r,seins())+'</span></button>';}).join('')+
     (duell.runden.some(r=>r[meins()].length===3)?'<p class="mitte klein">'+T('ansehen')+'</p>':'')+
-    '<p id="meld" role="alert"></p>'+unten+(duell.tafel?'':einlade)+
+    '<p id="meld" role="alert"></p>'+unten+'<div id="chat"></div>'+(duell.tafel?'':einlade)+
     '<button class="link" id="z">'+T('zurueck')+'</button>'+(bot?'':'<button class="link klein" id="ger">📱 '+T('geraet')+'</button>'));
   klick('z',start);klick('los',frage);
+  if(z==='ende')X.schluss(duell.code,Math.sign(ich_-er));
+  if(!bot&&!duell.tafel&&duell.name2)X.chat({box:document.getElementById('chat'),rpc,e:ich,ich:duell.ich,T:TX});
   klick('er',ev=>teile(einfach('dudran'),link(),ev.currentTarget));
   klick('teil',ev=>teile(meinName()+': '+W.einladung[0].replace('{n}',meinName()),link(),ev.currentTarget));
   klick('ger',ev=>teile('Möwen-Duell',location.origin+location.pathname+'#k='+duell.code+'.'+ich.token,ev.currentTarget));
