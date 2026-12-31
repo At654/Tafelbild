@@ -289,7 +289,7 @@ function uebersicht(){
   if(qr&&window.QRLib){const c=new QRLib.QRCode(-1,QRLib.ECL.M);c.addData(link());c.make();const n=c.getModuleCount();let p='';
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(c.isDark(y,x))p+='M'+(x+2)+' '+(y+2)+'h1v1h-1z';
     qr.innerHTML='<svg viewBox="0 0 '+(n+4)+' '+(n+4)+'" role="img" aria-label="QR-Code"><path d="'+p+'"/></svg>';}
-  if(window.PKK)window.PKK.nurSieger(z==='ende'&&ich_>er?document.getElementById('pk'):null);
+  if(window.PKK)window.PKK.nurSieger(z==='ende'&&ich_>er?document.getElementById('pk'):null,duell.code);
   if(!bot&&(z==='warten'||!duell.name2))warte();
 }
 /* Beim Warten alle 8 Sekunden nachsehen */

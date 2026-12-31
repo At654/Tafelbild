@@ -6,7 +6,7 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 - Fragen: `python3 tools/duell/fragen.py` (aus den Vorstunden-Blitzen) erzeugt `fragen.js`.
 - Eintrag in der Übersicht: `python3 tools/duell/eintragen.py`.
 - 6 Runden mit je 3 Fragen, 60 Sekunden je Frage. Duelle werden nach 60 Tagen ohne Zug gelöscht.
-- Punktekonto: nur wer das Duell gewinnt, kann 1 Punkt buchen (bei Unentschieden niemand).
+- Punktekonto: nur wer das Duell gewinnt, kann 1 Punkt buchen (bei Unentschieden niemand). Jede gewonnene Partie zählt, aber nur als Spielepunkt (nicht zur Note).
 - Die Antworten wertet das Gerät aus; wer technisch versiert ist, kann schummeln. Nicht für Noten verwenden.
 
 ## Liga, Tafel-Duell, Fehlerkiste, Joker
