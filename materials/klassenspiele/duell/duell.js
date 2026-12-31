@@ -161,7 +161,7 @@ function fragenFuer(d,kat){
 
 /* ---------- Ansichten ---------- */
 function stopp(){clearInterval(uhr);clearTimeout(poll);}
-function zeige(html){stopp();document.body.classList.toggle('tafel',!!(ich&&ich.tafel));app.innerHTML=html;window.scrollTo(0,0);}
+function zeige(html){stopp();if(window.PKK)window.PKK.schalterSichtbar(false);document.body.classList.toggle('tafel',!!(ich&&ich.tafel));app.innerHTML=html;window.scrollTo(0,0);}
 /* Neue Angaben (Klasse, Lösungen) weglassen, falls supabase.sql noch die alte Fassung ist */
 async function rpcMit(fn,daten,neu){try{return await rpc(fn,Object.assign({},daten,neu));}catch(x){if(x!=='nichtfrei')throw x;return rpc(fn,daten);}}
 let klasse=merk('md_klasse')||'';
@@ -296,7 +296,12 @@ function uebersicht(){
   if(qr&&window.QRLib){const c=new QRLib.QRCode(-1,QRLib.ECL.M);c.addData(link());c.make();const n=c.getModuleCount();let p='';
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(c.isDark(y,x))p+='M'+(x+2)+' '+(y+2)+'h1v1h-1z';
     qr.innerHTML='<svg viewBox="0 0 '+(n+4)+' '+(n+4)+'" role="img" aria-label="QR-Code"><path d="'+p+'"/></svg>';}
-  if(window.PKK)window.PKK.nurSieger(z==='ende'&&ich_>er?document.getElementById('pk'):null,duell.code);
+  if(window.PKK){
+    const feld=z==='ende'&&ich_>er?document.getElementById('pk'):null,code=duell.code;
+    window.PKK.schalterSichtbar(z==='ende');window.PKK.nurSieger(feld,code);
+    /* schaltet die Lehrkraft erst jetzt ein, erscheint das Buchungsfeld nachträglich */
+    if(feld){const t=setInterval(()=>{if(!feld.isConnected)return clearInterval(t);window.PKK.nurSieger(feld,code);},1000);}
+  }
   if(!bot&&(z==='warten'||!duell.name2))warte();
 }
 /* Beim Warten alle 8 Sekunden nachsehen */

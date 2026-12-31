@@ -406,8 +406,12 @@
     if(!live&&location.protocol.indexOf('http')===0){o2.querySelector('.u').textContent=link();qr(o2.querySelector('canvas'),link());}
     o2.querySelector('[data-aus]').onclick=function(){try{localStorage.removeItem(KEY);}catch(e){}chip();o2.remove();if(neuLaden&&live&&window.PKK_GESTARTET)location.reload();};
   }
+  /* Spiele können den Schalter während des Spiels ausblenden und erst am Schluss zeigen. */
+  var sichtbar=true;
+  function schalterSichtbar(z){sichtbar=!!z;chip();}
   function chip(){
     var b=document.getElementById('pkkSw');if(!b)return;
+    b.style.display=sichtbar?'':'none';
     var on=lehrerAn();b.className=on?'an':'';b.textContent='🏅 Buchen: '+(on?'AN':'AUS');
   }
   function schalter(){
@@ -416,6 +420,6 @@
     b.onclick=function(e){e.stopPropagation();panel(true);};
     document.body.appendChild(b);chip();
   }
-  window.PKK={an:an,ziel:ziel,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,nurSieger:nurSieger,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
+  window.PKK={an:an,ziel:ziel,tipp:tipp,serie:serie,sieg:sieg,teams:teams,sieger:sieger,nurSieger:nurSieger,schalterSichtbar:schalterSichtbar,anzahl:anzahl,urteil:urteil,fertig:fertig,neu:neu,q:q,runden:runden,mres:mres,punkte:punkte,melde:melde,zeige:zeige,schalter:schalter,handy:handy};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schalter);else schalter();
 })();
