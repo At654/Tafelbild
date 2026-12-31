@@ -89,7 +89,7 @@ const TH={
 const ERSTES=['LF1','LF2','LF3','LF4','LF5','WiSo1','WPF-Methoden','WPF-Grafiken','WPF-Rechenfit'];
 /* Prüfungs-Varianten: feste Themen, eigene Seite (window.DUELL_ART) */
 const PRUEF=['ZP','APW','APV','APS']; /* eigene Prüfungsfragen, nur in den Varianten */
-const ARTEN={zp:{themen:['LF1','LF2','LF3','LF4','WiSo1','ZP'],seite:'Spiel_Moewen-Duell_Zwischenpruefung.html',name:['Zwischenprüfung','Thi giữa khóa','الامتحان المرحلي','Examen intermedio','Exame intermédio','Проміжний іспит','Промежуточный экзамен','Ara sınav']},
+const ARTEN={zp:{themen:['LF1','LF2','LF3','LF4','LF5','WiSo1','ZP'],seite:'Spiel_Moewen-Duell_Zwischenpruefung.html',name:['Zwischenprüfung','Thi giữa khóa','الامتحان المرحلي','Examen intermedio','Exame intermédio','Проміжний іспит','Промежуточный экзамен','Ara sınav']},
   ap:{themen:['LF1','LF2','LF3','LF4','LF5','LF6','LF7','LF8','LF9','LF10','WiSo1','WiSo2','APW','APV','APS'],seite:'Spiel_Moewen-Duell_Abschlusspruefung.html',name:['Abschlussprüfung','Thi tốt nghiệp','الامتحان النهائي','Examen final','Exame final','Випускний іспит','Выпускной экзамен','Bitirme sınavı']}};
 const ARTNAME=ARTEN[window.DUELL_ART]?window.DUELL_ART:null, ART=ARTEN[ARTNAME];
 const artMit=ARTNAME?{p_art:ARTNAME}:{};
