@@ -5,6 +5,7 @@
 'use strict';
 const SB='https://ujbeugydrnmgawdubmts.supabase.co', KEY='sb_publishable_GVxSlGG1oK5aZL2A18goWw_eHBh526H';
 const F=window.DUELL_FRAGEN, ZEIT=60, RUNDEN=6, BOT="Käpt'n Möwe";
+if(window.PKK)window.PKK.nurSieger();
 const KLASSEN=['V26/1','V26/2','V26/4'];
 const L=['de','vi','ar','es','pt','uk','ru','tr'];
 const LN={de:'Nur Deutsch',vi:'Tiếng Việt',ar:'العربية',es:'Español',pt:'Português',uk:'Українська',ru:'Русский',tr:'Türkçe'};
@@ -288,7 +289,7 @@ function uebersicht(){
   if(qr&&window.QRLib){const c=new QRLib.QRCode(-1,QRLib.ECL.M);c.addData(link());c.make();const n=c.getModuleCount();let p='';
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(c.isDark(y,x))p+='M'+(x+2)+' '+(y+2)+'h1v1h-1z';
     qr.innerHTML='<svg viewBox="0 0 '+(n+4)+' '+(n+4)+'" role="img" aria-label="QR-Code"><path d="'+p+'"/></svg>';}
-  if(z==='ende'&&window.PKK)window.PKK.zeige(document.getElementById('pk'),ich_,RUNDEN*3);
+  if(window.PKK)window.PKK.nurSieger(z==='ende'&&ich_>er?document.getElementById('pk'):null);
   if(!bot&&(z==='warten'||!duell.name2))warte();
 }
 /* Beim Warten alle 8 Sekunden nachsehen */
