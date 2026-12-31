@@ -175,18 +175,25 @@ function namen(){const s=document.getElementById('kl');if(s){klasse=s.value;merk
 function braucheName(){if(namen())return true;fehler('nameFehlt');document.getElementById('nm').focus();return false;}
 function merkeDuell(e){const l=alleDuelle().filter(x=>x.code!==e.code);l.unshift(Object.assign({art:ARTNAME},e));merk('md_duelle',l.slice(0,40));}
 
+/* „Meine Duelle“ steht oben; Duelle der anderen Varianten führen auf deren Seite. */
+function meineDuelle(){
+  const zeile=e=>(lokal(e.code)?'🐦 ':'⚔️ ')+'<span class="wer">'+esc(e.gegner||e.code)+'</span> <span class="klein">'+esc(e.stand||'')+'</span>';
+  const hier=liste().map((e,i)=>'<button data-i="'+i+'">'+zeile(e)+'</button>').join('');
+  const sonst=alleDuelle().filter(e=>(e.art||null)!==ARTNAME&&!lokal(e.code)).map(e=>'<a class="art" href="'+(ARTEN[e.art]?ARTEN[e.art].seite:'Spiel_Moewen-Duell.html')+'#k='+esc(e.code+'.'+e.token)+'">'+(ARTEN[e.art]?'🎓 ':'')+zeile(e)+'</a>').join('');
+  return hier||sonst?'<div class="karte"><h2>'+T('meine')+'</h2>'+hier+sonst+'</div>':'';
+}
+
 function start(){
   duell=null;ich=null;history.replaceState(null,'',location.pathname);
   const ohne=merk('md_ohne')||['LFX'];
-  zeige('<h1>🐦 Möwen-Duell</h1>'+(ART?'<h2 class="mitte">🎓 '+zwei(ART.name)+'</h2>':'')+'<p class="mitte">'+T('unter')+'</p>'+sprachWahl()+
+  zeige('<h1>🐦 Möwen-Duell</h1>'+(ART?'<h2 class="mitte">🎓 '+zwei(ART.name)+'</h2>':'')+'<p class="mitte">'+T('unter')+'</p>'+sprachWahl()+meineDuelle()+
    '<div class="karte"><label for="nm">'+T('name')+'</label><input id="nm" maxlength="16" autocomplete="off" value="'+esc(name)+'">'+klassenWahl()+
    '<details'+(ART?' hidden':'')+'><summary style="min-height:44px;padding:10px 0;cursor:pointer">'+T('themen')+'</summary><div class="themen">'+
    Object.keys(TH).filter(t=>erlaubt(t)&&F[t]&&F[t].length>=3).map(t=>'<label><input type="checkbox" value="'+t+'"'+(ohne.includes(t)?'':' checked')+'><span>'+zwei(TH[t])+'</span></label>').join('')+'</div></details>'+
    '<button class="gelb" id="neu">⚔️ '+T('freund')+'</button><button class="gelb" id="zuf">🎲 '+T('zufall')+'</button><button id="bot">🐦 '+T('moewe')+'</button><button id="taf">📺 '+T('tafel')+'</button><p id="meld" role="alert"></p></div>'+
    kisteKarte()+'<button id="lg">🏆 '+T('liga')+'</button>'+
    '<div class="karte">'+(ART?'<a class="art" href="Spiel_Moewen-Duell.html">🐦 Möwen-Duell</a>':'')+Object.keys(ARTEN).filter(k=>k!==ARTNAME).map(k=>'<a class="art" href="'+ARTEN[k].seite+'">🎓 '+zwei(ARTEN[k].name)+'</a>').join('')+'</div>'+
-   '<div class="karte"><label for="cd">'+T('code')+'</label><input id="cd" maxlength="6" autocapitalize="characters" autocomplete="off"><button id="rein">'+T('mit')+'</button></div>'+
-   (liste().length?'<div class="karte"><h2>'+T('meine')+'</h2>'+liste().map((e,i)=>'<button data-i="'+i+'">'+(lokal(e.code)?'🐦 ':'⚔️ ')+'<span class="wer">'+esc(e.gegner||e.code)+'</span> <span class="klein">'+esc(e.stand||'')+'</span></button>').join('')+'</div>':''));
+   '<div class="karte"><label for="cd">'+T('code')+'</label><input id="cd" maxlength="6" autocapitalize="characters" autocomplete="off"><button id="rein">'+T('mit')+'</button></div>');
   sprachBinden(start);
   const themen=()=>{if(ART)return ART.themen;let t=[...app.querySelectorAll('.themen input:checked')].map(x=>x.value);merk('md_ohne',[...app.querySelectorAll('.themen input:not(:checked)')].map(x=>x.value));if(!t.length)t=['LF1','LF2','WiSo1'];return t;};
   klick('neu',async ev=>{if(!braucheName())return;const b=ev.currentTarget;b.disabled=true;
