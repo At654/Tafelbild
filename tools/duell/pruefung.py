@@ -204,3 +204,51 @@ K3 = {
 ('Was wird vom Bruttolohn abgezogen?', 'Lohnsteuer und Beiträge zur Sozialversicherung', ['Die Miete', 'Die Handyrechnung', 'Der Einkauf in der Kantine für alle'], 'Die Unfallversicherung zahlt allein der Arbeitgeber.'),
 ],
 }
+
+# Runde 4 (Nummern 171-206)
+K4 = {
+'Zwischenprüfung (WiSo 1, LF 1–5)': [
+('Bis zu welchem Alter darf man in Deutschland keinen Schnaps kaufen?', 'Bis 18 Jahre', ['Bis 14 Jahre', 'Bis 16 Jahre', 'Bis 21 Jahre'], 'Bier und Wein gibt es ab 16, Branntwein erst ab 18.'),
+('Eine junge Person will Bier kaufen. Sie sind unsicher, ob sie 16 ist. Was tun Sie?', 'Nach dem Ausweis fragen', ['Einfach verkaufen', 'Die anderen Kunden fragen', 'Nach der Telefonnummer fragen'], 'Ohne Nachweis wird nicht verkauft.'),
+('Wofür steht das EVA-Prinzip?', 'Eingabe, Verarbeitung, Ausgabe', ['Einkauf, Verkauf, Abrechnung', 'Ehrlich, verlässlich, aufmerksam', 'Etikett, Ware, Angebot'], 'So arbeitet jeder Computer, auch die Scannerkasse.'),
+('Was ist ein Intranet?', 'Ein Netz nur für die Beschäftigten eines Unternehmens', ['Ein Online-Shop für alle', 'Ein Kabel für die Kasse', 'Ein öffentliches soziales Netzwerk'], 'Zugang haben nur berechtigte Personen.'),
+('Eine unbekannte E-Mail fordert Sie auf, Ihr Passwort einzugeben. Was tun Sie?', 'Nichts anklicken und die zuständige Person informieren', ['Das Passwort schnell eingeben', 'Die E-Mail an alle weiterleiten', 'Den Anhang öffnen und prüfen'], 'Das ist oft ein Betrugsversuch (Phishing).'),
+('Welche Getränkeverpackung trägt in Deutschland meist 0,25 € Pfand?', 'Die Einwegflasche oder Dose mit Pfandzeichen', ['Die Milchtüte', 'Die Weinflasche', 'Die Papiertüte'], 'Das Einwegpfand soll Müll vermeiden.'),
+('Was ist eine zahlungsbezogene Serviceleistung?', 'Kartenzahlung ermöglichen', ['Eine Hose kürzen', 'Ein Gerät aufbauen', 'Eine Kinderecke anbieten'], 'Sie hängt mit dem Bezahlen zusammen.'),
+('Welche Aussage über eine Genossenschaft im Einzelhandel passt?', 'Händler arbeiten zusammen, z. B. beim Einkauf, und bleiben selbstständig', ['Ein Händler kauft alle anderen auf', 'Der Staat führt die Läden', 'Kunden dürfen dort nicht einkaufen'], 'Gemeinsam bekommt man bessere Konditionen.'),
+('Was ist E-Commerce?', 'Verkauf über das Internet', ['Verkauf auf dem Wochenmarkt', 'Verkauf an der Haustür', 'Verkauf aus dem Automaten'], 'E steht für elektronisch.'),
+('Bei welcher Verkaufsform nimmt sich der Kunde die Ware selbst und zahlt an der Kasse?', 'Selbstbedienung', ['Vollbedienung', 'Versandhandel', 'Haustürverkauf'], 'Zum Beispiel im Supermarkt.'),
+('Ein Kunde ist sehr unsicher. Wie helfen Sie?', 'Wenige passende Artikel zeigen und gut beraten', ['Alle Artikel auf einmal zeigen', 'Ihn allein lassen', 'Zum schnellen Kauf drängen'], 'Zu große Auswahl verwirrt.'),
+('Ein Kunde ist in großer Eile. Wie verhalten Sie sich?', 'Schnell und kurz auf das Wesentliche beraten', ['Ausführlich die Firmengeschichte erzählen', 'Ihn bitten, morgen zu kommen', 'Besonders langsam kassieren'], 'Berate passend zum Kundentyp.'),
+('Wer zahlt während der Berufsschulzeit Ihre Ausbildungsvergütung?', 'Der Ausbildungsbetrieb', ['Die Berufsschule', 'Die Krankenkasse', 'Niemand'], 'Die Zeit in der Schule wird vergütet.'),
+],
+'Abschlussprüfung: Warenwirtschaft und Kalkulation': [
+('Ware soll „am 5. Mai fest“ geliefert werden und kommt nicht. Braucht es eine Mahnung?', 'Nein, der Termin ist kalendermäßig bestimmt', ['Ja, immer drei Mahnungen', 'Ja, vom Gericht', 'Nein, weil es nie Verzug gibt'], 'Bei festem Kalendertermin tritt der Verzug ohne Mahnung ein.'),
+('Was ist ein Kauf auf Abruf?', 'Die Ware wird in Teilen geliefert, wenn der Käufer sie anfordert', ['Der Käufer darf nie zurückgeben', 'Die Ware wird telefonisch bezahlt', 'Es wird ohne Vertrag geliefert'], 'So spart der Käufer Lagerplatz.'),
+('Was ist ein Kauf auf Probe?', 'Der Käufer kann die Ware in einer Frist testen und zurückgeben', ['Der Käufer bekommt nur ein Muster', 'Der Preis wird später gewürfelt', 'Die Ware ist immer gratis'], 'Erst bei Billigung wird der Kauf bindend.'),
+('Was ist ein Fixkauf?', 'Der Liefertermin ist so wichtig, dass er genau eingehalten werden muss', ['Der Preis ist nie verhandelbar', 'Die Ware wird sofort bezahlt', 'Die Ware ist fest verklebt'], 'Zum Beispiel Weihnachtsartikel „fix bis 1. Dezember“.'),
+('Was zeigt die Aktivseite einer Bilanz?', 'Das Vermögen', ['Die Schulden', 'Den Werbeplan', 'Die Öffnungszeiten'], 'Die Passivseite zeigt die Herkunft des Geldes (Kapital).'),
+('Wie oft muss ein Kaufmann mindestens Inventur machen?', 'Einmal pro Geschäftsjahr', ['Jeden Tag', 'Alle zehn Jahre', 'Nur bei der Eröffnung'], 'Außerdem bei Gründung und Übergabe.'),
+('Was gehört bei der Warenannahme zur inneren Prüfung?', 'Güte und Zustand der Ware nach dem Auspacken', ['Die Adresse auf dem Paket', 'Die Zahl der Pakete', 'Die äußere Verpackung'], 'Die äußere Prüfung erfolgt sofort beim Fahrer.'),
+('Warum lagert man neue Milch hinten im Kühlregal?', 'Damit die ältere Ware zuerst verkauft wird', ['Weil hinten mehr Licht ist', 'Damit Kunden nicht einkaufen', 'Damit die Milch wärmer bleibt'], 'Das ist First in, first out.'),
+('Ein Lieferer gibt ab 100 Stück 8 % Nachlass. Wie heißt das?', 'Mengenrabatt', ['Skonto', 'Umsatzsteuer', 'Pfand'], 'Skonto gibt es für schnelle Zahlung.'),
+],
+'Abschlussprüfung: Verkauf und Werbemaßnahmen': [
+('Was sind Allgemeine Geschäftsbedingungen (AGB)?', 'Vorformulierte Vertragsbedingungen für viele Verträge', ['Ein persönlicher Brief', 'Die Öffnungszeiten', 'Ein Werbeplakat'], 'Der Kunde muss auf sie hingewiesen werden.'),
+('Was bedeutet Sponsoring?', 'Ein Unternehmen unterstützt z. B. einen Verein und wird dabei genannt', ['Kunden bezahlen die Werbung', 'Der Staat verbietet Werbung', 'Ware wird heimlich verschenkt'], 'So verbessert sich auch das Ansehen.'),
+('Welche Werbung ist eine Einzelwerbung?', 'Ein Geschäft wirbt nur für sich', ['Alle Bäcker werben ohne Namen für Brot', 'Drei Läden werben gemeinsam', 'Eine Stadt wirbt für sich'], 'Bei Gemeinschaftswerbung werden keine Namen genannt.'),
+('Was bedeutet der Grundsatz „Werbeklarheit“?', 'Die Werbung ist verständlich und eindeutig', ['Die Werbung ist besonders teuer', 'Das Plakat ist durchsichtig', 'Die Werbung läuft nur nachts'], 'Weitere Grundsätze sind Wahrheit und Wirksamkeit.'),
+('Was bedeutet Streugebiet?', 'Das Gebiet, in dem geworben wird', ['Der Lagerraum', 'Die Verkaufszeit', 'Die Höhe des Rabatts'], 'Es gehört zum Werbeplan.'),
+('Ein Kunde fordert einen Rabatt, den es nicht gibt. Was sagen Sie?', '„Einen Rabatt kann ich nicht geben, dafür erhalten Sie drei Jahre Herstellergarantie.“', ['„Sind Sie zu arm?“', '„Dann gehen Sie.“', '„Vielleicht, wenn niemand schaut.“'], 'Höflich ablehnen und einen Vorteil nennen.'),
+('Eine Ware hat einen kleinen Kratzer. Was ist eine ehrliche Lösung?', 'Den Mangel nennen und einen Preisnachlass anbieten', ['Den Kratzer verstecken', 'Den Preis erhöhen', 'Behaupten, das sei Absicht'], 'Bekannte Mängel dürfen nicht verschwiegen werden.'),
+('Wozu dient ein Reklamationsprotokoll?', 'Es hält Kunde, Ware, Mangel und Lösung fest', ['Es ersetzt die Kasse', 'Es ist eine Werbeanzeige', 'Es zählt die Pausen'], 'So kann auch eine Kollegin weiterarbeiten.'),
+],
+'Abschlussprüfung: Wirtschaft und Soziales': [
+('Wer zahlt die Beiträge zur gesetzlichen Rentenversicherung?', 'Arbeitgeber und Arbeitnehmer je zur Hälfte', ['Nur der Arbeitnehmer', 'Nur die Krankenkasse', 'Nur die Kunden'], 'Der Arbeitgeber führt den Gesamtbetrag ab.'),
+('Wo melden Sie sich, wenn Sie arbeitslos werden?', 'Bei der Agentur für Arbeit', ['Beim Finanzgericht', 'Bei der Berufsschule', 'Bei der Feuerwehr'], 'Melden Sie sich frühzeitig arbeitsuchend.'),
+('Welche Versicherung zahlt Krankengeld bei langer Krankheit?', 'Die Krankenversicherung', ['Die Arbeitslosenversicherung', 'Die Unfallversicherung des Autos', 'Die Hausratversicherung'], 'Zuerst zahlt der Arbeitgeber meist 6 Wochen weiter.'),
+('Was bedeutet das Solidaritätsprinzip in der Krankenversicherung?', 'Alle zahlen ein, wer krank ist, bekommt Hilfe', ['Jeder zahlt nur seine eigenen Arztkosten', 'Nur Kranke zahlen Beiträge', 'Gesunde bekommen das Geld zurück'], 'Starke helfen Schwachen.'),
+('Was steht in einem qualifizierten Arbeitszeugnis zusätzlich?', 'Angaben zu Leistung und Verhalten', ['Die Kontonummer', 'Die Krankheiten', 'Das Gehalt der Kollegen'], 'Das einfache Zeugnis nennt nur Art und Dauer.'),
+('Was ist Inflation nicht?', 'Ein Sinken aller Preise', ['Ein Anstieg des Preisniveaus', 'Ein Verlust an Kaufkraft', 'Eine Entwertung des Geldes'], 'Sinkt das Preisniveau, heißt das Deflation.'),
+],
+}
