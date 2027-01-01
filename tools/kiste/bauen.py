@@ -20,6 +20,7 @@ SPIELE = {
     'muehle': ('', 'Mühle', 'privat'),
     'dame': ('', 'Dame', 'privat'),
     'hafenrennen': ('', 'Hafenrennen', 'privat'),
+    'neuland': ('', 'Neuland', 'privat'),
     'kasse': ('Spiel_Halt_an_Kasse_3.html', 'Halt an Kasse 3!', 'klasse'),
     'wimmel': ('Spiel_Stolperfalle.html', 'Stolperfalle', 'klasse'),
     'regal': ('Spiel_Regalprofi.html', 'Regalprofi', 'klasse'),
