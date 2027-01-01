@@ -56,6 +56,20 @@ for thema, fragen in [p for k in (K, K2, K3, K4) for p in zip(['ZP', 'APW', 'APV
         aus[thema].append({'i': hashlib.sha1((f + richtig).encode()).hexdigest()[:8], 'f': t[0], 'o': t[1:5], 'r': 0, 'x': t[5]})
 assert nr == len(ueb)
 
+# Zusatzfragen 1. Lehrjahr (extra.py)
+from extra import RECHNEN, WISSEN
+def neu(thema, f, o, x):
+    i = hashlib.sha1((f['de'] + o[0]['de']).encode()).hexdigest()[:8]
+    assert i not in gesehen, f['de']
+    gesehen.add(i)
+    aus[thema].append({'i': i, 'f': f, 'o': o, 'r': 0, 'x': x})
+for f, o, x in RECHNEN:
+    neu('WPF-Rechenfit', dict(zip(L, f)), [{'de': a} for a in o], {'de': x})
+for thema, fragen in WISSEN.items():
+    for t in fragen:
+        d = [dict(zip(L, z)) for z in t]
+        neu(thema, d[0], d[1:5], d[5])
+
 z = R / 'materials/klassenspiele/duell/fragen.js'
 z.write_text('/* erzeugt mit tools/duell/fragen.py */\nwindow.DUELL_FRAGEN=' + json.dumps(aus, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 print({k: len(v) for k, v in aus.items()}, z.stat().st_size)
