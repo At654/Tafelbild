@@ -19,7 +19,7 @@ Quiz zu zweit, abwechselnd, auch von zu Hause: `../Spiel_Moewen-Duell.html`.
 
 ## Chat, Schluss-Effekte, Handy-Icon (`extras.js`)
 
-- **Chat:** einmalig `chat.sql` in Supabase ausführen, dann in `lehrer.html` ein- oder ausschalten (Standard aus). Dort auch mitlesen und löschen. Nicht bei Duellen gegen Käpt'n Möwe und an der Tafel.
+- **Chat:** einmalig `chat.sql` in Supabase ausführen, dann in `lehrer.html` ein- oder ausschalten (Standard aus). Die Lehrkraft liest nicht mit. Nicht bei Duellen gegen Käpt'n Möwe und an der Tafel.
 - **Handy-Icon:** Knopf auf der Startseite. iPhone: ohne Manifest, die Duelle reisen in der Adresse mit.
 - **Du bist dran:** wartende Duelle sind orange. Das Icon selbst ändert sich nicht.
 
