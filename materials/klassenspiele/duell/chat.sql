@@ -48,16 +48,10 @@ begin
   return md_chat_holen(d.code, p_token);
 end $$;
 
--- Lehrkraft: mitlesen und löschen
-create or replace function md_chat_lehrer() returns json
-language sql security definer set search_path = public as $$
-  select coalesce(json_agg(json_build_object('id', x.id, 'code', x.code, 'name', x.name, 'klasse', x.klasse, 'text', x.text, 'zeit', x.zeit) order by x.id desc), '[]'::json)
-  from (select c.*, case c.ich when 1 then d.klasse1 else d.klasse2 end as klasse
-        from md_chat c join md_duell d on d.code = c.code order by c.id desc limit 200) x;
-$$;
-create or replace function md_chat_loeschen(p_id bigint) returns boolean
-language sql security definer set search_path = public as $$ delete from md_chat where id = p_id; select true; $$;
+-- Die Lehrkraft liest nicht mit: frühere Funktionen zum Lesen und Löschen werden entfernt.
+drop function if exists md_chat_lehrer();
+drop function if exists md_chat_loeschen(bigint);
 
-revoke all on function md_chat_einstellen(boolean), md_chat_lehrer(), md_chat_loeschen(bigint) from public, anon;
-grant execute on function md_chat_einstellen(boolean), md_chat_lehrer(), md_chat_loeschen(bigint) to authenticated;
+revoke all on function md_chat_einstellen(boolean) from public, anon;
+grant execute on function md_chat_einstellen(boolean) to authenticated;
 grant execute on function md_chat_an(), md_chat_holen(text,text), md_chat_senden(text,text,text) to anon, authenticated;
