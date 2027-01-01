@@ -1122,17 +1122,45 @@ function ueb4Html(){
  if(STUDENT)return '';
  return `<div class="bar" style="flex-wrap:wrap;gap:6px;align-items:center">${UEB_KL.map(k=>`<span class="small" style="font-weight:700;flex-basis:100%">🛍️ Überblick ${k}</span>`+UEB_LF.map(n=>`<a class="btn sm c-tk" href="LF${n}_Ueberblick_${k.replace('/','-')}.html" target="_blank" rel="noopener">LF ${n}</a>`).join('')).join('')}</div>`;
 }
+/* ---------- Geburtstage (nur Lehreransicht) ----------
+   Liegen ausschließlich im eigenen Browser (GEB_KEY), nicht im state: „Planungsdaten exportieren“ nimmt sie nie mit,
+   denn die Exportdatei kommt ins öffentliche Repository. Importdatei: [{"k":"V26/1","n":"Vorname","g":"MM-TT"}] */
+const GEB_KEY='sp_geburtstage_lokal';
+const gebValid=x=>x&&typeof x.k==='string'&&typeof x.n==='string'&&/^\d\d-\d\d$/.test(x.g);
+function gebList(){if(STUDENT)return [];try{const a=JSON.parse(localStorage.getItem(GEB_KEY)||'[]');return Array.isArray(a)?a.filter(gebValid):[];}catch(e){return [];}}
+/* Geburtstage an diesem Tag, deren Klasse dann laut Raster Unterricht hat */
+function gebOn(d,list){
+ if(dayInfo(d))return [];const pre=abOf(d)+'|'+wd(d)+'|';
+ const kl=new Set(Object.keys(state.slots).filter(k=>k.startsWith(pre)).map(k=>state.slots[k].klasse));
+ return list.filter(x=>x.g===d.slice(5)&&kl.has(x.k)&&(!ui.filterKlasse||x.k===ui.filterKlasse));
+}
+function gebCard(){
+ if(STUDENT)return '';
+ const list=gebList(),next=[];
+ if(list.length)for(let d=todayStr();d<=PLAN_END;d=addDays(d,1))gebOn(d,list).forEach(x=>next.push({d,x}));
+ return `<div class="card"><b>🎂 Geburtstage an deinen Unterrichtstagen</b>${next.length?'<p>'+next.map(e=>`<button class="lnk" data-act="gebgo" data-d="${e.d}">${kvDay(wd(e.d))} ${de(e.d)} – ${esc(e.x.n)} (${esc(e.x.k)})</button>`).join('<br>')+'</p>':`<p class="small">${list.length?'Bis Schuljahresende keine mehr.':'Noch keine geladen.'}</p>`}
+ <p class="small">Nur in diesem Browser gespeichert, nicht in den Planungsdaten und nicht in der Schüleransicht.</p>
+ <label class="btn sm">Geburtstagsdatei laden<input type="file" accept=".json,application/json" data-geb hidden></label>${list.length?' <button class="btn sm danger" data-act="gebdel">Aus diesem Browser löschen</button>':''}</div>`;
+}
+document.addEventListener('change',async e=>{
+ const f=e.target.matches&&e.target.matches('input[data-geb]')&&e.target.files[0];if(!f)return;
+ try{const a=JSON.parse(await f.text());if(!Array.isArray(a)||!a.length||!a.every(gebValid))throw 0;
+  localStorage.setItem(GEB_KEY,JSON.stringify(a.map(x=>({k:x.k,n:x.n,g:x.g}))));renderAll();toast(a.length+' Geburtstage geladen');}
+ catch(err){toast('Das ist keine Geburtstagsdatei.',true);}
+});
+
 function renderWoche(){
  const m=ui.week,ab=abOf(m),days=[0,1,2,3,4].map(i=>addDays(m,i)),td=todayStr(),P=state.settings.periods.slice(0,4);
  let h='';
  if(!Object.keys(state.slots).length)h+=`<div class="warn">${STUDENT?'Es sind noch keine Stundenplandaten geladen.':'Noch kein Stundenplan eingetragen. Unter <b>Admin → Stundenplan-Raster</b> legst du fest, welche Klasse in welcher Woche (A/B), an welchem Tag und in welcher Doppelstunde unterrichtet wird. Prüfe außerdem unter <b>Admin → Einstellungen</b>, welche Woche eine A-Woche ist.'}</div>`;
  h+=kvBanner();h+=ueb4Html();h+=matLegend();
+ const geb=gebList();
  h+=`<div class="bar"><button data-act="wprev">◀</button><div class="wk"><span class="abbadge ab-${ab}">${kvWoche(ab)}</span> KW ${isoWeek(m)} · ${deShort(m)} – ${de(addDays(m,4))}</div><button data-act="wnext">▶</button>
  <button data-act="wtoday">${kt('heute')}</button><button data-act="wnextA">${kt('nextA')}</button><button data-act="wnextB">${kt('nextB')}</button>
  <input type="date" data-ui="weekDate" value="${m}" aria-label="Woche wählen">${klasseSelect('data-ui="filterKlasse"',ui.filterKlasse,kt('alle'))}</div>`;
  h+=`<div class="card"><table class="wt"><thead><tr><th></th>${days.map((d,i)=>{
    const info=dayInfo(d),abs=state.absences.some(a=>d>=a.from&&d<=(a.to||a.from));
-   return `<th class="${info?'free':''}${d===td?' today':''}">${kvDay(i)} ${deShort(d)}${info?`<div class="tag">${kt('frei')} · ${esc(info.name)}</div>`:''}${(!STUDENT&&!info)?`<button class="lnk" data-act="absday" data-d="${d}">${abs?'Fehltag aufheben':'Eigener Fehltag'}</button>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
+   return `<th class="${info?'free':''}${d===td?' today':''}">${kvDay(i)} ${deShort(d)}${info?`<div class="tag">${kt('frei')} · ${esc(info.name)}</div>`:''}${gebOn(d,geb).map(x=>`<div class="tag">🎂 ${esc(x.n)} (${esc(x.k)})</div>`).join('')}${(!STUDENT&&!info)?`<button class="lnk" data-act="absday" data-d="${d}">${abs?'Fehltag aufheben':'Eigener Fehltag'}</button>`:''}</th>`;}).join('')}</tr></thead><tbody>`;
  P.forEach((pl,p)=>{
   h+=`<tr><td class="p">${esc(pl)}</td>`;
   days.forEach((d,i)=>{
@@ -1142,6 +1170,7 @@ function renderWoche(){
   h+='</tr>';
  });
  h+='</tbody></table></div>';
+ h+=gebCard();
  if(!STUDENT)h+=`<p class="small">Punkt rechts oben in der Stunde = Ampel des Fachs (grün: der Stoff passt bis Schuljahresende · gelb: bis 2 Doppelstunden passen nicht mehr · rot: mehr). Klausur und Exkursion belegen nur die gewählte Doppelstunde, ein „Eigener Fehltag“ den ganzen Tag – alle folgenden Themen rutschen automatisch nach hinten. Über „Planen“ in der Stunde trägst du Klausur, Exkursion oder eine Einzelstunde ein.</p>`;
  return h;
 }
@@ -1536,6 +1565,8 @@ document.addEventListener('click',e=>{
   case 'kvMenu':ui.kvMenu=!ui.kvMenu;kvLangFab();break;
   case 'kvLang':KV_LANG=t.dataset.v;try{localStorage.setItem(KV_LANGKEY,KV_LANG);}catch(e){}ui.kvMenu=false;renderAll();break;
   case 'kvCopy':{const cfg=state.trainer[t.dataset.pid];if(cfg){const u=new URL(kvUrl(cfg,1),location.href);u.searchParams.delete('k');u.searchParams.delete('lang');copyText(u.href);}break;}
+  case 'gebgo':ui.week=mondayOf(t.dataset.d);renderAll();window.scrollTo(0,0);break;
+  case 'gebdel':if(confirm('Geburtstage aus diesem Browser löschen?')){localStorage.removeItem(GEB_KEY);renderAll();}break;
   case 'export':{
    /* Schutz: Nie versehentlich Klausuren/Exkursionen/Tagespläne/Wochen-Umstellungen überschreiben, die im Repository stehen, im Browser aber leer sind (z. B. anderes Gerät/Browser) */
    const lost=REMOTE_PLAN?['exams','exkursionen','tagesplaene','wechsel'].filter(k=>{const r=REMOTE_PLAN[k],l=state[k];const cnt=v=>Array.isArray(v)?v.length:v&&typeof v==='object'?Object.keys(v).length:0;return cnt(r)>0&&cnt(l)===0;}):[];
