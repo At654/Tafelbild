@@ -20,7 +20,7 @@ SPIELE = {
     'muehle': ('', 'Mühle', 'privat'),
     'dame': ('', 'Dame', 'privat'),
     'hafenrennen': ('', 'Hafenrennen', 'privat'),
-    'neuland': ('', 'Neuland', 'privat'),
+    'neuland': ('Spiel_Filialfieber.html', 'Neuland'),
     'kasse': ('Spiel_Halt_an_Kasse_3.html', 'Halt an Kasse 3!', 'klasse'),
     'wimmel': ('Spiel_Stolperfalle.html', 'Stolperfalle', 'klasse'),
     'regal': ('Spiel_Regalprofi.html', 'Regalprofi', 'klasse'),
@@ -32,6 +32,7 @@ SPIELE = {
     'tauziehen': ('Spiel_Tauziehen_im_Lager.html', 'Tauziehen im Lager', 'klasse'),
 }
 def seite(sid, titel, klasse):
+    if klasse and sid == 'neuland': titel = 'Filialfieber'
     base = '' if klasse else '../materials/klassenspiele/'
     root = '../../' if klasse else '../'
     zus = (f'<script src="{base}kiste/fragen.js"></script>\n<script src="{root}punkte_konto.js"></script>\n' if klasse
