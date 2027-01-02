@@ -51,7 +51,7 @@ for datei, icon, titel, text in SPIELE:
     if any(x['u'] == u for m in mods for x in m['mats']):
         continue
     nr = max(int(m['id'][1:]) for m in mods) + 1
-    lang = [] if 'Lager' in datei else LANG6 if datei in NEU else ALLE
+    lang = [] if 'Lager' in datei else LANG6 + ['ru'] if datei == 'Filialfieber' else LANG6 if datei in NEU else ALLE
     mods.append({'id': f'S{nr}', 'label': icon, 'title': titel, 'blurb': text,
                  'mats': [{'u': u, 'label': f'{titel} (Spielen · mehrere Geräte oder eins)', 't': 'web', 'lang': lang, 'mt': mt, 'c': 'lernspiel', 'gruen': 1}],
                  'fit': FIT[datei] if datei in FIT else 'Deutsch, mit Lagerfragen.' if 'Lager' in datei else 'Mit Fachfragen aus LF 1 bis LF 5 oder WiSo 1 (wählbar) oder ohne.'})
