@@ -27,10 +27,11 @@ SPIELE = [
  ('Gruender-Buehne', '🎤', 'Gründer-Bühne', 'Ein Produkt vorstellen, die anderen investieren Spielgeld. 2 bis 6 Teams.'),
  ('Merken_und_Flitzen', '🏃', 'Merken und Flitzen', 'Fachsatz kurz ansehen und aus dem Kopf schreiben. 1 bis 6 Personen.'),
  ('Wer_flunkert', '🤥', 'Wer flunkert?', 'Drei Aussagen, eine ist falsch. 1 bis 6 Teams.'),
+ ('Filialfieber', '🏬', 'Filialfieber', 'Handelsketten erobern die Stadt: Personal verteilen, Werbung machen, Fachfragen beantworten. 2 bis 5 Teams.'),
  ('Tauziehen_im_Lager', '🪢', 'Tauziehen im Lager', 'Zwei Teams ziehen mit richtigen Antworten am Seil. 2 bis 8 Personen.'),
 ]
 LANG6 = ['vi', 'ar', 'es', 'pt', 'uk']
-NEU = ('Stadt_Land_Ware', 'Punktewand', 'Vier_auf_dem_Regal', 'Versteckt_im_Regal', 'Volle_Tuete')
+NEU = ('Stadt_Land_Ware', 'Punktewand', 'Vier_auf_dem_Regal', 'Versteckt_im_Regal', 'Volle_Tuete', 'Filialfieber')
 FIT = {'Stadt_Land_Ware': 'Wortschatz, ohne Fachfragen.', 'Volle_Tuete': 'Rechtschreibung und Fachwörter, Fachfragen wählbar.',
        'Punktewand': 'Wiederholung aus LF 1 bis LF 5 und WiSo 1.'}
 # Druckfassungen (nur Deutsch)
